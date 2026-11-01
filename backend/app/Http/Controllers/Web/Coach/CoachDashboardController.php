@@ -34,13 +34,14 @@ class CoachDashboardController extends Controller
 
         // 2. Active Programs created by this coach
         $programs = WorkoutProgram::with(['days.exercises'])
-            ->where('coach_id', $coach->id)
+            ->ownedByCoach($coach->id)
             ->get();
 
         $programCount = $programs->count();
 
         // 3. Active Assignments
         $activeAssignmentsCount = WorkoutAssignment::where('assigned_by', $coach->id)
+            ->whereHas('program', fn ($p) => $p->ownedByCoach($coach->id))
             ->where('status', 'active')
             ->count();
 
@@ -53,7 +54,7 @@ class CoachDashboardController extends Controller
         $traineeIds = $traineeRelationships->pluck('trainee_id');
         $recentSessions = WorkoutSession::with(['trainee', 'assignment.program'])
             ->whereIn('trainee_id', $traineeIds)
-            ->whereHas('assignment.program', fn ($q) => $q->where('coach_id', $coach->id))
+            ->whereHas('assignment.program', fn ($q) => $q->ownedByCoach($coach->id))
             ->latest('started_at')
             ->take(5)
             ->get();
@@ -77,7 +78,7 @@ class CoachDashboardController extends Controller
         $coach = Auth::user();
 
         $query = CoachTraineeRelationship::with(['trainee.workoutAssignments' => fn ($q) => $q
-            ->whereHas('program', fn ($p) => $p->where('coach_id', $coach->id))
+            ->whereHas('program', fn ($p) => $p->ownedByCoach($coach->id))
             ->with('program')])
             ->forCoach($coach)
             ->active();
@@ -114,16 +115,16 @@ class CoachDashboardController extends Controller
             'traineeProfile',
             'bodyMeasurements' => fn ($q) => $q->latest('measured_on')->take(10),
             'workoutSessions' => fn ($q) => $q
-                ->whereHas('assignment.program', fn ($p) => $p->where('coach_id', $coach->id))
+                ->whereHas('assignment.program', fn ($p) => $p->ownedByCoach($coach->id))
                 ->with('assignment.program')
                 ->latest('started_at')->take(10),
             'workoutAssignments' => fn ($q) => $q
-                ->whereHas('program', fn ($p) => $p->where('coach_id', $coach->id))
+                ->whereHas('program', fn ($p) => $p->ownedByCoach($coach->id))
                 ->with('program'),
             'cardioSessions' => fn ($q) => $q->latest('performed_at')->take(10),
         ])->findOrFail($id);
 
-        $availablePrograms = WorkoutProgram::where('coach_id', $coach->id)
+        $availablePrograms = WorkoutProgram::ownedByCoach($coach->id)
             ->where('is_active', true)
             ->get();
 
@@ -140,7 +141,7 @@ class CoachDashboardController extends Controller
         $coach = Auth::user();
 
         $programs = WorkoutProgram::with(['days.exercises.exercise', 'assignments'])
-            ->where('coach_id', $coach->id)
+            ->ownedByCoach($coach->id)
             ->latest()
             ->paginate(10);
 

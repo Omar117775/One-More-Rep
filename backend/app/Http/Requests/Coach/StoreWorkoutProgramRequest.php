@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Coach;
 
+use App\Enums\Enums\CardioActivityType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreWorkoutProgramRequest extends FormRequest
@@ -33,9 +35,26 @@ class StoreWorkoutProgramRequest extends FormRequest
             'days.*.exercises.*.target_weight_kg' => ['nullable', 'numeric', 'between:0,1000'],
             'days.*.exercises.*.rest_seconds' => ['nullable', 'integer', 'between:0,3600'],
 
+            ...$this->cardioRules(),
+
             'coach_id' => ['prohibited'],
+            'trainee_owner_id' => ['prohibited'],
+            'owner_type' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],
+        ];
+    }
+
+    /** Planned cardio on a day (PRODUCT_DECISIONS_R1 #4): targets only, actuals live on sessions. */
+    protected function cardioRules(): array
+    {
+        return [
+            'days.*.cardio_items' => ['sometimes', 'array', 'max:5'],
+            'days.*.cardio_items.*.sort_order' => ['required', 'integer', 'between:0,50'],
+            'days.*.cardio_items.*.activity_type' => ['required', Rule::enum(CardioActivityType::class)],
+            'days.*.cardio_items.*.target_duration_seconds' => ['nullable', 'integer', 'between:1,86400'],
+            'days.*.cardio_items.*.target_distance_km' => ['nullable', 'numeric', 'gt:0', 'max:1000'],
+            'days.*.cardio_items.*.notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -43,6 +62,36 @@ class StoreWorkoutProgramRequest extends FormRequest
     {
         $this->validateRepRanges($validator);
         $this->validateUniqueSortOrders($validator);
+        $this->validateCardioItems($validator);
+    }
+
+    protected function validateCardioItems(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            foreach ((array) $this->input('days', []) as $dayIndex => $day) {
+                $seen = [];
+
+                foreach ((array) (is_array($day) ? ($day['cardio_items'] ?? []) : []) as $index => $item) {
+                    if (! is_array($item)) {
+                        continue;
+                    }
+
+                    $path = "days.{$dayIndex}.cardio_items.{$index}";
+
+                    if (($item['target_duration_seconds'] ?? null) === null && ($item['target_distance_km'] ?? null) === null) {
+                        $validator->errors()->add("{$path}.target_duration_seconds", 'A target duration and/or distance is required.');
+                    }
+
+                    if (isset($item['sort_order'])) {
+                        if (isset($seen[(int) $item['sort_order']])) {
+                            $validator->errors()->add("{$path}.sort_order", 'The sort order must be unique within a program day.');
+                        }
+
+                        $seen[(int) $item['sort_order']] = true;
+                    }
+                }
+            }
+        });
     }
 
     protected function validateRepRanges(Validator $validator): void

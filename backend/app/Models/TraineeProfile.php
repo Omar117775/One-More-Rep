@@ -10,7 +10,7 @@ class TraineeProfile extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'date_of_birth', 'sex', 'height_cm', 'initial_weight_kg'];
+    protected $fillable = ['user_id', 'timezone', 'date_of_birth', 'sex', 'height_cm', 'initial_weight_kg'];
 
     protected function casts(): array
     {

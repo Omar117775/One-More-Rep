@@ -23,7 +23,7 @@ class WorkoutAssignmentController extends Controller
         $assignments = WorkoutAssignment::query()
             ->where('trainee_id', $request->user()->id)
             ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
-            ->with('program.days.exercises.exercise')
+            ->with(['program.days.exercises.exercise', 'program.days.cardioItems'])
             ->orderByDesc('id')
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
@@ -34,7 +34,7 @@ class WorkoutAssignmentController extends Controller
     {
         $owned = WorkoutAssignment::query()
             ->where('trainee_id', $request->user()->id)
-            ->with('program.days.exercises.exercise')
+            ->with(['program.days.exercises.exercise', 'program.days.cardioItems'])
             ->findOrFail($assignment->id);
 
         return (new WorkoutAssignmentResource($owned))->response();

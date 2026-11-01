@@ -782,8 +782,9 @@ because implementation is finished.
   Operations Dashboard                            passed; security review
                                                   fixed
 
-  M3 Training Model V2    IN PROGRESS ---         docs/PRODUCT_DECISIONS_
-                          decisions approved      R1.md #1-5, #18, #19
+  M3 Training Model V2    PASS WITH KNOWN         f5324d7 + M3b; SQLite
+                          LIMITATIONS --- PG      361 passed; security
+                          tests not run           reviews fixed
 
   M4 Subscription Core    PENDING --- decisions   #6-8
                           approved                

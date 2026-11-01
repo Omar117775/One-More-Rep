@@ -16,6 +16,11 @@ class WorkoutProgramPolicy
 
     public function view(User $user, WorkoutProgram $program): bool
     {
+        if ($program->owner_type === WorkoutProgram::OWNER_TRAINEE) {
+            // Private: only the owning trainee. Coaches and admins never see it.
+            return $user->isTrainee() && $program->trainee_owner_id === $user->id;
+        }
+
         if ($user->isCoach() && $program->coach_id === $user->id) {
             return true;
         }
@@ -41,8 +46,18 @@ class WorkoutProgramPolicy
         return $user->isCoach();
     }
 
+    /** A trainee may author own programs only while they have no active coach. */
+    public function createOwn(User $user): bool
+    {
+        return $user->isTrainee() && ! $user->hasActivePrimaryCoach();
+    }
+
     public function update(User $user, WorkoutProgram $program): bool
     {
+        if ($program->owner_type === WorkoutProgram::OWNER_TRAINEE) {
+            return $user->isTrainee() && $program->trainee_owner_id === $user->id;
+        }
+
         return $user->isCoach() && $program->coach_id === $user->id;
     }
 
@@ -53,6 +68,6 @@ class WorkoutProgramPolicy
 
     public function assign(User $user, WorkoutProgram $program): bool
     {
-        return $this->update($user, $program);
+        return $program->owner_type === WorkoutProgram::OWNER_COACH && $this->update($user, $program);
     }
 }

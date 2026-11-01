@@ -34,6 +34,8 @@ enum AuditAction: string
     case WORKOUT_PROGRAM_DELETED = 'workout_program.deleted';
     case WORKOUT_ASSIGNMENT_CREATED = 'workout_assignment.created';
     case WORKOUT_ASSIGNMENT_ENDED = 'workout_assignment.ended';
+    case SCHEDULE_GENERATED = 'schedule.generated';
+    case SCHEDULE_ENTRY_CANCELED = 'schedule.entry_canceled';
     case WORKOUT_SESSION_CREATED = 'workout_session.created';
     case WORKOUT_SESSION_UPDATED = 'workout_session.updated';
     case WORKOUT_SESSION_DELETED = 'workout_session.deleted';

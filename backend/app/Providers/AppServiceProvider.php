@@ -69,6 +69,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(20)->by('exercise-requests:'.($request->user()?->id ?: $request->ip()));
         });
 
+        RateLimiter::for('schedule-generate', function (Request $request) {
+            return Limit::perHour(30)->by('schedule-generate:'.($request->user()?->id ?: $request->ip()));
+        });
+
         RateLimiter::for('verification', function (Request $request) {
             return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
         });

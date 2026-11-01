@@ -33,7 +33,7 @@ class ProfileController extends Controller
 
             if ($user->isTrainee()) {
                 $traineeFields = array_intersect_key($data, array_flip([
-                    'date_of_birth', 'sex', 'height_cm', 'initial_weight_kg',
+                    'date_of_birth', 'sex', 'height_cm', 'initial_weight_kg', 'timezone',
                 ]));
 
                 if ($traineeFields !== []) {

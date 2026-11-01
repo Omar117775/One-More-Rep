@@ -69,6 +69,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default User Timezone
+    |--------------------------------------------------------------------------
+    |
+    | IANA timezone given to trainee profiles that have not chosen one. Schedule
+    | day boundaries (missed workouts) use each trainee's own timezone.
+    |
+    */
+
+    'default_user_timezone' => env('DEFAULT_USER_TIMEZONE', 'Africa/Cairo'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

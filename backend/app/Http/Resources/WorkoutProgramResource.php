@@ -12,7 +12,9 @@ class WorkoutProgramResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'owner_type' => $this->owner_type,
             'coach_id' => $this->coach_id,
+            'trainee_owner_id' => $this->trainee_owner_id,
             'name' => $this->name,
             'description' => $this->description,
             'is_active' => $this->is_active,

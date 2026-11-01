@@ -9,8 +9,10 @@ use App\Http\Requests\Trainee\UpdateCardioSessionRequest;
 use App\Http\Resources\CardioSessionResource;
 use App\Models\CardioSession;
 use App\Services\Audit\AuditLogger;
+use App\Services\Training\PlannedCardioLinkService;
 use App\Support\Pagination\PaginationConfig;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,10 @@ use Illuminate\Validation\ValidationException;
 
 class CardioSessionController extends Controller
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly PlannedCardioLinkService $plannedLinks,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -42,19 +47,38 @@ class CardioSessionController extends Controller
 
     public function store(StoreCardioSessionRequest $request): JsonResponse
     {
-        $session = DB::transaction(function () use ($request) {
-            $session = CardioSession::create([
-                ...$request->validated(),
-                'trainee_id' => $request->user()->id,
-            ]);
+        try {
+            $session = DB::transaction(function () use ($request) {
+                $data = $request->validated();
 
-            $this->auditLogger->log($request->user(), AuditAction::CARDIO_SESSION_CREATED->value, $session, [
-                'activity_type' => $session->activity_type->value,
-                'duration_seconds' => $session->duration_seconds,
-            ]);
+                if (isset($data['workout_day_cardio_item_id'])) {
+                    $this->plannedLinks->assertLinkable($request->user(), (int) $data['workout_day_cardio_item_id'], (int) $data['schedule_entry_id']);
+                }
 
-            return $session;
-        });
+                $session = CardioSession::create([
+                    ...$data,
+                    'trainee_id' => $request->user()->id,
+                ]);
+
+                $this->auditLogger->log($request->user(), AuditAction::CARDIO_SESSION_CREATED->value, $session, [
+                    'activity_type' => $session->activity_type->value,
+                    'duration_seconds' => $session->duration_seconds,
+                    'workout_day_cardio_item_id' => $session->workout_day_cardio_item_id,
+                    'schedule_entry_id' => $session->schedule_entry_id,
+                ]);
+
+                return $session;
+            });
+        } catch (QueryException $exception) {
+            // Concurrent completion of the same planned item hit the partial unique index.
+            if (! str_contains($exception->getMessage(), 'cardio_sessions_planned_unique')) {
+                throw $exception;
+            }
+
+            throw ValidationException::withMessages([
+                'workout_day_cardio_item_id' => 'This planned cardio item has already been completed for this schedule entry.',
+            ]);
+        }
 
         return (new CardioSessionResource($session))->response()->setStatusCode(201);
     }

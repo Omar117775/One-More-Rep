@@ -26,7 +26,7 @@ class ExercisePolicy
         if ($user->isTrainee()) {
             return $exercise->dayExercises()
                 ->whereHas('day.program', function ($query) use ($user) {
-                    $query->whereHas('assignments', function ($assignmentQuery) use ($user) {
+                    $query->where('owner_type', 'coach')->whereHas('assignments', function ($assignmentQuery) use ($user) {
                         $assignmentQuery->where('trainee_id', $user->id)
                             ->where('status', WorkoutAssignmentStatus::ACTIVE);
                     })->whereHas('coach.activeCoachingRelationships', function ($relationshipQuery) use ($user) {

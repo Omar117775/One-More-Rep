@@ -29,6 +29,11 @@ class WorkoutProgramDay extends Model
         return $this->belongsTo(WorkoutProgram::class, 'workout_program_id');
     }
 
+    public function cardioItems(): HasMany
+    {
+        return $this->hasMany(WorkoutDayCardioItem::class, 'workout_program_day_id')->orderBy('sort_order');
+    }
+
     public function exercises(): HasMany
     {
         return $this->hasMany(WorkoutDayExercise::class, 'workout_program_day_id')->orderBy('sort_order');

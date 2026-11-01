@@ -353,3 +353,18 @@ Replace trainee-facing hard deletes with soft deletes.
 10. Continue autonomously through unblocked implementation tasks without asking for routine approval.
 11. Existing safety gates remain in force for destructive database operations, credential rotation, session/token revocation, Git history rewriting, force pushes, deployment, publication, and irreversible external actions.
 12. Do not claim a milestone is complete until its acceptance criteria and verification have passed.
+
+---
+
+## Implementation interpretations (recorded 2026-11-01, derived from the decisions above)
+
+Details the decisions leave open, resolved conservatively during implementation. The owner can override any item. Each one is reversible without data loss.
+
+- **I-1 Coach purchases (#7, #13):** Coaches use the same manual payment flow (#10). On approval the coach subscription is created directly, with no activation code (#13 ties codes to a trainee). Discounts are trainee-only (§2: "to a specific trainee").
+- **I-2 Zero final amount (#12):** A discount may reduce the final amount to exactly 0. That purchase still needs admin approval, but no transaction reference, payer identifier or evidence is required.
+- **I-3 Discount reuse (#12):** Each discount is single-use. It is reserved by one submitted payment and consumed on approval. Rejection releases it.
+- **I-4 Void effects (#14):** Voiding a receipt does not automatically cancel the subscription or revoke a code. Corrections are separate, explicit, reasoned and audited admin actions.
+- **I-5 Renewal while active (#8):** A new subscription is stacked. It starts when the latest active or scheduled subscription ends, with no overlap.
+- **I-6 Receipt year (#11):** The year comes from the approval timestamp in the business timezone (config `app.business_timezone`, default `Africa/Cairo`).
+- **I-7 Money storage (#9):** Amounts are stored as integer minor units (piastres) and percentages as basis points. Half-up rounding is done in one money helper.
+- **I-8 Trainee with a coach (#2):** A trainee who gains a coach keeps read, update and logging access to their own programs, but cannot create new own programs while the coach relationship is active.

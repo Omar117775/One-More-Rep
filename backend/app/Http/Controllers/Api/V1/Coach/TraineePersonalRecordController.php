@@ -27,7 +27,7 @@ class TraineePersonalRecordController extends Controller
         // Same visibility as coach workout views: only records sourced from this coach's programs.
         $records = PersonalRecord::query()
             ->where('trainee_id', $trainee->id)
-            ->whereHas('session.assignment.program', fn ($program) => $program->where('coach_id', $coachId))
+            ->whereHas('session.assignment.program', fn ($program) => $program->ownedByCoach($coachId))
             ->when(isset($filters['exercise_id']), fn ($query) => $query->where('exercise_id', $filters['exercise_id']))
             ->with('exercise:id,name')
             ->orderBy('exercise_id')

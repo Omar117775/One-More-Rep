@@ -17,6 +17,10 @@ class CardioSessionResource extends JsonResource
             'distance_km' => $this->distance_km,
             'average_heart_rate' => $this->average_heart_rate,
             'performed_at' => $this->performed_at?->toIso8601String(),
+            // Planned-item links are only exposed to the owning trainee; a coach never sees links that
+            // could reveal a trainee-owned (private) program.
+            'workout_day_cardio_item_id' => $this->when($request->user()?->id === $this->trainee_id, $this->workout_day_cardio_item_id),
+            'schedule_entry_id' => $this->when($request->user()?->id === $this->trainee_id, $this->schedule_entry_id),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

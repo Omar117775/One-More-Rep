@@ -27,7 +27,11 @@ class UpdateWorkoutProgramRequest extends StoreWorkoutProgramRequest
             'days.*.exercises.*.target_weight_kg' => ['nullable', 'numeric', 'between:0,1000'],
             'days.*.exercises.*.rest_seconds' => ['nullable', 'integer', 'between:0,3600'],
 
+            ...$this->cardioRules(),
+
             'coach_id' => ['prohibited'],
+            'trainee_owner_id' => ['prohibited'],
+            'owner_type' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],
         ];
@@ -37,6 +41,7 @@ class UpdateWorkoutProgramRequest extends StoreWorkoutProgramRequest
     {
         $this->validateRepRanges($validator);
         $this->validateUniqueSortOrders($validator);
+        $this->validateCardioItems($validator);
 
         $validator->after(function (Validator $validator) {
             $editable = ['name', 'description', 'is_active', 'days'];

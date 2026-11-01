@@ -51,6 +51,11 @@ erDiagram
     USERS ||--o{ WORKOUT_PROGRAMS : creates
     WORKOUT_PROGRAMS ||--o{ WORKOUT_PROGRAM_DAYS : contains
     WORKOUT_PROGRAM_DAYS ||--o{ WORKOUT_DAY_EXERCISES : contains
+    WORKOUT_PROGRAM_DAYS ||--o{ WORKOUT_DAY_CARDIO_ITEMS : plans
+    USERS ||--o{ SCHEDULE_ENTRIES : scheduled
+    WORKOUT_ASSIGNMENTS ||--o{ SCHEDULE_ENTRIES : generates
+    WORKOUT_DAY_CARDIO_ITEMS ||--o{ CARDIO_SESSIONS : fulfilled_by
+    SCHEDULE_ENTRIES ||--o{ CARDIO_SESSIONS : fulfilled_by
     EXERCISES ||--o{ WORKOUT_DAY_EXERCISES : references
 
     WORKOUT_PROGRAMS ||--o{ WORKOUT_ASSIGNMENTS : assigned
@@ -195,7 +200,9 @@ erDiagram
 
     WORKOUT_PROGRAMS {
         bigint id PK
-        bigint coach_id FK
+        string owner_type "coach|trainee"
+        bigint coach_id FK "null for trainee-owned"
+        bigint trainee_owner_id FK "null for coach-owned"
         string name
         text description
         boolean is_active
@@ -269,7 +276,30 @@ erDiagram
         timestamp achieved_at
     }
 
+    WORKOUT_DAY_CARDIO_ITEMS {
+        bigint id PK
+        bigint workout_program_day_id FK
+        smallint sort_order
+        string activity_type
+        integer target_duration_seconds
+        decimal target_distance_km
+        text notes
+    }
+
+    SCHEDULE_ENTRIES {
+        bigint id PK
+        bigint trainee_id FK
+        bigint workout_assignment_id FK
+        bigint workout_program_day_id FK
+        date scheduled_date "trainee-local"
+        string status "scheduled|completed|rest_day|missed|canceled"
+        bigint workout_session_id FK
+        timestamp status_changed_at
+    }
+
     CARDIO_SESSIONS {
+        bigint workout_day_cardio_item_id FK
+        bigint schedule_entry_id FK
         bigint id PK
         bigint trainee_id FK
         string activity_type
@@ -326,6 +356,11 @@ erDiagram
 21. **M3a metric types.** `exercises.metric_type` is one of `weight_reps`, `bodyweight_reps`, `duration`, `distance_duration` (PostgreSQL CHECK; default `weight_reps`; existing `equipment = 'bodyweight'` exercises backfilled to `bodyweight_reps`). `workout_sets.metric_type` snapshots the exercise type when the set is logged (backfilled from the parent exercise) so history stays interpretable; `reps` is nullable and per-type CHECKs require/forbid `reps`, `added_load_kg`, `duration_seconds`, `distance_km`. `weight_kg` on legacy rows is not further constrained. An exercise's metric type cannot be changed once it has logged sets. `workout_day_exercises` gains `target_duration_seconds` and `target_distance_km`; target reps may both be NULL (both-or-neither CHECK).
 22. **M3a soft deletes (decision #18).** `workout_sessions`, `cardio_sessions` and `body_measurements` carry `deleted_at` and `deleted_by` (FK `users`, `ON DELETE SET NULL`); CHECK `deleted_by IS NULL OR deleted_at IS NOT NULL`; index `(trainee_id, deleted_at)`. Trainee DELETE endpoints soft delete; soft-deleted rows are excluded from lists, coach views, dashboards, analytics and personal records. No restore route exists in R1.
 23. **M3a personal records (decision #5).** `personal_records` is a derived table: one row per `(trainee_id, exercise_id, record_type)` (unique), `record_type` in `max_weight`, `estimated_1rm`, `max_bodyweight_reps`, `value > 0`, `reps` NULL or 1..1000, with source `workout_session_id`/`workout_set_id` (cascade) and `achieved_at`. Rebuilt idempotently from completed sets of completed, non-deleted sessions. Epley 1RM (`w * (1 + reps/30)`) only for 1..12 reps.
+24. **M3b ownership.** `workout_programs.owner_type` (`coach` default | `trainee`), nullable `coach_id`, nullable `trainee_owner_id` (FK `users`, cascade); CHECK `(owner_type='coach' AND coach_id IS NOT NULL AND trainee_owner_id IS NULL) OR (owner_type='trainee' AND trainee_owner_id IS NOT NULL AND coach_id IS NULL)`; index `(trainee_owner_id, is_active)`. A trainee-owned program has a self `workout_assignments` row (`assigned_by` = trainee).
+25. **M3b timezone.** `trainee_profiles.timezone` (varchar 64, NOT NULL, default from `config('app.default_user_timezone')` = `DEFAULT_USER_TIMEZONE`, `Africa/Cairo`). IANA validity is enforced in the profile update request (`timezone_identifiers_list()`), not by a CHECK. Existing rows are backfilled from `users.timezone` when it is a valid non-`UTC` IANA zone (PHP, chunked); `down()` refuses once any profile differs from the default (`schedule_entries` `down()` refuses when rows exist). The profile endpoint writes the same value to `users.timezone` for compatibility.
+26. **M3b planned cardio.** `workout_day_cardio_items` (`workout_program_day_id` cascade, `sort_order` 0..50 unique per day, `activity_type` same enum as `cardio_sessions`, `target_duration_seconds` 1..86400, `target_distance_km` > 0 and ≤ 1000, at least one target, `notes`). Targets stay on the item; actuals stay on `cardio_sessions`.
+27. **M3b schedule.** `schedule_entries` (`trainee_id` cascade, `workout_assignment_id` RESTRICT, `workout_program_day_id` SET NULL, `scheduled_date` trainee-local date, `status` in `scheduled|completed|rest_day|missed|canceled`, `workout_session_id` SET NULL, `status_changed_at`). CHECKs: `rest_day` implies no day and no session; a session implies `completed`. Indexes: `(trainee_id, scheduled_date)`; partial `(scheduled_date, trainee_id) WHERE status='scheduled'` (used by `schedule:mark-missed`). Partial uniques: `(trainee_id, workout_assignment_id, workout_program_day_id, scheduled_date) WHERE day IS NOT NULL AND status <> 'canceled'`; `(trainee_id, workout_assignment_id, scheduled_date) WHERE status='rest_day'`; `(workout_session_id) WHERE NOT NULL`.
+28. **M3b planned-cardio links.** `cardio_sessions.workout_day_cardio_item_id` and `schedule_entry_id` (both nullable, SET NULL); partial unique `(schedule_entry_id, workout_day_cardio_item_id) WHERE both NOT NULL AND deleted_at IS NULL` so a planned item is completed at most once per entry.
 
 ## 5. Implementation Notes
 

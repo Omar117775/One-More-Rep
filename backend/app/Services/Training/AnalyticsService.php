@@ -29,6 +29,7 @@ class AnalyticsService
                     $sub->select('workout_assignments.id')
                         ->from('workout_assignments')
                         ->join('workout_programs', 'workout_programs.id', '=', 'workout_assignments.workout_program_id')
+                        ->where('workout_programs.owner_type', 'coach')
                         ->where('workout_programs.coach_id', $coach->id);
                 });
             })

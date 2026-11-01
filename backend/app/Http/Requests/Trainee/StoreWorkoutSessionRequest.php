@@ -16,6 +16,7 @@ class StoreWorkoutSessionRequest extends FormRequest
     {
         return [
             'assignment_id' => ['required', 'integer', 'exists:workout_assignments,id'],
+            'schedule_entry_id' => ['nullable', 'integer', 'min:1'],
             'started_at' => ['required', 'date', 'before_or_equal:now'],
             'completed_at' => ['nullable', 'date', 'after_or_equal:started_at', 'before_or_equal:now'],
             'notes' => ['nullable', 'string', 'max:2000'],

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,8 +12,18 @@ class WorkoutProgram extends Model
 {
     use HasFactory;
 
+    public const OWNER_COACH = 'coach';
+
+    public const OWNER_TRAINEE = 'trainee';
+
+    protected $attributes = [
+        'owner_type' => self::OWNER_COACH,
+    ];
+
     protected $fillable = [
+        'owner_type',
         'coach_id',
+        'trainee_owner_id',
         'name',
         'description',
         'is_active',
@@ -25,9 +36,33 @@ class WorkoutProgram extends Model
         ];
     }
 
+    /** Programs authored by this coach. Every coach-facing query must use this scope. */
+    public function scopeOwnedByCoach(Builder $query, int $coachId): Builder
+    {
+        return $query->where($query->getModel()->getTable().'.owner_type', self::OWNER_COACH)
+            ->where($query->getModel()->getTable().'.coach_id', $coachId);
+    }
+
+    /** Private programs owned by this trainee. */
+    public function scopeOwnedByTrainee(Builder $query, int $traineeId): Builder
+    {
+        return $query->where($query->getModel()->getTable().'.owner_type', self::OWNER_TRAINEE)
+            ->where($query->getModel()->getTable().'.trainee_owner_id', $traineeId);
+    }
+
+    public function isTraineeOwned(): bool
+    {
+        return $this->owner_type === self::OWNER_TRAINEE;
+    }
+
     public function coach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'coach_id');
+    }
+
+    public function traineeOwner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'trainee_owner_id');
     }
 
     public function days(): HasMany

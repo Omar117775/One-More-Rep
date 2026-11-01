@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\WorkoutAssignment;
+use App\Models\WorkoutProgram;
 
 class WorkoutAssignmentPolicy
 {
@@ -21,7 +22,8 @@ class WorkoutAssignmentPolicy
         if ($user->isCoach()) {
             $assignment->loadMissing(['program', 'trainee']);
 
-            return $assignment->program?->coach_id === $user->id
+            return $assignment->program?->owner_type === WorkoutProgram::OWNER_COACH
+                && $assignment->program->coach_id === $user->id
                 && $assignment->trainee !== null
                 && $user->isCoaching($assignment->trainee);
         }

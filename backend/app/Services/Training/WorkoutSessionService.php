@@ -8,6 +8,7 @@ use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
+use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
@@ -20,6 +21,7 @@ class WorkoutSessionService
         private readonly AuditLogger $auditLogger,
         private readonly PersonalRecordService $personalRecords,
         private readonly SetMetricValidator $metricValidator,
+        private readonly ScheduleService $schedule,
     ) {}
 
     public function create(User $trainee, array $data): WorkoutSession
@@ -48,13 +50,18 @@ class WorkoutSessionService
                 ]);
             }
 
-            $stillCoached = $trainee->traineeRelationships()
-                ->where('coach_id', $assignment->program->coach_id)
-                ->where('status', RelationshipStatus::ACTIVE)
-                ->whereNull('ended_at')
-                ->exists();
+            // Trainee-owned programs need no coach (and keep working after the trainee gains one);
+            // coach-owned programs require the coaching relationship to still be active.
+            $program = $assignment->program;
+            $usable = $program->owner_type === WorkoutProgram::OWNER_TRAINEE
+                ? $program->trainee_owner_id === $trainee->id
+                : $trainee->traineeRelationships()
+                    ->where('coach_id', $program->coach_id)
+                    ->where('status', RelationshipStatus::ACTIVE)
+                    ->whereNull('ended_at')
+                    ->exists();
 
-            if (! $stillCoached) {
+            if (! $usable) {
                 throw ValidationException::withMessages([
                     'assignment_id' => 'The coaching relationship for this assignment is no longer active.',
                 ]);
@@ -77,6 +84,10 @@ class WorkoutSessionService
 
             $this->replaceSets($session, $data['sets'], $exercises);
             $this->personalRecords->recalculateForSession($session);
+
+            if (isset($data['schedule_entry_id'])) {
+                $this->schedule->completeEntry($trainee, (int) $data['schedule_entry_id'], $session);
+            }
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_CREATED->value, $session, [
                 'workout_assignment_id' => $assignment->id,
@@ -136,6 +147,10 @@ class WorkoutSessionService
                 'notes' => array_key_exists('notes', $data) ? $data['notes'] : $locked->notes,
             ]);
 
+            if ($completedAt === null) {
+                $this->schedule->releaseForSession($locked);
+            }
+
             if (array_key_exists('sets', $data)) {
                 $locked->sets()->delete();
                 $this->replaceSets($locked, $data['sets'], $exercises);
@@ -171,6 +186,7 @@ class WorkoutSessionService
 
             // Soft delete (PRODUCT_DECISIONS_R1 #18): the row and its sets are preserved.
             $locked->softDeleteBy($trainee->id);
+            $this->schedule->releaseForSession($locked);
 
             $this->personalRecords->recalculateExercises($locked->trainee_id, $exerciseIds);
         }, 3);

@@ -6,7 +6,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Branch:** `main` · **Remote:** `origin` (GitHub, private per owner)
 - **Base at session start:** `fc912cd` (= `origin/main`)
 - **Push status:** NOT PUSHED — `git push origin main` denied by Claude Code permission settings. All commits below are local only.
-- **Current phase:** M3 Training Model V2 (product decisions approved 2026-11-01)
+- **Current phase:** M4 Subscription Core (M3 done)
 
 ## Phase status
 
@@ -18,7 +18,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 | M0-D | IN PROGRESS (approval gated) | Stabilization committed `cd57073` (backend) + `4dc914e` (docs); FK proposal `docs/database/FK_HISTORY_PROTECTION_PROPOSAL.md` |
 | M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
 | M2 | COMPLETE | `ddce1d2` |
-| M3 | IN PROGRESS | decisions #1–5, #18, #19 approved |
+| M3 | PASS WITH KNOWN LIMITATIONS | M3a `f5324d7`, M3b commit; PG integration + dev-DB migrations not run (gates 1b, 4) |
 | M4, M5, M7, M11 | PENDING — decisions approved | `docs/PRODUCT_DECISIONS_R1.md` (owner-approved, authoritative) |
 | M9 | PASS WITH KNOWN LIMITATIONS | `feat(mobile)` M9 commit (see git log) |
 
@@ -61,10 +61,15 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 
 Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → security-reviewer reviews the implemented diff incl. migrations):
 - **M3a (COMPLETE, see `feat(training)` M3a commit; SQLite 314 passed; PG integration tests written, not run):** exercises.metric_type; workout_sets metric snapshot + added_load_kg/duration_seconds/distance_km (reps nullable); day-exercise duration/distance targets; soft deletes (`deleted_at`, `deleted_by`) on workout_sessions/cardio_sessions/body_measurements; `personal_records` (one current row per trainee/exercise/type, source set refs, Epley for reps 1–12).
-- **M3b (next):** workout_programs owner_type (`coach`|`trainee`) + trainee_owner_id, coach_id nullable, trainee self-assignment; trainee_profiles.timezone (IANA, default `Africa/Cairo` via config); `workout_day_cardio_items`; `schedule_entries` (scheduled/completed/rest_day/missed/canceled, partial uniques, hourly idempotent missed job in trainee TZ); cardio_sessions links to cardio item + schedule entry.
+- **M3b (COMPLETE, see `feat(training)` M3b commit; SQLite 361 passed; PG integration not run):** workout_programs owner_type (`coach`|`trainee`) + trainee_owner_id, coach_id nullable, trainee self-assignment; trainee_profiles.timezone (IANA, default `Africa/Cairo` via config); `workout_day_cardio_items`; `schedule_entries` (scheduled/completed/rest_day/missed/canceled, partial uniques, hourly idempotent missed job in trainee TZ); cardio_sessions links to cardio item + schedule entry.
 - M3a security review: High fixed (two-statement soft delete violated the PG `deleted_by` CHECK → `RecordsSoftDeleter::softDeleteBy` single UPDATE); Medium fixed (PR recalculation serialised per trainee via user row lock, sorted exercise ids; soft-delete `down()` guard); Low fixed (metric_type change blocked when used in programs). Open Low: bodyweight backfill leaves legacy weight_kg on bodyweight_reps sets (re-submit 422); backfill/CHECK validation takes full-table locks (fine at current size). Coach PR endpoint shows only PRs from the coach's own programs.
+- M3b security review: no blockers; Mediums fixed (future rest days canceled with assignment end; rest-day blocking/unique per assignment so private schedules don't leak; generate window ≤ today+92 in trainee TZ + `schedule-generate` 30/h limiter + max 10 active own programs); Lows fixed (timezone backfill from users.timezone, link ids min:1, completion within ±1 day, down() guards). Open: two timezone columns (users.timezone, trainee_profiles.timezone) can diverge; scheduler cron required in deployment.
 - Key risk: every workout_programs query must filter by owner_type (tenant isolation); every log query must exclude soft-deleted rows.
 - Migrations are written and tested on SQLite only; running them on the dev DB stays gated (gate 4).
+
+## M4/M5 design (database-specialist proposal, ESCALATE: opus — security-reviewer before commit)
+
+9 new tables, no existing table altered: `subscription_plans` (account_type coach|trainee, duration_unit days|months|years + value, price_minor bigint, currency EGP, is_active; no delete), `discounts` (trainee-only, fixed amount_minor | percent_bp, single-use, revocable), `payments` (plan + discount snapshots, price/discount/final minor, method vodafone_cash|bank_transfer, normalized reference partial-unique while submitted/approved, private evidence file, submitted|approved|rejected), `receipt_counters` (per-year row lock), `receipts` (OMR-YYYY-NNNNNN, immutable, customer/plan snapshot), `receipt_lines` (price + negative discount line), `receipt_voids` (insert-only, reason), `subscriptions` (immutable plan snapshot, scheduled|active|expired|canceled, source payment_approval|activation_code|admin_grant, one active per user, stacking under user row lock, access computed from ends_at), `activation_codes` (HMAC-SHA256 hash + prefix, trainee+plan+payment, 30-day expiry, atomic conditional UPDATE redemption, generic error, rate-limited). All financial FKs RESTRICT; users are anonymized, never deleted, once financial rows exist. Interpretations I-1…I-8 appended to `docs/PRODUCT_DECISIONS_R1.md`.
 
 ## Approval gates awaiting the owner
 

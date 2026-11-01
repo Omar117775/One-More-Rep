@@ -26,14 +26,14 @@ class WorkoutAssignmentController extends Controller
         ]);
 
         $assignments = WorkoutAssignment::query()
-            ->whereHas('program', fn ($query) => $query->where('coach_id', $request->user()->id))
+            ->whereHas('program', fn ($query) => $query->ownedByCoach($request->user()->id))
             ->whereHas('trainee.traineeRelationships', fn ($query) => $query
                 ->where('coach_id', $request->user()->id)
                 ->where('status', RelationshipStatus::ACTIVE)
                 ->whereNull('ended_at'))
             ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
             ->when(isset($filters['trainee_id']), fn ($query) => $query->where('trainee_id', $filters['trainee_id']))
-            ->with('program.days.exercises.exercise')
+            ->with(['program.days.exercises.exercise', 'program.days.cardioItems'])
             ->orderByDesc('id')
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
@@ -43,7 +43,7 @@ class WorkoutAssignmentController extends Controller
     public function end(Request $request, WorkoutAssignment $assignment): JsonResponse
     {
         $owned = WorkoutAssignment::query()
-            ->whereHas('program', fn ($query) => $query->where('coach_id', $request->user()->id))
+            ->whereHas('program', fn ($query) => $query->ownedByCoach($request->user()->id))
             ->whereHas('trainee.traineeRelationships', fn ($query) => $query
                 ->where('coach_id', $request->user()->id)
                 ->where('status', RelationshipStatus::ACTIVE)

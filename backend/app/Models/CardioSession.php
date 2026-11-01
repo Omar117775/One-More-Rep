@@ -20,6 +20,8 @@ class CardioSession extends Model
         'distance_km',
         'average_heart_rate',
         'performed_at',
+        'workout_day_cardio_item_id',
+        'schedule_entry_id',
     ];
 
     protected function casts(): array
@@ -31,6 +33,11 @@ class CardioSession extends Model
             'average_heart_rate' => 'integer',
             'performed_at' => 'datetime',
         ];
+    }
+
+    public function plannedItem(): BelongsTo
+    {
+        return $this->belongsTo(WorkoutDayCardioItem::class, 'workout_day_cardio_item_id');
     }
 
     public function trainee(): BelongsTo

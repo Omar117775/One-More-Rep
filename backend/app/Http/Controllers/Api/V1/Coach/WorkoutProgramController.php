@@ -26,9 +26,9 @@ class WorkoutProgramController extends Controller
         ]);
 
         $programs = WorkoutProgram::query()
-            ->where('coach_id', $request->user()->id)
+            ->ownedByCoach($request->user()->id)
             ->when(array_key_exists('is_active', $filters), fn ($query) => $query->where('is_active', (bool) $filters['is_active']))
-            ->with('days.exercises.exercise')
+            ->with(['days.exercises.exercise', 'days.cardioItems'])
             ->orderByDesc('id')
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
@@ -37,7 +37,7 @@ class WorkoutProgramController extends Controller
 
     public function show(Request $request, WorkoutProgram $program): JsonResponse
     {
-        $owned = $this->findOwned($request, $program)->load('days.exercises.exercise');
+        $owned = $this->findOwned($request, $program)->load(['days.exercises.exercise', 'days.cardioItems']);
 
         return (new WorkoutProgramResource($owned))->response();
     }
@@ -76,7 +76,7 @@ class WorkoutProgramController extends Controller
     private function findOwned(Request $request, WorkoutProgram $program): WorkoutProgram
     {
         return WorkoutProgram::query()
-            ->where('coach_id', $request->user()->id)
+            ->ownedByCoach($request->user()->id)
             ->findOrFail($program->id);
     }
 }

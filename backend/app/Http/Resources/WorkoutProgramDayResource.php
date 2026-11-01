@@ -14,6 +14,7 @@ class WorkoutProgramDayResource extends JsonResource
             'day_number' => $this->day_number,
             'name' => $this->name,
             'exercises' => WorkoutDayExerciseResource::collection($this->whenLoaded('exercises')),
+            'cardio_items' => WorkoutDayCardioItemResource::collection($this->whenLoaded('cardioItems')),
         ];
     }
 }

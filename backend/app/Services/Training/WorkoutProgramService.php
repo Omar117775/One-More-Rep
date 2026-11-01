@@ -6,21 +6,27 @@ use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
+use App\Models\ScheduleEntry;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutProgramDay;
+use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class WorkoutProgramService
 {
+    public const MAX_ACTIVE_OWN_PROGRAMS = 10;
+
     public function __construct(
         private readonly AuditLogger $auditLogger,
         private readonly ExerciseService $exercises,
+        private readonly ScheduleService $schedule,
     ) {}
 
     public function create(User $coach, array $data): WorkoutProgram
@@ -29,6 +35,7 @@ class WorkoutProgramService
             $this->assertExerciseAvailability($coach, $data['days']);
 
             $program = WorkoutProgram::create([
+                'owner_type' => WorkoutProgram::OWNER_COACH,
                 'coach_id' => $coach->id,
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,
@@ -38,9 +45,75 @@ class WorkoutProgramService
             $this->createDays($program, $data['days']);
 
             $this->auditLogger->log($coach, AuditAction::WORKOUT_PROGRAM_CREATED->value, $program, [
+                'owner_type' => WorkoutProgram::OWNER_COACH,
                 'coach_id' => $coach->id,
                 'days' => count($data['days']),
                 'exercise_count' => $this->exerciseCount($data['days']),
+                'cardio_item_count' => $this->cardioItemCount($data['days']),
+            ]);
+
+            return $this->loadProgram($program);
+        }, 3);
+    }
+
+    /**
+     * Create a private, trainee-owned program plus the self assignment that lets the existing
+     * session logging work (PRODUCT_DECISIONS_R1 #2). Only trainees without an active coach.
+     */
+    public function createOwn(User $trainee, array $data): WorkoutProgram
+    {
+        return DB::transaction(function () use ($trainee, $data) {
+            // Lock the trainee row so a coach relationship cannot activate concurrently.
+            $locked = User::query()->lockForUpdate()->findOrFail($trainee->id);
+
+            if (! $locked->isTrainee() || $locked->hasActivePrimaryCoach()) {
+                throw new AuthorizationException('Trainees with an active coach cannot create their own programs.');
+            }
+
+            $activeOwn = WorkoutProgram::query()->ownedByTrainee($locked->id)->where('is_active', true)->count();
+
+            if ($activeOwn >= self::MAX_ACTIVE_OWN_PROGRAMS) {
+                throw ValidationException::withMessages([
+                    'name' => 'You can have at most '.self::MAX_ACTIVE_OWN_PROGRAMS.' active programs. Deactivate one first.',
+                ]);
+            }
+
+            $this->assertExerciseAvailability($locked, $data['days']);
+
+            $program = WorkoutProgram::create([
+                'owner_type' => WorkoutProgram::OWNER_TRAINEE,
+                'trainee_owner_id' => $locked->id,
+                'name' => $data['name'],
+                'description' => $data['description'] ?? null,
+                'is_active' => $data['is_active'] ?? true,
+            ]);
+
+            $this->createDays($program, $data['days']);
+
+            // A session's date is compared with starts_on in UTC, so never start later than UTC today.
+            $utcToday = CarbonImmutable::now('UTC')->toDateString();
+            $localToday = CarbonImmutable::now($this->schedule->timezoneFor($locked->id))->toDateString();
+
+            $assignment = WorkoutAssignment::create([
+                'workout_program_id' => $program->id,
+                'trainee_id' => $locked->id,
+                'assigned_by' => $locked->id,
+                'starts_on' => min($utcToday, $localToday),
+                'ends_on' => null,
+                'status' => WorkoutAssignmentStatus::ACTIVE,
+            ]);
+
+            $this->auditLogger->log($locked, AuditAction::WORKOUT_PROGRAM_CREATED->value, $program, [
+                'owner_type' => WorkoutProgram::OWNER_TRAINEE,
+                'trainee_owner_id' => $locked->id,
+                'days' => count($data['days']),
+                'exercise_count' => $this->exerciseCount($data['days']),
+                'cardio_item_count' => $this->cardioItemCount($data['days']),
+            ]);
+            $this->auditLogger->log($locked, AuditAction::WORKOUT_ASSIGNMENT_CREATED->value, $assignment, [
+                'workout_program_id' => $program->id,
+                'trainee_id' => $locked->id,
+                'self_assigned' => true,
             ]);
 
             return $this->loadProgram($program);
@@ -49,18 +122,30 @@ class WorkoutProgramService
 
     public function update(User $coach, WorkoutProgram $program, array $data): WorkoutProgram
     {
-        return DB::transaction(function () use ($coach, $program, $data) {
-            $locked = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
-            $this->assertOwned($coach, $locked);
+        return $this->applyUpdate($coach, $program, $data, WorkoutProgram::OWNER_COACH);
+    }
 
-            if (array_key_exists('days', $data) && $locked->assignments()->exists()) {
-                throw ValidationException::withMessages([
-                    'days' => 'A program with assignment history cannot have its schedule replaced. Create a new program version instead.',
-                ]);
-            }
+    /** Update a trainee-owned program. Allowed even after the trainee gains a coach. */
+    public function updateOwn(User $trainee, WorkoutProgram $program, array $data): WorkoutProgram
+    {
+        return $this->applyUpdate($trainee, $program, $data, WorkoutProgram::OWNER_TRAINEE);
+    }
+
+    /** Trainee "delete" keeps history: the program is only marked inactive. */
+    public function deactivateOwn(User $trainee, WorkoutProgram $program): WorkoutProgram
+    {
+        return $this->applyUpdate($trainee, $program, ['is_active' => false], WorkoutProgram::OWNER_TRAINEE);
+    }
+
+    private function applyUpdate(User $actor, WorkoutProgram $program, array $data, string $ownerType): WorkoutProgram
+    {
+        return DB::transaction(function () use ($actor, $program, $data, $ownerType) {
+            $locked = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
+            $this->assertOwned($actor, $locked, $ownerType);
 
             if (array_key_exists('days', $data)) {
-                $this->assertExerciseAvailability($coach, $data['days']);
+                $this->assertDaysReplaceable($locked, $ownerType);
+                $this->assertExerciseAvailability($actor, $data['days']);
             }
 
             $locked->fill(array_intersect_key($data, array_flip(['name', 'description', 'is_active'])))->save();
@@ -70,8 +155,10 @@ class WorkoutProgramService
                 $this->createDays($locked, $data['days']);
             }
 
-            $this->auditLogger->log($coach, AuditAction::WORKOUT_PROGRAM_UPDATED->value, $locked, [
+            $this->auditLogger->log($actor, AuditAction::WORKOUT_PROGRAM_UPDATED->value, $locked, [
+                'owner_type' => $ownerType,
                 'coach_id' => $locked->coach_id,
+                'trainee_owner_id' => $locked->trainee_owner_id,
                 'fields' => array_keys($data),
                 'days' => $locked->days()->count(),
             ]);
@@ -80,11 +167,38 @@ class WorkoutProgramService
         }, 3);
     }
 
+    /**
+     * Coach programs are frozen once assigned. A trainee-owned program always has its self
+     * assignment, so it stays editable until sessions or schedule entries reference it.
+     */
+    private function assertDaysReplaceable(WorkoutProgram $program, string $ownerType): void
+    {
+        if ($ownerType === WorkoutProgram::OWNER_COACH) {
+            if ($program->assignments()->exists()) {
+                throw ValidationException::withMessages([
+                    'days' => 'A program with assignment history cannot have its schedule replaced. Create a new program version instead.',
+                ]);
+            }
+
+            return;
+        }
+
+        $assignmentIds = $program->assignments()->pluck('id');
+        $used = WorkoutSession::withTrashed()->whereIn('workout_assignment_id', $assignmentIds)->exists()
+            || ScheduleEntry::query()->whereIn('workout_assignment_id', $assignmentIds)->exists();
+
+        if ($used) {
+            throw ValidationException::withMessages([
+                'days' => 'A program with logged sessions or schedule entries cannot have its days replaced. Create a new program instead.',
+            ]);
+        }
+    }
+
     public function delete(User $coach, WorkoutProgram $program): void
     {
         DB::transaction(function () use ($coach, $program) {
             $locked = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
-            $this->assertOwned($coach, $locked);
+            $this->assertOwned($coach, $locked, WorkoutProgram::OWNER_COACH);
 
             if ($locked->assignments()->exists()) {
                 throw ValidationException::withMessages([
@@ -105,7 +219,7 @@ class WorkoutProgramService
         try {
             return DB::transaction(function () use ($coach, $program, $data) {
                 $lockedProgram = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
-                $this->assertOwned($coach, $lockedProgram);
+                $this->assertOwned($coach, $lockedProgram, WorkoutProgram::OWNER_COACH);
 
                 if (! $lockedProgram->is_active) {
                     throw ValidationException::withMessages([
@@ -162,7 +276,7 @@ class WorkoutProgramService
                     'ends_on' => $assignment->ends_on?->toDateString(),
                 ]);
 
-                return $assignment->fresh()->load('program.days.exercises.exercise');
+                return $assignment->fresh()->load(['program.days.exercises.exercise', 'program.days.cardioItems']);
             }, 3);
         } catch (QueryException) {
             throw ValidationException::withMessages([
@@ -176,7 +290,7 @@ class WorkoutProgramService
         return DB::transaction(function () use ($coach, $assignment) {
             $locked = WorkoutAssignment::query()->lockForUpdate()->findOrFail($assignment->id);
             $locked->loadMissing('program');
-            $this->assertOwned($coach, $locked->program);
+            $this->assertOwned($coach, $locked->program, WorkoutProgram::OWNER_COACH);
 
             if ($locked->status === WorkoutAssignmentStatus::ENDED) {
                 throw ValidationException::withMessages([
@@ -186,7 +300,7 @@ class WorkoutProgramService
 
             $this->endAssignment($coach, $locked);
 
-            return $locked->fresh()->load('program.days.exercises.exercise');
+            return $locked->fresh()->load(['program.days.exercises.exercise', 'program.days.cardioItems']);
         }, 3);
     }
 
@@ -201,7 +315,7 @@ class WorkoutProgramService
         $assignments = WorkoutAssignment::query()
             ->where('trainee_id', $traineeId)
             ->where('status', WorkoutAssignmentStatus::ACTIVE)
-            ->whereHas('program', fn ($query) => $query->where('coach_id', $coachId))
+            ->whereHas('program', fn ($query) => $query->ownedByCoach($coachId))
             ->lockForUpdate()
             ->get();
 
@@ -221,6 +335,8 @@ class WorkoutProgramService
             'status' => WorkoutAssignmentStatus::ENDED,
             'ends_on' => $endsOn->toDateString(),
         ]);
+
+        $this->schedule->cancelFutureEntries($assignment);
 
         $this->auditLogger->log($actor, AuditAction::WORKOUT_ASSIGNMENT_ENDED->value, $assignment, [
             'workout_program_id' => $assignment->workout_program_id,
@@ -249,6 +365,16 @@ class WorkoutProgramService
                     'target_duration_seconds' => $exerciseData['target_duration_seconds'] ?? null,
                     'target_distance_km' => $exerciseData['target_distance_km'] ?? null,
                     'rest_seconds' => $exerciseData['rest_seconds'] ?? null,
+                ]);
+            }
+
+            foreach ($dayData['cardio_items'] ?? [] as $cardio) {
+                $day->cardioItems()->create([
+                    'sort_order' => $cardio['sort_order'],
+                    'activity_type' => $cardio['activity_type'],
+                    'target_duration_seconds' => $cardio['target_duration_seconds'] ?? null,
+                    'target_distance_km' => $cardio['target_distance_km'] ?? null,
+                    'notes' => $cardio['notes'] ?? null,
                 ]);
             }
         }
@@ -327,22 +453,32 @@ class WorkoutProgramService
         }
     }
 
+    private function cardioItemCount(array $days): int
+    {
+        return array_sum(array_map(fn (array $day) => count($day['cardio_items'] ?? []), $days));
+    }
+
     private function exerciseCount(array $days): int
     {
         return array_sum(array_map(fn (array $day) => count($day['exercises']), $days));
     }
 
-    private function assertOwned(User $coach, WorkoutProgram $program): void
+    private function assertOwned(User $actor, WorkoutProgram $program, string $ownerType): void
     {
-        if ($program->coach_id !== $coach->id) {
+        $owns = $program->owner_type === $ownerType && match ($ownerType) {
+            WorkoutProgram::OWNER_TRAINEE => $program->trainee_owner_id === $actor->id,
+            default => $program->coach_id === $actor->id,
+        };
+
+        if (! $owns) {
             throw ValidationException::withMessages([
-                'program' => 'Only the coach who owns this program can change it.',
+                'program' => 'Only the owner of this program can change it.',
             ]);
         }
     }
 
     private function loadProgram(WorkoutProgram $program): WorkoutProgram
     {
-        return $program->fresh()->load('days.exercises.exercise');
+        return $program->fresh()->load(['days.exercises.exercise', 'days.cardioItems']);
     }
 }

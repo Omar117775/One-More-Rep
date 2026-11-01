@@ -34,7 +34,7 @@ class ExerciseService
             return $query->where(function (Builder $query) use ($user) {
                 $query->where('is_public', true)
                     ->orWhereHas('dayExercises.day.program', function (Builder $query) use ($user) {
-                        $query->whereHas('assignments', function (Builder $assignmentQuery) use ($user) {
+                        $query->where('owner_type', 'coach')->whereHas('assignments', function (Builder $assignmentQuery) use ($user) {
                             $assignmentQuery->where('trainee_id', $user->id)
                                 ->where('status', WorkoutAssignmentStatus::ACTIVE);
                         })->whereHas('coach.activeCoachingRelationships', function (Builder $relationshipQuery) use ($user) {

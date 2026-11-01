@@ -39,7 +39,7 @@ class AdminDashboardController extends Controller
 
         // System Activity Counts
         $activeRelationships = CoachTraineeRelationship::where('status', 'active')->count();
-        $totalPrograms = WorkoutProgram::count();
+        $totalPrograms = WorkoutProgram::where('owner_type', 'coach')->count();
         $totalExercises = Exercise::count();
         $totalSessionsLogged = WorkoutSession::count();
 

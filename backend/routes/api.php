@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Coach\TraineeCardioController as CoachTraineeCar
 use App\Http\Controllers\Api\V1\Coach\TraineeController as CoachTraineeController;
 use App\Http\Controllers\Api\V1\Coach\TraineePersonalRecordController as CoachTraineePersonalRecordController;
 use App\Http\Controllers\Api\V1\Coach\TraineeProgressController as CoachTraineeProgressController;
+use App\Http\Controllers\Api\V1\Coach\TraineeScheduleController as CoachTraineeScheduleController;
 use App\Http\Controllers\Api\V1\Coach\TraineeWorkoutController as CoachTraineeWorkoutController;
 use App\Http\Controllers\Api\V1\Coach\WorkoutAssignmentController as CoachWorkoutAssignmentController;
 use App\Http\Controllers\Api\V1\Coach\WorkoutProgramController as CoachWorkoutProgramController;
@@ -30,7 +31,9 @@ use App\Http\Controllers\Api\V1\Trainee\CardioSessionController as TraineeCardio
 use App\Http\Controllers\Api\V1\Trainee\PersonalRecordController as TraineePersonalRecordController;
 use App\Http\Controllers\Api\V1\Trainee\ProgressController as TraineeProgressController;
 use App\Http\Controllers\Api\V1\Trainee\RelationshipController as TraineeRelationshipController;
+use App\Http\Controllers\Api\V1\Trainee\ScheduleController as TraineeScheduleController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutAssignmentController as TraineeWorkoutAssignmentController;
+use App\Http\Controllers\Api\V1\Trainee\WorkoutProgramController as TraineeWorkoutProgramController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutSessionController as TraineeWorkoutSessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,16 @@ Route::prefix('v1')->group(function () {
         Route::patch('/progress/{measurement}', [TraineeProgressController::class, 'update']);
         Route::delete('/progress/{measurement}', [TraineeProgressController::class, 'destroy']);
 
+        Route::get('/programs', [TraineeWorkoutProgramController::class, 'index']);
+        Route::post('/programs', [TraineeWorkoutProgramController::class, 'store']);
+        Route::get('/programs/{program}', [TraineeWorkoutProgramController::class, 'show']);
+        Route::patch('/programs/{program}', [TraineeWorkoutProgramController::class, 'update']);
+        Route::delete('/programs/{program}', [TraineeWorkoutProgramController::class, 'destroy']);
+
+        Route::get('/schedule', [TraineeScheduleController::class, 'index']);
+        Route::post('/schedule/generate', [TraineeScheduleController::class, 'generate'])->middleware('throttle:schedule-generate');
+        Route::post('/schedule/{entry}/cancel', [TraineeScheduleController::class, 'cancel'])->whereNumber('entry');
+
         Route::get('/assignments', [TraineeWorkoutAssignmentController::class, 'index']);
         Route::get('/assignments/{assignment}', [TraineeWorkoutAssignmentController::class, 'show']);
 
@@ -108,6 +121,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/trainees/{trainee}/cardio/{cardio}', [CoachTraineeCardioController::class, 'show']);
         Route::get('/trainees/{trainee}/analytics', [CoachTraineeAnalyticsController::class, 'show']);
         Route::get('/trainees/{trainee}/personal-records', [CoachTraineePersonalRecordController::class, 'index']);
+        Route::get('/trainees/{trainee}/schedule', [CoachTraineeScheduleController::class, 'index']);
+        Route::post('/trainees/{trainee}/schedule/generate', [CoachTraineeScheduleController::class, 'generate'])->middleware('throttle:schedule-generate');
+        Route::post('/trainees/{trainee}/schedule/{entry}/cancel', [CoachTraineeScheduleController::class, 'cancel'])->whereNumber('entry');
 
         Route::get('/programs', [CoachWorkoutProgramController::class, 'index']);
         Route::post('/programs', [CoachWorkoutProgramController::class, 'store']);

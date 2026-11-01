@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Profile;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -17,7 +18,8 @@ class UpdateProfileRequest extends FormRequest
             // Base account fields a user may edit on their own profile.
             'name' => ['sometimes', 'string', 'min:2', 'max:120'],
             'locale' => ['sometimes', 'in:en,ar'],
-            'timezone' => ['sometimes', 'timezone'],
+            // IANA identifier such as Africa/Cairo. For trainees it also drives schedule day boundaries.
+            'timezone' => ['sometimes', 'string', 'max:64', Rule::in(timezone_identifiers_list())],
 
             // Trainee-only fields.
             'date_of_birth' => ['sometimes', 'nullable', 'date', 'before:today'],
