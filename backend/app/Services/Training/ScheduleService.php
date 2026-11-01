@@ -11,6 +11,7 @@ use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\SubscriptionService;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -197,13 +198,18 @@ class ScheduleService
     /**
      * @return Collection<int, ScheduleEntry>
      */
-    public function range(int $traineeId, string $from, string $to, ?int $coachId = null): Collection
+    public function range(int $traineeId, string $from, string $to, ?int $coachId = null, ?User $lapsedViewer = null): Collection
     {
         return ScheduleEntry::query()
             ->where('trainee_id', $traineeId)
             ->where('scheduled_date', '>=', $from)
             ->where('scheduled_date', '<=', $to)
             ->when($coachId !== null, fn ($query) => $query->whereHas('assignment.program', fn ($program) => $program->ownedByCoach($coachId)))
+            // Trainee viewing their own schedule: hide post-lapse coach programs (SubscriptionService rule).
+            ->when($lapsedViewer !== null, fn ($query) => $query->where(function ($visible) use ($lapsedViewer) {
+                $visible->whereNull('workout_assignment_id')
+                    ->orWhereHas('assignment', fn ($assignment) => app(SubscriptionService::class)->applyTraineeVisibility($assignment, $lapsedViewer));
+            }))
             ->with('day.cardioItems')
             ->orderBy('scheduled_date')
             ->orderBy('id')

@@ -435,8 +435,8 @@
                 <li class="nav-item {{ request()->routeIs('admin.audit*') ? 'active' : '' }}">
                     <a href="{{ route('admin.audit') }}"><span>🧾</span> Audit Log</a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('admin.subscriptions*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.subscriptions') }}"><span>💳</span> Subscriptions</a>
+                <li class="nav-item {{ request()->routeIs('admin.subscription-plans*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.subscription-plans') }}"><span>💳</span> Subscription Plans</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.vouchers*') ? 'active' : '' }}">
                     <a href="{{ route('admin.vouchers') }}"><span>🎟️</span> Activation Codes</a>

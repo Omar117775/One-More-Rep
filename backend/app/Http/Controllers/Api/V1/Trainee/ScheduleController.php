@@ -18,7 +18,7 @@ class ScheduleController extends Controller
 
     public function index(ScheduleRangeRequest $request): JsonResponse
     {
-        $entries = $this->schedule->range($request->user()->id, $request->input('from'), $request->input('to'));
+        $entries = $this->schedule->range($request->user()->id, $request->input('from'), $request->input('to'), null, $request->user());
 
         return ScheduleEntryResource::collection($entries)->response();
     }

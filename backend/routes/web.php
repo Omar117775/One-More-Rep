@@ -5,7 +5,9 @@ use App\Http\Controllers\Web\Admin\AdminDashboardController;
 use App\Http\Controllers\Web\Admin\AdminExerciseController;
 use App\Http\Controllers\Web\Admin\AdminExerciseRequestController;
 use App\Http\Controllers\Web\Admin\AdminRelationshipController;
+use App\Http\Controllers\Web\Admin\AdminSubscriptionPlanController;
 use App\Http\Controllers\Web\Admin\AdminUserController;
+use App\Http\Controllers\Web\Admin\AdminUserSubscriptionController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Coach\CoachDashboardController;
 use App\Http\Controllers\Web\Coach\CoachExerciseRequestController;
@@ -42,7 +44,7 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:coach'])->prefix('coa
     Route::get('/trainees/{id}', [CoachDashboardController::class, 'showTrainee'])->name('trainees.show');
     Route::get('/programs', [CoachDashboardController::class, 'programs'])->name('programs');
     Route::get('/exercises', [CoachDashboardController::class, 'exercises'])->name('exercises');
-    Route::post('/exercise-requests', [CoachExerciseRequestController::class, 'store'])->middleware('throttle:exercise-requests')->name('exercise-requests.store');
+    Route::post('/exercise-requests', [CoachExerciseRequestController::class, 'store'])->middleware(['subscription.active:coach', 'throttle:exercise-requests'])->name('exercise-requests.store');
 });
 
 // Super Admin Web Dashboard
@@ -65,7 +67,15 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:super_admin'])->prefi
     Route::get('/exercises/{id}/edit', [AdminExerciseController::class, 'edit'])->whereNumber('id')->name('exercises.edit');
     Route::put('/exercises/{id}', [AdminExerciseController::class, 'update'])->whereNumber('id')->name('exercises.update');
     Route::get('/audit', [AdminAuditLogController::class, 'index'])->name('audit');
-    Route::get('/subscriptions', [AdminDashboardController::class, 'subscriptions'])->name('subscriptions');
+    Route::get('/subscription-plans', [AdminSubscriptionPlanController::class, 'index'])->name('subscription-plans');
+    Route::get('/subscription-plans/create', [AdminSubscriptionPlanController::class, 'create'])->name('subscription-plans.create');
+    Route::post('/subscription-plans', [AdminSubscriptionPlanController::class, 'store'])->name('subscription-plans.store');
+    Route::get('/subscription-plans/{id}/edit', [AdminSubscriptionPlanController::class, 'edit'])->whereNumber('id')->name('subscription-plans.edit');
+    Route::put('/subscription-plans/{id}', [AdminSubscriptionPlanController::class, 'update'])->whereNumber('id')->name('subscription-plans.update');
+    Route::post('/subscription-plans/{id}/activate', [AdminSubscriptionPlanController::class, 'activate'])->whereNumber('id')->name('subscription-plans.activate');
+    Route::post('/subscription-plans/{id}/deactivate', [AdminSubscriptionPlanController::class, 'deactivate'])->whereNumber('id')->name('subscription-plans.deactivate');
+    Route::post('/users/{id}/subscriptions', [AdminUserSubscriptionController::class, 'grant'])->whereNumber('id')->name('users.subscriptions.grant');
+    Route::post('/subscriptions/{id}/cancel', [AdminUserSubscriptionController::class, 'cancel'])->whereNumber('id')->name('subscriptions.cancel');
     Route::get('/vouchers', [AdminDashboardController::class, 'vouchers'])->name('vouchers');
     Route::get('/payments', [AdminDashboardController::class, 'payments'])->name('payments');
 });

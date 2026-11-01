@@ -6,6 +6,7 @@ use App\Enums\Enums\RelationshipStatus;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\User;
 use App\Models\WorkoutProgram;
+use App\Services\Subscriptions\SubscriptionService;
 
 class WorkoutProgramPolicy
 {
@@ -32,10 +33,17 @@ class WorkoutProgramPolicy
                 ->whereNull('ended_at')
                 ->exists();
 
-            return $relationshipActive && $program->assignments()
-                ->where('trainee_id', $user->id)
-                ->where('status', WorkoutAssignmentStatus::ACTIVE)
-                ->exists();
+            if (! $relationshipActive) {
+                return false;
+            }
+
+            // Post-lapse coach programs stay hidden until renewal (SubscriptionService visibility rule).
+            return app(SubscriptionService::class)->applyTraineeVisibility(
+                $program->assignments()
+                    ->where('trainee_id', $user->id)
+                    ->where('status', WorkoutAssignmentStatus::ACTIVE),
+                $user,
+            )->exists();
         }
 
         return false;

@@ -166,11 +166,6 @@ class AdminDashboardController extends Controller
         }
     }
 
-    public function subscriptions(): View
-    {
-        return view('admin.subscriptions.index');
-    }
-
     public function vouchers(): View
     {
         return view('admin.vouchers.index');

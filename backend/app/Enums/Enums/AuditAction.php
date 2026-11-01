@@ -42,6 +42,14 @@ enum AuditAction: string
     case CARDIO_SESSION_CREATED = 'cardio_session.created';
     case CARDIO_SESSION_UPDATED = 'cardio_session.updated';
     case CARDIO_SESSION_DELETED = 'cardio_session.deleted';
+    case SUBSCRIPTION_PLAN_CREATED = 'subscription_plan.created';
+    case SUBSCRIPTION_PLAN_UPDATED = 'subscription_plan.updated';
+    case SUBSCRIPTION_PLAN_ACTIVATED = 'subscription_plan.activated';
+    case SUBSCRIPTION_PLAN_DEACTIVATED = 'subscription_plan.deactivated';
+    case SUBSCRIPTION_GRANTED = 'subscription.granted';
+    case SUBSCRIPTION_CANCELED = 'subscription.canceled';
+    case SUBSCRIPTION_EXPIRED = 'subscription.expired';
+    case SUBSCRIPTION_ACTIVATED = 'subscription.activated';
     case ADMIN_USER_VIEWED = 'admin.user_viewed';
     case ADMIN_AUDIT_LOGS_VIEWED = 'admin.audit_logs_viewed';
 }

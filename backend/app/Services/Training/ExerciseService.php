@@ -8,6 +8,7 @@ use App\Models\Exercise;
 use App\Models\ExerciseRequest;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Database\LikeEscaper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -37,6 +38,7 @@ class ExerciseService
                         $query->where('owner_type', 'coach')->whereHas('assignments', function (Builder $assignmentQuery) use ($user) {
                             $assignmentQuery->where('trainee_id', $user->id)
                                 ->where('status', WorkoutAssignmentStatus::ACTIVE);
+                            app(SubscriptionService::class)->applyTraineeVisibility($assignmentQuery, $user);
                         })->whereHas('coach.activeCoachingRelationships', function (Builder $relationshipQuery) use ($user) {
                             $relationshipQuery->where('trainee_id', $user->id);
                         });

@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Hourly: day boundaries differ per trainee timezone (PRODUCT_DECISIONS_R1 #1).
 Schedule::command('schedule:mark-missed')->hourly()->withoutOverlapping();
+
+// Hourly status maintenance for subscriptions (PRODUCT_DECISIONS_R1 #6-#8). Access is computed
+// from timestamps, so a delayed run never extends or removes access.
+Schedule::command('subscriptions:sync-status')->hourly()->withoutOverlapping();

@@ -11,6 +11,8 @@ use Laravel\Sanctum\NewAccessToken;
 
 trait CreatesUsers
 {
+    use CreatesSubscriptions;
+
     public function createUserWithRole(string $roleName, array $attributes = []): User
     {
         $user = User::factory()->create(array_merge([
@@ -30,7 +32,15 @@ trait CreatesUsers
             CoachProfile::firstOrCreate(['user_id' => $user->id], ['display_name' => $user->name, 'is_active' => true]);
         }
 
-        return $user->fresh(['roles', 'coachProfile', 'traineeProfile']);
+        $user = $user->fresh(['roles', 'coachProfile', 'traineeProfile']);
+
+        // Subscription-protected features need current access. Subscription tests opt out by
+        // declaring `protected bool $autoSubscribe = false;` and grant access explicitly.
+        if (in_array($roleName, ['coach', 'trainee'], true) && ($this->autoSubscribe ?? true)) {
+            $this->giveSubscription($user, 'active', null, 3650);
+        }
+
+        return $user;
     }
 
     public function createSuperAdmin(array $attributes = []): User

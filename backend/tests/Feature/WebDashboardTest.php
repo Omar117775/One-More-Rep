@@ -190,7 +190,6 @@ class WebDashboardTest extends FeatureTestCase
         $coach->roles()->attach($coachRole->id);
 
         $pages = [
-            '/admin/subscriptions' => 'Subscription management is not available yet.',
             '/admin/vouchers' => 'Activation code management is not available yet.',
             '/admin/payments' => 'Payment management is not available yet.',
         ];

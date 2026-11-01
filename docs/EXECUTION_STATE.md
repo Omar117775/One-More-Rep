@@ -6,7 +6,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Branch:** `main` · **Remote:** `origin` (GitHub, private per owner)
 - **Base at session start:** `fc912cd` (= `origin/main`)
 - **Push status:** NOT PUSHED — `git push origin main` denied by Claude Code permission settings. All commits below are local only.
-- **Current phase:** M4 Subscription Core (M3 done)
+- **Current phase:** M5 Codes/Discounts/Payments/Receipts (M4 done)
 
 ## Phase status
 
@@ -19,7 +19,8 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 | M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
 | M2 | COMPLETE | `ddce1d2` |
 | M3 | PASS WITH KNOWN LIMITATIONS | M3a `f5324d7`, M3b commit; PG integration + dev-DB migrations not run (gates 1b, 4) |
-| M4, M5, M7, M11 | PENDING — decisions approved | `docs/PRODUCT_DECISIONS_R1.md` (owner-approved, authoritative) |
+| M4 | PASS WITH KNOWN LIMITATIONS | `feat(subscriptions)` M4 commit; SQLite 429 passed; security review fixed; PG not run |
+| M5, M7, M11 | PENDING — decisions approved | `docs/PRODUCT_DECISIONS_R1.md` (owner-approved, authoritative) |
 | M9 | PASS WITH KNOWN LIMITATIONS | `feat(mobile)` M9 commit (see git log) |
 
 ## M0-B results (verified)
@@ -70,6 +71,10 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 ## M4/M5 design (database-specialist proposal, ESCALATE: opus — security-reviewer before commit)
 
 9 new tables, no existing table altered: `subscription_plans` (account_type coach|trainee, duration_unit days|months|years + value, price_minor bigint, currency EGP, is_active; no delete), `discounts` (trainee-only, fixed amount_minor | percent_bp, single-use, revocable), `payments` (plan + discount snapshots, price/discount/final minor, method vodafone_cash|bank_transfer, normalized reference partial-unique while submitted/approved, private evidence file, submitted|approved|rejected), `receipt_counters` (per-year row lock), `receipts` (OMR-YYYY-NNNNNN, immutable, customer/plan snapshot), `receipt_lines` (price + negative discount line), `receipt_voids` (insert-only, reason), `subscriptions` (immutable plan snapshot, scheduled|active|expired|canceled, source payment_approval|activation_code|admin_grant, one active per user, stacking under user row lock, access computed from ends_at), `activation_codes` (HMAC-SHA256 hash + prefix, trainee+plan+payment, 30-day expiry, atomic conditional UPDATE redemption, generic error, rate-limited). All financial FKs RESTRICT; users are anonymized, never deleted, once financial rows exist. Interpretations I-1…I-8 appended to `docs/PRODUCT_DECISIONS_R1.md`.
+
+## M4 notes
+- Deployment step after migrating the dev DB: existing coaches/trainees have no subscription → protected writes return 403 `subscription_expired` and pre-M4 coach assignments are hidden from trainees until an admin grants a subscription (admin user page or `POST /api/v1/admin/users/{id}/subscriptions`). `SUBSCRIPTIONS_ENFORCE=false` only for local demos.
+- Open: multi-role accounts resolve to coach in self endpoints; cancel can leave a gap before stacked subscriptions; snapshot immutability is model-level only (no PG trigger yet).
 
 ## Approval gates awaiting the owner
 

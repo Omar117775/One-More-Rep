@@ -5,14 +5,21 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\AuditLog;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Accounts\AccountProvisioningService;
+use App\Services\Subscriptions\SubscriptionPlanService;
+use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
 {
-    public function __construct(private readonly AccountProvisioningService $accounts) {}
+    public function __construct(
+        private readonly AccountProvisioningService $accounts,
+        private readonly SubscriptionService $subscriptions,
+        private readonly SubscriptionPlanService $plans,
+    ) {}
 
     public function show(int $id): View
     {
@@ -37,7 +44,17 @@ class AdminUserController extends Controller
             ->limit(15)
             ->get();
 
+        // Subscriptions apply to coaches and trainees only; plans offered are limited to the user's account type.
+        $accountType = $this->subscriptions->accountTypeFor($user);
+        $subscriptionHistory = $accountType === null
+            ? collect()
+            : Subscription::query()->where('user_id', $user->id)->orderByDesc('starts_at')->orderByDesc('id')->limit(100)->get();
+        $grantablePlans = $accountType === null ? collect() : $this->plans->availableFor($accountType)->get();
+
         return view('admin.users.show', [
+            'subscriptionAccountType' => $accountType,
+            'subscriptionHistory' => $subscriptionHistory,
+            'grantablePlans' => $grantablePlans,
             'user' => $user,
             'asTrainee' => $asTrainee,
             'asCoach' => $asCoach,

@@ -786,8 +786,9 @@ because implementation is finished.
                           LIMITATIONS --- PG      361 passed; security
                           tests not run           reviews fixed
 
-  M4 Subscription Core    PENDING --- decisions   #6-8
-                          approved                
+  M4 Subscription Core    PASS WITH KNOWN         SQLite 429 passed;
+                          LIMITATIONS --- PG      security review fixed
+                          not run                 
 
   M5 Activation Codes,    PENDING --- decisions   #9-14
   Discounts, Payments &   approved                

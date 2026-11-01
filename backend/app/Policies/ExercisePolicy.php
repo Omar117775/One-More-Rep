@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
 use App\Models\User;
+use App\Services\Subscriptions\SubscriptionService;
 
 class ExercisePolicy
 {
@@ -29,6 +30,7 @@ class ExercisePolicy
                     $query->where('owner_type', 'coach')->whereHas('assignments', function ($assignmentQuery) use ($user) {
                         $assignmentQuery->where('trainee_id', $user->id)
                             ->where('status', WorkoutAssignmentStatus::ACTIVE);
+                        app(SubscriptionService::class)->applyTraineeVisibility($assignmentQuery, $user);
                     })->whereHas('coach.activeCoachingRelationships', function ($relationshipQuery) use ($user) {
                         $relationshipQuery->where('trainee_id', $user->id);
                     });

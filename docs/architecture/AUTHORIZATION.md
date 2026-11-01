@@ -110,6 +110,13 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 - Session logging against a trainee-owned assignment needs no coaching relationship, only that the trainee owns the program; coach-owned assignments still require an active relationship.
 - **Schedule:** `scheduled_date` is a calendar date in the trainee's profile timezone (`trainee_profiles.timezone`, IANA, default `app.default_user_timezone`). Entries are generated only by the owning actor (the coach for an active trainee's coach-owned assignment, the trainee for their own program). The hourly `schedule:mark-missed` command marks `scheduled` entries dated before today in the trainee's timezone as `missed`; `rest_day`, `canceled` and `completed` entries are never changed. Rest-day uniqueness and blocking are per trainee **and assignment**, so private and coach schedules never suppress each other. Ending an assignment cancels its still-scheduled and rest-day entries dated after its end date (today in the trainee timezone when it has none). A session can complete an entry only if its start date in the trainee timezone is within one day of the entry date. A session with `schedule_entry_id` and `completed_at` completes the entry in the same transaction; soft-deleting the session returns it to `scheduled` (or `missed` once the date has passed). Schedule changes are audited with IDs and counts only (`schedule.generated`, `schedule.entry_canceled`).
 
+### Subscriptions (M4, PRODUCT_DECISIONS_R1 #6, #7, #8)
+
+- Plan management (`/api/v1/admin/subscription-plans`, `/admin/subscription-plans`), subscription grant/cancel and a user's subscription history are **super_admin only** (`SubscriptionPlanPolicy`, `SubscriptionPolicy`, FormRequest `authorize()`); coaches and trainees get 403. Grants prohibit client-supplied `user_id`, `starts_at`, `ends_at`, `status`; the plan's account type must match the target user's role (422 otherwise) and the plan must be active.
+- `GET /api/v1/subscription` and `GET /api/v1/subscription-plans` (coach and trainee only) return the caller's own subscriptions and the **active plans of the caller's own account type** only. Admin-internal fields (grant/cancel reasons, acting admins) are only in admin resources.
+- Protected writes use the `subscription.active:trainee|coach` middleware (403 `subscription_expired`); see `docs/architecture/SUBSCRIPTIONS.md` for the full enforcement matrix. Coach expiry blocks management writes but keeps read-only views and never blocks trainee logging. Trainee expiry keeps login and own-history reads.
+- Audited with IDs and enums only: `subscription_plan.*`, `subscription.granted|canceled|expired|activated`.
+
 ## Assignment Safety
 - `role`, `roles`, `is_active`, `is_super_admin`, `email_verified_at`, `user_id`, `password`, `email` are prohibited on self-service profile updates and on registration where applicable.
 - Email changes are intentionally out of scope for P3 (would require re-verification).
@@ -137,7 +144,7 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 - Trainees are told to sign in through the mobile app after setting a password.
 
 ## Planned (not implemented)
-- Subscriptions: coach and trainee subscriptions are independent and enforced in the backend. An expired coach subscription blocks program/trainee management, but trainees keep executing existing programs while their own subscription is active. An expired trainee subscription still allows login and viewing own data, but blocks protected features.
+- Subscription purchase (payments, discounts, receipts, activation codes) is M5; M4 only has plans, super-admin grants and enforcement.
 - Activation codes: admin-generated, unique, single-use, tracked; used by a trainee to activate a subscription.
 - Special discounts: granted individually by super_admin only, shown as a separate negative receipt line; no public or reusable discount codes; separate from activation codes.
 - In-app request for a coach assignment: today a coach tells the super admin the trainee's account identifier out of band.

@@ -8,6 +8,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -29,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
     {
         if (! $this->app->environment('testing')) {
             DB::prohibitDestructiveCommands();
+        }
+
+        if ($this->app->environment('production') && ! config('subscriptions.enforce', true)) {
+            Log::warning('Subscription enforcement is DISABLED in production (SUBSCRIPTIONS_ENFORCE=false).');
         }
 
         // Build reset links from APP_URL, never from the request Host header (host-header poisoning).
