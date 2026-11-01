@@ -1,35 +1,355 @@
-# Release 1.0 — Product Decisions Required
+# One More Rep — Release 1.0 Product Decisions
 
-These milestones cannot start schema work until the owner answers (playbook §2: "request a decision before implementation").
-Each item has a **recommended default**. Reply "accept defaults" or override per item.
+**Status:** Owner-approved product requirements  
+**Scope:** Release 1.0  
+**Purpose:** Authoritative decisions for implementation of milestones M3, M4, M5, M7, M11, and related items.
+
+> Implementation rule: These decisions are approved requirements. Do not ask the owner to re-approve routine implementation details already specified here. Preserve existing project architecture and historical data. Existing safety and approval gates remain in force.
+
+---
 
 ## M3 — Training Model V2
-1. **Missed workout:** A `Scheduled` entry becomes `Missed` when no session is completed by the end of its date. *Default:* end of the date in the **trainee's profile timezone** (IANA, e.g. `Africa/Cairo`), evaluated by an hourly scheduler. `Rest Day` and `Canceled` never become `Missed`.
-2. **Independent trainees:** Trainees without a coach may create their own programs and log sessions. *Default:* yes. Trainee-owned programs are private and visible only to the trainee. They are not visible to a future coach unless shared later (post-R1).
-3. **Exercise metric types:** *Default:* `weight_reps`, `bodyweight_reps`, `duration`, `distance_duration` (cardio). One metric type per exercise.
-4. **Cardio in programs:** *Default:* cardio stays in the separate `cardio_sessions` log. A program day may include a cardio item with target duration/distance.
-5. **Personal records:** *Default:* per exercise, track max weight (any reps), estimated 1RM (Epley), and max reps at bodyweight. PRs are computed only from completed sessions.
+
+### 1. Missed workout
+
+**Decision: Approved.**
+
+A `Scheduled` entry becomes `Missed` when no session is completed by the end of its scheduled date.
+
+- Use the trainee's profile timezone, stored as an IANA timezone identifier (for example, `Africa/Cairo`).
+- Evaluate missed entries using an hourly scheduler.
+- `Rest Day` and `Canceled` entries must never become `Missed`.
+- The transition must be idempotent and safe to run repeatedly.
+- Date-boundary calculations must use the trainee's timezone, not the server timezone.
+
+### 2. Independent trainees
+
+**Decision: Approved.**
+
+Trainees without an active coach may create their own programs and log sessions.
+
+- Trainee-owned programs are private and visible only to their owner.
+- They are not automatically visible to a future coach.
+- Sharing with a future coach is outside Release 1.0.
+- Backend authorization must enforce ownership.
+
+### 3. Exercise metric types
+
+**Decision: Approved with clarification.**
+
+Supported metric types:
+
+- `weight_reps`: external resistance/weight and repetitions.
+- `bodyweight_reps`: bodyweight repetitions, with support for recording additional external load where appropriate.
+- `duration`: time-based exercises.
+- `distance_duration`: distance and duration, primarily for cardio.
+
+Rules:
+- Each exercise has exactly one metric type.
+- Validate fields required by the selected metric type.
+- Do not change a metric type in a way that corrupts or misinterprets existing historical records.
+- Historical sets and exercise records must remain interpretable if an exercise definition is later edited.
+
+### 4. Cardio in programs
+
+**Decision: Approved with clarification.**
+
+Actual cardio activity remains recorded in the separate `cardio_sessions` log.
+
+- A program day may contain a planned cardio item with target duration and/or distance.
+- When the trainee completes that planned item, the resulting cardio session must have a clear relationship to the planned item.
+- Avoid duplicate or disconnected records for the same activity.
+- Preserve planned targets separately from actual completed values.
+
+### 5. Personal records (PRs)
+
+**Decision: Approved with clarification.**
+
+Track per exercise:
+- Maximum weight (any valid repetition count).
+- Estimated one-repetition maximum using the Epley formula.
+- Maximum repetitions at bodyweight.
+
+Rules:
+- Calculate PRs only from completed sessions.
+- Recalculation must be idempotent and must not create duplicate PR records.
+- Validate sensible repetition ranges before applying the Epley formula.
+- Preserve the source session/set reference for each PR.
+- Do not treat incomplete, canceled, or soft-deleted activity as a qualifying PR.
+
+---
 
 ## M4 — Subscriptions
-6. **Trainee free/read-only boundary after expiry:** *Default:* the trainee can log in and view their history, measurements and profile. Logging new sessions/cardio/measurements and viewing new coach programs are blocked (HTTP 402/403 with code `subscription_expired`).
-7. **Coach expiry:** As specified. Management is blocked, and trainees continue executing existing programs.
-8. **Plans:** *Default:* durations of 1, 3, 6 and 12 months. One currency per plan, with a price snapshot on each subscription. Is there a grace period? *Default:* none.
 
-## M5 — Codes, discounts, payments, receipts
-9. **Currency:** *Default:* EGP, 2 decimals, banker's-rounding-free (half-up).
-10. **Payment methods / evidence:** *Default:* Vodafone Cash and bank transfer. Required fields: payer phone or account, transaction reference, amount and date; screenshot upload is optional.
-11. **Receipt numbering:** *Default:* `OMR-YYYY-000001`, sequential per year, issued on admin approval.
-12. **Discount stacking:** *Default:* at most one active discount per purchase. The discount is a fixed amount or a percentage, the final amount is never below 0, and discounts are not combinable with a code.
-13. **Activation code ↔ payment:** *Default:* a code is issued after payment approval for a specific plan and trainee. It is single-use and expires 30 days after issue if unredeemed.
-14. **Refunds/corrections:** *Default:* no refunds in-app. An admin can void a receipt with a reason; the original is kept and a voiding record is added.
+### 6. Trainee free/read-only boundary after expiry
+
+**Decision: Approved with HTTP clarification.**
+
+After a trainee subscription expires, the trainee may log in and view existing history, measurements, and profile.
+
+The trainee may not log new training sessions, cardio sessions, or measurements, or access new coach programs and other subscription-protected features.
+
+For blocked API operations, return HTTP `403` with machine-readable error code `subscription_expired`.
+
+Do not delete or hide existing personal history merely because the subscription expired. Enforce this rule on the backend.
+
+### 7. Coach expiry
+
+**Decision: Approved.**
+
+When a Coach subscription expires:
+- The Coach cannot manage trainees.
+- The Coach cannot create or edit programs.
+- Existing Coach–Trainee relationships remain stored.
+- Eligible trainees may continue executing existing assigned programs.
+- Renewal restores the Coach's management privileges.
+- Expiry does not automatically terminate relationships or delete historical data.
+
+### 8. Flexible subscription plans
+
+**Decision: Approved — replaces the earlier fixed-duration recommendation.**
+
+Do not hardcode a fixed list of subscription durations such as 1, 3, 6, or 12 months.
+
+Implement a flexible, Super Admin-managed subscription plan system. Super Admin must be able to create and manage **separate plans for Coaches and Trainees**. Each plan targets exactly one account type: `coach` or `trainee`. A Coach plan must not be selectable by a Trainee, and a Trainee plan must not be selectable by a Coach.
+
+#### Plan management
+
+Only Super Admin may create, edit, activate, deactivate, and manage plans and pricing.
+
+Each plan must support:
+- Plan name.
+- Optional description.
+- Target account type: `coach` or `trainee`.
+- Duration type: `days`, `months`, or `years`.
+- Duration value: a positive integer.
+- Price.
+- Currency.
+- Active/inactive status.
+
+Examples include 7 days, 15 days, 45 days, 1 month, 2 months, 6 months, 18 months, and 2 years. These are examples, not a fixed catalog. Super Admin may configure other valid durations.
+
+#### Subscription snapshots
+
+When a subscription is purchased or issued, preserve an immutable snapshot of:
+- Plan name.
+- Target account type.
+- Duration type and value.
+- Price.
+- Currency.
+
+Editing, repricing, renaming, or deactivating a plan must not change existing subscriptions, expiry dates, or historical receipts.
+
+#### Duration calculation
+
+- Use calendar-aware calculations for months and years.
+- Handle month-end dates and leap years deterministically.
+- Document and test the rule when the target day does not exist in the destination month (for example, adding one month to January 31).
+- Store and calculate timestamps consistently, using the user's configured timezone where date-based business rules require it.
+- Reject zero or negative durations.
+- No grace period by default.
+
+#### Account-type separation
+
+- Coach and Trainee plans are separate offerings with independently configurable names, durations, and prices.
+- A plan is never implicitly valid for both account types.
+- Enforce target account type in backend validation and authorization, not only in the UI.
+- Plan management and subscription pricing remain exclusively under Super Admin control.
+
+---
+
+## M5 — Activation Codes, Discounts, Payments, and Receipts
+
+### 9. Currency and monetary precision
+
+**Decision: Approved.**
+
+- Default currency: EGP.
+- Use two decimal places.
+- Use half-up rounding.
+- Avoid binary floating-point arithmetic for monetary calculations; use decimal or integer-minor-unit representation.
+- Preserve currency and amount snapshots on financial records.
+
+### 10. Payment methods and evidence
+
+**Decision: Approved.**
+
+Supported Release 1.0 payment methods:
+- Vodafone Cash.
+- Bank transfer.
+
+Payment verification is manual and performed by an authorized Super Admin.
+
+Required payment evidence fields:
+- Payer phone number or account identifier.
+- Transaction reference.
+- Amount.
+- Transaction date.
+
+Screenshot upload is optional.
+
+Security requirements:
+- Payment evidence and screenshots must not be publicly accessible.
+- Enforce authorization on viewing and downloading evidence.
+- Validate uploaded file type and size.
+- Do not store sensitive payment evidence in a public web directory.
+
+### 11. Receipt numbering
+
+**Decision: Approved.**
+
+Format: `OMR-YYYY-000001`
+
+- Sequential numbering resets per calendar year.
+- Issue the receipt number on admin approval.
+- Number allocation must be concurrency-safe.
+- Do not reuse numbers after a receipt is voided.
+- Preserve the original receipt and its number permanently.
+
+### 12. Discounts
+
+**Decision: Approved.**
+
+- At most one active discount may apply to a purchase.
+- A discount may be a fixed amount or a percentage.
+- The final payable amount must never be below zero.
+- Discounts cannot be combined with an activation code.
+- Store a snapshot of the applied discount and calculation on the financial record.
+- Enforce discount eligibility and limits on the backend.
+
+### 13. Activation code and payment relationship
+
+**Decision: Approved.**
+
+- Issue an activation code only after payment approval.
+- Tie each code to one specific trainee and one specific plan.
+- A code is single-use.
+- An unredeemed code expires 30 days after issue.
+- Validate trainee, plan, expiry, and redemption state on the backend.
+- Redemption must be atomic to prevent concurrent reuse.
+- An activation code is not a discount and does not replace payment approval.
+
+### 14. Refunds and receipt corrections
+
+**Decision: Approved.**
+
+- No in-app refunds in Release 1.0.
+- An authorized admin may void a receipt with a mandatory reason.
+- Preserve the original receipt unchanged.
+- Create a separate auditable void record.
+- Do not silently delete or rewrite financial history.
+- Any subscription or activation-code correction must be explicitly recorded and auditable.
+
+---
 
 ## M7 — Nutrition
-15. **Structure:** *Default:* Plan → Days (or "every day") → Meals → Items. Each item has a food name, quantity and unit, plus kcal, protein, carbs and fat per item. There is no food database in R1; items are entered free-form.
-16. **Who edits:** *Default:* a coach edits plans they created for their active trainees, and a trainee edits only their own trainee-created plans. Source is one of `coach`, `trainee`, `ai`; `ai` is reserved and cannot be created.
+
+### 15. Nutrition structure
+
+**Decision: Approved.**
+
+Structure: `Plan → Days (or Every Day) → Meals → Items`
+
+Each item includes:
+- Food name.
+- Quantity.
+- Unit.
+- Calories (kcal).
+- Protein.
+- Carbohydrates.
+- Fat.
+
+Rules:
+- No food database is required in Release 1.0.
+- Food items are entered as free-form values.
+- Nutritional values are stored per item and associated with the specified quantity.
+- Validate non-negative quantities and nutritional values.
+- Preserve historical nutrition plans and items.
+
+### 16. Nutrition editing permissions
+
+**Decision: Approved.**
+
+- A Coach may edit nutrition plans they created for their active trainees.
+- A Trainee may edit only their own trainee-created plans.
+- Source must be one of `coach`, `trainee`, or `ai`.
+- `ai` is reserved for future use and cannot be created in Release 1.0.
+- Backend authorization must enforce ownership and active Coach–Trainee relationships.
+- A Coach cannot edit another Coach's plans.
+
+---
 
 ## M11 — Achievements
-17. **Rules:** *Default set:* first workout; 10/50/100 completed workouts; 4-week streak (the weekly target is met, and rest days don't break it); first PR; 10 PRs. Each achievement is earned once per user.
 
-## Other open items (from EXECUTION_STATE)
-18. Trainee delete endpoints for sessions/cardio/measurements. *Default:* replace hard delete with soft delete (history kept, hidden from the trainee).
-19. Legacy coach-private exercises. *Default:* keep them visible read-only to their creator.
+### 17. Achievement rules
+
+**Decision: Approved with weekly-target clarification.**
+
+Release 1.0 achievements:
+- First completed workout.
+- 10 completed workouts.
+- 50 completed workouts.
+- 100 completed workouts.
+- 4-week streak.
+- First personal record.
+- 10 personal records.
+
+Rules:
+- Each achievement is earned once per user.
+- Only completed workouts count toward workout-count achievements.
+- Only qualifying PRs count toward PR achievements.
+- Achievement awarding must be idempotent.
+- A user must not receive duplicate awards when jobs or calculations are rerun.
+
+#### Weekly streak definition
+
+- The weekly target is the number of training days specified in the trainee's applicable active program for that week.
+- A week meets its target when the trainee completes at least that number of qualifying training days during the applicable week.
+- Rest days do not break a streak.
+- A missed required training day breaks the streak.
+- Week boundaries respect the trainee's profile timezone.
+- Define and test behavior for weeks with no active program or a program change during the week; do not silently invent a target. Use an explicit, documented fallback or treat the week as ineligible for streak evaluation.
+
+---
+
+## Other Release 1.0 Decisions
+
+### 18. Trainee delete endpoints for sessions, cardio, and measurements
+
+**Decision: Approved.**
+
+Replace trainee-facing hard deletes with soft deletes.
+
+- Preserve underlying records in the database.
+- Exclude soft-deleted records from active calculations, dashboards, and current history views where appropriate.
+- Preserve audit history, including who deleted the record and when.
+- Do not physically delete historical records as part of routine application behavior.
+- Restrict restoration and administrative access according to backend authorization.
+- Ensure relationships and historical references remain valid.
+
+### 19. Legacy Coach-private exercises
+
+**Decision: Approved.**
+
+- Legacy Coach-private exercises remain visible in read-only form to their original creator.
+- They must not become globally visible or editable by other Coaches.
+- They cannot be published through a private bypass.
+- New global exercises must follow the Super Admin exercise library approval workflow.
+- Preserve historical references to legacy exercises.
+
+---
+
+## Implementation and Release Governance
+
+1. Treat this document as the approved Release 1.0 product-decision source.
+2. Update the execution state and Progress Register to reflect these decisions.
+3. Implement milestones in dependency order and preserve existing completed work.
+4. Enforce business rules in the backend; frontend restrictions are supplementary.
+5. Add migrations and tests for approved behavior.
+6. Preserve historical records and existing user data.
+7. Run relevant tests, full test suites where feasible, formatting, static analysis, and security reviews.
+8. Record actual test results. Clearly distinguish SQLite results from PostgreSQL results.
+9. Review diffs and scan for secrets before commits and pushes.
+10. Continue autonomously through unblocked implementation tasks without asking for routine approval.
+11. Existing safety gates remain in force for destructive database operations, credential rotation, session/token revocation, Git history rewriting, force pushes, deployment, publication, and irreversible external actions.
+12. Do not claim a milestone is complete until its acceptance criteria and verification have passed.

@@ -6,7 +6,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Branch:** `main` · **Remote:** `origin` (GitHub, private per owner)
 - **Base at session start:** `fc912cd` (= `origin/main`)
 - **Push status:** NOT PUSHED — `git push origin main` denied by Claude Code permission settings. All commits below are local only.
-- **Current phase:** M2 complete; next milestones gated by product decisions (see below)
+- **Current phase:** M3 Training Model V2 (product decisions approved 2026-11-01)
 
 ## Phase status
 
@@ -18,7 +18,8 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 | M0-D | IN PROGRESS (approval gated) | Stabilization committed `cd57073` (backend) + `4dc914e` (docs); FK proposal `docs/database/FK_HISTORY_PROTECTION_PROPOSAL.md` |
 | M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
 | M2 | COMPLETE | `ddce1d2` |
-| M3–M5, M7, M11 | BLOCKED — product decisions | `docs/PRODUCT_DECISIONS_R1.md` |
+| M3 | IN PROGRESS | decisions #1–5, #18, #19 approved |
+| M4, M5, M7, M11 | PENDING — decisions approved | `docs/PRODUCT_DECISIONS_R1.md` (owner-approved, authoritative) |
 | M9 | PASS WITH KNOWN LIMITATIONS | `feat(mobile)` M9 commit (see git log) |
 
 ## M0-B results (verified)
@@ -70,11 +71,9 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 ## Decisions needed (product)
 
 - Resolver: null `started_at` sorts last; resolver also ends the losing coach's active assignments — confirm.
-- Trainee delete endpoints for sessions/cardio/measurements vs. history policy.
-- Legacy coach-private exercises: keep visible read-only to their creator, or hide.
 - Ownership of uncommitted files left untouched: `.claude/**`, `CLAUDE.md`, `.gitignore`, `mobile/android/app/src/main/AndroidManifest.xml`.
 - `opencode.json` blanket permissions conflict with playbook gates — keep tracked?
-- M3/M4/M5/M7/M11 decision lists in the playbook remain open (schedule "Missed" definition/timezone, subscription free/read-only boundaries, payment/receipt details, nutrition structure, achievement rules).
+- RESOLVED: all 19 product decisions approved in `docs/PRODUCT_DECISIONS_R1.md` (incl. #18 soft deletes, #19 legacy private exercises read-only to creator). No conflicts with the earlier draft; #8 replaces fixed durations with admin-managed per-account-type plans.
 
 ## Tests (latest)
 

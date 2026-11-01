@@ -778,38 +778,38 @@ because implementation is finished.
   Workflow                LIMITATIONS --- PG      security review fixed;
                           tests written, not run  see EXECUTION_STATE
 
-  M2 Super Admin          IN PROGRESS --- partial,
-  Operations Dashboard    uncommitted; see
-                          EXECUTION_STATE.md      
+  M2 Super Admin          COMPLETE                ddce1d2; SQLite 294
+  Operations Dashboard                            passed; security review
+                                                  fixed
 
-  M3 Training Model V2    PENDING --- decisions   
-                          required                
+  M3 Training Model V2    IN PROGRESS ---         docs/PRODUCT_DECISIONS_
+                          decisions approved      R1.md #1-5, #18, #19
 
-  M4 Subscription Core    PENDING --- decisions   
-                          required                
+  M4 Subscription Core    PENDING --- decisions   #6-8
+                          approved                
 
-  M5 Activation Codes,    PENDING --- decisions   
-  Discounts, Payments &   required                
+  M5 Activation Codes,    PENDING --- decisions   #9-14
+  Discounts, Payments &   approved                
   Receipts                                        
 
   M6 Coach Dashboard      PENDING                 
   Management                                      
 
-  M7 Nutrition            PENDING --- decisions   
-                          required                
+  M7 Nutrition            PENDING --- decisions   #15-16
+                          approved                
 
   M8 Spartan Design &     PENDING --- design      
   Motion Foundation       sign-off required       
 
-  M9 Flutter Foundation   PENDING --- dependency  
-                          approval may be         
-                          required                
+  M9 Flutter Foundation   PASS WITH KNOWN         2467b19; flutter test
+                          LIMITATIONS             70 passed; security
+                                                  review fixed
 
   M10 Flutter Trainee     PENDING                 
   Features                                        
 
-  M11 Achievements &      PENDING --- rules       
-  Warrior Reactions       required                
+  M11 Achievements &      PENDING --- rules       #17
+  Warrior Reactions       approved                
 
   M12 Production          PENDING ---             
   Infrastructure &        vendor/hosting approval 
