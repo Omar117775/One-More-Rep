@@ -48,6 +48,10 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `POST /api/v1/admin/relationships/{relationship}/reject` | allowed | denied | denied | Closes a legacy `pending` row only |
 | `GET /admin/users/create`, `POST /admin/users` (web) | allowed | denied | denied | Admin web form calling the same provisioning service; CSRF protected |
 | `GET /api/v1/admin/audit-logs` | allowed | denied | denied | `role:super_admin` + `AuditLogPolicy@viewAny` |
+| `GET /admin/users/{id}` (web) | allowed | denied | denied | `UserPolicy@view`; read-only detail (roles, profile, relationships, last 15 audit events); no credentials, no role change or delete |
+| `GET /admin/relationships`, `POST /admin/relationships`, `POST /admin/relationships/{id}/end` (web) | allowed | denied | denied | Same `RelationshipService` as the API (Gate-authorized, audited); filters `status` (default `active`), `search` (escaped LIKE on names); trainee picker lists only active trainees without an active coach; CSRF protected |
+| `GET /admin/exercises`, `GET /admin/exercises/create`, `POST /admin/exercises`, `GET /admin/exercises/{id}/edit`, `PUT /admin/exercises/{id}` (web) | allowed | denied | denied | `ExercisePolicy` manage/create/update; retire by unpublishing — no delete route |
+| `GET /admin/audit` (web) | allowed | denied | denied | Read-only, 25/page; filters `action`, `actor_id`, `entity_type`, `from`/`to` (range ≤ 366 days); metadata escaped |
 
 ### P5 training endpoints
 

@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Enums\Enums\ExerciseEquipment;
+use App\Enums\Enums\ExerciseMuscleGroup;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreExerciseRequest;
+use App\Http\Requests\Admin\UpdateExerciseRequest;
+use App\Models\Exercise;
+use App\Services\Training\ExerciseService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/**
+ * Library management only. There is deliberately no delete action: exercises are referenced by
+ * programs and session history, so retiring one means unpublishing it.
+ */
+class AdminExerciseController extends Controller
+{
+    public function __construct(private readonly ExerciseService $exercises) {}
+
+    public function index(Request $request): View
+    {
+        $this->authorize('manage', Exercise::class);
+
+        $filters = $request->validate([
+            'visibility' => ['nullable', Rule::in(['public', 'unpublished'])],
+            'muscle_group' => ['nullable', Rule::enum(ExerciseMuscleGroup::class)],
+            'search' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $query = [];
+        if (! empty($filters['visibility'])) {
+            $query['is_public'] = $filters['visibility'] === 'public';
+        }
+        if (! empty($filters['muscle_group'])) {
+            $query['muscle_group'] = $filters['muscle_group'];
+        }
+        if (! empty($filters['search'])) {
+            $query['search'] = $filters['search'];
+        }
+
+        return view('admin.exercises.index', [
+            'exercises' => $this->exercises->adminQuery($query)->paginate(20)->withQueryString(),
+            'filters' => $filters,
+            'muscleGroups' => ExerciseMuscleGroup::values(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', Exercise::class);
+
+        return view('admin.exercises.form', [
+            'exercise' => null,
+            'muscleGroups' => ExerciseMuscleGroup::values(),
+            'equipment' => ExerciseEquipment::values(),
+        ]);
+    }
+
+    public function store(StoreExerciseRequest $request): RedirectResponse
+    {
+        $this->authorize('create', Exercise::class);
+
+        $exercise = $this->exercises->create($request->user(), $request->validated());
+
+        return redirect()->route('admin.exercises')->with('success', "Exercise {$exercise->name} was created and published.");
+    }
+
+    public function edit(int $id): View
+    {
+        $exercise = Exercise::query()->findOrFail($id);
+        $this->authorize('update', $exercise);
+
+        return view('admin.exercises.form', [
+            'exercise' => $exercise,
+            'muscleGroups' => ExerciseMuscleGroup::values(),
+            'equipment' => ExerciseEquipment::values(),
+        ]);
+    }
+
+    public function update(UpdateExerciseRequest $request, int $id): RedirectResponse
+    {
+        $exercise = Exercise::query()->findOrFail($id);
+        $this->authorize('update', $exercise);
+
+        $updated = $this->exercises->update($request->user(), $exercise, $request->validated());
+
+        return redirect()->route('admin.exercises')->with('success', "Exercise {$updated->name} was updated.");
+    }
+}

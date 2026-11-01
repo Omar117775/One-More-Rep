@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\AdminAuditLogController;
 use App\Http\Controllers\Web\Admin\AdminDashboardController;
+use App\Http\Controllers\Web\Admin\AdminExerciseController;
 use App\Http\Controllers\Web\Admin\AdminExerciseRequestController;
+use App\Http\Controllers\Web\Admin\AdminRelationshipController;
 use App\Http\Controllers\Web\Admin\AdminUserController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Coach\CoachDashboardController;
@@ -48,10 +51,20 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:super_admin'])->prefi
     Route::get('/users', [AdminDashboardController::class, 'users'])->name('users');
     Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
     Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+    Route::get('/users/{id}', [AdminUserController::class, 'show'])->whereNumber('id')->name('users.show');
     Route::post('/users/{id}/toggle-status', [AdminDashboardController::class, 'toggleUserStatus'])->name('users.toggle');
     Route::get('/exercise-requests', [AdminExerciseRequestController::class, 'index'])->name('exercise-requests');
     Route::post('/exercise-requests/{id}/approve', [AdminExerciseRequestController::class, 'approve'])->whereNumber('id')->name('exercise-requests.approve');
     Route::post('/exercise-requests/{id}/reject', [AdminExerciseRequestController::class, 'reject'])->whereNumber('id')->name('exercise-requests.reject');
+    Route::get('/relationships', [AdminRelationshipController::class, 'index'])->name('relationships');
+    Route::post('/relationships', [AdminRelationshipController::class, 'store'])->name('relationships.store');
+    Route::post('/relationships/{id}/end', [AdminRelationshipController::class, 'end'])->whereNumber('id')->name('relationships.end');
+    Route::get('/exercises', [AdminExerciseController::class, 'index'])->name('exercises');
+    Route::get('/exercises/create', [AdminExerciseController::class, 'create'])->name('exercises.create');
+    Route::post('/exercises', [AdminExerciseController::class, 'store'])->name('exercises.store');
+    Route::get('/exercises/{id}/edit', [AdminExerciseController::class, 'edit'])->whereNumber('id')->name('exercises.edit');
+    Route::put('/exercises/{id}', [AdminExerciseController::class, 'update'])->whereNumber('id')->name('exercises.update');
+    Route::get('/audit', [AdminAuditLogController::class, 'index'])->name('audit');
     Route::get('/subscriptions', [AdminDashboardController::class, 'subscriptions'])->name('subscriptions');
     Route::get('/vouchers', [AdminDashboardController::class, 'vouchers'])->name('vouchers');
     Route::get('/payments', [AdminDashboardController::class, 'payments'])->name('payments');

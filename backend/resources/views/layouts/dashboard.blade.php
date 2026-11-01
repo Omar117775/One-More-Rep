@@ -423,8 +423,17 @@
                 <li class="nav-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
                     <a href="{{ route('admin.users') }}"><span>👥</span> Users Directory</a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.relationships*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.relationships') }}"><span>🤝</span> Coach Assignments</a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('admin.exercises*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.exercises') }}"><span>📚</span> Exercise Library</a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.exercise-requests*') ? 'active' : '' }}">
                     <a href="{{ route('admin.exercise-requests') }}"><span>💪</span> Exercise Requests</a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('admin.audit*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.audit') }}"><span>🧾</span> Audit Log</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.subscriptions*') ? 'active' : '' }}">
                     <a href="{{ route('admin.subscriptions') }}"><span>💳</span> Subscriptions</a>

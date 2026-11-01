@@ -172,15 +172,6 @@ class ExerciseRequestService
 
     private function assertNoPublicDuplicate(string $name, string $field): void
     {
-        $exists = Exercise::query()
-            ->where('is_public', true)
-            ->whereRaw('lower(name) = ?', [mb_strtolower($name)])
-            ->exists();
-
-        if ($exists) {
-            throw ValidationException::withMessages([
-                $field => 'An approved exercise with this name already exists.',
-            ]);
-        }
+        ExerciseService::assertPublicNameAvailable($name, $field);
     }
 }

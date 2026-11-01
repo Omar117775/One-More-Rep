@@ -34,7 +34,7 @@
                 @forelse($users as $user)
                     <tr>
                         <td>#{{ $user->id }}</td>
-                        <td><strong>{{ $user->name }}</strong></td>
+                        <td><a href="{{ route('admin.users.show', $user->id) }}" style="color: var(--warm-white);"><strong>{{ $user->name }}</strong></a></td>
                         <td>{{ $user->email }}</td>
                         <td>
                             @foreach($user->roles as $role)

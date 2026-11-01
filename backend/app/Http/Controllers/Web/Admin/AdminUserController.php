@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Accounts\AccountProvisioningService;
 use Illuminate\Http\RedirectResponse;
@@ -12,6 +13,37 @@ use Illuminate\View\View;
 class AdminUserController extends Controller
 {
     public function __construct(private readonly AccountProvisioningService $accounts) {}
+
+    public function show(int $id): View
+    {
+        $user = User::query()
+            ->with(['roles:id,name', 'coachProfile', 'traineeProfile'])
+            ->findOrFail($id);
+        $this->authorize('view', $user);
+
+        // Only fields rendered by the view are exposed; credentials never reach it.
+        $asTrainee = $user->isTrainee()
+            ? $user->traineeRelationships()->with('coach:id,name,email')->orderByDesc('id')->limit(100)->get()
+            : collect();
+        $asCoach = $user->isCoach()
+            ? $user->coachingRelationships()->with('trainee:id,name,email')->orderByDesc('id')->limit(100)->get()
+            : collect();
+
+        $auditEvents = AuditLog::query()
+            ->with('actor:id,name,email')
+            ->where('entity_type', $user->getMorphClass())
+            ->where('entity_id', $user->id)
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
+
+        return view('admin.users.show', [
+            'user' => $user,
+            'asTrainee' => $asTrainee,
+            'asCoach' => $asCoach,
+            'auditEvents' => $auditEvents,
+        ]);
+    }
 
     public function create(): View
     {

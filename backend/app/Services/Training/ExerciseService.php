@@ -75,6 +75,30 @@ class ExerciseService
         }
     }
 
+    /**
+     * Reject a name already used by another public exercise (case-insensitive). Call after
+     * lockPublicName() inside the same transaction.
+     */
+    public static function assertPublicNameAvailable(string $name, string $field = 'name', ?int $ignoreId = null): void
+    {
+        $exists = Exercise::query()
+            ->where('is_public', true)
+            ->whereRaw('lower(name) = ?', [mb_strtolower(trim($name))])
+            ->when($ignoreId !== null, fn (Builder $q) => $q->whereKeyNot($ignoreId))
+            ->exists();
+
+        if ($exists) {
+            throw ValidationException::withMessages([
+                $field => 'An approved exercise with this name already exists.',
+            ]);
+        }
+    }
+
+    private static function auditValue(mixed $value): mixed
+    {
+        return $value instanceof \BackedEnum ? $value->value : $value;
+    }
+
     /** First key of the two-key advisory lock, reserved for public exercise names. */
     public const PUBLIC_NAME_LOCK_SPACE = 41001;
 
@@ -82,6 +106,7 @@ class ExerciseService
     {
         return DB::transaction(function () use ($admin, $data) {
             self::lockPublicName((string) ($data['name'] ?? ''));
+            self::assertPublicNameAvailable((string) ($data['name'] ?? ''));
 
             $exercise = Exercise::create([
                 ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions']),
@@ -105,10 +130,32 @@ class ExerciseService
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
             $fields = Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions', 'is_public']);
 
-            $locked->fill($fields)->save();
+            $locked->fill($fields);
+
+            // A rename of a public exercise, or re-publishing one, must not duplicate a public name.
+            if ($locked->is_public && ($locked->isDirty('name') || $locked->isDirty('is_public'))) {
+                self::lockPublicName((string) $locked->name);
+                self::assertPublicNameAvailable((string) $locked->name, 'name', $locked->id);
+            }
+
+            $dirty = array_keys($locked->getDirty());
+            if ($dirty === []) {
+                return $locked;
+            }
+
+            // Record old/new values for short fields; instructions only as "changed" (free text).
+            $changes = [];
+            foreach ($dirty as $field) {
+                $changes[$field] = $field === 'instructions'
+                    ? 'changed'
+                    : ['from' => self::auditValue($locked->getOriginal($field)), 'to' => self::auditValue($locked->getAttribute($field))];
+            }
+
+            $locked->save();
 
             $this->auditLogger->log($admin, AuditAction::EXERCISE_UPDATED->value, $locked, [
-                'fields' => array_keys($fields),
+                'fields' => $dirty,
+                'changes' => $changes,
                 'is_public' => $locked->is_public,
             ]);
 
