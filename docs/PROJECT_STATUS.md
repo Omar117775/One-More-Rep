@@ -1,6 +1,6 @@
 ﻿# One More Rep - Project Status Tracker
 
-**Last Updated:** 2026-10-29
+**Last Updated:** 2026-11-01 (stabilization changes; see "Stabilization Update")
 **Repository:** D:\\FitnessApp
 **Branch:** main
 **Latest Commit:** dc18f19 chore: checkpoint P5 implementation progress
@@ -8,6 +8,15 @@
 **Uncommitted Changes:** Post-P5 Flutter hardening only (see `git status`): auth-gate/lifecycle fixes, date-formatting initialization, session editing, progress trends/date caps/field clearing, responsive quick actions, regression tests, and docs. No commits made.
 
 **Evidence Sources:** PROJECT_PLAN.md, AGENTS.md, routes/api.php, migrations, app code, mobile code, tests, git status/log, pint --test, php artisan test/route:list, phpunit PostgreSQL integration suite, flutter analyze/test/build
+
+## Stabilization Update (2026-11-01, uncommitted)
+Implemented and tested (SQLite, `php artisan test`): admin-only account creation (`POST /api/v1/admin/users` plus web form), public registration removed, set-password/reset web pages at `/forgot-password` and `/reset-password/{token}` (successful reset verifies the email), admin-only coach-trainee assignment/ending/legacy-reject (`/api/v1/admin/relationships`), one active coach per trainee in the service layer, only super_admin publishes to the global exercise library (coaches cannot set `is_public` or edit public exercises; coach-created private exercises remain allowed, open decision), and honest "not available yet" admin pages for subscriptions, activation codes, and payments.
+
+Written but **not yet run on the real PostgreSQL database**: migration `2026_11_01_000001_add_one_active_relationship_per_trainee_index` (partial unique index on `trainee_id WHERE status = 'active'`). Before running it, execute `php artisan relationships:resolve-active-duplicates` (dry run), review, then `--apply`. The command ends duplicate active rows (never deletes), ends the losing coach's active workout assignments, and audits each change. Index behaviour and row locking are not proven on PostgreSQL.
+
+Planned, NOT STARTED: subscriptions (independent coach/trainee), activation codes, special discounts, payments, schedule statuses, nutrition, exercise request/approval and admin exercise management, in-app coach-assignment request, AI Coach and AI Nutrition Builder (final phase).
+
+Dashboards exist but are **partial**: the admin web console has real counts, a user directory with create-account and enable/disable, and an audit view; the coach web console is read-only. Admin subscriptions/activation codes/payments pages are honest placeholders with no data. Sections of the P4 and P9 tables below that describe the request/approve flow or "NOT STARTED" dashboards are superseded by this update.
 
 ## Status Legend
 - COMPLETE - implementation and required verification are evidenced
@@ -64,6 +73,8 @@
 **Status:** COMPLETE - backend P3 scope verified on SQLite `:memory:` feature tests and PostgreSQL integration tests.
 
 ## P4 Coach and Trainee Management - COMPLETE
+> **Superseded:** the trainee-request/coach-approve flow described below was replaced by admin-only assignment (one active coach per trainee, secondary coaches unsupported). See `docs/architecture/P4_COACH_TRAINEE_MANAGEMENT.md` and `AUTHORIZATION.md`.
+
 **Objective:** Implement coach-trainee assignment with a safe join-request lifecycle, coach-specific client access, and dated trainee progress records.
 
 **Acceptance Criteria (all verified):**
@@ -166,7 +177,9 @@
 - Capped cardio date/time selection at now, hardened quick-action tiles for narrow phone widths, and made the splash logo size-bounded and scroll-safe at compact landscape sizes.
 - Added regression tests for the auth gate, session history/edit flow, progress update payload, and progress trends.
 
-## P6 Subscriptions and Vouchers
+## P6 Subscriptions and Vouchers (rename planned: Subscriptions, Activation Codes, Special Discounts)
+**Status: NOT STARTED.** No subscription, activation-code, discount, or payment data or logic exists. The admin web pages show "not available yet".
+
 | Task | Status | Evidence | Notes |
 |------|--------|----------|-------|
 | Subscription plans and prices | NOT STARTED | None found | Not started |
@@ -197,10 +210,10 @@
 ## P9 Super Admin Dashboard
 | Task | Status | Evidence | Notes |
 |------|--------|----------|-------|
-| User and role management | NOT STARTED | Read-only admin user list endpoint exists | No role/activation mutations yet |
-| Subscription plan/pricing management | NOT STARTED | None found | Not started |
-| Voucher management | NOT STARTED | None found | Not started |
-| Manual payment review and approval | NOT STARTED | None found | Not started |
+| User and role management | IN PROGRESS | Admin user list; admin create coach/trainee (API + web form); web enable/disable | No role changes or edit yet |
+| Subscription plan/pricing management | NOT STARTED | Placeholder page only ("not available yet") | Not started |
+| Activation code / discount management | NOT STARTED | Placeholder page only ("not available yet") | Not started |
+| Manual payment review and approval | NOT STARTED | Placeholder page only ("not available yet") | Not started |
 | Audit logs and platform settings | IN PROGRESS | P4 writes audit rows; admin audit-log list endpoint exists | Viewer lacks filters/export; platform settings not implemented |
 
 ## P10 AI Coach
@@ -229,9 +242,9 @@
 - PostgreSQL/migrations: IN PROGRESS (P2-P5 schema; training/lifecycle/body constraints verified on isolated test DB; future domain tables pending)
 - Auth/authz: IN PROGRESS (P3 auth/profile, P4 relationships/progress, and P5 training authorization complete and tested; future endpoints not built)
 - Coach/trainee tenant isolation: COMPLETE for current endpoints (scoped queries, gates, nested-resource redaction, relationship-termination revocation, and tests)
-- Super Admin/Coach dashboards: NOT STARTED (admin/coach API read endpoints exist; dashboards and P9 admin tooling not started)
+- Super Admin/Coach dashboards: IN PROGRESS, partial (web consoles exist with real counts, user directory/creation, relationship and audit data; subscriptions/activation codes/payments are placeholders)
 - AI Coach/Ollama/RAG: NOT STARTED
-- Subscriptions/manual payments: NOT STARTED
+- Subscriptions/activation codes/discounts/manual payments: NOT STARTED
 - Security: IN PROGRESS (P4/P5 reviewed; PII minimization, nested-resource redaction, race guards, and training-access revocation hardened; payments/AI need review)
 - Scalability/load testing: IN PROGRESS (docs + helpers added, not implemented/enforced, not load tested)
 - Build/deploy/backups/monitoring: NOT STARTED

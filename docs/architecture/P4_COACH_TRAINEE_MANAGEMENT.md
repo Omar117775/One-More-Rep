@@ -1,5 +1,16 @@
 # P4 - Coach and Trainee Management API
 
+> **SUPERSEDED (relationship management).** This document describes the original P4 flow in which trainees requested a coach and coaches approved, rejected, or ended relationships. That flow has been **replaced by admin-only assignment**:
+>
+> - Only `super_admin` assigns a trainee to a coach (`POST /api/v1/admin/relationships`), ends a relationship (`POST /api/v1/admin/relationships/{id}/end`), and closes legacy `pending` rows (`POST /api/v1/admin/relationships/{id}/reject`). `GET /api/v1/admin/relationships` lists them (filters `status`, `coach_id`, `trainee_id`).
+> - The trainee routes `POST /trainee/relationships`, `.../cancel`, `.../end` and the coach routes `.../requests/{id}/approve`, `.../reject`, `/coach/relationships/{id}/end` were **removed**. The read-only GET routes for both roles remain.
+> - A trainee has **at most one active coach**; secondary coaches are not supported and new assignments are always `primary`. Any active relationship counts as "has a coach".
+> - Assigning a trainee who has legacy `pending` rows cancels those rows in the same transaction.
+> - Ending a relationship ends that coach's active workout assignments for the trainee and preserves all history; nothing is deleted.
+> - The in-app request workflow (a coach asking the admin for an assignment) is **planned, not built**.
+>
+> Sections 1, 3, 4, and 5 below still apply (with the changes above). Section 2 and the trainee/coach endpoint tables are kept as **history** and no longer describe current behaviour. See `AUTHORIZATION.md` for the current matrix and `docs/PROJECT_STATUS.md` for status.
+
 All routes are versioned under `/api/v1` and return JSON. Authentication uses Sanctum bearer tokens. Role/tenant rules are enforced server-side; see `AUTHORIZATION.md`.
 
 ## 1. Coach Directory
@@ -21,7 +32,7 @@ Response item:
 }
 ```
 
-## 2. Relationship Lifecycle
+## 2. Relationship Lifecycle (historical - superseded, see note at top)
 
 Statuses: `pending`, `active`, `rejected`, `cancelled`, `ended`.
 
@@ -65,7 +76,7 @@ Representation:
 }
 ```
 
-### Trainee endpoints
+### Trainee endpoints (historical; only the GET routes still exist)
 
 | Method | Path | Notes |
 |--------|------|-------|
@@ -75,7 +86,7 @@ Representation:
 | POST | `/trainee/relationships/{id}/cancel` | Pending only |
 | POST | `/trainee/relationships/{id}/end` | Active only |
 
-### Coach endpoints
+### Coach endpoints (historical; only the GET routes still exist)
 
 | Method | Path | Notes |
 |--------|------|-------|
@@ -144,3 +155,31 @@ Audit metadata contains IDs and changed field names only; measurement values are
 - Coach-initiated invitations and super-admin direct assignment (P9).
 - Workout programs, sessions, performance charts, and cardio (P5).
 - Coach dashboard UI (P8) and trainee app screens (P7).
+
+## 7. Current relationship model (implemented)
+
+| Method | Path | Actor | Notes |
+|--------|------|-------|-------|
+| GET | `/admin/relationships` | super_admin | Paginated; filters `status`, `coach_id`, `trainee_id`, `per_page` |
+| POST | `/admin/relationships` | super_admin | Body `coach_id`, `trainee_id`; creates an active `primary` row with `started_at = now`; coach must be active, verified, and a coach; trainee must be active and a trainee; not the same user; trainee must have no active relationship of any type (422 otherwise) |
+| POST | `/admin/relationships/{id}/end` | super_admin | Active only; ends the coach's active workout assignments for the trainee; audited |
+| POST | `/admin/relationships/{id}/reject` | super_admin | Legacy `pending` rows only |
+| GET | `/trainee/relationships`, `/trainee/relationships/{id}` | trainee | Own rows only (read-only) |
+| GET | `/coach/requests`, `/coach/requests/{id}`, `/coach/relationships` | coach | Own rows only (read-only) |
+
+- Lock order is trainee row, then relationship row, in transactions with retries; unique violations map to 422.
+- Audit actions: `coach_relationship.assigned`, `.rejected`, `.cancelled` (legacy pending superseded by an assignment), `.ended`, `.duplicate_resolved`.
+- Integrity: partial unique index on `trainee_id WHERE status = 'active'` (migration `2026_11_01_000001_add_one_active_relationship_per_trainee_index`). **Status: migration written and tested on SQLite; it has not been run against the real PostgreSQL database.**
+
+### Legacy duplicate cleanup (must run before the migration)
+Older data may contain several active rows for one trainee. Run:
+
+```
+php artisan relationships:resolve-active-duplicates            # dry run (default), prints a table, changes nothing
+php artisan relationships:resolve-active-duplicates --apply    # asks for confirmation; --force skips the prompt
+```
+
+- Selection per trainee with more than one active row: prefer `primary`; among candidates keep the oldest `started_at` (nulls last), then `created_at`, then the lowest id. With no primary row, keep the oldest active row by the same ordering.
+- Apply runs one transaction per trainee, locks the trainee then the active rows, and recomputes under lock. Each non-retained row becomes `ended` (`ended_at` set, `started_at` unchanged); that coach's active workout assignments for the trainee are ended; one audit row `coach_relationship.duplicate_resolved` is written per ended row (actor null, source `console`).
+- Nothing is deleted and no other table is modified. A rerun finds nothing and writes nothing. `--apply` with `--no-interaction` and no `--force` refuses.
+- The migration refuses to run while duplicates exist and tells the operator to run the command first.

@@ -23,7 +23,7 @@
 - Include pagination metadata
 
 ## Rate Limiting
-- Apply rate limits to auth, register, password, verification endpoints
+- Apply rate limits to auth, password, and verification endpoints (public registration no longer exists, so there is no `register` limiter)
 
 ## Security
 - No secrets in responses/logs
@@ -43,3 +43,23 @@
 - Program schedule replacement is rejected after assignment history exists; create a new program version
 - Workout-session sets must reference exercises in the assigned program
 - Mutations that change training access are audited without sensitive values
+
+## Endpoint Changes (relationship and account management)
+Removed:
+- `POST /api/v1/auth/register` (public registration disabled)
+- `POST /api/v1/trainee/relationships`, `POST /api/v1/trainee/relationships/{id}/cancel`, `POST /api/v1/trainee/relationships/{id}/end`
+- `POST /api/v1/coach/requests/{id}/approve`, `POST /api/v1/coach/requests/{id}/reject`, `POST /api/v1/coach/relationships/{id}/end`
+
+Added (super_admin only):
+- `POST /api/v1/admin/users` (body `name`, `email`, `role` in `coach|trainee`, optional `locale`, `timezone`; returns 201 with the user resource and `meta.reset_link_sent`, no token)
+- `GET|POST /api/v1/admin/relationships`, `POST /api/v1/admin/relationships/{id}/end`, `POST /api/v1/admin/relationships/{id}/reject`
+
+Web (Laravel pages, not under `/api/v1`):
+- Guests: `GET|POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password` (the target of the set-password and reset emails)
+- Super admin: `GET /admin/users/create`, `POST /admin/users`
+
+Read-only relationship GET routes for trainees and coaches are unchanged. Exercise create/update reject `is_public` with 422.
+
+## Conventions for relationships
+- A trainee has at most one active coach; assigning a second returns 422.
+- Mutations that would change tenant access are admin-only and audited.

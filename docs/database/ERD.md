@@ -14,12 +14,12 @@ The database must support role-based access, coach-trainee relationships, workou
 ## 2. Core Design Decisions
 
 - A user can have multiple roles.
-- A trainee has one primary coach at a time.
-- The schema supports additional secondary coaches.
+- A trainee has at most one active coach at a time. Secondary coaches are **not supported** by the current rules (the `relationship_type` column still exists; new rows are always `primary`, and any active row counts as "has a coach").
+- Only super_admin creates coach/trainee accounts and assigns or ends relationships.
 - The Super Admin controls coach platform subscription plans and pricing.
 - Subscription records preserve the price and duration agreed at purchase time.
 - Manual payment requests require server-side verification.
-- Vouchers are validated and redeemed by the backend.
+- Activation codes (planned; admin-generated, unique, single-use) and individually granted special discounts (planned; separate negative receipt line) are validated by the backend. The `VOUCHERS` tables in the diagram below are an early design and are **not implemented**; the activation-code/discount model is planned.
 - Every coach-owned resource must be protected against cross-coach access.
 - Sensitive configuration and credentials must never be stored in source control.
 
@@ -279,7 +279,7 @@ erDiagram
 
 ## 4. Important Constraints
 
-1. Enforce one active primary coach per trainee using a PostgreSQL partial unique index.
+1. Enforce one active coach per trainee using a PostgreSQL partial unique index on `trainee_id WHERE status = 'active'` (`coach_trainee_relationships_one_active_per_trainee`, migration `2026_11_01_000001`, written and tested on SQLite, **not yet run on PostgreSQL**; it fails fast if duplicates exist, so run `php artisan relationships:resolve-active-duplicates --apply` first). The earlier primary-only index remains and is redundant.
 2. Prevent a user from being assigned as their own coach.
 3. Validate coach-trainee relationships on the backend.
 4. Store subscription price, currency, and duration snapshots.
@@ -290,7 +290,7 @@ erDiagram
 9. Use UTC timestamps where applicable.
 10. Never store plaintext passwords or payment card details.
 11. `coach_trainee_relationships.status` is limited to `pending`, `active`, `rejected`, `cancelled`, `ended`.
-12. Only one `pending` row may exist per coach-trainee pair, and only one `pending` **primary** request per trainee (partial unique indexes). Only one `active` pair and one `active` primary coach per trainee are allowed.
+12. Only one `pending` row may exist per coach-trainee pair, and only one `pending` **primary** request per trainee (partial unique indexes). Only one `active` pair per coach-trainee and (service-enforced now, index-enforced after the new migration) one `active` row of any type per trainee are allowed. Ending a relationship sets `status = 'ended'` and `ended_at` and never deletes the row.
 13. Lifecycle timestamp rules are enforced by a check constraint: `pending` has no lifecycle timestamps, `active` has `started_at`, rejected/cancelled/ended rows have `ended_at`, and rejected rows have `responded_at`.
 14. `body_measurements` rows belong to a trainee, require at least one measurement value, and enforce documented ranges (weight 20-500 kg, body fat 0-100%, waist/chest 20-300 cm, arm 5-150 cm). Deleting a trainee cascades their measurement records.
 15. `workout_programs` are coach-owned. A coach has a maximum of 7 program days, and `day_number` must be between 1 and 7.
@@ -308,3 +308,9 @@ erDiagram
 - Treat this ERD as the initial logical model; refine it before creating production migrations.
 - P4 delivers the coach-trainee join-request lifecycle and dated body-measurement progress records.
 - P5 delivers the exercise library, coach programs, assignments, workout sessions/sets, cardio, and date-ranged analytics. Subscription/payment and AI tables remain planned for later phases.
+
+## 6. Planned Schema (not implemented)
+- Independent coach and trainee subscriptions, activation codes (single-use, tracked), special discounts (separate negative receipt line), payment review records.
+- Schedule statuses: Scheduled, Completed, Rest Day, Missed, Canceled (a Rest Day is never Missed).
+- Optional nutrition plans with source/ownership (coach, trainee, AI).
+- Exercise request/approval records for the global library (only super_admin publishes; `exercises.is_public` is set by super_admin only).

@@ -25,9 +25,9 @@ Ecosystem: Complete One More Rep Platform (Flutter Trainee App, Laravel REST API
 
 ## 2. Test Credentials
 
-- **Trainee:** `test@gmail.com` / `test 1234` (Assigned: *Spartan Strength Foundation*)
-- **Coach:** `coach@onemorerep.fit` / `coach 1234` (Coach Suite at `/coach/dashboard`)
-- **Super Admin:** `admin@onemorerep.fit` / `admin 1234` (Admin Console at `/admin/dashboard`)
+- **Trainee:** `test@gmail.com` / password from local `DEV_*_PASSWORD` (Assigned: *Spartan Strength Foundation*)
+- **Coach:** `coach@onemorerep.fit` / password from local `DEV_*_PASSWORD` (Coach Suite at `/coach/dashboard`)
+- **Super Admin:** `admin@onemorerep.fit` / password from local `DEV_*_PASSWORD` (Admin Console at `/admin/dashboard`)
 
 ---
 
