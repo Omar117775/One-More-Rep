@@ -54,7 +54,16 @@ Added (super_admin only):
 - `POST /api/v1/admin/users` (body `name`, `email`, `role` in `coach|trainee`, optional `locale`, `timezone`; returns 201 with the user resource and `meta.reset_link_sent`, no token)
 - `GET|POST /api/v1/admin/relationships`, `POST /api/v1/admin/relationships/{id}/end`, `POST /api/v1/admin/relationships/{id}/reject`
 
+Removed (read-only): `GET /api/v1/coach/requests` and `GET /api/v1/coach/requests/{id}`. `GET /api/v1/coach/relationships` now returns active rows only.
+
+Added (exercise request workflow):
+- Coach: `POST /api/v1/coach/exercise-requests` (body `name`, `muscle_group`, optional `equipment`, `instructions`, `justification` max 1000; throttled 20/hour/user; returns 201), `GET /api/v1/coach/exercise-requests` (own, paginated, filter `status`), `GET /api/v1/coach/exercise-requests/{id}` (other coach's request returns 404)
+- Super admin: `GET /api/v1/admin/exercise-requests` (paginated, `status` defaults to `pending`), `GET /api/v1/admin/exercise-requests/{id}`, `POST /api/v1/admin/exercise-requests/{id}/approve` (optional edits `name`, `muscle_group`, `equipment`, `instructions`), `POST /api/v1/admin/exercise-requests/{id}/reject` (`reason` required, max 1000)
+- Errors: 422 for duplicate names, prohibited fields (`status`, `requested_by`, `reviewed_by`, `approved_exercise_id`) and validation; 409 when approving or rejecting a request that is no longer `pending`
+- The requester's email is returned only to super admin responses (`requester` object)
+
 Web (Laravel pages, not under `/api/v1`):
+- Coach: `POST /coach/exercise-requests` (form on `/coach/exercises`); Super admin: `GET /admin/exercise-requests`, `POST /admin/exercise-requests/{id}/approve|reject`
 - Guests: `GET|POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password` (the target of the set-password and reset emails)
 - Super admin: `GET /admin/users/create`, `POST /admin/users`
 

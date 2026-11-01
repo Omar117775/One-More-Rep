@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\ExerciseController as AdminExerciseController;
+use App\Http\Controllers\Api\V1\Admin\ExerciseRequestController as AdminExerciseRequestController;
 use App\Http\Controllers\Api\V1\Admin\RelationshipController as AdminRelationshipController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutAllController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Coach\ExerciseRequestController as CoachExerciseRequestController;
 use App\Http\Controllers\Api\V1\Coach\RelationshipController as CoachRelationshipController;
 use App\Http\Controllers\Api\V1\Coach\TraineeAnalyticsController as CoachTraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Coach\TraineeCardioController as CoachTraineeCardioController;
@@ -113,6 +115,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/assignments/{assignment}/end', [CoachWorkoutAssignmentController::class, 'end']);
 
         Route::get('/relationships', [CoachRelationshipController::class, 'indexRelationships']);
+
+        Route::get('/exercise-requests', [CoachExerciseRequestController::class, 'index']);
+        Route::post('/exercise-requests', [CoachExerciseRequestController::class, 'store'])->middleware('throttle:exercise-requests');
+        Route::get('/exercise-requests/{exerciseRequest}', [CoachExerciseRequestController::class, 'show'])->whereNumber('exerciseRequest');
     });
 
     // Admin
@@ -124,6 +130,11 @@ Route::prefix('v1')->group(function () {
         Route::patch('/exercises/{exercise}', [AdminExerciseController::class, 'update']);
         Route::delete('/exercises/{exercise}', [AdminExerciseController::class, 'destroy']);
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
+
+        Route::get('/exercise-requests', [AdminExerciseRequestController::class, 'index']);
+        Route::get('/exercise-requests/{exerciseRequest}', [AdminExerciseRequestController::class, 'show'])->whereNumber('exerciseRequest');
+        Route::post('/exercise-requests/{exerciseRequest}/approve', [AdminExerciseRequestController::class, 'approve'])->whereNumber('exerciseRequest');
+        Route::post('/exercise-requests/{exerciseRequest}/reject', [AdminExerciseRequestController::class, 'reject'])->whereNumber('exerciseRequest');
 
         Route::get('/relationships', [AdminRelationshipController::class, 'index']);
         Route::post('/relationships', [AdminRelationshipController::class, 'store']);

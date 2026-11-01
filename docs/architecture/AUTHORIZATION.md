@@ -25,9 +25,16 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `GET /api/v1/coaches/{coach}` | allowed | allowed | allowed | Active + verified coach accounts only |
 | `GET /api/v1/trainee/relationships` | denied | denied | own only | Paginated, filterable |
 | `GET /api/v1/trainee/relationships/{relationship}` | denied | denied | own only | Other trainee's row returns 404 |
-| `GET /api/v1/coach/requests` | denied | addressed to self | denied | Defaults to `pending`; paginated |
-| `GET /api/v1/coach/requests/{relationship}` | denied | addressed to self | denied | Other coach's request returns 404 |
-| `GET /api/v1/coach/relationships` | denied | own only | denied | Scoped to authenticated coach |
+| `GET /api/v1/coach/relationships` | denied | own only | denied | Active rows only; scoped to authenticated coach |
+| `POST /api/v1/coach/exercise-requests` | denied | allowed | denied | Requests a missing library exercise; `throttle:exercise-requests` (20/hour/user); status/requested_by/reviewer fields prohibited; 422 on an existing public name or own pending duplicate (case-insensitive) |
+| `GET /api/v1/coach/exercise-requests` | denied | own only | denied | Paginated; filter `status` |
+| `GET /api/v1/coach/exercise-requests/{id}` | denied | own only | denied | Other coach's request returns 404 |
+| `GET /api/v1/admin/exercise-requests` | allowed | denied | denied | Paginated; filter `status` (default `pending`); includes requester name/email |
+| `GET /api/v1/admin/exercise-requests/{id}` | allowed | denied | denied | `ExerciseRequestPolicy@view` |
+| `POST /api/v1/admin/exercise-requests/{id}/approve` | allowed | denied | denied | Row-locked; pending only (else 409); creates the public exercise; optional `name`, `muscle_group`, `equipment`, `instructions` edits; audited |
+| `POST /api/v1/admin/exercise-requests/{id}/reject` | allowed | denied | denied | Row-locked; pending only (else 409); `reason` required (max 1000); audited |
+| `GET /admin/exercise-requests`, `POST /admin/exercise-requests/{id}/approve` and `/reject` (web) | allowed | denied | denied | Admin queue; same service; CSRF protected |
+| `POST /coach/exercise-requests` (web) | denied | allowed | denied | Form on the coach exercises page; same service and throttle |
 | `GET /api/v1/trainee/progress` | denied | denied | own only | Dated body-measurement records |
 | `POST /api/v1/trainee/progress` | denied | denied | self only | `trainee_id` prohibited |
 | `GET/PATCH/DELETE /api/v1/trainee/progress/{measurement}` | denied | denied | own only | Other trainee's record returns 404 |
@@ -62,7 +69,7 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `GET/POST/PATCH/DELETE /api/v1/trainee/cardio...` | denied | denied | own only | Future dates rejected |
 | `GET /api/v1/trainee/analytics` | denied | denied | own only | Defaults to last 30 days |
 
-Only `super_admin` publishes exercises to the global (public, approved) library. A coach cannot set `is_public` and cannot edit or delete a public exercise, even one the coach originally created. Coaches may still create private exercises (open product decision). Admin exercise management and an exercise request/approval workflow are **planned, not built**; until then the global library is populated through seeders or direct database access.
+Only `super_admin` manages the global (public, approved) library. Coaches select approved exercises and may **request** missing ones via `exercise_requests`; the super admin approves (which creates the public exercise, `created_by` = admin) or rejects with a reason. Coaches cannot publish exercises or create private ones. Legacy private exercises remain readable so existing programs keep working. Request submit/approve/reject are audited (`exercise_request.submitted|approved|rejected`) with IDs and status only, never free text.
 
 Super admin is deliberately excluded from P5 coach/trainee training routes by `role:` middleware. Future support/administration tooling for training data belongs to P9 and must be explicitly authorized and audited.
 

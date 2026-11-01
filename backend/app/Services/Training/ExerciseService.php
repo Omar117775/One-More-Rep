@@ -5,6 +5,7 @@ namespace App\Services\Training;
 use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
+use App\Models\ExerciseRequest;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Support\Database\LikeEscaper;
@@ -61,9 +62,27 @@ class ExerciseService
             ->orderBy('id');
     }
 
+    /**
+     * Serialise writes of a public exercise name for the rest of the current transaction, so a
+     * duplicate check followed by an insert cannot interleave with another one for the same name.
+     * PostgreSQL only (transaction-scoped advisory lock); SQLite already serialises writers.
+     * There is no unique index on exercises(lower(name)) yet — see docs/EXECUTION_STATE.md.
+     */
+    public static function lockPublicName(string $name): void
+    {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::select('SELECT pg_advisory_xact_lock(?, hashtext(lower(?)))', [self::PUBLIC_NAME_LOCK_SPACE, trim($name)]);
+        }
+    }
+
+    /** First key of the two-key advisory lock, reserved for public exercise names. */
+    public const PUBLIC_NAME_LOCK_SPACE = 41001;
+
     public function create(User $admin, array $data): Exercise
     {
         return DB::transaction(function () use ($admin, $data) {
+            self::lockPublicName((string) ($data['name'] ?? ''));
+
             $exercise = Exercise::create([
                 ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions']),
                 'created_by' => $admin->id,
@@ -101,6 +120,12 @@ class ExerciseService
     {
         DB::transaction(function () use ($admin, $exercise) {
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
+
+            if (ExerciseRequest::query()->where('approved_exercise_id', $locked->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'exercise' => 'This exercise was created from an approved coach request and cannot be deleted. Unpublish it instead.',
+                ]);
+            }
 
             if ($locked->dayExercises()->exists() || $locked->workoutSets()->exists()) {
                 throw ValidationException::withMessages([

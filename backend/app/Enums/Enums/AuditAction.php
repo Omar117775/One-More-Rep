@@ -26,6 +26,9 @@ enum AuditAction: string
     case EXERCISE_CREATED = 'exercise.created';
     case EXERCISE_UPDATED = 'exercise.updated';
     case EXERCISE_DELETED = 'exercise.deleted';
+    case EXERCISE_REQUEST_SUBMITTED = 'exercise_request.submitted';
+    case EXERCISE_REQUEST_APPROVED = 'exercise_request.approved';
+    case EXERCISE_REQUEST_REJECTED = 'exercise_request.rejected';
     case WORKOUT_PROGRAM_CREATED = 'workout_program.created';
     case WORKOUT_PROGRAM_UPDATED = 'workout_program.updated';
     case WORKOUT_PROGRAM_DELETED = 'workout_program.deleted';

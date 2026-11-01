@@ -774,8 +774,9 @@ because implementation is finished.
                           pending                 FK_HISTORY_PROTECTION_PROPOSAL.md
   Acceptance                                      
 
-  M1 Exercise Request     PENDING                 
-  Workflow                                        
+  M1 Exercise Request     PASS WITH KNOWN         SQLite 286 passed;
+  Workflow                LIMITATIONS --- PG      security review fixed;
+                          tests written, not run  see EXECUTION_STATE
 
   M2 Super Admin          PENDING                 
   Operations Dashboard                            

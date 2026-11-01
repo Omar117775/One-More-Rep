@@ -423,6 +423,9 @@
                 <li class="nav-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
                     <a href="{{ route('admin.users') }}"><span>👥</span> Users Directory</a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.exercise-requests*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.exercise-requests') }}"><span>💪</span> Exercise Requests</a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.subscriptions*') ? 'active' : '' }}">
                     <a href="{{ route('admin.subscriptions') }}"><span>💳</span> Subscriptions</a>
                 </li>

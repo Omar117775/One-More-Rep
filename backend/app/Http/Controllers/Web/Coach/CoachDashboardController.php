@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Web\Coach;
 
+use App\Enums\Enums\ExerciseEquipment;
+use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Http\Controllers\Controller;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Exercise;
+use App\Models\ExerciseRequest;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
@@ -160,7 +163,15 @@ class CoachDashboardController extends Controller
             ->orderBy('name')
             ->get();
 
+        $myRequests = ExerciseRequest::where('requested_by', $coach->id)
+            ->latest()
+            ->take(25)
+            ->get();
+
         return view('coach.exercises.index', [
+            'myRequests' => $myRequests,
+            'muscleGroups' => ExerciseMuscleGroup::values(),
+            'equipment' => ExerciseEquipment::values(),
             'coach' => $coach,
             'exercises' => $exercises,
             'legacyPrivate' => $legacyPrivate,
