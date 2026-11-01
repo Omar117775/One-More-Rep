@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
             DB::prohibitDestructiveCommands();
         }
 
+        // Build reset links from APP_URL, never from the request Host header (host-header poisoning).
+        ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim((string) config('app.url'), '/').route('password.reset', [
+            'token' => $token,
+            'email' => $user->getEmailForPasswordReset(),
+        ], false));
+
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
 
         RateLimiter::for('api', function (Request $request) {
@@ -39,17 +46,19 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', function (Request $request) {
             $email = strtolower((string) $request->input('email'));
 
-            return Limit::perMinute(5)->by($email !== '' ? $email.'|'.$request->ip() : $request->ip());
-        });
-
-        RateLimiter::for('register', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            return [
+                Limit::perMinute(5)->by('auth:'.($email !== '' ? $email.'|'.$request->ip() : $request->ip())),
+                Limit::perMinute(20)->by('auth-ip:'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('password', function (Request $request) {
             $email = strtolower((string) $request->input('email'));
 
-            return Limit::perMinute(3)->by($email !== '' ? $email.'|'.$request->ip() : $request->ip());
+            return [
+                Limit::perMinute(3)->by('password:'.($email !== '' ? $email.'|'.$request->ip() : $request->ip())),
+                Limit::perMinute(10)->by('password-ip:'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('voucher', function (Request $request) {

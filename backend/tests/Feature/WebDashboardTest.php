@@ -104,6 +104,70 @@ class WebDashboardTest extends FeatureTestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_unverified_coach_cannot_log_in_to_the_web_console(): void
+    {
+        $coachRole = Role::firstOrCreate(['name' => 'coach']);
+        $coach = User::factory()->unverified()->create([
+            'email' => 'unverified-coach@test.fit',
+            'password' => bcrypt('password123'),
+            'is_active' => true,
+        ]);
+        $coach->roles()->attach($coachRole->id);
+
+        $response = $this->post('/login', [
+            'email' => 'unverified-coach@test.fit',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_unverified_super_admin_cannot_log_in_to_the_web_console(): void
+    {
+        $adminRole = Role::firstOrCreate(['name' => 'super_admin']);
+        $admin = User::factory()->unverified()->create([
+            'email' => 'unverified-admin@test.fit',
+            'password' => bcrypt('password123'),
+            'is_active' => true,
+        ]);
+        $admin->roles()->attach($adminRole->id);
+
+        $response = $this->post('/login', [
+            'email' => 'unverified-admin@test.fit',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_unverified_coach_is_logged_out_of_protected_routes(): void
+    {
+        $coachRole = Role::firstOrCreate(['name' => 'coach']);
+        $coach = User::factory()->unverified()->create(['is_active' => true]);
+        $coach->roles()->attach($coachRole->id);
+
+        $response = $this->actingAs($coach)->get('/coach/dashboard');
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_unverified_super_admin_is_logged_out_of_protected_routes(): void
+    {
+        $adminRole = Role::firstOrCreate(['name' => 'super_admin']);
+        $admin = User::factory()->unverified()->create(['is_active' => true]);
+        $admin->roles()->attach($adminRole->id);
+
+        $response = $this->actingAs($admin)->get('/admin/dashboard');
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
     public function test_web_logout(): void
     {
         $adminRole = Role::firstOrCreate(['name' => 'super_admin']);
@@ -113,5 +177,34 @@ class WebDashboardTest extends FeatureTestCase
         $response = $this->actingAs($admin)->post('/logout');
         $response->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_unavailable_admin_pages_show_honest_state_without_sample_data(): void
+    {
+        $adminRole = Role::firstOrCreate(['name' => 'super_admin']);
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->roles()->attach($adminRole->id);
+
+        $coachRole = Role::firstOrCreate(['name' => 'coach']);
+        $coach = User::factory()->create(['is_active' => true]);
+        $coach->roles()->attach($coachRole->id);
+
+        $pages = [
+            '/admin/subscriptions' => 'Subscription management is not available yet.',
+            '/admin/vouchers' => 'Activation code management is not available yet.',
+            '/admin/payments' => 'Payment management is not available yet.',
+        ];
+        $forbidden = ['SPARTAN50', 'ONEMOREREP2026', 'SUMMERFIT', 'VOD-8921', 'INSTA-4412', 'omar.f@gmail.com',
+            'kareem@gmail.com', 'Omar Farouk', 'Monthly Spartan', 'Yearly Titan', 'EGP', '650'];
+
+        foreach ($pages as $url => $message) {
+            $response = $this->actingAs($admin)->get($url)->assertStatus(200)->assertSee($message);
+
+            foreach ($forbidden as $sample) {
+                $response->assertDontSee($sample);
+            }
+
+            $this->actingAs($coach)->get($url)->assertStatus(403);
+        }
     }
 }

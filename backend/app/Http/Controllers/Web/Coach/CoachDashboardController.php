@@ -9,8 +9,10 @@ use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Support\Database\LikeEscaper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CoachDashboardController extends Controller
@@ -20,10 +22,9 @@ class CoachDashboardController extends Controller
         $coach = Auth::user();
 
         // 1. Assigned trainees (isolated to this coach)
-        $traineeRelationships = CoachTraineeRelationship::with(['trainee.traineeProfile'])
-            ->where('coach_id', $coach->id)
-            ->where('status', 'active')
-            ->whereNull('ended_at')
+        $traineeRelationships = CoachTraineeRelationship::with(['trainee'])
+            ->forCoach($coach)
+            ->active()
             ->get();
 
         $traineeCount = $traineeRelationships->count();
@@ -47,8 +48,9 @@ class CoachDashboardController extends Controller
 
         // 5. Recent Workout Sessions logged by coach's trainees
         $traineeIds = $traineeRelationships->pluck('trainee_id');
-        $recentSessions = WorkoutSession::with(['trainee', 'workoutDay'])
+        $recentSessions = WorkoutSession::with(['trainee', 'assignment.program'])
             ->whereIn('trainee_id', $traineeIds)
+            ->whereHas('assignment.program', fn ($q) => $q->where('coach_id', $coach->id))
             ->latest('started_at')
             ->take(5)
             ->get();
@@ -67,20 +69,19 @@ class CoachDashboardController extends Controller
 
     public function trainees(Request $request): View
     {
+        $request->validate(['search' => ['nullable', 'string', 'max:100']]);
+
         $coach = Auth::user();
 
-        $query = CoachTraineeRelationship::with(['trainee.traineeProfile', 'trainee.workoutAssignments.program'])
-            ->where('coach_id', $coach->id);
+        $query = CoachTraineeRelationship::with(['trainee.workoutAssignments' => fn ($q) => $q
+            ->whereHas('program', fn ($p) => $p->where('coach_id', $coach->id))
+            ->with('program')])
+            ->forCoach($coach)
+            ->active();
 
         if ($search = $request->input('search')) {
-            $query->whereHas('trainee', function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('email', 'ilike', "%{$search}%");
-            });
-        }
-
-        if ($status = $request->input('status')) {
-            $query->where('status', $status);
+            // Name only: the coach roster must not become an email lookup.
+            $query->whereHas('trainee', fn ($q) => LikeEscaper::whereContains($q, ['name'], (string) $search));
         }
 
         $relationships = $query->paginate(15)->withQueryString();
@@ -89,7 +90,6 @@ class CoachDashboardController extends Controller
             'coach' => $coach,
             'relationships' => $relationships,
             'search' => $search,
-            'status' => $status,
         ]);
     }
 
@@ -97,17 +97,27 @@ class CoachDashboardController extends Controller
     {
         $coach = Auth::user();
 
-        // Security / Tenant Isolation: Verify this trainee is explicitly assigned to this coach
-        $relationship = CoachTraineeRelationship::where('coach_id', $coach->id)
+        // Security / Tenant Isolation: only an active assignment to an active trainee grants access
+        // (same rule as the API `access-trainee` gate). Anything else is a 404, not a 403.
+        $relationship = CoachTraineeRelationship::forCoach($coach)
+            ->active()
             ->where('trainee_id', $id)
+            ->whereHas('trainee', fn ($q) => $q->where('is_active', true))
             ->firstOrFail();
+
+        abort_unless(Gate::forUser($coach)->allows('access-trainee', $relationship->trainee), 404);
 
         $trainee = User::with([
             'traineeProfile',
-            'bodyMeasurements' => fn ($q) => $q->latest('recorded_at')->take(10),
-            'workoutSessions' => fn ($q) => $q->latest('started_at')->take(10),
-            'workoutAssignments.program',
-            'cardioSessions' => fn ($q) => $q->latest('started_at')->take(10),
+            'bodyMeasurements' => fn ($q) => $q->latest('measured_on')->take(10),
+            'workoutSessions' => fn ($q) => $q
+                ->whereHas('assignment.program', fn ($p) => $p->where('coach_id', $coach->id))
+                ->with('assignment.program')
+                ->latest('started_at')->take(10),
+            'workoutAssignments' => fn ($q) => $q
+                ->whereHas('program', fn ($p) => $p->where('coach_id', $coach->id))
+                ->with('program'),
+            'cardioSessions' => fn ($q) => $q->latest('performed_at')->take(10),
         ])->findOrFail($id);
 
         $availablePrograms = WorkoutProgram::where('coach_id', $coach->id)
@@ -142,13 +152,18 @@ class CoachDashboardController extends Controller
         $coach = Auth::user();
 
         $exercises = Exercise::where('is_public', true)
-            ->orWhere('created_by', $coach->id)
             ->orderBy('name')
             ->paginate(20);
+
+        $legacyPrivate = Exercise::where('is_public', false)
+            ->where('created_by', $coach->id)
+            ->orderBy('name')
+            ->get();
 
         return view('coach.exercises.index', [
             'coach' => $coach,
             'exercises' => $exercises,
+            'legacyPrivate' => $legacyPrivate,
         ]);
     }
 }

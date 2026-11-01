@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Models\User;
+use App\Services\Accounts\AccountProvisioningService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class AdminUserController extends Controller
+{
+    public function __construct(private readonly AccountProvisioningService $accounts) {}
+
+    public function create(): View
+    {
+        $this->authorize('create', User::class);
+
+        return view('admin.users.create');
+    }
+
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $user = $this->accounts->create($request->user(), $request->validated());
+
+        if (! $this->accounts->resetLinkSent()) {
+            return redirect()->route('admin.users')->with(
+                'error',
+                "Account {$user->email} was created, but the set-password email could not be sent. Ask the user to use the password reset flow."
+            );
+        }
+
+        return redirect()->route('admin.users')->with(
+            'success',
+            "Account {$user->email} was created. A set-password link has been emailed."
+        );
+    }
+}

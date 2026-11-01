@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ExerciseResource;
 use App\Models\Exercise;
 use App\Services\Training\ExerciseService;
+use App\Support\Database\LikeEscaper;
 use App\Support\Pagination\PaginationConfig;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,13 +25,15 @@ class ExerciseController extends Controller
             'search' => ['sometimes', 'nullable', 'string', 'max:80'],
             'muscle_group' => ['sometimes', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['sometimes', Rule::enum(ExerciseEquipment::class)],
+            'approved_only' => ['sometimes', 'boolean'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
         $query = $this->exercises->visibleTo($request->user())
             ->when(isset($filters['search']) && $filters['search'] !== '', function ($query) use ($filters) {
-                $query->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($filters['search']).'%']);
+                LikeEscaper::whereContains($query, ['name'], (string) $filters['search']);
             })
+            ->when($request->boolean('approved_only'), fn ($query) => $query->where('is_public', true))
             ->when(isset($filters['muscle_group']), fn ($query) => $query->where('muscle_group', $filters['muscle_group']))
             ->when(isset($filters['equipment']), fn ($query) => $query->where('equipment', $filters['equipment']))
             ->orderBy('name')

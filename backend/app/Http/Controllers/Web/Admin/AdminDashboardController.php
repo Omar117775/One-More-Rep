@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Enums\Enums\AuditAction;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\CoachTraineeRelationship;
@@ -10,14 +11,22 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Services\Audit\AuditLogger;
+use App\Support\Database\LikeEscaper;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Throwable;
 
 class AdminDashboardController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+    ) {}
+
     public function index(): View
     {
         $admin = Auth::user();
@@ -35,7 +44,7 @@ class AdminDashboardController extends Controller
         $totalSessionsLogged = WorkoutSession::count();
 
         // Recent Audit Logs
-        $recentAuditLogs = AuditLog::with('user')->latest()->take(8)->get();
+        $recentAuditLogs = AuditLog::with('actor')->latest()->take(8)->get();
 
         // Recent User Registrations
         $recentUsers = User::with('roles')->latest()->take(6)->get();
@@ -57,13 +66,16 @@ class AdminDashboardController extends Controller
 
     public function users(Request $request): View
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', 'string', 'max:50'],
+            'active' => ['nullable', 'string', 'in:0,1,true,false'],
+        ]);
+
         $query = User::with(['roles', 'traineeProfile', 'coachProfile']);
 
         if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('email', 'ilike', "%{$search}%");
-            });
+            LikeEscaper::whereContains($query, ['name', 'email'], (string) $search);
         }
 
         if ($role = $request->input('role')) {
@@ -87,129 +99,85 @@ class AdminDashboardController extends Controller
 
     public function toggleUserStatus(int $id): RedirectResponse
     {
-        $user = User::findOrFail($id);
-
-        // Prevent admin from disabling their own account
-        if ($user->id === Auth::id()) {
-            return back()->with('error', 'You cannot disable your own administrator account.');
+        // Prevent an administrator from disabling their own account.
+        if ($id === Auth::id()) {
+            return back()->with('error', 'You cannot change your own administrator account status.');
         }
 
-        $user->is_active = ! $user->is_active;
-        $user->save();
+        $user = null;
+        $protected = false;
+
+        try {
+            DB::transaction(function () use ($id, &$user, &$protected) {
+                $user = User::query()->lockForUpdate()->findOrFail($id);
+
+                if ($user->isSuperAdmin()) {
+                    $protected = true;
+
+                    return;
+                }
+
+                $user->is_active = ! $user->is_active;
+                $user->save();
+
+                if (! $user->is_active) {
+                    $this->revokeAccess($user);
+                }
+
+                $this->auditLogger->log(
+                    Auth::user(),
+                    AuditAction::USER_STATUS_CHANGED->value,
+                    $user,
+                    [
+                        'target_user_id' => $user->id,
+                        'is_active' => $user->is_active,
+                    ],
+                );
+            });
+        } catch (ModelNotFoundException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->with('error', 'Unable to update the user account. No changes were made.');
+        }
+
+        if ($protected) {
+            return back()->with('error', 'Super admin accounts cannot be enabled or disabled from the web console.');
+        }
 
         $action = $user->is_active ? 'enabled' : 'disabled';
-
-        // Log audit event
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'action' => "user.{$action}",
-            'auditable_type' => User::class,
-            'auditable_id' => $user->id,
-            'ip_address' => request()->ip(),
-            'payload' => ['target_user_email' => $user->email],
-        ]);
 
         return back()->with('success', "User account {$user->email} has been {$action}.");
     }
 
+    /**
+     * A disabled account loses API tokens and browser sessions immediately.
+     */
+    private function revokeAccess(User $user): void
+    {
+        $user->tokens()->delete();
+
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table((string) config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->delete();
+        }
+    }
+
     public function subscriptions(): View
     {
-        $plans = [
-            [
-                'name' => 'Monthly Spartan',
-                'duration' => '30 Days',
-                'price_egp' => 650,
-                'price_usd' => 19.99,
-                'features' => ['Unlimited workouts', 'Full exercise library', 'Standard analytics', 'Rest timer'],
-                'active_members' => 42,
-            ],
-            [
-                'name' => 'Yearly Titan',
-                'duration' => '365 Days',
-                'price_egp' => 5400,
-                'price_usd' => 149.99,
-                'features' => ['All Monthly features', 'Priority AI Coach access', 'Advanced biometric charts', '30% savings'],
-                'active_members' => 128,
-            ],
-            [
-                'name' => 'Spartan Elite (Coached)',
-                'duration' => 'Monthly Dedicated',
-                'price_egp' => 1800,
-                'price_usd' => 49.99,
-                'features' => ['Dedicated Certified Coach', 'Custom tailored programs', 'Weekly form reviews', 'Direct coach messaging'],
-                'active_members' => 24,
-            ],
-        ];
-
-        return view('admin.subscriptions.index', [
-            'plans' => $plans,
-        ]);
+        return view('admin.subscriptions.index');
     }
 
     public function vouchers(): View
     {
-        $sampleVouchers = [
-            [
-                'code' => 'SPARTAN50',
-                'discount' => '50% OFF',
-                'type' => 'percentage',
-                'expires_at' => now()->addMonths(2)->format('Y-m-d'),
-                'max_uses' => 100,
-                'used_count' => 34,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'ONEMOREREP2026',
-                'discount' => 'FREE 1 MONTH',
-                'type' => 'full_trial',
-                'expires_at' => now()->addMonths(6)->format('Y-m-d'),
-                'max_uses' => 500,
-                'used_count' => 189,
-                'is_active' => true,
-            ],
-            [
-                'code' => 'SUMMERFIT',
-                'discount' => '25% OFF',
-                'type' => 'percentage',
-                'expires_at' => now()->subDays(10)->format('Y-m-d'),
-                'max_uses' => 50,
-                'used_count' => 50,
-                'is_active' => false,
-            ],
-        ];
-
-        return view('admin.vouchers.index', [
-            'vouchers' => $sampleVouchers,
-        ]);
+        return view('admin.vouchers.index');
     }
 
     public function payments(): View
     {
-        $pendingPayments = [
-            [
-                'id' => 'VOD-8921',
-                'trainee_name' => 'Omar Farouk',
-                'trainee_email' => 'omar.f@gmail.com',
-                'method' => 'Vodafone Cash',
-                'reference' => '01012345678-TX992',
-                'amount' => '650 EGP',
-                'submitted_at' => now()->subHours(2)->diffForHumans(),
-                'status' => 'pending',
-            ],
-            [
-                'id' => 'INSTA-4412',
-                'trainee_name' => 'Kareem Tarek',
-                'trainee_email' => 'kareem@gmail.com',
-                'method' => 'InstaPay',
-                'reference' => 'IPA-2026-90812',
-                'amount' => '1,800 EGP',
-                'submitted_at' => now()->subHours(5)->diffForHumans(),
-                'status' => 'pending',
-            ],
-        ];
-
-        return view('admin.payments.index', [
-            'pendingPayments' => $pendingPayments,
-        ]);
+        return view('admin.payments.index');
     }
 }

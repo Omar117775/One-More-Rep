@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,6 +18,7 @@ class EnsureUserIsActive
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);
             }
+
             return redirect()->guest('/login');
         }
 
@@ -29,7 +31,17 @@ class EnsureUserIsActive
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Account is disabled.'], 403);
             }
-            abort(403, 'Account is disabled.');
+
+            // Web: end the browser session immediately.
+            Auth::guard('web')->logout();
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => 'Your account has been disabled.']);
         }
 
         return $next($request);

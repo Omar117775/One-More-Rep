@@ -93,12 +93,12 @@
             <tbody>
                 @forelse($trainee->bodyMeasurements as $measurement)
                     <tr>
-                        <td>{{ $measurement->recorded_at ? $measurement->recorded_at->toFormattedDateString() : 'N/A' }}</td>
+                        <td>{{ $measurement->measured_on ? $measurement->measured_on->toFormattedDateString() : 'N/A' }}</td>
                         <td><strong>{{ $measurement->weight_kg }}</strong></td>
                         <td>{{ $measurement->body_fat_percentage ? $measurement->body_fat_percentage . '%' : '—' }}</td>
                         <td>{{ $measurement->chest_cm ?? '—' }}</td>
                         <td>{{ $measurement->waist_cm ?? '—' }}</td>
-                        <td>{{ $measurement->biceps_cm ?? '—' }}</td>
+                        <td>{{ $measurement->arm_cm ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr>

@@ -354,9 +354,7 @@ class WorkoutProgramTest extends FeatureTestCase
             ->assertStatus(200)
             ->assertJsonPath('data.days.0.exercises.0.exercise.id', $exercise->id);
 
-        Sanctum::actingAs($owner);
-        $this->patchJson("/api/v1/coach/exercises/{$exercise->id}", ['is_public' => false])
-            ->assertStatus(200);
+        $exercise->update(['is_public' => false]);
 
         Sanctum::actingAs($other);
         $this->getJson("/api/v1/coach/programs/{$program->id}")

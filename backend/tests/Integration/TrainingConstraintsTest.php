@@ -263,7 +263,7 @@ class TrainingConstraintsTest extends IntegrationTestCase
         ]);
 
         $this->assertSame(1, DB::table('cardio_sessions')->count());
-        $trainee->delete();
+        DB::table('users')->where('id', $trainee->id)->delete();
         $this->assertSame(0, DB::table('cardio_sessions')->count());
     }
 

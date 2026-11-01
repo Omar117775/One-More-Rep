@@ -9,9 +9,9 @@ One More Rep is initialized with an idempotent database seeder (`Database\Seeder
 
 | Role | Email | Password | Access Interface | Verified | Active |
 |---|---|---|---|---|---|
-| **Trainee** | `test@gmail.com` | `test 1234` | Flutter Mobile App / API | Yes | Yes |
-| **Coach** | `coach@onemorerep.fit` | `coach 1234` | Laravel Web Portal (`/coach`) | Yes | Yes |
-| **Super Admin** | `admin@onemorerep.fit` | `admin 1234` | Laravel Web Console (`/admin`) | Yes | Yes |
+| **Trainee** | `test@gmail.com` | `$DEV_TRAINEE_PASSWORD` (local .env) | Flutter Mobile App / API | Yes | Yes |
+| **Coach** | `coach@onemorerep.fit` | `$DEV_COACH_PASSWORD` (local .env) | Laravel Web Portal (`/coach`) | Yes | Yes |
+| **Super Admin** | `admin@onemorerep.fit` | `$DEV_ADMIN_PASSWORD` (local .env) | Laravel Web Console (`/admin`) | Yes | Yes |
 
 ---
 

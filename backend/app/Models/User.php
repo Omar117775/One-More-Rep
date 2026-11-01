@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RoleName;
+use App\Exceptions\UserDeletionNotAllowedException;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -19,6 +20,14 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $fillable = ['name', 'email', 'password', 'locale', 'timezone'];
 
     protected $hidden = ['password', 'remember_token'];
+
+    protected static function booted(): void
+    {
+        // Accounts own audit and fitness history; they are deactivated, never deleted.
+        static::deleting(function (): void {
+            throw new UserDeletionNotAllowedException;
+        });
+    }
 
     protected function casts(): array
     {
@@ -93,7 +102,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasActivePrimaryCoach(): bool
     {
         return $this->traineeRelationships()
-            ->where('relationship_type', 'primary')
             ->where('status', 'active')
             ->whereNull('ended_at')
             ->exists();
@@ -102,7 +110,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function activePrimaryCoachRelationship(): HasOne
     {
         return $this->hasOne(CoachTraineeRelationship::class, 'trainee_id')
-            ->where('relationship_type', 'primary')
             ->where('status', 'active')
             ->whereNull('ended_at');
     }

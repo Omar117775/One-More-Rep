@@ -14,15 +14,16 @@ use App\Models\WorkoutDayExercise;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutProgramDay;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Idempotent seeder for the complete One More Rep development ecosystem:
+ * Idempotent seeder for the complete One More Rep development ecosystem.
  *
- * 1. Trainee: test@gmail.com / test 1234
- * 2. Coach:   coach@onemorerep.fit / coach 1234
- * 3. Admin:   admin@onemorerep.fit / admin 1234
+ * Accounts are created only when APP_ENV=local and all DEV_*_PASSWORD values
+ * are configured. Existing accounts are never modified, including their
+ * passwords and roles.
  *
  * Plus:
  * - Active coaching relationship between Coach & Trainee
@@ -34,6 +35,27 @@ class DevTestAccountSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment('local')) {
+            $this->command?->warn('DevTestAccountSeeder skipped: local environment only.');
+
+            return;
+        }
+
+        $passwords = config('dev.passwords', []);
+
+        if (
+            ! is_array($passwords)
+            || blank($passwords['admin'] ?? null)
+            || blank($passwords['coach'] ?? null)
+            || blank($passwords['trainee'] ?? null)
+        ) {
+            $this->command?->warn(
+                'DevTestAccountSeeder skipped: set DEV_ADMIN_PASSWORD, DEV_COACH_PASSWORD, and DEV_TRAINEE_PASSWORD in your local environment.'
+            );
+
+            return;
+        }
+
         $now = Carbon::now();
 
         // Ensure base roles exist
@@ -44,34 +66,34 @@ class DevTestAccountSeeder extends Seeder
         // ---------------------------------------------------------------------
         // 1. Super Admin Account
         // ---------------------------------------------------------------------
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@onemorerep.fit'],
+        $admin = $this->findOrCreateDevUser(
+            'admin@onemorerep.fit',
             [
                 'name' => 'Super Admin',
-                'password' => Hash::make('admin 1234'),
+                'password' => Hash::make($passwords['admin']),
                 'locale' => 'en',
                 'timezone' => 'Africa/Cairo',
                 'is_active' => true,
                 'email_verified_at' => $now,
-            ]
+            ],
+            $superAdminRole
         );
-        $admin->roles()->syncWithoutDetaching([$superAdminRole->id]);
 
         // ---------------------------------------------------------------------
         // 2. Coach Account
         // ---------------------------------------------------------------------
-        $coach = User::firstOrCreate(
-            ['email' => 'coach@onemorerep.fit'],
+        $coach = $this->findOrCreateDevUser(
+            'coach@onemorerep.fit',
             [
                 'name' => 'Coach Leonidas',
-                'password' => Hash::make('coach 1234'),
+                'password' => Hash::make($passwords['coach']),
                 'locale' => 'en',
                 'timezone' => 'Africa/Cairo',
                 'is_active' => true,
                 'email_verified_at' => $now,
-            ]
+            ],
+            $coachRole
         );
-        $coach->roles()->syncWithoutDetaching([$coachRole->id]);
 
         CoachProfile::firstOrCreate(
             ['user_id' => $coach->id],
@@ -85,18 +107,18 @@ class DevTestAccountSeeder extends Seeder
         // ---------------------------------------------------------------------
         // 3. Trainee Account
         // ---------------------------------------------------------------------
-        $trainee = User::firstOrCreate(
-            ['email' => 'test@gmail.com'],
+        $trainee = $this->findOrCreateDevUser(
+            'test@gmail.com',
             [
                 'name' => 'Test Trainee',
-                'password' => Hash::make('test 1234'),
+                'password' => Hash::make($passwords['trainee']),
                 'locale' => 'en',
                 'timezone' => 'Africa/Cairo',
                 'is_active' => true,
                 'email_verified_at' => $now,
-            ]
+            ],
+            $traineeRole
         );
-        $trainee->roles()->syncWithoutDetaching([$traineeRole->id]);
 
         TraineeProfile::firstOrCreate(
             ['user_id' => $trainee->id],
@@ -196,7 +218,7 @@ class DevTestAccountSeeder extends Seeder
         foreach ($exercisesData as $item) {
             $exercises[$item['name']] = Exercise::firstOrCreate(
                 ['name' => $item['name']],
-                array_merge($item, ['created_by' => $coach->id])
+                array_merge($item, ['created_by' => $admin->id])
             );
         }
 
@@ -362,9 +384,27 @@ class DevTestAccountSeeder extends Seeder
             ]
         );
 
-        $this->command->info("Dev ecosystem seeded successfully:");
-        $this->command->info("  - Trainee: test@gmail.com / test 1234 (Assigned: Spartan Strength Foundation)");
-        $this->command->info("  - Coach:   coach@onemorerep.fit / coach 1234");
-        $this->command->info("  - Admin:   admin@onemorerep.fit / admin 1234");
+        $this->command?->info('Development ecosystem seeded for local use.');
+    }
+
+    /**
+     * Create a development account without modifying an existing account.
+     */
+    private function findOrCreateDevUser(string $email, array $attributes, Role $role): User
+    {
+        $existing = User::where('email', $email)->first();
+
+        if ($existing !== null) {
+            $this->command?->warn('Skipping an existing development account without changes.');
+
+            return $existing;
+        }
+
+        $guarded = Arr::only($attributes, ['is_active', 'email_verified_at']);
+        $user = new User(Arr::except($attributes, ['is_active', 'email_verified_at']) + ['email' => $email]);
+        $user->forceFill($guarded)->save();
+        $user->roles()->syncWithoutDetaching([$role->id]);
+
+        return $user;
     }
 }

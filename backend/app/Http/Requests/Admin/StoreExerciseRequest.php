@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Coach;
+namespace App\Http\Requests\Admin;
 
 use App\Enums\Enums\ExerciseEquipment;
 use App\Enums\Enums\ExerciseMuscleGroup;
@@ -11,7 +11,7 @@ class StoreExerciseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isCoach();
+        return (bool) $this->user()?->isSuperAdmin();
     }
 
     public function rules(): array
@@ -21,8 +21,8 @@ class StoreExerciseRequest extends FormRequest
             'muscle_group' => ['required', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['nullable', Rule::enum(ExerciseEquipment::class)],
             'instructions' => ['nullable', 'string', 'max:5000'],
-            'is_public' => ['sometimes', 'boolean'],
 
+            'is_public' => ['prohibited'],
             'created_by' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],

@@ -14,7 +14,7 @@ class StoreWorkoutAssignmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'trainee_id' => ['required', 'integer', 'exists:users,id'],
+            'trainee_id' => ['required', 'integer'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
 

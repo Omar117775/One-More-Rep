@@ -23,31 +23,21 @@ class CoachTraineeRelationshipPolicy
 
     public function create(User $user): bool
     {
-        return $user->isTrainee();
-    }
-
-    public function approve(User $user, CoachTraineeRelationship $relationship): bool
-    {
-        return $user->isCoach() && $user->id === $relationship->coach_id;
+        return $user->isSuperAdmin();
     }
 
     public function reject(User $user, CoachTraineeRelationship $relationship): bool
     {
-        return $this->approve($user, $relationship);
-    }
-
-    public function cancel(User $user, CoachTraineeRelationship $relationship): bool
-    {
-        return $user->isTrainee() && $user->id === $relationship->trainee_id;
+        return $user->isSuperAdmin();
     }
 
     public function end(User $user, CoachTraineeRelationship $relationship): bool
     {
-        return $user->id === $relationship->coach_id || $user->id === $relationship->trainee_id;
+        return $user->isSuperAdmin();
     }
 
     public function delete(User $user, CoachTraineeRelationship $relationship): bool
     {
-        return $user->isSuperAdmin();
+        return false;
     }
 }

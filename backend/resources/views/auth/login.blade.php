@@ -139,19 +139,25 @@
             text-align: left;
         }
 
-        .demo-accounts {
-            margin-top: 28px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        .success-banner {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #22C55E;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
             text-align: left;
-            font-size: 11.5px;
-            color: var(--neutral-gray);
-            line-height: 1.6;
         }
 
-        .demo-accounts strong {
+        .form-link {
+            display: block;
+            margin-top: 18px;
+            font-size: 12.5px;
             color: var(--metallic-gold);
+            text-decoration: none;
         }
+
     </style>
 </head>
 <body>
@@ -159,6 +165,10 @@
         <div class="spartan-logo">Ω</div>
         <h2 class="login-title">ONE MORE REP</h2>
         <p class="login-subtitle">Coach & Super Admin Command Console</p>
+
+        @if (session('status'))
+            <div class="success-banner">{{ session('status') }}</div>
+        @endif
 
         @if ($errors->any())
             <div class="error-banner">
@@ -183,10 +193,7 @@
             <button type="submit" class="btn-submit">Sign In to Console</button>
         </form>
 
-        <div class="demo-accounts">
-            <div><strong>Coach:</strong> coach@onemorerep.fit / coach 1234</div>
-            <div><strong>Super Admin:</strong> admin@onemorerep.fit / admin 1234</div>
-        </div>
+        <a href="{{ route('password.request') }}" class="form-link">Forgot password?</a>
     </div>
 </body>
 </html>

@@ -7,8 +7,10 @@ use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Support\Database\LikeEscaper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -44,35 +46,50 @@ class ExerciseService
         return $query->whereRaw('1 = 0');
     }
 
-    public function create(User $coach, array $data): Exercise
+    /**
+     * Super admin library listing (approved and unpublished).
+     *
+     * @param  array{is_public?: bool, muscle_group?: string, search?: string|null}  $filters
+     */
+    public function adminQuery(array $filters): Builder
     {
-        return DB::transaction(function () use ($coach, $data) {
+        return Exercise::query()
+            ->when(array_key_exists('is_public', $filters), fn (Builder $q) => $q->where('is_public', (bool) $filters['is_public']))
+            ->when(isset($filters['muscle_group']), fn (Builder $q) => $q->where('muscle_group', $filters['muscle_group']))
+            ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $q) => LikeEscaper::whereContains($q, ['name'], (string) $filters['search']))
+            ->orderBy('name')
+            ->orderBy('id');
+    }
+
+    public function create(User $admin, array $data): Exercise
+    {
+        return DB::transaction(function () use ($admin, $data) {
             $exercise = Exercise::create([
-                ...$data,
-                'created_by' => $coach->id,
-                'is_public' => $data['is_public'] ?? false,
+                ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions']),
+                'created_by' => $admin->id,
+                'is_public' => true,
             ]);
 
-            $this->auditLogger->log($coach, AuditAction::EXERCISE_CREATED->value, $exercise, [
+            $this->auditLogger->log($admin, AuditAction::EXERCISE_CREATED->value, $exercise, [
                 'muscle_group' => $exercise->muscle_group,
                 'equipment' => $exercise->equipment,
-                'is_public' => $exercise->is_public,
+                'is_public' => true,
             ]);
 
             return $exercise->fresh();
         });
     }
 
-    public function update(User $coach, Exercise $exercise, array $data): Exercise
+    public function update(User $admin, Exercise $exercise, array $data): Exercise
     {
-        return DB::transaction(function () use ($coach, $exercise, $data) {
+        return DB::transaction(function () use ($admin, $exercise, $data) {
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
-            $this->assertOwned($coach, $locked);
+            $fields = Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions', 'is_public']);
 
-            $locked->fill($data)->save();
+            $locked->fill($fields)->save();
 
-            $this->auditLogger->log($coach, AuditAction::EXERCISE_UPDATED->value, $locked, [
-                'fields' => array_keys($data),
+            $this->auditLogger->log($admin, AuditAction::EXERCISE_UPDATED->value, $locked, [
+                'fields' => array_keys($fields),
                 'is_public' => $locked->is_public,
             ]);
 
@@ -80,27 +97,49 @@ class ExerciseService
         });
     }
 
-    public function delete(User $coach, Exercise $exercise): void
+    public function delete(User $admin, Exercise $exercise): void
     {
-        DB::transaction(function () use ($coach, $exercise) {
+        DB::transaction(function () use ($admin, $exercise) {
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
-            $this->assertOwned($coach, $locked);
 
             if ($locked->dayExercises()->exists() || $locked->workoutSets()->exists()) {
                 throw ValidationException::withMessages([
-                    'exercise' => 'This exercise is used by a workout program or session and cannot be deleted.',
+                    'exercise' => 'This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.',
                 ]);
             }
 
             try {
-                $this->auditLogger->log($coach, AuditAction::EXERCISE_DELETED->value, $locked);
+                $this->auditLogger->log($admin, AuditAction::EXERCISE_DELETED->value, $locked, [
+                    'name' => $locked->name,
+                ]);
                 $locked->delete();
-            } catch (QueryException) {
+            } catch (QueryException $exception) {
+                if (! self::isForeignKeyViolation($exception)) {
+                    throw $exception;
+                }
+
                 throw ValidationException::withMessages([
-                    'exercise' => 'This exercise is used by a workout program or session and cannot be deleted.',
+                    'exercise' => 'This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.',
                 ]);
             }
         });
+    }
+
+    /**
+     * True only for a referential-integrity failure (a row still references the exercise).
+     * PostgreSQL reports SQLSTATE 23503; SQLite reports 23000 with a FOREIGN KEY message.
+     * Any other database error must surface unchanged rather than be misreported.
+     */
+    public static function isForeignKeyViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) ($exception->errorInfo[0] ?? $exception->getCode());
+
+        if ($sqlState === '23503') {
+            return true;
+        }
+
+        return $sqlState === '23000'
+            && str_contains(strtolower($exception->getMessage()), 'foreign key');
     }
 
     /**
@@ -109,20 +148,19 @@ class ExerciseService
     public function assertExercisesAvailable(User $coach, array $exerciseIds): void
     {
         $uniqueIds = array_values(array_unique(array_map('intval', $exerciseIds)));
-        $available = $this->visibleTo($coach)->whereIn('id', $uniqueIds)->count();
+        $query = Exercise::query()->where('is_public', true)->whereIn('id', $uniqueIds);
+
+        // Program writes call this inside a transaction: hold a shared lock so an exercise
+        // cannot be unpublished between this check and the insert.
+        if (DB::transactionLevel() > 0) {
+            $query->sharedLock();
+        }
+
+        $available = $query->pluck('id')->count();
 
         if ($available !== count($uniqueIds)) {
             throw ValidationException::withMessages([
-                'days' => 'One or more exercises are not available to this coach.',
-            ]);
-        }
-    }
-
-    private function assertOwned(User $coach, Exercise $exercise): void
-    {
-        if ($exercise->created_by !== $coach->id) {
-            throw ValidationException::withMessages([
-                'exercise' => 'Only the coach who created this exercise can change it.',
+                'days' => 'One or more exercises are not approved library exercises.',
             ]);
         }
     }

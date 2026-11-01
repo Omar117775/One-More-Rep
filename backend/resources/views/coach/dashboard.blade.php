@@ -37,8 +37,6 @@
             <thead>
                 <tr>
                     <th>Trainee Name</th>
-                    <th>Email</th>
-                    <th>Height / Weight</th>
                     <th>Relationship</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -48,23 +46,15 @@
                 @forelse($trainees as $rel)
                     <tr>
                         <td><strong>{{ $rel->trainee->name }}</strong></td>
-                        <td>{{ $rel->trainee->email }}</td>
-                        <td>
-                            @if($rel->trainee->traineeProfile)
-                                {{ $rel->trainee->traineeProfile->height_cm }} cm / {{ $rel->trainee->traineeProfile->initial_weight_kg }} kg
-                            @else
-                                <span style="color: var(--neutral-gray)">Not specified</span>
-                            @endif
-                        </td>
-                        <td><span class="badge badge-gold">{{ $rel->relationship_type }}</span></td>
-                        <td><span class="badge badge-active">{{ $rel->status }}</span></td>
+                        <td><span class="badge badge-gold">{{ $rel->relationship_type?->value }}</span></td>
+                        <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
                         <td>
                             <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 12px;">Review Profile</a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
+                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
                             No trainees currently assigned.
                         </td>
                     </tr>

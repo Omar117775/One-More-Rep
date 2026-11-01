@@ -11,67 +11,6 @@ class ExerciseLibraryTest extends FeatureTestCase
     use CreatesTrainingData;
     use CreatesUsers;
 
-    public function test_coach_creates_private_exercise_and_cannot_override_owner(): void
-    {
-        $coach = $this->createCoach();
-        $other = $this->createCoach();
-        Sanctum::actingAs($coach);
-
-        $response = $this->postJson('/api/v1/coach/exercises', [
-            'name' => 'Incline Press',
-            'muscle_group' => 'chest',
-            'equipment' => 'dumbbell',
-            'instructions' => 'Press with control.',
-        ]);
-
-        $response->assertStatus(201)
-            ->assertJsonPath('data.created_by', $coach->id)
-            ->assertJsonPath('data.is_public', false);
-
-        $this->assertDatabaseHas('audit_logs', [
-            'actor_user_id' => $coach->id,
-            'action' => 'exercise.created',
-        ]);
-
-        $this->postJson('/api/v1/coach/exercises', [
-            'name' => 'Hijacked',
-            'muscle_group' => 'back',
-            'created_by' => $other->id,
-        ])->assertStatus(422)->assertJsonValidationErrors('created_by');
-    }
-
-    public function test_coach_can_publish_and_update_own_exercise(): void
-    {
-        $coach = $this->createCoach();
-        $exercise = $this->makeExercise(['created_by' => $coach->id, 'is_public' => false], $coach);
-        Sanctum::actingAs($coach);
-
-        $this->patchJson("/api/v1/coach/exercises/{$exercise->id}", [
-            'is_public' => true,
-            'name' => 'Bench Press',
-        ])->assertStatus(200)
-            ->assertJsonPath('data.is_public', true)
-            ->assertJsonPath('data.name', 'Bench Press');
-
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'exercise.updated',
-            'entity_id' => $exercise->id,
-        ]);
-    }
-
-    public function test_coach_cannot_change_another_coachs_exercise(): void
-    {
-        $owner = $this->createCoach();
-        $other = $this->createCoach();
-        $exercise = $this->makeExercise(['created_by' => $owner->id, 'is_public' => false], $owner);
-
-        Sanctum::actingAs($other);
-
-        $this->patchJson("/api/v1/coach/exercises/{$exercise->id}", ['name' => 'Changed'])
-            ->assertStatus(404);
-        $this->deleteJson("/api/v1/coach/exercises/{$exercise->id}")->assertStatus(404);
-    }
-
     public function test_trainee_reads_only_public_and_assigned_private_exercises(): void
     {
         $coach = $this->createCoach();
@@ -184,27 +123,9 @@ class ExerciseLibraryTest extends FeatureTestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'Cable Fly');
 
-        $this->postJson('/api/v1/coach/exercises', [
-            'name' => 'X',
-            'muscle_group' => 'unknown',
-            'equipment' => 'spaceship',
-        ])->assertStatus(422)
-            ->assertJsonValidationErrors(['name', 'muscle_group', 'equipment']);
-    }
-
-    public function test_used_exercise_cannot_be_deleted(): void
-    {
-        $coach = $this->createCoach();
-        $program = $this->makeProgram($coach);
-        $exercise = $program->days->first()->exercises->first()->exercise;
-
-        Sanctum::actingAs($coach);
-
-        $this->deleteJson("/api/v1/coach/exercises/{$exercise->id}")
+        $this->getJson('/api/v1/exercises?muscle_group=unknown&equipment=spaceship')
             ->assertStatus(422)
-            ->assertJsonValidationErrors('exercise');
-
-        $this->assertDatabaseHas('exercises', ['id' => $exercise->id]);
+            ->assertJsonValidationErrors(['muscle_group', 'equipment']);
     }
 
     public function test_public_exercise_show_is_available_to_trainees_and_admin_is_forbidden(): void

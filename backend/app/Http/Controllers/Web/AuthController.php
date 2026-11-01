@@ -40,7 +40,18 @@ class AuthController extends Controller
 
             if (! $user->is_active) {
                 Auth::logout();
+
                 return back()->withErrors(['email' => 'This account has been disabled.']);
+            }
+
+            if (! $user->hasVerifiedEmail()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Verify your email address before accessing the web console.',
+                ])->onlyInput('email');
             }
 
             if ($user->isSuperAdmin()) {
@@ -53,6 +64,7 @@ class AuthController extends Controller
 
             // Trainees use the Flutter mobile application
             Auth::logout();
+
             return back()->withErrors([
                 'email' => 'Trainee accounts access One More Rep via the mobile app.',
             ]);

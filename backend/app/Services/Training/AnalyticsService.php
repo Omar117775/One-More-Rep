@@ -14,7 +14,7 @@ class AnalyticsService
      * the requested window are loaded; weekly buckets are derived in PHP so the
      * response stays consistent across PostgreSQL and SQLite.
      */
-    public function forTrainee(User $trainee, CarbonImmutable $from, CarbonImmutable $to): array
+    public function forTrainee(User $trainee, CarbonImmutable $from, CarbonImmutable $to, ?User $coach = null): array
     {
         $start = $from->startOfDay();
         $end = $to->endOfDay();
@@ -23,6 +23,14 @@ class AnalyticsService
             ->leftJoin('workout_sets', 'workout_sets.workout_session_id', '=', 'workout_sessions.id')
             ->where('workout_sessions.trainee_id', $trainee->id)
             ->whereBetween('workout_sessions.started_at', [$start, $end])
+            ->when($coach !== null, function ($query) use ($coach) {
+                $query->whereIn('workout_sessions.workout_assignment_id', function ($sub) use ($coach) {
+                    $sub->select('workout_assignments.id')
+                        ->from('workout_assignments')
+                        ->join('workout_programs', 'workout_programs.id', '=', 'workout_assignments.workout_program_id')
+                        ->where('workout_programs.coach_id', $coach->id);
+                });
+            })
             ->groupByRaw('DATE(workout_sessions.started_at)')
             ->orderByRaw('DATE(workout_sessions.started_at)')
             ->selectRaw('DATE(workout_sessions.started_at) as activity_day')

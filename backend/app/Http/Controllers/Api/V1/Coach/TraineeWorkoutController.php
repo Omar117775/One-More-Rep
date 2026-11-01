@@ -21,8 +21,11 @@ class TraineeWorkoutController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
+        $coachId = $request->user()->id;
+
         $sessions = WorkoutSession::query()
             ->where('trainee_id', $trainee->id)
+            ->whereHas('assignment.program', fn ($p) => $p->where('coach_id', $coachId))
             ->with(['sets.exercise', 'assignment.program'])
             ->orderByDesc('started_at')
             ->orderByDesc('id')
@@ -31,10 +34,14 @@ class TraineeWorkoutController extends Controller
         return WorkoutSessionResource::collection($sessions)->response();
     }
 
-    public function show(User $trainee, WorkoutSession $session): JsonResponse
+    public function show(Request $request, User $trainee, WorkoutSession $session): JsonResponse
     {
         Gate::authorize('access-trainee', $trainee);
         abort_unless($session->trainee_id === $trainee->id, 404);
+        abort_unless(
+            $session->assignment()->whereHas('program', fn ($p) => $p->where('coach_id', $request->user()->id))->exists(),
+            404
+        );
 
         $session->load([
             'sets.exercise',

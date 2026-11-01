@@ -18,10 +18,12 @@ class TraineeAnalyticsController extends Controller
     {
         Gate::authorize('access-trainee', $trainee);
 
+        // Only workouts from this coach's own programs are aggregated for the coach caller.
         $data = $this->analytics->forTrainee(
             $trainee,
             $request->fromDate(),
             $request->toDate(),
+            $request->user(),
         );
 
         return (new AnalyticsOverviewResource($data))->response();

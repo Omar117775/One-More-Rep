@@ -48,7 +48,7 @@ trait CreatesTrainingData
 
     public function makeProgram(User $coach, ?Exercise $exercise = null, array $overrides = []): WorkoutProgram
     {
-        $exercise ??= $this->makeExercise(['created_by' => $coach->id]);
+        $exercise ??= $this->makeExercise(['created_by' => $coach->id, 'is_public' => false]);
 
         $program = WorkoutProgram::create(array_merge([
             'coach_id' => $coach->id,

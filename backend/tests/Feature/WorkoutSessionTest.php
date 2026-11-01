@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
@@ -305,6 +306,8 @@ class WorkoutSessionTest extends FeatureTestCase
         $owner = $this->createCoach();
         $secondCoach = $this->createCoach();
         $trainee = $this->createTrainee();
+        // Legacy data scenario: the one-active-coach index forbids this for new data, so drop it for this test.
+        DB::statement('DROP INDEX IF EXISTS coach_trainee_relationships_one_active_per_trainee');
         $this->linkCoach($owner, $trainee);
         $this->linkCoach($secondCoach, $trainee, 'active', 'secondary');
 
@@ -323,16 +326,13 @@ class WorkoutSessionTest extends FeatureTestCase
             ->assertJsonPath('data.assignment.program.id', $program->id)
             ->assertJsonPath('data.sets.0.exercise.instructions', 'Owner-only coaching cue.');
 
+        // Sessions logged against another coach's program are not visible to a second coach.
         Sanctum::actingAs($secondCoach);
         $this->getJson("/api/v1/coach/trainees/{$trainee->id}/workouts/{$session->id}")
-            ->assertStatus(200)
-            ->assertJsonPath('data.sets.0.exercise_id', $privateExercise->id)
-            ->assertJsonMissingPath('data.assignment')
-            ->assertJsonMissingPath('data.sets.0.exercise');
+            ->assertStatus(404);
 
         $this->getJson("/api/v1/coach/trainees/{$trainee->id}/workouts")
             ->assertStatus(200)
-            ->assertJsonMissingPath('data.0.assignment')
-            ->assertJsonMissingPath('data.0.sets.0.exercise');
+            ->assertJsonCount(0, 'data');
     }
 }

@@ -3,21 +3,49 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Accounts\AccountProvisioningService;
+use App\Support\Database\LikeEscaper;
+use App\Support\Pagination\PaginationConfig;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function index(): JsonResponse
+    public function __construct(private readonly AccountProvisioningService $accounts) {}
+
+    public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', User::class);
 
+        $filters = $request->validate([
+            'role' => ['sometimes', Rule::in(['super_admin', 'coach', 'trainee'])],
+            'active' => ['sometimes', 'boolean'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
         $users = User::query()
             ->with('roles')
-            ->select(['id', 'name', 'email', 'email_verified_at', 'is_active', 'locale', 'timezone', 'last_login_at', 'created_at', 'updated_at'])
+            ->when(isset($filters['role']), fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('name', $filters['role'])))
+            ->when(array_key_exists('active', $filters), fn ($q) => $q->where('is_active', $request->boolean('active')))
+            ->when(isset($filters['search']) && $filters['search'] !== '', fn ($q) => LikeEscaper::whereContains($q, ['name', 'email'], (string) $filters['search']))
             ->orderBy('id')
-            ->get();
+            ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
-        return response()->json(['data' => $users]);
+        return UserResource::collection($users)->response();
+    }
+
+    public function store(StoreUserRequest $request): JsonResponse
+    {
+        $user = $this->accounts->create($request->user(), $request->validated());
+
+        return (new UserResource($user))
+            ->additional(['meta' => ['reset_link_sent' => $this->accounts->resetLinkSent()]])
+            ->response()
+            ->setStatusCode(201);
     }
 }

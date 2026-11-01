@@ -14,8 +14,9 @@ class ForgotPasswordController extends Controller
         $request->validate(['email' => ['required', 'email']]);
         $email = strtolower(trim((string) $request->input('email')));
 
-        // Always return generic response to prevent enumeration
-        Password::sendResetLink(['email' => $email]);
+        // Deferred so the response time does not reveal whether the account exists (mail is slow only for real accounts).
+        // The response is always the same generic message to prevent enumeration.
+        defer(fn () => Password::sendResetLink(['email' => $email]));
 
         return response()->json(['message' => 'If the account exists, a reset link has been sent.']);
     }

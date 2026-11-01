@@ -1,18 +1,17 @@
 <?php
 
-namespace App\Http\Requests\Coach;
+namespace App\Http\Requests\Admin;
 
 use App\Enums\Enums\ExerciseEquipment;
 use App\Enums\Enums\ExerciseMuscleGroup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class UpdateExerciseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isCoach();
+        return (bool) $this->user()?->isSuperAdmin();
     }
 
     public function rules(): array
@@ -28,16 +27,5 @@ class UpdateExerciseRequest extends FormRequest
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],
         ];
-    }
-
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator) {
-            $editable = ['name', 'muscle_group', 'equipment', 'instructions', 'is_public'];
-
-            if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('exercise', 'At least one editable field is required.');
-            }
-        });
     }
 }

@@ -1,39 +1,15 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Vouchers & Promotions')
+@section('title', 'Activation Codes')
 
 @section('content')
     <div class="table-card">
         <div class="table-header">
-            <div class="table-title">Voucher Discount Registry</div>
+            <div class="table-title">Activation Codes</div>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Voucher Code</th>
-                    <th>Benefit / Discount</th>
-                    <th>Type</th>
-                    <th>Redemptions</th>
-                    <th>Valid Until</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($vouchers as $v)
-                    <tr>
-                        <td><strong style="color: var(--metallic-gold); letter-spacing: 1px;">{{ $v['code'] }}</strong></td>
-                        <td>{{ $v['discount'] }}</td>
-                        <td><span class="badge badge-gold">{{ $v['type'] }}</span></td>
-                        <td>{{ $v['used_count'] }} / {{ $v['max_uses'] }}</td>
-                        <td>{{ $v['expires_at'] }}</td>
-                        <td>
-                            <span class="badge {{ $v['is_active'] ? 'badge-active' : 'badge-danger' }}">
-                                {{ $v['is_active'] ? 'Active' : 'Expired / Exhausted' }}
-                            </span>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div style="padding: 40px 24px; text-align: center; color: var(--neutral-gray);">
+            <p style="font-size: 15px; color: var(--warm-white); margin-bottom: 8px;">Activation code management is not available yet. No activation code or discount data is recorded in the system.</p>
+            <p style="font-size: 13px;">Admin-generated single-use activation codes and individually granted discounts will be managed here once the feature is built.</p>
+        </div>
     </div>
 @endsection

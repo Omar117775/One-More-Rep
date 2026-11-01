@@ -424,13 +424,13 @@
                     <a href="{{ route('admin.users') }}"><span>👥</span> Users Directory</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.subscriptions*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.subscriptions') }}"><span>💳</span> Subscription Plans</a>
+                    <a href="{{ route('admin.subscriptions') }}"><span>💳</span> Subscriptions</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.vouchers*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.vouchers') }}"><span>🎟️</span> Vouchers & Promos</a>
+                    <a href="{{ route('admin.vouchers') }}"><span>🎟️</span> Activation Codes</a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.payments*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.payments') }}"><span>💰</span> Payments & Cash</a>
+                    <a href="{{ route('admin.payments') }}"><span>💰</span> Payments</a>
                 </li>
             @elseif(Auth::user()->isCoach())
                 <li class="nav-item {{ request()->routeIs('coach.dashboard') ? 'active' : '' }}">

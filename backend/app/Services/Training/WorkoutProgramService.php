@@ -111,22 +111,24 @@ class WorkoutProgramService
                     ]);
                 }
 
-                $trainee = User::query()->lockForUpdate()->find($data['trainee_id']);
+                $unavailable = fn () => ValidationException::withMessages([
+                    'trainee_id' => 'The selected trainee is not available.',
+                ]);
 
-                if (! $trainee || ! $trainee->isTrainee() || ! $trainee->is_active || $trainee->email_verified_at === null) {
-                    throw ValidationException::withMessages([
-                        'trainee_id' => 'The selected trainee is not available for assignment.',
-                    ]);
-                }
-
-                $hasActiveRelationship = $coach->activeCoachingRelationships()
-                    ->where('trainee_id', $trainee->id)
+                // Cheap unlocked relationship check first: callers outside their roster get the
+                // generic failure without touching (or locking) arbitrary user rows.
+                $related = fn () => $coach->activeCoachingRelationships()
+                    ->where('trainee_id', (int) $data['trainee_id'])
                     ->exists();
 
-                if (! $hasActiveRelationship) {
-                    throw ValidationException::withMessages([
-                        'trainee_id' => 'The trainee must have an active coach relationship before assignment.',
-                    ]);
+                if (! $related()) {
+                    throw $unavailable();
+                }
+
+                $trainee = User::query()->lockForUpdate()->find($data['trainee_id']);
+
+                if (! $trainee || ! $related() || ! $trainee->isTrainee() || ! $trainee->is_active || $trainee->email_verified_at === null) {
+                    throw $unavailable();
                 }
 
                 $duplicate = WorkoutAssignment::query()
@@ -192,7 +194,7 @@ class WorkoutProgramService
      * Called inside the relationship-ending transaction so a former coach's
      * training program cannot remain usable after access is revoked.
      */
-    public function endActiveForRelationship(User $actor, int $coachId, int $traineeId): int
+    public function endActiveForRelationship(?User $actor, int $coachId, int $traineeId): int
     {
         $assignments = WorkoutAssignment::query()
             ->where('trainee_id', $traineeId)
@@ -208,7 +210,7 @@ class WorkoutProgramService
         return $assignments->count();
     }
 
-    private function endAssignment(User $actor, WorkoutAssignment $assignment): void
+    private function endAssignment(?User $actor, WorkoutAssignment $assignment): void
     {
         $today = CarbonImmutable::today();
         $endsOn = $today->lt($assignment->starts_on) ? $assignment->starts_on : $today;

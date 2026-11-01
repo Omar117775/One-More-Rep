@@ -83,21 +83,19 @@
                     <th>Actor</th>
                     <th>Action</th>
                     <th>Target Entity</th>
-                    <th>IP Address</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($recentAuditLogs as $log)
                     <tr>
                         <td>{{ $log->created_at ? $log->created_at->format('M d, H:i:s') : 'N/A' }}</td>
-                        <td>{{ $log->user->name ?? 'System' }}</td>
+                        <td>{{ $log->actor?->name ?? 'System' }}</td>
                         <td><span class="badge badge-gold">{{ $log->action }}</span></td>
-                        <td>{{ class_basename($log->auditable_type ?? 'Entity') }} #{{ $log->auditable_id ?? '—' }}</td>
-                        <td style="color: var(--neutral-gray)">{{ $log->ip_address ?? '127.0.0.1' }}</td>
+                        <td>{{ class_basename($log->entity_type ?? 'Entity') }} #{{ $log->entity_id ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
+                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
                             Audit log is clean.
                         </td>
                     </tr>

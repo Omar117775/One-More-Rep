@@ -10,13 +10,16 @@ enum AuditAction: string
     case USER_ROLES_ASSIGNED = 'user.roles_assigned';
     case USER_STATUS_CHANGED = 'user.status_changed';
     case USER_PASSWORD_CHANGED = 'user.password_changed';
+    case USER_FIRST_PASSWORD_SET = 'user.first_password_set';
     case AUTH_PASSWORD_RESET = 'auth.password_reset';
     case COACH_RELATIONSHIP_CREATED = 'coach_relationship.created';
+    case COACH_RELATIONSHIP_ASSIGNED = 'coach_relationship.assigned';
     case COACH_RELATIONSHIP_REQUESTED = 'coach_relationship.requested';
     case COACH_RELATIONSHIP_APPROVED = 'coach_relationship.approved';
     case COACH_RELATIONSHIP_REJECTED = 'coach_relationship.rejected';
     case COACH_RELATIONSHIP_CANCELLED = 'coach_relationship.cancelled';
     case COACH_RELATIONSHIP_ENDED = 'coach_relationship.ended';
+    case COACH_RELATIONSHIP_DUPLICATE_RESOLVED = 'coach_relationship.duplicate_resolved';
     case BODY_MEASUREMENT_CREATED = 'body_measurement.created';
     case BODY_MEASUREMENT_UPDATED = 'body_measurement.updated';
     case BODY_MEASUREMENT_DELETED = 'body_measurement.deleted';

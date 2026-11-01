@@ -119,7 +119,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
 
         $this->assertSame(1, DB::table('coach_trainee_relationships')->count());
 
-        $coach->delete();
+        DB::table('users')->where('id', $coach->id)->delete();
 
         $this->assertSame(0, DB::table('coach_trainee_relationships')->count());
         $this->assertDatabaseHas('users', ['id' => $trainee->id]);
@@ -268,7 +268,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
 
         $this->assertSame(1, DB::table('body_measurements')->count());
 
-        $trainee->delete();
+        DB::table('users')->where('id', $trainee->id)->delete();
 
         $this->assertSame(0, DB::table('body_measurements')->count());
     }

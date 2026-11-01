@@ -1,43 +1,15 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manual Payments & Cash Reviews')
+@section('title', 'Payments')
 
 @section('content')
     <div class="table-card">
         <div class="table-header">
-            <div class="table-title">Pending Payment Verifications (Vodafone Cash & InstaPay)</div>
+            <div class="table-title">Payments</div>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Invoice ID</th>
-                    <th>Trainee</th>
-                    <th>Payment Method</th>
-                    <th>Reference / Sender Mobile</th>
-                    <th>Amount</th>
-                    <th>Submitted</th>
-                    <th>Review Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($pendingPayments as $p)
-                    <tr>
-                        <td><strong>{{ $p['id'] }}</strong></td>
-                        <td>
-                            <div>{{ $p['trainee_name'] }}</div>
-                            <div style="font-size: 11px; color: var(--neutral-gray)">{{ $p['trainee_email'] }}</div>
-                        </td>
-                        <td><span class="badge badge-gold">{{ $p['method'] }}</span></td>
-                        <td><code>{{ $p['reference'] }}</code></td>
-                        <td><strong>{{ $p['amount'] }}</strong></td>
-                        <td style="color: var(--neutral-gray)">{{ $p['submitted_at'] }}</td>
-                        <td>
-                            <button class="btn-gold" style="padding: 5px 12px; font-size: 12px;">Approve & Activate</button>
-                            <button class="btn-outline" style="padding: 4px 10px; font-size: 12px; color: var(--danger); border-color: var(--danger);">Reject</button>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <div style="padding: 40px 24px; text-align: center; color: var(--neutral-gray);">
+            <p style="font-size: 15px; color: var(--warm-white); margin-bottom: 8px;">Payment management is not available yet. No payment data is recorded in the system.</p>
+            <p style="font-size: 13px;">Payment verification and approvals will appear here once the feature is built.</p>
+        </div>
     </div>
 @endsection

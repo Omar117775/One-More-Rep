@@ -15,6 +15,7 @@
                     @endforeach
                 </select>
                 <button type="submit" class="btn-gold" style="padding: 8px 14px;">Filter</button>
+                <a href="{{ route('admin.users.create') }}" class="btn-outline" style="padding: 8px 14px;">Create Account</a>
             </form>
         </div>
         <table>

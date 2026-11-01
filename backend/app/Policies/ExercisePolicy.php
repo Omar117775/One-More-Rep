@@ -39,18 +39,23 @@ class ExercisePolicy
         return false;
     }
 
+    public function manage(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
     public function create(User $user): bool
     {
-        return $user->isCoach();
+        return $user->isSuperAdmin();
     }
 
     public function update(User $user, Exercise $exercise): bool
     {
-        return $user->isCoach() && $exercise->created_by === $user->id;
+        return $user->isSuperAdmin();
     }
 
     public function delete(User $user, Exercise $exercise): bool
     {
-        return $this->update($user, $exercise);
+        return $user->isSuperAdmin();
     }
 }

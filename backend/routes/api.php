@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\ExerciseController as AdminExerciseController;
+use App\Http\Controllers\Api\V1\Admin\RelationshipController as AdminRelationshipController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
@@ -8,9 +10,7 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutAllController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
-use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\V1\Coach\ExerciseController as CoachExerciseController;
 use App\Http\Controllers\Api\V1\Coach\RelationshipController as CoachRelationshipController;
 use App\Http\Controllers\Api\V1\Coach\TraineeAnalyticsController as CoachTraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Coach\TraineeCardioController as CoachTraineeCardioController;
@@ -36,7 +36,6 @@ Route::prefix('v1')->group(function () {
     });
 
     // Public auth
-    Route::middleware(['throttle:api', 'throttle:register'])->post('/auth/register', [RegisterController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:auth'])->post('/auth/login', [LoginController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/forgot-password', [ForgotPasswordController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/reset-password', [ResetPasswordController::class, 'store']);
@@ -65,10 +64,7 @@ Route::prefix('v1')->group(function () {
     // Trainee
     Route::middleware(['auth:sanctum', 'active', 'verified', 'throttle:api', 'role:trainee'])->prefix('trainee')->group(function () {
         Route::get('/relationships', [TraineeRelationshipController::class, 'index']);
-        Route::post('/relationships', [TraineeRelationshipController::class, 'store']);
         Route::get('/relationships/{relationship}', [TraineeRelationshipController::class, 'show']);
-        Route::post('/relationships/{relationship}/cancel', [TraineeRelationshipController::class, 'cancel']);
-        Route::post('/relationships/{relationship}/end', [TraineeRelationshipController::class, 'end']);
 
         Route::get('/progress', [TraineeProgressController::class, 'index']);
         Route::post('/progress', [TraineeProgressController::class, 'store']);
@@ -106,10 +102,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/trainees/{trainee}/cardio/{cardio}', [CoachTraineeCardioController::class, 'show']);
         Route::get('/trainees/{trainee}/analytics', [CoachTraineeAnalyticsController::class, 'show']);
 
-        Route::post('/exercises', [CoachExerciseController::class, 'store']);
-        Route::patch('/exercises/{exercise}', [CoachExerciseController::class, 'update']);
-        Route::delete('/exercises/{exercise}', [CoachExerciseController::class, 'destroy']);
-
         Route::get('/programs', [CoachWorkoutProgramController::class, 'index']);
         Route::post('/programs', [CoachWorkoutProgramController::class, 'store']);
         Route::get('/programs/{program}', [CoachWorkoutProgramController::class, 'show']);
@@ -120,18 +112,22 @@ Route::prefix('v1')->group(function () {
         Route::get('/assignments', [CoachWorkoutAssignmentController::class, 'index']);
         Route::post('/assignments/{assignment}/end', [CoachWorkoutAssignmentController::class, 'end']);
 
-        Route::get('/requests', [CoachRelationshipController::class, 'indexRequests']);
-        Route::get('/requests/{relationship}', [CoachRelationshipController::class, 'showRequest']);
-        Route::post('/requests/{relationship}/approve', [CoachRelationshipController::class, 'approve']);
-        Route::post('/requests/{relationship}/reject', [CoachRelationshipController::class, 'reject']);
-
         Route::get('/relationships', [CoachRelationshipController::class, 'indexRelationships']);
-        Route::post('/relationships/{relationship}/end', [CoachRelationshipController::class, 'end']);
     });
 
     // Admin
     Route::middleware(['auth:sanctum', 'active', 'verified', 'throttle:api', 'role:super_admin'])->prefix('admin')->group(function () {
         Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::get('/exercises', [AdminExerciseController::class, 'index']);
+        Route::post('/exercises', [AdminExerciseController::class, 'store']);
+        Route::patch('/exercises/{exercise}', [AdminExerciseController::class, 'update']);
+        Route::delete('/exercises/{exercise}', [AdminExerciseController::class, 'destroy']);
         Route::get('/audit-logs', [AuditLogController::class, 'index']);
+
+        Route::get('/relationships', [AdminRelationshipController::class, 'index']);
+        Route::post('/relationships', [AdminRelationshipController::class, 'store']);
+        Route::post('/relationships/{relationship}/end', [AdminRelationshipController::class, 'end']);
+        Route::post('/relationships/{relationship}/reject', [AdminRelationshipController::class, 'reject']);
     });
 });
