@@ -208,11 +208,7 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
       elevation: 0,
       margin: EdgeInsets.zero,
     ),
-    dividerTheme: DividerThemeData(
-      color: borderColor,
-      thickness: 1,
-      space: 1,
-    ),
+    dividerTheme: DividerThemeData(color: borderColor, thickness: 1, space: 1),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.goldLight,
       linearTrackColor: AppColors.border,

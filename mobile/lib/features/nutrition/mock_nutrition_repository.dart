@@ -23,8 +23,11 @@ class MockNutritionRepository implements NutritionRepository {
     return [
       for (var i = 0; i < 30; i++)
         NutritionDay(
-          date: DateTime(now.year, now.month, now.day)
-              .subtract(Duration(days: i)),
+          date: DateTime(
+            now.year,
+            now.month,
+            now.day,
+          ).subtract(Duration(days: i)),
           caloriesConsumed: 2050.0 + ((i * 173) % 620),
           proteinG: (120 + ((i * 29) % 60)).toDouble(),
           waterL: 2.2 + (((i * 31) % 14) / 10.0),
@@ -38,11 +41,7 @@ class MockNutritionRepository implements NutritionRepository {
       name: 'Proat bowl & berries',
       calories: 520,
     ),
-    MealEntry(
-      type: MealType.lunch,
-      name: 'Chicken & rice bowl',
-      calories: 780,
-    ),
+    MealEntry(type: MealType.lunch, name: 'Chicken & rice bowl', calories: 780),
     MealEntry(
       type: MealType.snack,
       name: 'Greek yogurt & honey',

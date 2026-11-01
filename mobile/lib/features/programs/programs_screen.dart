@@ -20,9 +20,8 @@ class ProgramsScreen extends StatefulWidget {
   /// mock catalog.
   final ProgramRepository? repository;
 
-  static Future<void> push(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()));
+  static Future<void> push(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()));
 
   @override
   State<ProgramsScreen> createState() => _ProgramsScreenState();
@@ -156,9 +155,7 @@ class _ProgramCard extends StatelessWidget {
                                   AppRadii.pill,
                                 ),
                                 border: Border.all(
-                                  color: AppColors.gold.withValues(
-                                    alpha: 0.45,
-                                  ),
+                                  color: AppColors.gold.withValues(alpha: 0.45),
                                 ),
                               ),
                               child: Text(

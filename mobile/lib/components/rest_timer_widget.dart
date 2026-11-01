@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../design/motion/pressable_scale.dart';
@@ -86,7 +87,9 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = _totalSeconds > 0 ? _remainingSeconds / _totalSeconds : 0.0;
+    final progress = _totalSeconds > 0
+        ? _remainingSeconds / _totalSeconds
+        : 0.0;
     final isDone = _remainingSeconds == 0;
 
     return Container(
@@ -168,7 +171,9 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
           if (!isDone) ...[
             IconButton(
               icon: Icon(
-                _isRunning ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                _isRunning
+                    ? Icons.pause_circle_filled
+                    : Icons.play_circle_filled,
                 color: AppColors.metallicGold,
                 size: 32,
               ),
@@ -177,7 +182,10 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
             PressableScale(
               onTap: () => _addTime(30),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.darkGraphite,
                   borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -196,7 +204,11 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
           ],
 
           IconButton(
-            icon: const Icon(Icons.close, color: AppColors.neutralGray, size: 20),
+            icon: const Icon(
+              Icons.close,
+              color: AppColors.neutralGray,
+              size: 20,
+            ),
             onPressed: widget.onDismiss,
           ),
         ],

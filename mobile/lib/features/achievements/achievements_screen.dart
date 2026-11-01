@@ -227,13 +227,13 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
     final filtered = _selectedCategory == 'all'
         ? _allAchievements
-        : _allAchievements.where((a) => a.category == _selectedCategory).toList();
+        : _allAchievements
+              .where((a) => a.category == _selectedCategory)
+              .toList();
 
     return Scaffold(
       backgroundColor: AppColors.deepBlack,
-      appBar: AppBar(
-        title: Text(strings.achievementsTitle),
-      ),
+      appBar: AppBar(title: Text(strings.achievementsTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -264,7 +264,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
                               child: LinearProgressIndicator(
                                 value: unlockedCount / _allAchievements.length,
                                 backgroundColor: AppColors.darkGraphite,
@@ -296,13 +298,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       _CategoryChip(
                         label: 'Milestones',
                         selected: _selectedCategory == 'milestone',
-                        onTap: () => setState(() => _selectedCategory = 'milestone'),
+                        onTap: () =>
+                            setState(() => _selectedCategory = 'milestone'),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       _CategoryChip(
                         label: 'Streaks',
                         selected: _selectedCategory == 'streak',
-                        onTap: () => setState(() => _selectedCategory = 'streak'),
+                        onTap: () =>
+                            setState(() => _selectedCategory = 'streak'),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       _CategoryChip(
@@ -344,8 +348,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                           boxShadow: item.unlocked
                               ? [
                                   BoxShadow(
-                                    color: AppColors.metallicGold
-                                        .withValues(alpha: 0.1),
+                                    color: AppColors.metallicGold.withValues(
+                                      alpha: 0.1,
+                                    ),
                                     blurRadius: 14,
                                   ),
                                 ]
@@ -360,14 +365,18 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: item.unlocked
-                                    ? AppColors.metallicGold.withValues(alpha: 0.16)
+                                    ? AppColors.metallicGold.withValues(
+                                        alpha: 0.16,
+                                      )
                                     : AppColors.darkGraphite,
                               ),
                               child: Icon(
                                 item.icon,
                                 color: item.unlocked
                                     ? AppColors.metallicGold
-                                    : AppColors.neutralGray.withValues(alpha: 0.5),
+                                    : AppColors.neutralGray.withValues(
+                                        alpha: 0.5,
+                                      ),
                                 size: 24,
                               ),
                             ),

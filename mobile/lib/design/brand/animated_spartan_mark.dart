@@ -45,12 +45,14 @@ class _AnimatedSpartanMarkState extends State<AnimatedSpartanMark>
       vsync: this,
       duration: const Duration(milliseconds: 3400),
     );
-    _scale = Tween<double>(begin: 0.92, end: 1).animate(
-      CurvedAnimation(parent: _entrance, curve: Curves.easeOutCubic),
-    );
-    _opacity = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _entrance, curve: Curves.easeOut),
-    );
+    _scale = Tween<double>(
+      begin: 0.92,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _entrance, curve: Curves.easeOutCubic));
+    _opacity = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _entrance, curve: Curves.easeOut));
   }
 
   @override
@@ -84,13 +86,9 @@ class _AnimatedSpartanMarkState extends State<AnimatedSpartanMark>
     return AnimatedBuilder(
       animation: Listenable.merge([_entrance, _breath, _shimmer]),
       builder: (context, _) {
-        final haloAlpha =
-            0.09 + _breath.value * 0.09 * (reduced ? 0.5 : 1.0);
+        final haloAlpha = 0.09 + _breath.value * 0.09 * (reduced ? 0.5 : 1.0);
 
-        Widget mark = SpartanEmblem(
-          size: widget.size * 0.88,
-          emphasis: 1.0,
-        );
+        Widget mark = SpartanEmblem(size: widget.size * 0.88, emphasis: 1.0);
         if (!reduced) {
           final t = _shimmer.value;
           final c = (-0.35 + 1.7 * t).clamp(0.02, 0.98);

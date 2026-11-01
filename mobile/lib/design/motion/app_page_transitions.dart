@@ -23,18 +23,12 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     final reduced = MediaQuery.of(context).disableAnimations;
     if (reduced) {
       return FadeTransition(
-        opacity: CurvedAnimation(
-          parent: animation,
-          curve: AppMotion.easeOut,
-        ),
+        opacity: CurvedAnimation(parent: animation, curve: AppMotion.easeOut),
         child: child,
       );
     }
 
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.page,
-    );
+    final curved = CurvedAnimation(parent: animation, curve: AppMotion.page);
 
     return FadeTransition(
       opacity: curved,

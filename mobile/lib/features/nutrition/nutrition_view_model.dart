@@ -57,9 +57,7 @@ class NutritionViewModel extends ChangeNotifier {
     final overview = data;
     if (overview == null) return const [];
     final take = range == NutritionRange.seven ? 7 : 30;
-    return [
-      for (final day in overview.days.take(take)) day,
-    ];
+    return [for (final day in overview.days.take(take)) day];
   }
 
   double get caloriesTarget => (data?.targets.calories ?? 0).toDouble();

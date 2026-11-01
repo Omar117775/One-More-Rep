@@ -41,10 +41,7 @@ class _AnimatedIconSlotState extends State<AnimatedIconSlot>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.medium,
-    );
+    _controller = AnimationController(vsync: this, duration: AppMotion.medium);
     // Do NOT read inherited widgets here; defer to didChangeDependencies.
     if (widget.selected) {
       _pendingEntrance = true;
@@ -182,12 +179,7 @@ class _ShellIconPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _paintHome(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-    Paint ink,
-  ) {
+  void _paintHome(Canvas canvas, Paint stroke, Paint fill, Paint ink) {
     final roof = Path()
       ..moveTo(3.2, 11.6)
       ..lineTo(12, 3.9)
@@ -215,29 +207,12 @@ class _ShellIconPainter extends CustomPainter {
     canvas.drawPath(roof, stroke);
     canvas.drawPath(walls, stroke);
     if (filled) return;
-    canvas.drawLine(
-      const Offset(10.2, 19.9),
-      const Offset(10.2, 15.2),
-      stroke,
-    );
-    canvas.drawLine(
-      const Offset(10.2, 15.2),
-      const Offset(13.8, 15.2),
-      stroke,
-    );
-    canvas.drawLine(
-      const Offset(13.8, 15.2),
-      const Offset(13.8, 19.9),
-      stroke,
-    );
+    canvas.drawLine(const Offset(10.2, 19.9), const Offset(10.2, 15.2), stroke);
+    canvas.drawLine(const Offset(10.2, 15.2), const Offset(13.8, 15.2), stroke);
+    canvas.drawLine(const Offset(13.8, 15.2), const Offset(13.8, 19.9), stroke);
   }
 
-  void _paintTrain(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-    Paint ink,
-  ) {
+  void _paintTrain(Canvas canvas, Paint stroke, Paint fill, Paint ink) {
     final bar = Path()
       ..addRRect(
         RRect.fromRectAndRadius(
@@ -258,21 +233,15 @@ class _ShellIconPainter extends CustomPainter {
   }
 
   Path _roundedPlate(double l, double t, double r, double b) {
-    return Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(l, t, r, b),
-          const Radius.circular(1.6),
-        ),
-      );
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(l, t, r, b),
+        const Radius.circular(1.6),
+      ),
+    );
   }
 
-  void _paintCardio(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-    Paint ink,
-  ) {
+  void _paintCardio(Canvas canvas, Paint stroke, Paint fill, Paint ink) {
     final heart = Path()
       ..moveTo(12, 20.4)
       ..cubicTo(6.4, 16.2, 3.6, 12.9, 3.6, 9.7)
@@ -307,12 +276,7 @@ class _ShellIconPainter extends CustomPainter {
     }
   }
 
-  void _paintProgress(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-    Paint ink,
-  ) {
+  void _paintProgress(Canvas canvas, Paint stroke, Paint fill, Paint ink) {
     final bars = [
       _roundedPlate(4.4, 13.2, 7.4, 19.6),
       _roundedPlate(10.5, 9.4, 13.5, 19.6),
@@ -341,22 +305,25 @@ class _ShellIconPainter extends CustomPainter {
     );
   }
 
-  void _paintSettings(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-    Paint ink,
-  ) {
+  void _paintSettings(Canvas canvas, Paint stroke, Paint fill, Paint ink) {
     // Gear teeth: thick rounded strokes radiating around the body.
     final teeth = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round
-      ..color = filled ? AppColors.gold.withValues(alpha: fillAlpha) : stroke.color;
+      ..color = filled
+          ? AppColors.gold.withValues(alpha: fillAlpha)
+          : stroke.color;
     for (var i = 0; i < 8; i++) {
       final angle = i * math.pi / 4;
-      final from = Offset(12 + 7.4 * math.cos(angle), 12 + 7.4 * math.sin(angle));
-      final to = Offset(12 + 10.4 * math.cos(angle), 12 + 10.4 * math.sin(angle));
+      final from = Offset(
+        12 + 7.4 * math.cos(angle),
+        12 + 7.4 * math.sin(angle),
+      );
+      final to = Offset(
+        12 + 10.4 * math.cos(angle),
+        12 + 10.4 * math.sin(angle),
+      );
       canvas.drawLine(from, to, teeth);
     }
     if (filled) {

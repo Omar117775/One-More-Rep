@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../components/spartan_companion.dart';
@@ -55,13 +56,13 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
   final List<AiMessage> _messages = [
     AiMessage(
       id: 'welcome',
-      text:
-          'Hail, warrior! I am your Spartan AI Coach. Built on discipline, consistency, and athletic science. How shall we forge your regimen today?',
+      text: 'Hail, warrior! I am your Spartan AI Coach. Built on discipline, consistency, and athletic science. How shall we forge your regimen today?',
       isUser: false,
       timestamp: DateTime.now().subtract(const Duration(minutes: 2)),
       recommendation: const AiRecommendation(
         title: 'Spartan Strength Foundation',
-        subtitle: '4-day power progression split focusing on compound movements.',
+        subtitle:
+            '4-day power progression split focusing on compound movements.',
         category: 'workout',
         metric: '4 Sessions / Week',
       ),
@@ -129,23 +130,24 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
     if (q.contains('split') || q.contains('program') || q.contains('workout')) {
       return AiMessage(
         id: 'ai-${DateTime.now().millisecondsSinceEpoch}',
-        text:
-            'A true Spartan splits strength into relentless progressive phases. Here is your targeted recommendation:',
+        text: 'A true Spartan splits strength into relentless progressive phases. Here is your targeted recommendation:',
         isUser: false,
         timestamp: DateTime.now(),
         recommendation: const AiRecommendation(
           title: 'Hypertrophy & Heavy Compounds',
-          subtitle: 'Upper Push, Upper Pull, Heavy Legs, and Spartan Conditioning.',
+          subtitle:
+              'Upper Push, Upper Pull, Heavy Legs, and Spartan Conditioning.',
           category: 'workout',
           metric: 'Volume: 18-22 sets/session',
         ),
       );
     }
-    if (q.contains('protein') || q.contains('nutrition') || q.contains('meal')) {
+    if (q.contains('protein') ||
+        q.contains('nutrition') ||
+        q.contains('meal')) {
       return AiMessage(
         id: 'ai-${DateTime.now().millisecondsSinceEpoch}',
-        text:
-            'Fuel is armor. To sustain Spartan density and repair torn muscle fibers, target 2.0g per kilogram of lean mass daily with adequate hydration.',
+        text: 'Fuel is armor. To sustain Spartan density and repair torn muscle fibers, target 2.0g per kilogram of lean mass daily with adequate hydration.',
         isUser: false,
         timestamp: DateTime.now(),
         recommendation: const AiRecommendation(
@@ -158,8 +160,7 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
     }
     return AiMessage(
       id: 'ai-${DateTime.now().millisecondsSinceEpoch}',
-      text:
-          'Discipline yields results where motivation fades. Keep clean form, lock in the mind-muscle connection, and never compromise on rest periods. Ready for your next set?',
+      text: 'Discipline yields results where motivation fades. Keep clean form, lock in the mind-muscle connection, and never compromise on rest periods. Ready for your next set?',
       isUser: false,
       timestamp: DateTime.now(),
     );
@@ -211,9 +212,12 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
                     itemCount: _suggestedPrompts.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(width: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final prompt = _suggestedPrompts[index];
                       return ActionChip(
@@ -302,7 +306,9 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                               vertical: AppSpacing.sm,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
                               borderSide: BorderSide.none,
                             ),
                           ),
@@ -311,7 +317,10 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                       const SizedBox(width: AppSpacing.sm),
                       IconButton(
                         onPressed: () => _sendMessage(_textController.text),
-                        icon: const Icon(Icons.send_rounded, color: AppColors.metallicGold),
+                        icon: const Icon(
+                          Icons.send_rounded,
+                          color: AppColors.metallicGold,
+                        ),
                       ),
                     ],
                   ),
@@ -337,8 +346,9 @@ class _MessageBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Column(
-        crossAxisAlignment:
-            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isUser
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -410,7 +420,9 @@ class _RecommendationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.metallicGold.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: AppColors.metallicGold.withValues(alpha: 0.45),
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.metallicGold.withValues(alpha: 0.12),

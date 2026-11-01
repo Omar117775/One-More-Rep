@@ -141,7 +141,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           color: AppColors.neutralGray,
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        Text(strings.notificationsEmpty, style: AppText.secondary),
+                        Text(
+                          strings.notificationsEmpty,
+                          style: AppText.secondary,
+                        ),
                       ],
                     ),
                   )

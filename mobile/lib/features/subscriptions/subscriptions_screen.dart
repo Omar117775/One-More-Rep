@@ -92,22 +92,20 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                             padding: const EdgeInsets.only(
                               bottom: AppSpacing.md,
                             ),
-                            child: _PlanCard(
-                              plan: plan,
-                              strings: strings,
-                            ),
+                            child: _PlanCard(plan: plan, strings: strings),
                           ),
                       ],
                       const SizedBox(height: AppSpacing.sm),
-                      _PaymentsEntryRow(onOpenPayments: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => PaymentsScreen(
-                              viewModel: viewModel,
+                      _PaymentsEntryRow(
+                        onOpenPayments: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  PaymentsScreen(viewModel: viewModel),
                             ),
-                          ),
-                        );
-                      }),
+                          );
+                        },
+                      ),
                       const SizedBox(height: AppSpacing.lg),
                       _VoucherSection(viewModel: viewModel),
                       const SizedBox(height: AppSpacing.xl),
@@ -439,10 +437,7 @@ class _VoucherSectionState extends State<_VoucherSection> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 strings.voucherInfoNote,
-                style: AppText.secondary.copyWith(
-                  fontSize: 11,
-                  height: 1.25,
-                ),
+                style: AppText.secondary.copyWith(fontSize: 11, height: 1.25),
               ),
             ],
           ),

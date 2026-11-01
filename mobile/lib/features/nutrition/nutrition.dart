@@ -66,8 +66,7 @@ class NutritionOverview {
   /// Today's meal log (mock entries).
   final List<MealEntry> todaysMeals;
 
-  NutritionDay? get latestDay =>
-      days.isNotEmpty ? days.first : null;
+  NutritionDay? get latestDay => days.isNotEmpty ? days.first : null;
 }
 
 /// Documented BMR formula (Mifflin-St Jeor). Returns kcal/day for the
@@ -90,9 +89,11 @@ double tdeeEstimate({
   required double heightCm,
   required int ageYears,
   required bool isMale,
-}) => bmrMifflinStJeor(
-  weightKg: weightKg,
-  heightCm: heightCm,
-  ageYears: ageYears,
-  isMale: isMale,
-) * 1.55;
+}) =>
+    bmrMifflinStJeor(
+      weightKg: weightKg,
+      heightCm: heightCm,
+      ageYears: ageYears,
+      isMale: isMale,
+    ) *
+    1.55;

@@ -64,7 +64,8 @@ class _SpartanCompanionState extends State<SpartanCompanion>
         final t = _controller.value;
         final pulse = _loopValue(t, widget.state);
         final scale = switch (widget.state) {
-          SpartanState.success || SpartanState.weeklyGoal => _easeOutBack(t) * 1.04,
+          SpartanState.success ||
+          SpartanState.weeklyGoal => _easeOutBack(t) * 1.04,
           SpartanState.pr || SpartanState.achievement => _easeOutBack(t) * 1.06,
           _ => 0.94 + 0.06 * _introEase(t) + pulse * 0.03,
         };
@@ -74,8 +75,7 @@ class _SpartanCompanionState extends State<SpartanCompanion>
             t < 0.4 ? t / 0.4 : (1 - (t - 0.4) / 0.6).clamp(0, 1).toDouble(),
           SpartanState.milestone ||
           SpartanState.pr ||
-          SpartanState.achievement =>
-            (1 - t).clamp(0, 1).toDouble(),
+          SpartanState.achievement => (1 - t).clamp(0, 1).toDouble(),
           _ => 0.35 + 0.15 * (1 - _introEase(t)),
         };
         return SizedBox(

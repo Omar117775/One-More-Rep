@@ -99,10 +99,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: slides.length,
-                    onPageChanged: (page) => setState(() => _currentPage = page),
+                    onPageChanged: (page) =>
+                        setState(() => _currentPage = page),
                     itemBuilder: (context, index) {
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                        ),
                         child: slides[index],
                       );
                     },
@@ -128,8 +131,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             decoration: BoxDecoration(
                               color: _currentPage == i
                                   ? AppColors.metallicGold
-                                  : AppColors.neutralGray.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
+                                  : AppColors.neutralGray.withValues(
+                                      alpha: 0.35,
+                                    ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
                             ),
                           ),
                         ),
@@ -195,11 +202,7 @@ class _OnboardingSlide extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(
-            icon,
-            size: 56,
-            color: AppColors.metallicGold,
-          ),
+          child: Icon(icon, size: 56, color: AppColors.metallicGold),
         ),
         const SizedBox(height: AppSpacing.xl),
         Text(

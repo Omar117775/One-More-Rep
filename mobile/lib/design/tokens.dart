@@ -17,6 +17,7 @@ abstract final class AppColors {
 
   // Surface and Background Mappings
   static const background = deepBlack;
+
   /// Warm ember-black top of dark ambient gradients (splash, hero headers).
   static const backgroundAmbient = Color(0xFF14120E);
   static const surface = secondaryBlack;
@@ -26,6 +27,7 @@ abstract final class AppColors {
   static const goldLight = Color(0xFFDFC07A);
   static const goldDim = Color(0xFF7E6430);
   static const bronze = metallicBronze;
+
   /// Ink color used on top of gold/bronze accent fills for AA contrast.
   static const onAccent = deepBlack;
   static const white = warmWhite;

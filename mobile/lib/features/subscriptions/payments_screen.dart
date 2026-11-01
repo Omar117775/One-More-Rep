@@ -49,7 +49,11 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     );
   }
 
-  void _showInvoiceDialog(PaymentRecord record, AppStrings strings, String locale) {
+  void _showInvoiceDialog(
+    PaymentRecord record,
+    AppStrings strings,
+    String locale,
+  ) {
     showDialog<void>(
       context: context,
       builder: (context) {
@@ -75,10 +79,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _InvoiceRow(
-                label: 'ID',
-                value: record.id,
-              ),
+              _InvoiceRow(label: 'ID', value: record.id),
               const SizedBox(height: AppSpacing.xs),
               _InvoiceRow(
                 label: strings.paymentsReferenceLabel,
@@ -124,15 +125,16 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final locale = ctrl.strings.localeName;
 
     final methods = [
-      {'name': 'Vodafone Cash', 'desc': 'Manual transfer to wallet (010-XXXX-XXXX)'},
+      {
+        'name': 'Vodafone Cash',
+        'desc': 'Manual transfer to wallet (010-XXXX-XXXX)',
+      },
       {'name': 'Credit / Debit Card', 'desc': 'Visa & Mastercard (Mock UI)'},
       {'name': 'InstaPay', 'desc': 'Instant Egyptian Bank Transfer (Mock UI)'},
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.paymentsTitle),
-      ),
+      appBar: AppBar(title: Text(strings.paymentsTitle)),
       body: ListenableBuilder(
         listenable: widget.viewModel,
         builder: (context, _) {
@@ -190,7 +192,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     methods[i]['desc']!,
-                                    style: AppText.secondary.copyWith(fontSize: 12),
+                                    style: AppText.secondary.copyWith(
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -219,8 +223,12 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                             decoration: InputDecoration(
                               hintText: 'e.g. 98234710',
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(AppRadii.sm),
-                                borderSide: const BorderSide(color: AppColors.border),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.sm,
+                                ),
+                                borderSide: const BorderSide(
+                                  color: AppColors.border,
+                                ),
                               ),
                             ),
                             validator: (value) {
@@ -244,7 +252,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             strings.paymentsInfoNote,
-                            style: AppText.secondary.copyWith(fontSize: 11, height: 1.3),
+                            style: AppText.secondary.copyWith(
+                              fontSize: 11,
+                              height: 1.3,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
@@ -264,7 +275,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                   SectionHeader(title: strings.paymentsHistoryHeader),
                   if (widget.viewModel.payments.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
                       child: Text(
                         'No payment records found',
                         style: AppText.secondary,
@@ -275,7 +288,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: OmrCard(
-                          onTap: () => _showInvoiceDialog(record, strings, locale),
+                          onTap: () =>
+                              _showInvoiceDialog(record, strings, locale),
                           child: Row(
                             children: [
                               Container(
@@ -301,12 +315,19 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                   children: [
                                     Text(
                                       '${strings.paymentsReferenceLabel}: ${record.reference}',
-                                      style: AppText.title.copyWith(fontSize: 14),
+                                      style: AppText.title.copyWith(
+                                        fontSize: 14,
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      formatDate(record.submittedOn, locale: locale),
-                                      style: AppText.secondary.copyWith(fontSize: 11.5),
+                                      formatDate(
+                                        record.submittedOn,
+                                        locale: locale,
+                                      ),
+                                      style: AppText.secondary.copyWith(
+                                        fontSize: 11.5,
+                                      ),
                                     ),
                                   ],
                                 ),

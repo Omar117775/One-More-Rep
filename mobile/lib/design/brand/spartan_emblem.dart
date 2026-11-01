@@ -23,9 +23,7 @@ class SpartanEmblem extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(
-        painter: _SpartanPainter(emphasis: emphasis),
-      ),
+      child: CustomPaint(painter: _SpartanPainter(emphasis: emphasis)),
     );
   }
 }
@@ -80,20 +78,23 @@ class _SpartanPainter extends CustomPainter {
   }
 
   void _paintCrest(Canvas canvas) {
-    final shader = SweepGradient(
-      colors: const [
-        AppColors.gold,
-        AppColors.goldLight,
-        AppColors.bronze,
-        AppColors.gold,
-        AppColors.goldLight,
-        AppColors.gold,
-      ],
-      stops: const [0.05, 0.22, 0.45, 0.68, 0.86, 1.0],
-    ).createShader(Rect.fromCircle(
-      center: const Offset(_cx, _cy),
-      radius: _crestOuter + 2,
-    ));
+    final shader =
+        SweepGradient(
+          colors: const [
+            AppColors.gold,
+            AppColors.goldLight,
+            AppColors.bronze,
+            AppColors.gold,
+            AppColors.goldLight,
+            AppColors.gold,
+          ],
+          stops: const [0.05, 0.22, 0.45, 0.68, 0.86, 1.0],
+        ).createShader(
+          Rect.fromCircle(
+            center: const Offset(_cx, _cy),
+            radius: _crestOuter + 2,
+          ),
+        );
     final fill = Paint()..shader = shader;
 
     final start = -_crestSpan / 2;
@@ -184,11 +185,7 @@ class _SpartanPainter extends CustomPainter {
       Path.combine(PathOperation.union, eyeSlotL, eyeSlotR),
       mouthSlot,
     );
-    final shellWithFace = Path.combine(
-      PathOperation.difference,
-      shell,
-      cut,
-    );
+    final shellWithFace = Path.combine(PathOperation.difference, shell, cut);
 
     final shellPaint = Paint()
       ..shader = const LinearGradient(

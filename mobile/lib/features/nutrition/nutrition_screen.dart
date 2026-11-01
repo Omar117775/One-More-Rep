@@ -177,10 +177,7 @@ class _EnergyCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      strings.nutritionEnergyHeader,
-                      style: AppText.caption,
-                    ),
+                    Text(strings.nutritionEnergyHeader, style: AppText.caption),
                     const SizedBox(width: AppSpacing.sm),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -207,22 +204,16 @@ class _EnergyCard extends StatelessWidget {
                 Text(
                   viewModel.energyEstimateKcal != null
                       ? '${formatInteger(viewModel.energyEstimateKcal!, locale: locale)} '
-                          '${strings.unitKcal}'
+                            '${strings.unitKcal}'
                       : '—',
                   style: AppText.headline.copyWith(fontSize: 22),
                 ),
                 Text(
                   '${strings.nutritionTargetLabel} '
-                  '${formatInteger(
-                    viewModel.data!.targets.calories,
-                    locale: locale,
-                  )} '
+                  '${formatInteger(viewModel.data!.targets.calories, locale: locale)} '
                   '${strings.unitKcal} '
                   '• ${strings.nutritionDisclaimer}',
-                  style: AppText.secondary.copyWith(
-                    fontSize: 11,
-                    height: 1.25,
-                  ),
+                  style: AppText.secondary.copyWith(fontSize: 11, height: 1.25),
                 ),
               ],
             ),
@@ -381,16 +372,12 @@ class _HistoryCharts extends StatelessWidget {
       ..sort((a, b) => a.date.compareTo(b.date));
 
     final caloriesData = ChartData(
-      labels: [
-        for (final day in days) formatDate(day.date, locale: locale),
-      ],
+      labels: [for (final day in days) formatDate(day.date, locale: locale)],
       values: [for (final day in days) day.caloriesConsumed],
     );
 
     final proteinData = ChartData(
-      labels: [
-        for (final day in days) formatDate(day.date, locale: locale),
-      ],
+      labels: [for (final day in days) formatDate(day.date, locale: locale)],
       values: [for (final day in days) day.proteinG],
     );
 
@@ -441,7 +428,9 @@ class _MealCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.bronze.withValues(alpha: 0.14),
-              border: Border.all(color: AppColors.bronze.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: AppColors.bronze.withValues(alpha: 0.4),
+              ),
               borderRadius: BorderRadius.circular(AppRadii.sm),
             ),
             child: Icon(_mealIcon, color: AppColors.bronze, size: 22),

@@ -66,10 +66,7 @@ class _AppShellState extends State<AppShell> {
               destinations: [
                 for (var i = 0; i < destinations.length; i++)
                   NavigationRailDestination(
-                    icon: AnimatedIconSlot(
-                      kind: _kinds[i],
-                      selected: false,
-                    ),
+                    icon: AnimatedIconSlot(kind: _kinds[i], selected: false),
                     selectedIcon: AnimatedIconSlot(
                       kind: _kinds[i],
                       selected: true,
@@ -130,7 +127,10 @@ class _AppShellState extends State<AppShell> {
                   for (var i = 0; i < destinations.length; i++)
                     NavigationDestination(
                       icon: AnimatedIconSlot(kind: _kinds[i], selected: false),
-                      selectedIcon: AnimatedIconSlot(kind: _kinds[i], selected: true),
+                      selectedIcon: AnimatedIconSlot(
+                        kind: _kinds[i],
+                        selected: true,
+                      ),
                       label: destinations[i],
                     ),
                 ],

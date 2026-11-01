@@ -89,9 +89,7 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         children: [
           const Positioned.fill(child: _AmbientBackground()),
-          Positioned.fill(
-            child: _EmberCanvas(controller: _emberController),
-          ),
+          Positioned.fill(child: _EmberCanvas(controller: _emberController)),
           SafeArea(
             child: AnimatedBuilder(
               animation: _entranceController,
@@ -244,9 +242,7 @@ class _EmberCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _EmberPainter(controller: controller),
-    );
+    return CustomPaint(painter: _EmberPainter(controller: controller));
   }
 }
 
@@ -255,20 +251,17 @@ class _EmberPainter extends CustomPainter {
 
   final AnimationController controller;
 
-  static final List<_Ember> _embers = List<_Ember>.generate(
-    26,
-    (i) {
-      final random = math.Random(7 + i);
-      return _Ember(
-        x: random.nextDouble(),
-        y: random.nextDouble(),
-        drift: random.nextDouble() * 2 * math.pi,
-        radius: 0.8 + random.nextDouble() * 1.4,
-        alpha: 0.04 + random.nextDouble() * 0.18,
-        speed: 0.03 + random.nextDouble() * 0.09,
-      );
-    },
-  );
+  static final List<_Ember> _embers = List<_Ember>.generate(26, (i) {
+    final random = math.Random(7 + i);
+    return _Ember(
+      x: random.nextDouble(),
+      y: random.nextDouble(),
+      drift: random.nextDouble() * 2 * math.pi,
+      radius: 0.8 + random.nextDouble() * 1.4,
+      alpha: 0.04 + random.nextDouble() * 0.18,
+      speed: 0.03 + random.nextDouble() * 0.09,
+    );
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
