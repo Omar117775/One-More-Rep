@@ -6,6 +6,7 @@
     @php
         $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
         $selectedMuscle = old('muscle_group', $exercise?->muscle_group);
+        $selectedMetric = old('metric_type', $exercise?->metric_type?->value ?? 'weight_reps');
         $selectedEquipment = old('equipment', $exercise?->equipment);
         $isPublic = (bool) old('is_public', $exercise?->is_public ?? true);
     @endphp
@@ -38,6 +39,11 @@
                     <option value="">No equipment specified</option>
                     @foreach ($equipment as $item)
                         <option value="{{ $item }}" {{ $selectedEquipment === $item ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $item)) }}</option>
+                    @endforeach
+                </select>
+                <select name="metric_type" required style="{{ $fieldStyle }}">
+                    @foreach ($metricTypes as $type)
+                        <option value="{{ $type }}" {{ $selectedMetric === $type ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $type)) }}</option>
                     @endforeach
                 </select>
                 <textarea name="instructions" rows="4" maxlength="5000" placeholder="Instructions" style="{{ $fieldStyle }}">{{ old('instructions', $exercise?->instructions) }}</textarea>

@@ -14,8 +14,12 @@ class WorkoutSetResource extends JsonResource
             'id' => $this->id,
             'exercise_id' => $this->exercise_id,
             'set_number' => $this->set_number,
+            'metric_type' => $this->metric_type?->value ?? $this->metric_type,
             'weight_kg' => $this->weight_kg,
+            'added_load_kg' => $this->added_load_kg,
             'reps' => $this->reps,
+            'duration_seconds' => $this->duration_seconds,
+            'distance_km' => $this->distance_km,
             'is_completed' => $this->is_completed,
             'exercise' => $this->when(
                 $this->relationLoaded('exercise')

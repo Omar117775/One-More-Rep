@@ -109,7 +109,7 @@ class ExerciseService
             self::assertPublicNameAvailable((string) ($data['name'] ?? ''));
 
             $exercise = Exercise::create([
-                ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions']),
+                ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions']),
                 'created_by' => $admin->id,
                 'is_public' => true,
             ]);
@@ -117,6 +117,7 @@ class ExerciseService
             $this->auditLogger->log($admin, AuditAction::EXERCISE_CREATED->value, $exercise, [
                 'muscle_group' => $exercise->muscle_group,
                 'equipment' => $exercise->equipment,
+                'metric_type' => self::auditValue($exercise->fresh()->metric_type),
                 'is_public' => true,
             ]);
 
@@ -128,9 +129,16 @@ class ExerciseService
     {
         return DB::transaction(function () use ($admin, $exercise, $data) {
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
-            $fields = Arr::only($data, ['name', 'muscle_group', 'equipment', 'instructions', 'is_public']);
+            $fields = Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions', 'is_public']);
 
             $locked->fill($fields);
+
+            // Historical sets snapshot the metric type; changing it afterwards would misinterpret them.
+            if ($locked->isDirty('metric_type') && ($locked->workoutSets()->exists() || $locked->dayExercises()->exists())) {
+                throw ValidationException::withMessages([
+                    'metric_type' => 'The metric type cannot be changed once workout sets have been logged for this exercise.',
+                ]);
+            }
 
             // A rename of a public exercise, or re-publishing one, must not duplicate a public name.
             if ($locked->is_public && ($locked->isDirty('name') || $locked->isDirty('is_public'))) {

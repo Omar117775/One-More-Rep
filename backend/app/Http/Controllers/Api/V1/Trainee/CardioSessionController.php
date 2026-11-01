@@ -90,9 +90,11 @@ class CardioSessionController extends Controller
         DB::transaction(function () use ($request, $owned) {
             $this->auditLogger->log($request->user(), AuditAction::CARDIO_SESSION_DELETED->value, $owned, [
                 'activity_type' => $owned->activity_type->value,
+                'trainee_id' => $owned->trainee_id,
             ]);
 
-            $owned->delete();
+            // Soft delete (PRODUCT_DECISIONS_R1 #18): the record is preserved.
+            $owned->softDeleteBy($request->user()->id);
         });
 
         return response()->json(null, 204);

@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Coach\RelationshipController as CoachRelationshi
 use App\Http\Controllers\Api\V1\Coach\TraineeAnalyticsController as CoachTraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Coach\TraineeCardioController as CoachTraineeCardioController;
 use App\Http\Controllers\Api\V1\Coach\TraineeController as CoachTraineeController;
+use App\Http\Controllers\Api\V1\Coach\TraineePersonalRecordController as CoachTraineePersonalRecordController;
 use App\Http\Controllers\Api\V1\Coach\TraineeProgressController as CoachTraineeProgressController;
 use App\Http\Controllers\Api\V1\Coach\TraineeWorkoutController as CoachTraineeWorkoutController;
 use App\Http\Controllers\Api\V1\Coach\WorkoutAssignmentController as CoachWorkoutAssignmentController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Api\V1\Directory\ExerciseController as ExerciseDirector
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
 use App\Http\Controllers\Api\V1\Trainee\AnalyticsController as TraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Trainee\CardioSessionController as TraineeCardioSessionController;
+use App\Http\Controllers\Api\V1\Trainee\PersonalRecordController as TraineePersonalRecordController;
 use App\Http\Controllers\Api\V1\Trainee\ProgressController as TraineeProgressController;
 use App\Http\Controllers\Api\V1\Trainee\RelationshipController as TraineeRelationshipController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutAssignmentController as TraineeWorkoutAssignmentController;
@@ -89,6 +91,8 @@ Route::prefix('v1')->group(function () {
         Route::patch('/cardio/{cardio}', [TraineeCardioSessionController::class, 'update']);
         Route::delete('/cardio/{cardio}', [TraineeCardioSessionController::class, 'destroy']);
 
+        Route::get('/personal-records', [TraineePersonalRecordController::class, 'index']);
+
         Route::get('/analytics', [TraineeAnalyticsController::class, 'show']);
     });
 
@@ -103,6 +107,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/trainees/{trainee}/cardio', [CoachTraineeCardioController::class, 'index']);
         Route::get('/trainees/{trainee}/cardio/{cardio}', [CoachTraineeCardioController::class, 'show']);
         Route::get('/trainees/{trainee}/analytics', [CoachTraineeAnalyticsController::class, 'show']);
+        Route::get('/trainees/{trainee}/personal-records', [CoachTraineePersonalRecordController::class, 'index']);
 
         Route::get('/programs', [CoachWorkoutProgramController::class, 'index']);
         Route::post('/programs', [CoachWorkoutProgramController::class, 'store']);

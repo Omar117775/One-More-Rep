@@ -37,7 +37,7 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `POST /coach/exercise-requests` (web) | denied | allowed | denied | Form on the coach exercises page; same service and throttle |
 | `GET /api/v1/trainee/progress` | denied | denied | own only | Dated body-measurement records |
 | `POST /api/v1/trainee/progress` | denied | denied | self only | `trainee_id` prohibited |
-| `GET/PATCH/DELETE /api/v1/trainee/progress/{measurement}` | denied | denied | own only | Other trainee's record returns 404 |
+| `GET/PATCH/DELETE /api/v1/trainee/progress/{measurement}` | denied | denied | own only | Other trainee's record returns 404; DELETE is a soft delete |
 | `GET /api/v1/coach/trainees/{trainee}/progress` | denied | assigned active only | denied | Read-only; Gate `access-trainee` |
 | `GET /api/v1/coach/trainees/{trainee}/progress/{measurement}` | denied | assigned active only | denied | Measurement must belong to the path trainee |
 | `GET /api/v1/admin/users` | allowed | denied | denied | `role:super_admin` + `UserPolicy@viewAny` |
@@ -67,10 +67,12 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `POST /api/v1/coach/assignments/{assignment}/end` | denied | own program + active relationship | denied | Cross-coach/former assignment returns 404 |
 | `GET /api/v1/coach/trainees/{trainee}/workouts...` | denied | assigned active only | denied | Nested private program/exercise data gated |
 | `GET /api/v1/coach/trainees/{trainee}/cardio...` | denied | assigned active only | denied | Record must belong to path trainee |
+| `GET /api/v1/coach/trainees/{trainee}/personal-records` | denied | assigned active only | denied | `access-trainee` gate; only records sourced from this coach's programs; derived data, read-only |
 | `GET /api/v1/coach/trainees/{trainee}/analytics` | denied | assigned active only | denied | Date-ranged; same range validation as trainee |
 | `GET /api/v1/trainee/assignments...` | denied | denied | own only | Other assignment returns 404 |
-| `GET/POST/PATCH/DELETE /api/v1/trainee/sessions...` | denied | denied | own only | Requires active relationship + active assignment |
-| `GET/POST/PATCH/DELETE /api/v1/trainee/cardio...` | denied | denied | own only | Future dates rejected |
+| `GET/POST/PATCH/DELETE /api/v1/trainee/sessions...` | denied | denied | own only | Requires active relationship + active assignment; set fields validated per exercise metric type; DELETE is a soft delete (`deleted_by` + audit, IDs only), soft-deleted rows return 404 and are excluded from coach views, dashboards, analytics and PRs; no restore route in R1 |
+| `GET/POST/PATCH/DELETE /api/v1/trainee/cardio...` | denied | denied | own only | Future dates rejected; DELETE is a soft delete |
+| `GET /api/v1/trainee/personal-records` | denied | denied | own only | `PersonalRecordPolicy`; records are system-derived, no write routes |
 | `GET /api/v1/trainee/analytics` | denied | denied | own only | Defaults to last 30 days |
 
 Only `super_admin` manages the global (public, approved) library. Coaches select approved exercises and may **request** missing ones via `exercise_requests`; the super admin approves (which creates the public exercise, `created_by` = admin) or rejects with a reason. Coaches cannot publish exercises or create private ones. Legacy private exercises remain readable so existing programs keep working. Request submit/approve/reject are audited (`exercise_request.submitted|approved|rejected`) with IDs and status only, never free text.

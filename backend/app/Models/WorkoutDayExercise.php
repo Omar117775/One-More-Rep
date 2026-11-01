@@ -18,6 +18,8 @@ class WorkoutDayExercise extends Model
         'target_reps_min',
         'target_reps_max',
         'target_weight_kg',
+        'target_duration_seconds',
+        'target_distance_km',
         'rest_seconds',
     ];
 
@@ -29,6 +31,8 @@ class WorkoutDayExercise extends Model
             'target_reps_min' => 'integer',
             'target_reps_max' => 'integer',
             'target_weight_kg' => 'decimal:2',
+            'target_duration_seconds' => 'integer',
+            'target_distance_km' => 'decimal:2',
             'rest_seconds' => 'integer',
         ];
     }

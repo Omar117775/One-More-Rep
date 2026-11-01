@@ -57,6 +57,15 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 - Open: `android:allowBackup` not set to false (AndroidManifest has owner's uncommitted change — untouched); launcher icon/splash/native app name (need assets); secure storage not verified on a device; profile edit is still a stub; no test for release-mode entry gating.
 - Checks: `flutter analyze` no issues; `flutter test` 70 passed.
 
+## M3 Training Model V2 — IN PROGRESS
+
+Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → security-reviewer reviews the implemented diff incl. migrations):
+- **M3a (COMPLETE, see `feat(training)` M3a commit; SQLite 314 passed; PG integration tests written, not run):** exercises.metric_type; workout_sets metric snapshot + added_load_kg/duration_seconds/distance_km (reps nullable); day-exercise duration/distance targets; soft deletes (`deleted_at`, `deleted_by`) on workout_sessions/cardio_sessions/body_measurements; `personal_records` (one current row per trainee/exercise/type, source set refs, Epley for reps 1–12).
+- **M3b (next):** workout_programs owner_type (`coach`|`trainee`) + trainee_owner_id, coach_id nullable, trainee self-assignment; trainee_profiles.timezone (IANA, default `Africa/Cairo` via config); `workout_day_cardio_items`; `schedule_entries` (scheduled/completed/rest_day/missed/canceled, partial uniques, hourly idempotent missed job in trainee TZ); cardio_sessions links to cardio item + schedule entry.
+- M3a security review: High fixed (two-statement soft delete violated the PG `deleted_by` CHECK → `RecordsSoftDeleter::softDeleteBy` single UPDATE); Medium fixed (PR recalculation serialised per trainee via user row lock, sorted exercise ids; soft-delete `down()` guard); Low fixed (metric_type change blocked when used in programs). Open Low: bodyweight backfill leaves legacy weight_kg on bodyweight_reps sets (re-submit 422); backfill/CHECK validation takes full-table locks (fine at current size). Coach PR endpoint shows only PRs from the coach's own programs.
+- Key risk: every workout_programs query must filter by owner_type (tenant isolation); every log query must exclude soft-deleted rows.
+- Migrations are written and tested on SQLite only; running them on the dev DB stays gated (gate 4).
+
 ## Approval gates awaiting the owner
 
 1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`. Still denied on 2026-11-01 after M2 (`ddce1d2`) — 6 local commits unpushed.

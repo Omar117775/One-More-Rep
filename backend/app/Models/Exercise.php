@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Enums\ExerciseMetricType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class Exercise extends Model
         'name',
         'muscle_group',
         'equipment',
+        'metric_type',
         'instructions',
         'is_public',
     ];
@@ -24,6 +26,7 @@ class Exercise extends Model
     {
         return [
             'is_public' => 'boolean',
+            'metric_type' => ExerciseMetricType::class,
         ];
     }
 

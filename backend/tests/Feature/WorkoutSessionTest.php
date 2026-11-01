@@ -231,7 +231,7 @@ class WorkoutSessionTest extends FeatureTestCase
         $this->assertDatabaseCount('workout_sets', 1);
 
         $this->deleteJson("/api/v1/trainee/sessions/{$session->id}")->assertStatus(204);
-        $this->assertDatabaseMissing('workout_sessions', ['id' => $session->id]);
+        $this->assertSoftDeleted('workout_sessions', ['id' => $session->id]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'workout_session.deleted']);
     }
 

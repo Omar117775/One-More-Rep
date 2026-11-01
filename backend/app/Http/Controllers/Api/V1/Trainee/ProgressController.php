@@ -97,7 +97,8 @@ class ProgressController extends Controller
                 'trainee_id' => $measurement->trainee_id,
             ]);
 
-            $measurement->delete();
+            // Soft delete (PRODUCT_DECISIONS_R1 #18): the record is preserved.
+            $measurement->softDeleteBy($request->user()->id);
         });
 
         return response()->json(null, 204);

@@ -15,6 +15,7 @@ class ExerciseResource extends JsonResource
             'name' => $this->name,
             'muscle_group' => $this->muscle_group,
             'equipment' => $this->equipment,
+            'metric_type' => $this->metric_type?->value ?? $this->metric_type,
             'instructions' => $this->instructions,
             'is_public' => $this->is_public,
             'created_at' => $this->created_at,

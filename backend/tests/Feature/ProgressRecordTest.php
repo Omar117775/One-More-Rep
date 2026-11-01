@@ -143,7 +143,7 @@ class ProgressRecordTest extends FeatureTestCase
         ]);
 
         $this->deleteJson("/api/v1/trainee/progress/{$record->id}")->assertStatus(204);
-        $this->assertDatabaseMissing('body_measurements', ['id' => $record->id]);
+        $this->assertSoftDeleted('body_measurements', ['id' => $record->id]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'body_measurement.deleted']);
     }
 

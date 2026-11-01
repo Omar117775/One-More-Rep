@@ -119,8 +119,12 @@ trait CreatesTrainingData
                 'workout_session_id' => $session->id,
                 'exercise_id' => $set['exercise_id'],
                 'set_number' => $set['set_number'],
+                'metric_type' => $set['metric_type'] ?? 'weight_reps',
                 'weight_kg' => $set['weight_kg'] ?? null,
-                'reps' => $set['reps'],
+                'added_load_kg' => $set['added_load_kg'] ?? null,
+                'reps' => $set['reps'] ?? null,
+                'duration_seconds' => $set['duration_seconds'] ?? null,
+                'distance_km' => $set['distance_km'] ?? null,
                 'is_completed' => $set['is_completed'] ?? true,
             ]);
         }

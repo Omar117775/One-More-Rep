@@ -94,7 +94,7 @@ class CardioSessionTest extends FeatureTestCase
             ->assertJsonPath('data.average_heart_rate', null);
 
         $this->deleteJson("/api/v1/trainee/cardio/{$cardio->id}")->assertStatus(204);
-        $this->assertDatabaseMissing('cardio_sessions', ['id' => $cardio->id]);
+        $this->assertSoftDeleted('cardio_sessions', ['id' => $cardio->id]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'cardio_session.deleted']);
     }
 

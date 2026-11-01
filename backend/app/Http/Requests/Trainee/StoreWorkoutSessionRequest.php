@@ -24,7 +24,11 @@ class StoreWorkoutSessionRequest extends FormRequest
             'sets.*.exercise_id' => ['required', 'integer', 'exists:exercises,id'],
             'sets.*.set_number' => ['required', 'integer', 'between:1,100'],
             'sets.*.weight_kg' => ['nullable', 'numeric', 'between:0,1000'],
-            'sets.*.reps' => ['required', 'integer', 'between:1,1000'],
+            'sets.*.added_load_kg' => ['nullable', 'numeric', 'between:0,1000'],
+            // Required/prohibited fields depend on the exercise metric type (SetMetricValidator).
+            'sets.*.reps' => ['nullable', 'integer', 'between:1,1000'],
+            'sets.*.duration_seconds' => ['nullable', 'integer', 'between:1,86400'],
+            'sets.*.distance_km' => ['nullable', 'numeric', 'between:0,1000'],
             'sets.*.is_completed' => ['sometimes', 'boolean'],
 
             'trainee_id' => ['prohibited'],

@@ -60,6 +60,9 @@ erDiagram
     WORKOUT_ASSIGNMENTS ||--o{ WORKOUT_SESSIONS : tracks
     WORKOUT_SESSIONS ||--o{ WORKOUT_SETS : contains
     EXERCISES ||--o{ WORKOUT_SETS : performed
+    USERS ||--o{ PERSONAL_RECORDS : holds
+    EXERCISES ||--o{ PERSONAL_RECORDS : for
+    WORKOUT_SESSIONS ||--o{ PERSONAL_RECORDS : source
 
     USERS ||--o{ CARDIO_SESSIONS : records
     USERS ||--o{ BODY_MEASUREMENTS : records
@@ -185,6 +188,7 @@ erDiagram
         string name
         string muscle_group
         string equipment
+        string metric_type
         text instructions
         boolean is_public
     }
@@ -213,6 +217,8 @@ erDiagram
         integer target_reps_min
         integer target_reps_max
         decimal target_weight_kg
+        integer target_duration_seconds
+        decimal target_distance_km
         integer rest_seconds
     }
 
@@ -233,6 +239,8 @@ erDiagram
         timestamp started_at
         timestamp completed_at
         text notes
+        timestamp deleted_at
+        bigint deleted_by FK
     }
 
     WORKOUT_SETS {
@@ -240,9 +248,25 @@ erDiagram
         bigint workout_session_id FK
         bigint exercise_id FK
         integer set_number
+        string metric_type
         decimal weight_kg
+        decimal added_load_kg
         integer reps
+        integer duration_seconds
+        decimal distance_km
         boolean is_completed
+    }
+
+    PERSONAL_RECORDS {
+        bigint id PK
+        bigint trainee_id FK
+        bigint exercise_id FK
+        string record_type
+        decimal value
+        integer reps
+        bigint workout_session_id FK
+        bigint workout_set_id FK
+        timestamp achieved_at
     }
 
     CARDIO_SESSIONS {
@@ -299,6 +323,9 @@ erDiagram
 18. `workout_sets` are unique by `(workout_session_id, exercise_id, set_number)`; set number, reps, and weight are range-checked. Session completion cannot precede session start.
 19. `cardio_sessions.activity_type` is a controlled enum; duration, distance, and average heart rate are range-checked. Deleting a trainee cascades cardio records.
 20. `exercises` and `workout_programs` referenced by training history use restrictive deletes where history must be preserved; program/day/exercise children cascade within their owning program.
+21. **M3a metric types.** `exercises.metric_type` is one of `weight_reps`, `bodyweight_reps`, `duration`, `distance_duration` (PostgreSQL CHECK; default `weight_reps`; existing `equipment = 'bodyweight'` exercises backfilled to `bodyweight_reps`). `workout_sets.metric_type` snapshots the exercise type when the set is logged (backfilled from the parent exercise) so history stays interpretable; `reps` is nullable and per-type CHECKs require/forbid `reps`, `added_load_kg`, `duration_seconds`, `distance_km`. `weight_kg` on legacy rows is not further constrained. An exercise's metric type cannot be changed once it has logged sets. `workout_day_exercises` gains `target_duration_seconds` and `target_distance_km`; target reps may both be NULL (both-or-neither CHECK).
+22. **M3a soft deletes (decision #18).** `workout_sessions`, `cardio_sessions` and `body_measurements` carry `deleted_at` and `deleted_by` (FK `users`, `ON DELETE SET NULL`); CHECK `deleted_by IS NULL OR deleted_at IS NOT NULL`; index `(trainee_id, deleted_at)`. Trainee DELETE endpoints soft delete; soft-deleted rows are excluded from lists, coach views, dashboards, analytics and personal records. No restore route exists in R1.
+23. **M3a personal records (decision #5).** `personal_records` is a derived table: one row per `(trainee_id, exercise_id, record_type)` (unique), `record_type` in `max_weight`, `estimated_1rm`, `max_bodyweight_reps`, `value > 0`, `reps` NULL or 1..1000, with source `workout_session_id`/`workout_set_id` (cascade) and `achieved_at`. Rebuilt idempotently from completed sets of completed, non-deleted sessions. Epley 1RM (`w * (1 + reps/30)`) only for 1..12 reps.
 
 ## 5. Implementation Notes
 

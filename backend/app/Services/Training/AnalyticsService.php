@@ -22,6 +22,7 @@ class AnalyticsService
         $workoutDays = DB::table('workout_sessions')
             ->leftJoin('workout_sets', 'workout_sets.workout_session_id', '=', 'workout_sessions.id')
             ->where('workout_sessions.trainee_id', $trainee->id)
+            ->whereNull('workout_sessions.deleted_at')
             ->whereBetween('workout_sessions.started_at', [$start, $end])
             ->when($coach !== null, function ($query) use ($coach) {
                 $query->whereIn('workout_sessions.workout_assignment_id', function ($sub) use ($coach) {
@@ -44,6 +45,7 @@ class AnalyticsService
 
         $cardioDays = DB::table('cardio_sessions')
             ->where('trainee_id', $trainee->id)
+            ->whereNull('deleted_at')
             ->whereBetween('performed_at', [$start, $end])
             ->groupByRaw('DATE(performed_at)')
             ->orderByRaw('DATE(performed_at)')

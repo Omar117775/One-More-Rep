@@ -3,7 +3,9 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\WorkoutAssignmentStatus;
+use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
@@ -241,9 +243,11 @@ class WorkoutProgramService
                     'exercise_id' => $exerciseData['exercise_id'],
                     'sort_order' => $exerciseData['sort_order'],
                     'target_sets' => $exerciseData['target_sets'],
-                    'target_reps_min' => $exerciseData['target_reps_min'],
-                    'target_reps_max' => $exerciseData['target_reps_max'],
+                    'target_reps_min' => $exerciseData['target_reps_min'] ?? null,
+                    'target_reps_max' => $exerciseData['target_reps_max'] ?? null,
                     'target_weight_kg' => $exerciseData['target_weight_kg'] ?? null,
+                    'target_duration_seconds' => $exerciseData['target_duration_seconds'] ?? null,
+                    'target_distance_km' => $exerciseData['target_distance_km'] ?? null,
                     'rest_seconds' => $exerciseData['rest_seconds'] ?? null,
                 ]);
             }
@@ -261,6 +265,66 @@ class WorkoutProgramService
         }
 
         $this->exercises->assertExercisesAvailable($coach, $exerciseIds);
+        $this->assertTargetsMatchMetricTypes($days);
+    }
+
+    /**
+     * Targets must fit the exercise metric type: reps targets for rep types, duration and/or
+     * distance targets for the others (PRODUCT_DECISIONS_R1 #3).
+     */
+    private function assertTargetsMatchMetricTypes(array $days): void
+    {
+        $ids = [];
+        foreach ($days as $day) {
+            foreach ($day['exercises'] as $exercise) {
+                $ids[] = (int) $exercise['exercise_id'];
+            }
+        }
+
+        $metricTypes = Exercise::query()->whereIn('id', array_unique($ids))->get()->pluck('metric_type', 'id');
+        $errors = [];
+
+        foreach ($days as $dayIndex => $day) {
+            foreach ($day['exercises'] as $index => $exercise) {
+                $type = $metricTypes[(int) $exercise['exercise_id']] ?? null;
+
+                if (! $type instanceof ExerciseMetricType) {
+                    continue;
+                }
+
+                $path = "days.{$dayIndex}.exercises.{$index}";
+                $present = fn (string $field) => ($exercise[$field] ?? null) !== null;
+
+                $allowed = match ($type) {
+                    ExerciseMetricType::WEIGHT_REPS => ['target_reps_min', 'target_reps_max', 'target_weight_kg'],
+                    ExerciseMetricType::BODYWEIGHT_REPS => ['target_reps_min', 'target_reps_max'],
+                    ExerciseMetricType::DURATION => ['target_duration_seconds'],
+                    ExerciseMetricType::DISTANCE_DURATION => ['target_duration_seconds', 'target_distance_km'],
+                };
+
+                foreach (['target_reps_min', 'target_reps_max', 'target_weight_kg', 'target_duration_seconds', 'target_distance_km'] as $field) {
+                    if ($present($field) && ! in_array($field, $allowed, true)) {
+                        $errors["{$path}.{$field}"] = "The {$field} field is not allowed for {$type->value} exercises.";
+                    }
+                }
+
+                if ($type->usesReps()) {
+                    foreach (['target_reps_min', 'target_reps_max'] as $field) {
+                        if (! $present($field)) {
+                            $errors["{$path}.{$field}"] = "The {$field} field is required for {$type->value} exercises.";
+                        }
+                    }
+                } elseif ($type === ExerciseMetricType::DURATION && ! $present('target_duration_seconds')) {
+                    $errors["{$path}.target_duration_seconds"] = 'The target_duration_seconds field is required for duration exercises.';
+                } elseif ($type === ExerciseMetricType::DISTANCE_DURATION && ! $present('target_duration_seconds') && ! $present('target_distance_km')) {
+                    $errors["{$path}.target_duration_seconds"] = 'A target duration and/or distance is required for distance_duration exercises.';
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     private function exerciseCount(array $days): int

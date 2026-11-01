@@ -5,6 +5,7 @@ namespace App\Services\Training;
 use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\RelationshipStatus;
 use App\Enums\Enums\WorkoutAssignmentStatus;
+use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutSession;
@@ -15,7 +16,11 @@ use Illuminate\Validation\ValidationException;
 
 class WorkoutSessionService
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly PersonalRecordService $personalRecords,
+        private readonly SetMetricValidator $metricValidator,
+    ) {}
 
     public function create(User $trainee, array $data): WorkoutSession
     {
@@ -60,6 +65,7 @@ class WorkoutSessionService
 
             $allowedExerciseIds = $this->allowedExerciseIds($assignment);
             $this->assertSetsUseProgramExercises($data['sets'], $allowedExerciseIds);
+            $exercises = $this->metricValidator->validate($data['sets']);
 
             $session = WorkoutSession::create([
                 'workout_assignment_id' => $assignment->id,
@@ -69,7 +75,8 @@ class WorkoutSessionService
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $this->replaceSets($session, $data['sets']);
+            $this->replaceSets($session, $data['sets'], $exercises);
+            $this->personalRecords->recalculateForSession($session);
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_CREATED->value, $session, [
                 'workout_assignment_id' => $assignment->id,
@@ -114,10 +121,14 @@ class WorkoutSessionService
                 ]);
             }
 
+            $exercises = [];
             if (array_key_exists('sets', $data)) {
                 $allowedExerciseIds = $this->allowedExerciseIds($assignment);
                 $this->assertSetsUseProgramExercises($data['sets'], $allowedExerciseIds);
+                $exercises = $this->metricValidator->validate($data['sets']);
             }
+
+            $affectedExerciseIds = $locked->sets()->pluck('exercise_id')->all();
 
             $locked->update([
                 'started_at' => $startedAt,
@@ -127,8 +138,11 @@ class WorkoutSessionService
 
             if (array_key_exists('sets', $data)) {
                 $locked->sets()->delete();
-                $this->replaceSets($locked, $data['sets']);
+                $this->replaceSets($locked, $data['sets'], $exercises);
             }
+
+            $affectedExerciseIds = array_merge($affectedExerciseIds, $locked->sets()->pluck('exercise_id')->all());
+            $this->personalRecords->recalculateExercises($locked->trainee_id, $affectedExerciseIds);
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_UPDATED->value, $locked, [
                 'workout_assignment_id' => $locked->workout_assignment_id,
@@ -150,9 +164,15 @@ class WorkoutSessionService
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_DELETED->value, $locked, [
                 'workout_assignment_id' => $locked->workout_assignment_id,
+                'trainee_id' => $locked->trainee_id,
             ]);
 
-            $locked->delete();
+            $exerciseIds = $locked->sets()->pluck('exercise_id')->all();
+
+            // Soft delete (PRODUCT_DECISIONS_R1 #18): the row and its sets are preserved.
+            $locked->softDeleteBy($trainee->id);
+
+            $this->personalRecords->recalculateExercises($locked->trainee_id, $exerciseIds);
         }, 3);
     }
 
@@ -197,14 +217,21 @@ class WorkoutSessionService
         }
     }
 
-    private function replaceSets(WorkoutSession $session, array $sets): void
+    /**
+     * @param  array<int, Exercise>  $exercises  keyed by exercise id
+     */
+    private function replaceSets(WorkoutSession $session, array $sets, array $exercises): void
     {
         foreach ($sets as $set) {
             $session->sets()->create([
                 'exercise_id' => $set['exercise_id'],
                 'set_number' => $set['set_number'],
+                'metric_type' => $exercises[(int) $set['exercise_id']]->metric_type,
                 'weight_kg' => $set['weight_kg'] ?? null,
-                'reps' => $set['reps'],
+                'added_load_kg' => $set['added_load_kg'] ?? null,
+                'reps' => $set['reps'] ?? null,
+                'duration_seconds' => $set['duration_seconds'] ?? null,
+                'distance_km' => $set['distance_km'] ?? null,
                 'is_completed' => $set['is_completed'] ?? true,
             ]);
         }

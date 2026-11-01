@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\Enums\ExerciseEquipment;
+use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreExerciseRequest;
@@ -58,6 +59,7 @@ class AdminExerciseController extends Controller
             'exercise' => null,
             'muscleGroups' => ExerciseMuscleGroup::values(),
             'equipment' => ExerciseEquipment::values(),
+            'metricTypes' => ExerciseMetricType::values(),
         ]);
     }
 
@@ -79,6 +81,7 @@ class AdminExerciseController extends Controller
             'exercise' => $exercise,
             'muscleGroups' => ExerciseMuscleGroup::values(),
             'equipment' => ExerciseEquipment::values(),
+            'metricTypes' => ExerciseMetricType::values(),
         ]);
     }
 
