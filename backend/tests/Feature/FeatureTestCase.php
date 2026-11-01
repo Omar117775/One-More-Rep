@@ -5,24 +5,26 @@ namespace Tests\Feature;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Tests\Support\TestDatabaseGuard;
 use Tests\TestCase;
 
 abstract class FeatureTestCase extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Runs inside parent::setUp() before RefreshDatabase migrates or wipes anything.
+     */
+    protected function beforeRefreshingDatabase(): void
+    {
+        $default = Config::get('database.default');
+
+        TestDatabaseGuard::assertSqliteMemory(Config::get("database.connections.{$default}"));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
-
-        $default = Config::get('database.default');
-        $connection = Config::get("database.connections.{$default}");
-        $driver = $connection['driver'] ?? null;
-        $database = $connection['database'] ?? null;
-
-        if ($driver !== 'sqlite' || $database !== ':memory:') {
-            throw new \RuntimeException('Feature tests must run on SQLite :memory: only. Refusing to use any other database.');
-        }
 
         $this->seed(RoleSeeder::class);
     }

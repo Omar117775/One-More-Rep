@@ -5,28 +5,27 @@ namespace Tests\Integration;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Tests\Support\TestDatabaseGuard;
 use Tests\TestCase;
 
 abstract class IntegrationTestCase extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Runs inside parent::setUp() before RefreshDatabase runs migrate:fresh, so a
+     * misconfigured connection is rejected before any table is dropped.
+     */
+    protected function beforeRefreshingDatabase(): void
+    {
+        $default = Config::get('database.default');
+
+        TestDatabaseGuard::assertPostgresTestDatabase(Config::get("database.connections.{$default}"));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
-
-        $default = Config::get('database.default');
-        $connection = Config::get("database.connections.{$default}");
-        $driver = $connection['driver'] ?? null;
-        $database = $connection['database'] ?? null;
-
-        if ($driver !== 'pgsql') {
-            throw new \RuntimeException('PostgreSQL integration tests must use the pgsql driver only.');
-        }
-
-        if (! is_string($database) || ! str_ends_with($database, '_test')) {
-            throw new \RuntimeException("PostgreSQL integration tests must use a dedicated *_test database. Got [{$database}]. Refusing to run against development database.");
-        }
 
         $this->seed(RoleSeeder::class);
     }
