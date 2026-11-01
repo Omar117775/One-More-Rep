@@ -778,8 +778,9 @@ because implementation is finished.
   Workflow                LIMITATIONS --- PG      security review fixed;
                           tests written, not run  see EXECUTION_STATE
 
-  M2 Super Admin          PENDING                 
-  Operations Dashboard                            
+  M2 Super Admin          IN PROGRESS --- partial,
+  Operations Dashboard    uncommitted; see
+                          EXECUTION_STATE.md      
 
   M3 Training Model V2    PENDING --- decisions   
                           required                

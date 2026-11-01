@@ -6,7 +6,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Branch:** `main` · **Remote:** `origin` (GitHub, private per owner)
 - **Base at session start:** `fc912cd` (= `origin/main`)
 - **Push status:** NOT PUSHED — `git push origin main` denied by Claude Code permission settings. All commits below are local only.
-- **Current phase:** M2 Super Admin Operations Dashboard (next to start)
+- **Current phase:** M2 Super Admin Operations Dashboard — IN PROGRESS, partial, UNCOMMITTED (session stopped by owner)
 
 ## Phase status
 
@@ -16,7 +16,8 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 | M0-B | BLOCKED / APPROVAL REQUIRED | Guards fixed `5075d22`; backup + test-DB reset need approval |
 | M0-C | BLOCKED / APPROVAL REQUIRED | Needs M0-B approvals |
 | M0-D | IN PROGRESS (approval gated) | Stabilization committed `cd57073` (backend) + `4dc914e` (docs); FK proposal `docs/database/FK_HISTORY_PROTECTION_PROPOSAL.md` |
-| M1 | PASS WITH KNOWN LIMITATIONS | M1 commit (see `git log`); PostgreSQL tests written, not run |
+| M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
+| M2 | IN PROGRESS — partial, uncommitted, 1 failing test | see "M2 work in progress" |
 
 ## M0-B results (verified)
 
@@ -37,6 +38,16 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 - Approval: request row `lockForUpdate` + status re-check (409 on second), PostgreSQL advisory xact lock per public name (`ExerciseService::lockPublicName`) to serialise duplicate-name checks; exercises from approved requests cannot be hard-deleted (422).
 - Security review: no blockers; Medium (public-name race) mitigated by advisory lock; `reviewed_by` hidden from coaches.
 - Open: no DB-level unique index on `exercises(lower(name)) WHERE is_public` (needs existing-data duplicate check → gated); pgsql CHECK lists must be altered when muscle-group/equipment enums gain cases; `tests/Integration/ExerciseRequestApprovalTest.php` not run.
+
+## M2 work in progress (UNCOMMITTED — not verified, not security-reviewed)
+
+Implementation agent was stopped mid-task at the owner's request. Files left in the working tree (preserved, do not discard):
+- Modified: `backend/app/Http/Controllers/Web/Admin/AdminUserController.php`, `backend/resources/views/admin/users/index.blade.php`, `backend/resources/views/layouts/dashboard.blade.php`, `backend/routes/web.php`
+- New: `backend/app/Http/Controllers/Web/Admin/{AdminAuditLogController,AdminExerciseController,AdminRelationshipController}.php`, `backend/resources/views/admin/{audit/index,exercises/form,exercises/index,partials/audit-metadata,relationships/index,users/show}.blade.php`, `backend/tests/Feature/AdminOperationsWebTest.php`
+
+State at stop: `php artisan test --compact` → **292 tests, 291 passed, 1 failed** (`AdminOperationsWebTest::test_assign_end_and_duplicate_assign`, line 80: after ending a relationship, the "ended" filter list shows no rows — likely a filter/query bug in `AdminRelationshipController@index` or a test expectation issue; investigate first).
+
+Remaining M2 work: fix that failure; review all new controllers against the M2 spec (relationships assign/end via `RelationshipService`, exercise create/edit/unpublish with no hard delete, user detail without secrets and without role changes/deletion, audit viewer 25/page with action/actor/entity/date filters ≤366 days); check whether the dashboard view's coach/trainee selects should show emails (data minimisation); Pint on touched files; update `docs/architecture/AUTHORIZATION.md`; `security-reviewer` pass; full suite; commit `feat(admin): …(M2)`.
 
 ## Approval gates awaiting the owner
 
@@ -59,11 +70,14 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 
 ## Tests (latest)
 
-- 2026-11-01 `php artisan test --compact` (SQLite :memory:): **286 passed, 0 failed, 1,493 assertions**.
+- Last committed state `6a8c65f`: `php artisan test --compact` (SQLite :memory:) **286 passed, 0 failed, 1,493 assertions**.
+- Working tree with partial M2: **292 tests, 291 passed, 1 failed** (see above).
 - Pint `--test` on all touched PHP files: pass.
 - PostgreSQL integration suite: **NOT RUN** (gate 3).
 
 ## Resume instructions
 
 1. Read this file + playbook; `git status`, `git log --oneline -8`, compare with `origin/main` (local commits may be unpushed).
-2. Next: M2 — admin web UI for relationships (assign/end), exercise library (create/edit, no hard delete), user detail/status, audit log viewer with pagination + filters. Reuse existing services/policies; no subscription/payment UI.
+2. Uncommitted partial M2 files are expected in the tree (list above) along with owner files (`.claude/**`, `CLAUDE.md`, `.gitignore`, `AndroidManifest.xml`) — never discard either.
+3. Next action: `cd backend && php artisan test --compact --filter=AdminOperationsWebTest`, fix the failing test, then finish the remaining M2 work listed above.
+4. Push is still pending (gate 1): 4 local commits + this checkpoint are not on GitHub.
