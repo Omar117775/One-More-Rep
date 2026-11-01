@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
 import '../../design/brand/spartan_emblem.dart';
 import '../../design/motion/pressable_scale.dart';
@@ -44,27 +45,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _SettingsNavRow(
                       icon: Icons.person_outline,
-                      title: 'Trainee Profile',
+                      title: strings.profileTitle,
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ProfileScreen(),
+                        ),
                       ),
                     ),
-                    const Divider(height: 1),
-                    _SettingsNavRow(
-                      icon: Icons.card_membership_outlined,
-                      title: strings.settingsSubscriptionsRow,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const SubscriptionsScreen()),
+                    if (AppFeatures.showMockFeatures) ...[
+                      const Divider(height: 1),
+                      _SettingsNavRow(
+                        icon: Icons.card_membership_outlined,
+                        title: strings.settingsSubscriptionsRow,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SubscriptionsScreen(),
+                          ),
+                        ),
                       ),
-                    ),
-                    const Divider(height: 1),
-                    _SettingsNavRow(
-                      icon: Icons.notifications_outlined,
-                      title: strings.notificationsTitle,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+                      const Divider(height: 1),
+                      _SettingsNavRow(
+                        icon: Icons.notifications_outlined,
+                        title: strings.notificationsTitle,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -265,10 +274,7 @@ class _SettingsNavRow extends StatelessWidget {
               Icon(icon, color: AppColors.metallicGold, size: 20),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  title,
-                  style: AppText.title.copyWith(fontSize: 14),
-                ),
+                child: Text(title, style: AppText.title.copyWith(fontSize: 14)),
               ),
               const Icon(
                 Icons.chevron_right,

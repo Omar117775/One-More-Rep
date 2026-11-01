@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/auth/sign_in_screen.dart';
@@ -12,6 +13,7 @@ import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
 AppController _controller() => AppController(
+  tokenStore: MemoryTokenStore(),
   auth: FakeAuthRepository(),
   train: FakeTrainRepository(),
   analytics: FakeAnalyticsRepository(),

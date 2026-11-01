@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/components/spartan_companion.dart' show SpartanState;
 import 'package:mobile/data/models/analytics_summary.dart';
 import 'package:mobile/features/home/companion_state.dart';
@@ -11,6 +12,7 @@ import 'fakes.dart';
 
 AppController _controller() {
   final controller = AppController(
+    tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(),
     analytics: FakeAnalyticsRepository(),

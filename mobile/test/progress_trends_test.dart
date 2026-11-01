@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mobile/components/charts.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/data/models/analytics_summary.dart';
 import 'package:mobile/data/models/progress_entry.dart';
@@ -59,6 +60,7 @@ void main() {
       ),
     );
     final controller = AppController(
+      tokenStore: MemoryTokenStore(),
       auth: FakeAuthRepository(),
       train: FakeTrainRepository(),
       analytics: FakeAnalyticsRepository(summary: analytics),

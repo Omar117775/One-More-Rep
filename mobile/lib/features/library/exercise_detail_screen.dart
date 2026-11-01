@@ -24,10 +24,10 @@ class ExerciseDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final (:label, :color) = difficultyBadge(
-      strings,
-      exercise.difficulty,
-    );
+    final difficulty = exercise.difficulty;
+    final badge = difficulty == null
+        ? null
+        : difficultyBadge(strings, difficulty);
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.libraryTitle)),
@@ -45,10 +45,9 @@ class ExerciseDetailScreen extends StatelessWidget {
                   color: (exercise.isCardio ? AppColors.bronze : AppColors.gold)
                       .withValues(alpha: 0.14),
                   border: Border.all(
-                    color: (exercise.isCardio
-                            ? AppColors.bronze
-                            : AppColors.gold)
-                        .withValues(alpha: 0.4),
+                    color:
+                        (exercise.isCardio ? AppColors.bronze : AppColors.gold)
+                            .withValues(alpha: 0.4),
                   ),
                   borderRadius: BorderRadius.circular(AppRadii.md),
                 ),
@@ -71,16 +70,15 @@ class ExerciseDetailScreen extends StatelessWidget {
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        _MetaChip(
-                          label: groupLabel(strings, exercise.group),
-                        ),
+                        _MetaChip(label: groupLabel(strings, exercise.group)),
                         _MetaChip(
                           label: exercise.isCardio
                               ? strings.typeCardio
                               : strings.typeStrength,
                         ),
                         _MetaChip(
-                          label: '${strings.equipmentLabel} '
+                          label:
+                              '${strings.equipmentLabel} '
                               '${exercise.equipment}',
                         ),
                       ],
@@ -91,38 +89,38 @@ class ExerciseDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          SectionHeader(title: strings.difficultyLabel),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.md),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
+          if (badge != null) ...[
+            SectionHeader(title: strings.difficultyLabel),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: badge.color,
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  label,
-                  style: AppText.title.copyWith(color: color),
-                ),
-              ],
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    badge.label,
+                    style: AppText.title.copyWith(color: badge.color),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           SectionHeader(title: strings.instructionsLabel),
-          OmrCard(
-            child: Text(exercise.instructions, style: AppText.body),
-          ),
+          OmrCard(child: Text(exercise.instructions, style: AppText.body)),
           const SizedBox(height: AppSpacing.xl),
         ],
       ),

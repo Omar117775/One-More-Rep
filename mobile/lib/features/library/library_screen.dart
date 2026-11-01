@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
 import '../../components/states.dart';
+import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import 'exercise.dart';
@@ -10,19 +11,18 @@ import 'exercise_repository.dart';
 import 'exercise_ui.dart';
 import 'library_view_model.dart';
 
-/// Exercise library: search field, group/type filter chips and the mock
-/// catalog cards. Detail opens via the theme page transition. Local mock
-/// data only — no API calls.
+/// Exercise library: search field, group/type filter chips and the catalog
+/// cards served by the backend. Detail opens via the theme page transition.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({this.repository, super.key});
 
   /// Optional injection point so tests can supply fixtures; defaults to the
-  /// mock catalog.
+  /// controller's API-backed repository.
   final ExerciseRepository? repository;
 
-  static Future<void> push(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const LibraryScreen()));
+  static Future<void> push(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const LibraryScreen()));
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -34,7 +34,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= LibraryViewModel(repository: widget.repository)..load();
+    _viewModel ??= LibraryViewModel(
+      repository: widget.repository ?? AppScope.of(context).exercises,
+    )..load();
   }
 
   @override
@@ -200,10 +202,10 @@ class _ExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final (:label, :color) = difficultyBadge(
-      strings,
-      exercise.difficulty,
-    );
+    final difficulty = exercise.difficulty;
+    final badge = difficulty == null
+        ? null
+        : difficultyBadge(strings, difficulty);
 
     return OmrCard(
       onTap: () => ExerciseDetailScreen.push(context, exercise),
@@ -214,9 +216,7 @@ class _ExerciseCard extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: (exercise.isCardio
-                      ? AppColors.bronze
-                      : AppColors.gold)
+              color: (exercise.isCardio ? AppColors.bronze : AppColors.gold)
                   .withValues(alpha: 0.14),
               border: Border.all(
                 color: (exercise.isCardio ? AppColors.bronze : AppColors.gold)
@@ -252,22 +252,24 @@ class _ExerciseCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: 3,
+          if (badge != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 3,
+              ),
+              decoration: BoxDecoration(
+                color: badge.color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(color: badge.color.withValues(alpha: 0.45)),
+              ),
+              child: Text(
+                badge.label,
+                style: AppText.microLabel.copyWith(color: badge.color),
+              ),
             ),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(color: color.withValues(alpha: 0.45)),
-            ),
-            child: Text(
-              label,
-              style: AppText.microLabel.copyWith(color: color),
-            ),
-          ),
+          ],
         ],
       ),
     );

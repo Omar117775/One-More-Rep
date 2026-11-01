@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/train/session_history_screen.dart';
@@ -13,6 +14,7 @@ import 'fakes.dart';
 
 AppController _controller(FakeTrainRepository train) {
   final controller = AppController(
+    tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,
     analytics: FakeAnalyticsRepository(),

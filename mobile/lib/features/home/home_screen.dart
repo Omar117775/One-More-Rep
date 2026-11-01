@@ -14,6 +14,7 @@ import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../achievements/achievements_screen.dart';
+import '../../core/app_config.dart';
 import '../ai_trainer/ai_trainer_screen.dart';
 import '../library/library_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -60,27 +61,42 @@ class _HomeScreenState extends State<HomeScreen> {
           style: AppText.title.copyWith(fontSize: 15, letterSpacing: 1.6),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.auto_awesome, color: AppColors.metallicGold),
-            tooltip: 'Spartan AI Coach',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AiTrainerScreen()),
+          if (AppFeatures.aiTrainer)
+            IconButton(
+              icon: const Icon(
+                Icons.auto_awesome,
+                color: AppColors.metallicGold,
+              ),
+              tooltip: 'Spartan AI Coach',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AiTrainerScreen(),
+                ),
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.emoji_events_outlined, color: AppColors.metallicGold),
-            tooltip: 'Achievements',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AchievementsScreen()),
+          if (AppFeatures.showMockFeatures) ...[
+            IconButton(
+              icon: const Icon(
+                Icons.emoji_events_outlined,
+                color: AppColors.metallicGold,
+              ),
+              tooltip: 'Achievements',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AchievementsScreen(),
+                ),
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            tooltip: 'Notifications',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+            IconButton(
+              icon: const Icon(Icons.notifications_outlined),
+              tooltip: 'Notifications',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              ),
             ),
-          ),
+          ],
         ],
       ),
       body: ListenableBuilder(
@@ -197,38 +213,47 @@ class _HomeContent extends StatelessWidget {
               onTap: () => onNavigate(1),
             ),
             QuickActionTile(
-              // MOCK CATALOG entry — exercise library (local mock data).
               icon: Icons.menu_book_rounded,
               label: strings.homeQuickLibrary,
               onTap: () => LibraryScreen.push(context),
             ),
-            QuickActionTile(
-              // MOCK CATALOG entry — workout programs (local mock data).
-              icon: Icons.assignment_outlined,
-              label: strings.homeQuickPrograms,
-              onTap: () => ProgramsScreen.push(context),
-            ),
-            QuickActionTile(
-              icon: Icons.restaurant_menu,
-              label: strings.nutritionTitle,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const NutritionScreen()),
+            if (AppFeatures.showMockFeatures) ...[
+              QuickActionTile(
+                // MOCK entry (debug only) — workout programs.
+                icon: Icons.assignment_outlined,
+                label: strings.homeQuickPrograms,
+                onTap: () => ProgramsScreen.push(context),
               ),
-            ),
-            QuickActionTile(
-              icon: Icons.military_tech_outlined,
-              label: strings.achievementsTitle,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AchievementsScreen()),
+              QuickActionTile(
+                // MOCK entry (debug only) — backend nutrition not built yet.
+                icon: Icons.restaurant_menu,
+                label: strings.nutritionTitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NutritionScreen(),
+                  ),
+                ),
               ),
-            ),
-            QuickActionTile(
-              icon: Icons.psychology_outlined,
-              label: 'AI Coach',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AiTrainerScreen()),
+              QuickActionTile(
+                icon: Icons.military_tech_outlined,
+                label: strings.achievementsTitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AchievementsScreen(),
+                  ),
+                ),
               ),
-            ),
+            ],
+            if (AppFeatures.aiTrainer)
+              QuickActionTile(
+                icon: Icons.psychology_outlined,
+                label: 'AI Coach',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AiTrainerScreen(),
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -271,7 +296,8 @@ class _HomeContent extends StatelessWidget {
               '${formatDecimal(v, locale: locale, maxDigits: 2)} kg',
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (workouts.hasData) _WeeklyVolumeCard(workouts: workouts, locale: locale),
+        if (workouts.hasData)
+          _WeeklyVolumeCard(workouts: workouts, locale: locale),
       ],
     );
   }
@@ -487,7 +513,7 @@ class _WeeklyVolumeCard extends StatelessWidget {
             data: ChartData(
               labels: [
                 for (final week in weeks)
-                  formatWeekLabel(week.weekStart, locale: locale)
+                  formatWeekLabel(week.weekStart, locale: locale),
               ],
               values: [for (final week in weeks) week.volumeKg],
             ),

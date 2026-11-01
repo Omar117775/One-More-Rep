@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import 'mock_profile_repository.dart';
+import '../../core/api_exception.dart';
+
 import 'profile.dart';
 import 'profile_repository.dart';
 
@@ -8,11 +9,10 @@ import 'profile_repository.dart';
 /// replace the mock without changing the UI shell.
 enum ProfileStatus { loading, error, ready }
 
-/// Thin loader over the mock profile. Editing belongs to the backend: this
+/// Thin loader over the profile repository. Editing belongs to the backend: this
 /// view model exposes read-only data and never persists anything.
 class ProfileViewModel extends ChangeNotifier {
-  ProfileViewModel({ProfileRepository? repository})
-    : _repository = repository ?? const MockProfileRepository();
+  ProfileViewModel({required this._repository});
 
   final ProfileRepository _repository;
 
@@ -27,7 +27,7 @@ class ProfileViewModel extends ChangeNotifier {
       profile = await _repository.profile();
       status = ProfileStatus.ready;
     } catch (error) {
-      errorMessage = error.toString();
+      errorMessage = error is ApiException ? error.message : null;
       status = ProfileStatus.error;
     }
     notifyListeners();

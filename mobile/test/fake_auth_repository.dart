@@ -35,24 +35,11 @@ class FakeAuthRepository implements AuthRepository {
     );
   }
 
+  String? lastForgotPasswordEmail;
+
   @override
-  Future<LoginResult> register({
-    required String name,
-    required String email,
-    required String password,
-    required String passwordConfirmation,
-    String deviceName = 'One More Rep Trainee App',
-  }) async {
-    return LoginResult(
-      token: 'test-register-token',
-      tokenType: 'Bearer',
-      user: User(
-        id: 8,
-        name: name,
-        email: email,
-        roles: const ['trainee'],
-      ),
-    );
+  Future<void> forgotPassword({required String email}) async {
+    lastForgotPasswordEmail = email;
   }
 
   @override

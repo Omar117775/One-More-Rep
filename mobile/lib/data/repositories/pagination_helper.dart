@@ -7,16 +7,23 @@ import 'package:mobile/data/models/assignment.dart';
 Future<List<Assignment>> fetchAssignmentPages(
   ApiClient client,
   String path,
-) async {
-  final all = <Assignment>[];
+) async =>
+    mapList(await fetchAllPageEntries(client, path), Assignment.fromJson);
+
+/// Fetches the raw `data` entries across all pages (max 10 pages).
+Future<List<dynamic>> fetchAllPageEntries(
+  ApiClient client,
+  String path, {
+  Map<String, String> query = const {},
+}) async {
+  final all = <dynamic>[];
   var page = 1;
   while (true) {
     final body = await client.get(
       path,
-      query: {'per_page': '50', 'page': '$page'},
+      query: {'per_page': '50', ...query, 'page': '$page'},
     );
-    final entries = _extractEntries(body);
-    all.addAll(mapList(entries, Assignment.fromJson));
+    all.addAll(_extractEntries(body));
     final lastPage = _extractLastPage(body);
     if (lastPage == null || page >= lastPage || page >= 10) break;
     page++;

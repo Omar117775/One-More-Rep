@@ -9,7 +9,7 @@ The Flutter mobile application communicates with the Laravel REST API (`/api/v1`
 
 ### Base URL Resolution Strategy
 `ApiClient` resolves its base URL using the following precedence:
-1. Compile-time `--dart-define=OMR_API_BASE_URL=...` override.
+1. Compile-time `--dart-define=API_BASE_URL=...` override.
 2. Runtime platform detection:
    - **Flutter Web:** `http://127.0.0.1:8000/api/v1`
    - **Android Emulator:** `http://10.0.2.2:8000/api/v1` (host loopback alias)

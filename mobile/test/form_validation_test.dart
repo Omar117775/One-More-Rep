@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/features/cardio/cardio_form_screen.dart';
 import 'package:mobile/features/cardio/cardio_view_model.dart';
@@ -13,6 +14,7 @@ import 'fakes.dart';
 
 AppController testController() {
   final controller = AppController(
+    tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(),
   );

@@ -13,7 +13,7 @@ import '../progress/progress_screen.dart';
 import 'profile_repository.dart';
 import 'profile_view_model.dart';
 
-/// Mock trainee profile (P4): ember-glow avatar, headline stats with
+/// Trainee profile: ember-glow avatar, headline stats with
 /// count-up numbers, the weekly-goal ring (first ProgressRingBar consumer),
 /// goals summary and a body-at-a-glance link into the existing Progress
 /// screen. Editing is explicitly mock — toast only, nothing persists.
@@ -33,7 +33,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= ProfileViewModel(repository: widget.repository)..load();
+    _viewModel ??= ProfileViewModel(
+      repository: widget.repository ?? AppScope.of(context).profile,
+    )..load();
   }
 
   @override
@@ -65,46 +67,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       _IdentityHeader(viewModel: viewModel),
                       const SizedBox(height: AppSpacing.lg),
-                      SectionHeader(title: strings.profileStatsHeader),
-                      _StatsSection(viewModel: viewModel),
-                      const SizedBox(height: AppSpacing.lg),
-                      SectionHeader(title: strings.profileWeeklyGoalHeader),
-                      _WeeklyGoalCard(viewModel: viewModel),
-                      const SizedBox(height: AppSpacing.lg),
-                      SectionHeader(title: strings.profileGoalsHeader),
-                      OmrCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final goal
-                                in viewModel.profile!.goals) ...[
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(bottom: AppSpacing.xs),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.check_circle_outline_rounded,
-                                      size: 18,
-                                      color: AppColors.goldLight,
-                                    ),
-                                    const SizedBox(width: AppSpacing.sm),
-                                    // Mock goals copy (English-only catalog
-                                    // content); the header is localized.
-                                    Expanded(
-                                      child: Text(goal, style: AppText.body),
-                                    ),
-                                  ],
+                      if (viewModel.profile!.hasStats) ...[
+                        SectionHeader(title: strings.profileStatsHeader),
+                        _StatsSection(viewModel: viewModel),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      if (viewModel.profile!.hasWeeklyGoal) ...[
+                        SectionHeader(title: strings.profileWeeklyGoalHeader),
+                        _WeeklyGoalCard(viewModel: viewModel),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      if (viewModel.profile!.goals.isNotEmpty) ...[
+                        SectionHeader(title: strings.profileGoalsHeader),
+                        OmrCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final goal in viewModel.profile!.goals) ...[
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.xs,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: 18,
+                                        color: AppColors.goldLight,
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      // Mock goals copy (English-only catalog
+                                      // content); the header is localized.
+                                      Expanded(
+                                        child: Text(goal, style: AppText.body),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      SectionHeader(title: strings.profileBodyHeader),
-                      _BodyGlanceCard(viewModel: viewModel),
-                      const SizedBox(height: AppSpacing.md),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      if (viewModel.profile!.hasBody) ...[
+                        SectionHeader(title: strings.profileBodyHeader),
+                        _BodyGlanceCard(viewModel: viewModel),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                       SizedBox(
                         height: AppSpacing.touchTarget,
                         child: OutlinedButton.icon(
@@ -178,17 +188,16 @@ class _IdentityHeader extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   profile.handle,
-                  style: AppText.secondary.copyWith(
-                    color: AppColors.goldLight,
-                  ),
+                  style: AppText.secondary.copyWith(color: AppColors.goldLight),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  // Joined date is a dated record → localized formatting.
-                  '${strings.profileJoined} '
-                  '${formatDate(profile.joinedOn, locale: locale)}',
-                  style: AppText.microLabel,
-                ),
+                if (profile.joinedOn != null)
+                  Text(
+                    // Joined date is a dated record → localized formatting.
+                    '${strings.profileJoined} '
+                    '${formatDate(profile.joinedOn!, locale: locale)}',
+                    style: AppText.microLabel,
+                  ),
               ],
             ),
           ),
@@ -215,8 +224,8 @@ class _StatsSection extends StatelessWidget {
         AnimatedStatTile(
           icon: Icons.fitness_center,
           label: strings.profileStatSessions,
-          value: formatInteger(profile.sessionsCompleted, locale: locale),
-          countValue: profile.sessionsCompleted.toDouble(),
+          value: formatInteger(profile.sessionsCompleted!, locale: locale),
+          countValue: profile.sessionsCompleted!.toDouble(),
           countFormat: (v) => formatInteger(v.round(), locale: locale),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -225,9 +234,9 @@ class _StatsSection extends StatelessWidget {
           accent: AppColors.bronze,
           label: strings.profileStatStreak,
           value:
-              '${formatInteger(profile.currentStreakDays, locale: locale)} '
+              '${formatInteger(profile.currentStreakDays!, locale: locale)} '
               '${strings.trainDays}',
-          countValue: profile.currentStreakDays.toDouble(),
+          countValue: profile.currentStreakDays!.toDouble(),
           countFormat: (v) =>
               '${formatInteger(v.round(), locale: locale)} ${strings.trainDays}',
         ),
@@ -235,8 +244,9 @@ class _StatsSection extends StatelessWidget {
         AnimatedStatTile(
           icon: Icons.insights,
           label: strings.profileStatVolume,
-          value: '${formatDecimal(profile.volume30dKg, locale: locale, maxDigits: 0)} kg',
-          countValue: profile.volume30dKg,
+          value:
+              '${formatDecimal(profile.volume30dKg!, locale: locale, maxDigits: 0)} kg',
+          countValue: profile.volume30dKg!,
           countFormat: (v) =>
               '${formatDecimal(v, locale: locale, maxDigits: 0)} kg',
         ),
@@ -257,9 +267,9 @@ class _WeeklyGoalCard extends StatelessWidget {
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
     final profile = viewModel.profile!;
-    final progress = profile.weeklyGoalSessions > 0
-        ? profile.weeklyDoneSessions / profile.weeklyGoalSessions
-        : 0.0;
+    final goal = profile.weeklyGoalSessions!;
+    final done = profile.weeklyDoneSessions!;
+    final progress = goal > 0 ? done / goal : 0.0;
 
     return OmrCard(
       child: Row(
@@ -269,8 +279,8 @@ class _WeeklyGoalCard extends StatelessWidget {
             children: [
               ProgressRingBar(value: progress, size: 88, strokeWidth: 9),
               Text(
-                '${formatInteger(profile.weeklyDoneSessions, locale: locale)}'
-                ' / ${formatInteger(profile.weeklyGoalSessions, locale: locale)}',
+                '${formatInteger(done, locale: locale)}'
+                ' / ${formatInteger(goal, locale: locale)}',
                 style: AppText.title.copyWith(fontSize: 15),
               ),
             ],
@@ -279,7 +289,7 @@ class _WeeklyGoalCard extends StatelessWidget {
           Expanded(
             child: Text(
               '${strings.profileWeeklyGoalHeader}\n'
-              '${profile.weeklyGoalSessions} '
+              '$goal '
               '${strings.profileSessionsShort}',
               style: AppText.secondary.copyWith(height: 1.25),
             ),
@@ -311,9 +321,14 @@ class _BodyGlanceCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${formatDecimal(profile.weightKg, locale: locale)} kg'
-                  '  •  ${profile.heightCm} ${strings.unitCentimeters}'
-                  '  •  ${profile.ageYears} ${strings.unitYears}',
+                  [
+                    if (profile.weightKg != null)
+                      '${formatDecimal(profile.weightKg, locale: locale)} kg',
+                    if (profile.heightCm != null)
+                      '${profile.heightCm} ${strings.unitCentimeters}',
+                    if (profile.ageYears != null)
+                      '${profile.ageYears} ${strings.unitYears}',
+                  ].join('  •  '),
                   style: AppText.body,
                 ),
                 const SizedBox(height: AppSpacing.xs),

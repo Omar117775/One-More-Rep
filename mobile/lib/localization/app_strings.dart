@@ -14,7 +14,6 @@ class AppStrings {
     required this.passwordLabel,
     required this.advancedSection,
     required this.apiUrlLabel,
-    required this.apiUrlHint,
     required this.signInButton,
     required this.signingIn,
     required this.errInvalidEmail,
@@ -230,6 +229,7 @@ class AppStrings {
     required this.groupShoulders,
     required this.groupArms,
     required this.groupCore,
+    required this.groupFullBody,
     required this.typeStrength,
     required this.typeCardio,
     required this.muscleGroupLabel,
@@ -259,24 +259,17 @@ class AppStrings {
     this.onboardingNext = 'Next',
     this.onboardingStart = 'ENTER THE ARENA',
     // Auth expansion
-    this.registerTitle = 'CREATE ACCOUNT',
-    this.registerSubtitle = 'Begin your Spartan journey today.',
-    this.fullNameLabel = 'FULL NAME',
-    this.genderLabel = 'GENDER',
-    this.genderMale = 'Male',
-    this.genderFemale = 'Female',
-    this.confirmPasswordLabel = 'CONFIRM PASSWORD',
-    this.registerButton = 'CREATE ACCOUNT',
     this.alreadyHaveAccount = 'Already have an account? Sign In',
-    this.dontHaveAccount = "Don't have an account? Create one",
-    this.signUpLink = 'Sign Up',
+    this.sessionExpiredMessage =
+        'Your session has expired. Please sign in again.',
+    this.dontHaveAccount = 'Accounts are created by your administrator.',
     this.forgotPasswordLink = 'Forgot Password?',
     this.forgotPasswordTitle = 'RESET PASSWORD',
-    this.forgotPasswordSubtitle = 'Enter your email to receive recovery instructions.',
-    this.sendResetLink = 'SEND RECOVERY CODE',
-    this.resetSentToast = 'Recovery instructions dispatched (Mock).',
-    this.continueWithGoogle = 'Continue with Google',
-    this.guestDemoButton = 'EXPLORE AS GUEST',
+    this.forgotPasswordSubtitle =
+        'Enter your email to receive recovery instructions.',
+    this.sendResetLink = 'SEND RESET LINK',
+    this.resetSentToast =
+        'If the account exists, reset instructions were sent to your email.',
     // Dynamic mood & trainer
     this.homeCompanionPR = 'New Personal Record shattered!',
     this.homeCompanionAchievement = 'Warrior Achievement unlocked!',
@@ -312,7 +305,6 @@ class AppStrings {
   final String passwordLabel;
   final String advancedSection;
   final String apiUrlLabel;
-  final String apiUrlHint;
   final String signInButton;
   final String signingIn;
   final String errInvalidEmail;
@@ -546,6 +538,7 @@ class AppStrings {
   final String groupShoulders;
   final String groupArms;
   final String groupCore;
+  final String groupFullBody;
   final String typeStrength;
   final String typeCardio;
   final String muscleGroupLabel;
@@ -578,24 +571,14 @@ class AppStrings {
   final String onboardingStart;
 
   // Auth expansion
-  final String registerTitle;
-  final String registerSubtitle;
-  final String fullNameLabel;
-  final String genderLabel;
-  final String genderMale;
-  final String genderFemale;
-  final String confirmPasswordLabel;
-  final String registerButton;
   final String alreadyHaveAccount;
+  final String sessionExpiredMessage;
   final String dontHaveAccount;
-  final String signUpLink;
   final String forgotPasswordLink;
   final String forgotPasswordTitle;
   final String forgotPasswordSubtitle;
   final String sendResetLink;
   final String resetSentToast;
-  final String continueWithGoogle;
-  final String guestDemoButton;
 
   // Dynamic mood & trainer
   final String homeCompanionPR;
@@ -654,7 +637,6 @@ const _en = AppStrings(
   passwordLabel: 'PASSWORD',
   advancedSection: 'Advanced',
   apiUrlLabel: 'API BASE URL',
-  apiUrlHint: 'http://10.0.2.2:8000/api/v1',
   signInButton: 'SIGN IN',
   signingIn: 'Signing you in…',
   errInvalidEmail: 'Enter a valid email address.',
@@ -875,6 +857,7 @@ const _en = AppStrings(
   groupShoulders: 'Shoulders',
   groupArms: 'Arms',
   groupCore: 'Core',
+  groupFullBody: 'Full body',
   typeStrength: 'Strength',
   typeCardio: 'Cardio',
   muscleGroupLabel: 'MUSCLE GROUP',
@@ -905,7 +888,6 @@ const _ar = AppStrings(
   passwordLabel: 'كلمة المرور',
   advancedSection: 'خيارات متقدمة',
   apiUrlLabel: 'عنوان الـ API',
-  apiUrlHint: 'http://10.0.2.2:8000/api/v1',
   signInButton: 'تسجيل الدخول',
   signingIn: 'جارٍ تسجيل الدخول…',
   errInvalidEmail: 'أدخل بريداً إلكترونياً صحيحاً.',
@@ -1123,6 +1105,7 @@ const _ar = AppStrings(
   groupShoulders: 'الأكتاف',
   groupArms: 'الذراعان',
   groupCore: 'البطن',
+  groupFullBody: 'الجسم كاملاً',
   typeStrength: 'قوة',
   typeCardio: 'كارديو',
   muscleGroupLabel: 'المجموعة العضلية',
@@ -1144,31 +1127,23 @@ const _ar = AppStrings(
   onboardingTitle1: 'الانضباط أساس القوة',
   onboardingDesc1: 'الاستمرارية هي عقلية المحارب. كل تكرار يقربك من هدفك.',
   onboardingTitle2: 'أداء احترافي دقيق',
-  onboardingDesc2: 'برامج تدريبية متخصصة، فترات راحة محسوبة، وتحليلات واضحة لتقدمك.',
+  onboardingDesc2:
+      'برامج تدريبية متخصصة، فترات راحة محسوبة، وتحليلات واضحة لتقدمك.',
   onboardingTitle3: 'تكرار إضافي واحد',
   onboardingDesc3: 'اكسر حدودك. القوة الحقيقية تُصنع عندما تتجاوز التعب.',
   onboardingSkip: 'تخطي',
   onboardingNext: 'التالي',
   onboardingStart: 'ادخل الحلبة',
   // Auth
-  registerTitle: 'إنشاء حساب جديد',
-  registerSubtitle: 'ابدأ مسارك التدريبي اليوم.',
-  fullNameLabel: 'الاسم الكامل',
-  genderLabel: 'الجنس',
-  genderMale: 'ذكر',
-  genderFemale: 'أنثى',
-  confirmPasswordLabel: 'تأكيد كلمة المرور',
-  registerButton: 'إنشاء الحساب',
   alreadyHaveAccount: 'لديك حساب بالفعل؟ سجّل الدخول',
-  dontHaveAccount: 'ليس لديك حساب؟ أنشئ واحداً',
-  signUpLink: 'إنشاء حساب',
+  sessionExpiredMessage: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.',
+  dontHaveAccount: 'يتم إنشاء الحسابات بواسطة المسؤول.',
   forgotPasswordLink: 'نسيت كلمة المرور؟',
   forgotPasswordTitle: 'استعادة كلمة المرور',
   forgotPasswordSubtitle: 'أدخل بريدك الإلكتروني لتلقي تعليمات الاستعادة.',
-  sendResetLink: 'إرسال رمز الاستعادة',
-  resetSentToast: 'تم إرسال تعليمات الاستعادة (عرض تجريبي).',
-  continueWithGoogle: 'المتابعة باستخدام Google',
-  guestDemoButton: 'الدخول السريع كزائر تجريبي',
+  sendResetLink: 'إرسال رابط الاستعادة',
+  resetSentToast:
+      'إذا كان الحساب موجوداً، فقد أُرسلت تعليمات الاستعادة إلى بريدك.',
   // Dynamic Spartan
   homeCompanionPR: 'رقم قياسي شخصي جديد!',
   homeCompanionAchievement: 'تم فتح إنجاز محارب جديد!',

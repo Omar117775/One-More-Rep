@@ -1,24 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import 'api_exception.dart';
-
-/// Compile-time override: `--dart-define=OMR_API_BASE_URL=…`
-const _envBaseUrl = String.fromEnvironment('OMR_API_BASE_URL');
-
-/// Resolves the default API base URL based on the runtime platform:
-/// - Explicit dart-define override wins.
-/// - Flutter Web → localhost.
-/// - Android emulator → 10.0.2.2 (host loopback alias).
-String get defaultApiBaseUrl {
-  if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
-  if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
-  // Android emulator uses 10.0.2.2 to reach host; physical devices need LAN IP.
-  return 'http://10.0.2.2:8000/api/v1';
-}
+import 'app_config.dart';
 
 /// Thin JSON REST client over [http.Client] with bearer-token auth,
 /// request timeouts and typed [ApiException] parsing.
@@ -34,6 +20,10 @@ class ApiClient {
   String? authToken;
 
   Duration timeout = const Duration(seconds: 15);
+
+  /// Invoked when an authenticated request is rejected with HTTP 401
+  /// (expired/revoked token). The owner clears the session.
+  void Function()? onUnauthorized;
 
   Uri _uri(String path, Map<String, String>? query) {
     final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
@@ -74,6 +64,8 @@ class ApiClient {
   }
 
   Future<dynamic> _execute(Future<http.Response> Function() send) async {
+    // Token this request is sent with; a late 401 must not end a newer session.
+    final sentToken = hasToken ? authToken : null;
     http.Response response;
     try {
       response = await send().timeout(timeout);
@@ -94,6 +86,11 @@ class ApiClient {
       }
     }
 
+    if (response.statusCode == 401 &&
+        sentToken != null &&
+        sentToken == authToken) {
+      onUnauthorized?.call();
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _mapError(response, decoded);
     }

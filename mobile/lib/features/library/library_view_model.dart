@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/api_exception.dart';
+
 import 'exercise.dart';
 import 'exercise_repository.dart';
-import 'mock_exercise_repository.dart';
 
 /// Load status for the library list. Mirrors the repo-backed view models so
 /// a real repository can replace the mock without changing the UI shell.
@@ -11,8 +12,7 @@ enum LibraryStatus { loading, error, ready }
 /// Filters + search over the exercise catalog. Purely presentational — no
 /// pricing, permissions or validity decisions live here.
 class LibraryViewModel extends ChangeNotifier {
-  LibraryViewModel({ExerciseRepository? repository})
-    : _repository = repository ?? const MockExerciseRepository();
+  LibraryViewModel({required this._repository});
 
   final ExerciseRepository _repository;
 
@@ -34,7 +34,7 @@ class LibraryViewModel extends ChangeNotifier {
       exercises = await _repository.exercises();
       status = LibraryStatus.ready;
     } catch (error) {
-      errorMessage = error.toString();
+      errorMessage = error is ApiException ? error.message : null;
       status = LibraryStatus.error;
     }
     notifyListeners();
@@ -57,12 +57,14 @@ class LibraryViewModel extends ChangeNotifier {
   }
 
   List<Exercise> get filtered {
-    return exercises.where((exercise) {
-      if (_group != null && exercise.group != _group) return false;
-      if (_isCardio != null && exercise.isCardio != _isCardio) return false;
-      if (_query.isEmpty) return true;
-      return exercise.name.toLowerCase().contains(_query) ||
-          exercise.equipment.toLowerCase().contains(_query);
-    }).toList(growable: false);
+    return exercises
+        .where((exercise) {
+          if (_group != null && exercise.group != _group) return false;
+          if (_isCardio != null && exercise.isCardio != _isCardio) return false;
+          if (_query.isEmpty) return true;
+          return exercise.name.toLowerCase().contains(_query) ||
+              exercise.equipment.toLowerCase().contains(_query);
+        })
+        .toList(growable: false);
   }
 }

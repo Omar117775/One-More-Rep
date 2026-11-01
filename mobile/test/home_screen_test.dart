@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/data/models/analytics_summary.dart';
 import 'package:mobile/data/models/cardio_entry.dart';
 import 'package:mobile/data/models/progress_entry.dart';
@@ -18,6 +19,7 @@ Future<AppController> pumpSignedInApp(
   FakeProgressRepository? progress,
 }) async {
   final controller = AppController(
+    tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,
     analytics: analytics,

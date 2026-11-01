@@ -1,10 +1,9 @@
-/// Exercise library domain types (Phase 5: served by a local mock catalog
-/// until the backend exercise-library endpoints land — see
-/// [MockExerciseRepository]).
+/// Exercise library domain types (served by GET /api/v1/exercises; the local
+/// [MockExerciseRepository] is used by tests only).
 library;
 
 /// Muscle group buckets used by the catalog and the filter chips.
-enum ExerciseGroup { chest, back, legs, shoulders, arms, core }
+enum ExerciseGroup { chest, back, legs, shoulders, arms, core, fullBody }
 
 /// Difficulty ladder surfaced as a badge in the UI.
 enum ExerciseDifficulty { beginner, intermediate, advanced }
@@ -17,7 +16,7 @@ class Exercise {
     required this.equipment,
     required this.isCardio,
     required this.instructions,
-    required this.difficulty,
+    this.difficulty,
   });
 
   final String id;
@@ -30,5 +29,7 @@ class Exercise {
   /// Type: strength (false) or cardio (true).
   final bool isCardio;
   final String instructions;
-  final ExerciseDifficulty difficulty;
+
+  /// Not provided by the backend catalog; null hides the badge.
+  final ExerciseDifficulty? difficulty;
 }

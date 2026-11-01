@@ -17,7 +17,9 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 | M0-C | BLOCKED / APPROVAL REQUIRED | Needs M0-B approvals |
 | M0-D | IN PROGRESS (approval gated) | Stabilization committed `cd57073` (backend) + `4dc914e` (docs); FK proposal `docs/database/FK_HISTORY_PROTECTION_PROPOSAL.md` |
 | M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
-| M2 | COMPLETE | `feat(admin)` M2 commit (see git log) |
+| M2 | COMPLETE | `ddce1d2` |
+| M3–M5, M7, M11 | BLOCKED — product decisions | `docs/PRODUCT_DECISIONS_R1.md` |
+| M9 | PASS WITH KNOWN LIMITATIONS | `feat(mobile)` M9 commit (see git log) |
 
 ## M0-B results (verified)
 
@@ -45,9 +47,19 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 - Fixed failing test: the "ended" filter `assertDontSee` matched the trainee name in the assign picker; picker now excludes actively assigned trainees.
 - Security review (`security-reviewer`): no blockers. Low findings fixed: admin create/rename/re-publish now rejects duplicate public names (case-insensitive, under advisory lock; shared `ExerciseService::assertPublicNameAvailable`); `exercise.updated` audit records only changed fields with from/to (instructions as "changed"), no-op updates not audited; trainee relationship history capped at 100. Open Low: audit redaction is key-based only; `toggleUserStatus` guard not re-reviewed.
 
+## M9 Flutter Foundation — PASS WITH KNOWN LIMITATIONS
+
+- Public registration and guest/mock login removed; library → `GET /exercises`, profile → `GET /profile`, forgot-password → `POST /auth/forgot-password`. Mock-only features (nutrition, programs, subscriptions, achievements, notifications) and AI Trainer hidden outside debug builds (`AppFeatures`).
+- `API_BASE_URL` via `--dart-define`; non-debug builds require `https://` with no userinfo/query/fragment, else a config-error screen.
+- Token in `flutter_secure_storage` ^11.2.0 (iOS `first_unlock_this_device`); legacy SharedPreferences token migrated and always deleted (also on sign-out/401). 401 clears the session only if it still matches the token the request was sent with.
+- Security review: no blockers; Medium (plaintext token could survive failed migration) and Lows fixed.
+- Open: `android:allowBackup` not set to false (AndroidManifest has owner's uncommitted change — untouched); launcher icon/splash/native app name (need assets); secure storage not verified on a device; profile edit is still a stub; no test for release-mode entry gating.
+- Checks: `flutter analyze` no issues; `flutter test` 70 passed.
+
 ## Approval gates awaiting the owner
 
-1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`.
+1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`. Still denied on 2026-11-01 after M2 (`ddce1d2`) — 6 local commits unpushed.
+1b. **PostgreSQL test password** — `vendor/bin/phpunit -c phpunit.integration.xml` (2026-11-01): 31 errors, `fe_sendauth: no password supplied` for `one_more_rep_test`; nothing was migrated. Owner: set `DB_TEST_PASSWORD` (and `DB_TEST_USERNAME` if not `postgres`) in `backend/.env` or the shell env, ensure DB `one_more_rep_test` exists, then rerun.
 2. **Backup dev DB** — `"C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -h 127.0.0.1 -p 5432 -U postgres -d one_more_rep -F c -f "D:\FitnessApp-backups\one_more_rep_<timestamp>.dump"`; verify with `pg_restore.exe --list <file>` + SHA-256. Read-only on DB.
 3. **Test DB `one_more_rep_test` reset** — `cd backend && composer test:pgsql` runs `migrate:fresh` on `one_more_rep_test` only (guarded).
 4. **Pending dev-DB migrations** (after 2): `php artisan migrate:status`, `php artisan migrate --pretend`, dry run `php artisan relationships:resolve-active-duplicates`, then `php artisan migrate` (adds one-active-relationship index + `exercise_requests` table).
@@ -69,10 +81,10 @@ Open (Low): coaches still see legacy own private exercises in directory API (rea
 - Last committed state `6a8c65f`: `php artisan test --compact` (SQLite :memory:) **286 passed, 0 failed, 1,493 assertions**.
 - After M2: `php artisan test --compact` (SQLite :memory:) **294 passed, 0 failed, 1,631 assertions**.
 - Pint `--test` on all touched PHP files: pass.
-- PostgreSQL integration suite: **NOT RUN** (gate 3).
+- PostgreSQL integration suite: **NOT VERIFIED** — attempted 2026-11-01, connection failed (no `DB_TEST_PASSWORD`), see gate 1b.
 
 ## Resume instructions
 
 1. Read this file + playbook; `git status`, `git log --oneline -8`, compare with `origin/main` (local commits may be unpushed).
 2. Owner files (`.claude/**`, `CLAUDE.md`, `.gitignore`, `AndroidManifest.xml`) are uncommitted in the tree — never discard or commit them without the owner.
-3. Next action: M3–M5, M7, M11 need the product decisions listed above before schema work (playbook §2). Unblocked: PostgreSQL integration suite on the isolated `one_more_rep_test` DB (gate 3, owner granted test-DB autonomy 2026-11-01), then M8 token/asset audit (read-only) and M9 Flutter foundation items that need no new dependencies.
+3. Next action: M3–M5, M7, M11 need the product decisions listed above before schema work (playbook §2). Unblocked: PostgreSQL integration suite on the isolated `one_more_rep_test` DB (gate 3, owner granted test-DB autonomy 2026-11-01), M9 done. Next unblocked: M8 token/asset audit (read-only, no redesign before approval).

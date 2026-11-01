@@ -7,21 +7,18 @@ import '../../design/brand/spartan_emblem.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import 'forgot_password_screen.dart';
-import 'registration_screen.dart';
 import 'sign_in_validators.dart';
 
-/// Minimal sign-in gate. Email/password validation, error surfacing,
-/// guest exploration, registration, and recovery.
+/// Minimal sign-in gate. Email/password validation, error surfacing and
+/// recovery. Accounts are created by the administrator (no self-registration).
 /// API base URL is resolved automatically from the build environment.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
-    this.onSwitchToRegister,
     this.onSwitchToForgotPassword,
     this.onSwitchToOnboarding,
     super.key,
   });
 
-  final VoidCallback? onSwitchToRegister;
   final VoidCallback? onSwitchToForgotPassword;
   final VoidCallback? onSwitchToOnboarding;
 
@@ -88,6 +85,11 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final topError =
+        _topError ??
+        (AppScope.of(context).sessionExpired
+            ? strings.sessionExpiredMessage
+            : null);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -164,7 +166,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    if (_topError != null)
+                    if (topError != null)
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
@@ -185,7 +187,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                _topError!,
+                                topError,
                                 style: AppText.secondary.copyWith(
                                   color: AppColors.danger,
                                 ),
@@ -194,8 +196,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ],
                         ),
                       ),
-                    if (_topError != null)
-                      const SizedBox(height: AppSpacing.md),
+                    if (topError != null) const SizedBox(height: AppSpacing.md),
                     const SizedBox(height: AppSpacing.md),
                     PrimaryButton(
                       label: strings.signInButton,
@@ -217,7 +218,8 @@ class _SignInScreenState extends State<SignInScreen> {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => ForgotPasswordScreen(
-                                    onBackToSignIn: () => Navigator.of(context).pop(),
+                                    onBackToSignIn: () =>
+                                        Navigator.of(context).pop(),
                                   ),
                                 ),
                               );
@@ -231,40 +233,14 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           ),
                         ),
-                        const Text('•', style: TextStyle(color: AppColors.neutralGray)),
-                        TextButton(
-                          onPressed: () {
-                            if (widget.onSwitchToRegister != null) {
-                              widget.onSwitchToRegister!();
-                            } else {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => RegistrationScreen(
-                                    onSwitchToSignIn: () => Navigator.of(context).pop(),
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                          child: Text(
-                            strings.signUpLink,
-                            style: AppText.secondary.copyWith(
-                              color: AppColors.metallicGold,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
-                    TextButton(
-                      onPressed: () => AppScope.of(context).enterAsGuestMock(),
-                      child: Text(
-                        strings.guestDemoButton,
-                        style: AppText.caption.copyWith(
-                          color: AppColors.neutralGray,
-                          letterSpacing: 0.8,
-                        ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      strings.dontHaveAccount,
+                      textAlign: TextAlign.center,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.neutralGray,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),

@@ -48,9 +48,18 @@ class _AuthGateState extends State<AuthGate> {
     final controller = AppScope.of(context);
 
     final Widget screen;
+    if (!controller.isSignedIn) {
+      // Drop any routes pushed over the gate (e.g. after a 401 expiry) so the
+      // sign-in screen is visible.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) navigator.popUntil((route) => route.isFirst);
+      });
+    }
     if (controller.isSignedIn) {
       screen = const AppShell(key: ValueKey('shell'));
-    } else if (_showSignIn) {
+    } else if (_showSignIn || controller.sessionExpired) {
       screen = const SignInScreen(key: ValueKey('sign-in'));
     } else {
       screen = SplashScreen(

@@ -9,13 +9,8 @@ abstract class AuthRepository {
     String deviceName = 'One More Rep Trainee App',
   });
 
-  Future<LoginResult> register({
-    required String name,
-    required String email,
-    required String password,
-    required String passwordConfirmation,
-    String deviceName = 'One More Rep Trainee App',
-  });
+  /// Requests a password-reset email. The backend answers generically.
+  Future<void> forgotPassword({required String email});
 
   Future<User> me();
 
@@ -44,26 +39,8 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<LoginResult> register({
-    required String name,
-    required String email,
-    required String password,
-    required String passwordConfirmation,
-    String deviceName = 'One More Rep Trainee App',
-  }) async {
-    final body = await _client.post(
-      '/auth/register',
-      body: {
-        'name': name,
-        'email': email,
-        'password': password,
-        'password_confirmation': passwordConfirmation,
-        'device_name': deviceName,
-      },
-    );
-    final result = parseLoginResponse(body);
-    _client.authToken = result.token;
-    return result;
+  Future<void> forgotPassword({required String email}) async {
+    await _client.post('/auth/forgot-password', body: {'email': email});
   }
 
   @override

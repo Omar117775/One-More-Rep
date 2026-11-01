@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models/user.dart';
 import '../data/repositories/analytics_repository.dart';
@@ -8,15 +7,18 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cardio_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/train_repository.dart';
+import '../features/library/api_exercise_repository.dart';
+import '../features/library/exercise_repository.dart';
+import '../features/profile/api_profile_repository.dart';
+import '../features/profile/profile_repository.dart';
 import '../localization/app_strings.dart';
 import 'api_client.dart';
-
-const _tokenKey = 'omr_auth_token';
+import 'token_store.dart';
 
 /// Application-wide controller: session state, API client and repositories.
 ///
-/// Token is persisted to [SharedPreferences] so the session survives
-/// app restarts. On cold start, call [tryRestoreSession] to rehydrate.
+/// Token is persisted in secure storage ([TokenStore]) so the session
+/// survives app restarts. On cold start, call [tryRestoreSession] to rehydrate.
 class AppController extends ChangeNotifier {
   AppController({
     http.Client? httpClient,
@@ -25,13 +27,24 @@ class AppController extends ChangeNotifier {
     CardioRepository? cardio,
     ProgressRepository? progress,
     AnalyticsRepository? analytics,
-  }) : api = ApiClient(client: httpClient) {
+    ExerciseRepository? exercises,
+    ProfileRepository? profile,
+    TokenStore? tokenStore,
+    String? baseUrl,
+  }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
+       _tokenStore = tokenStore ?? SecureTokenStore() {
+    api.onUnauthorized = _handleUnauthorized;
     this.auth = auth ?? ApiAuthRepository(api);
     this.train = train ?? ApiTrainRepository(api);
     this.cardio = cardio ?? ApiCardioRepository(api);
     this.progress = progress ?? ApiProgressRepository(api);
     this.analytics = analytics ?? ApiAnalyticsRepository(api);
+    this.exercises = exercises ?? ApiExerciseRepository(api);
+    this.profile = profile ?? ApiProfileRepository(api);
   }
+
+  final TokenStore _tokenStore;
+  bool _signingOut = false;
 
   final ApiClient api;
   late final AuthRepository auth;
@@ -39,8 +52,14 @@ class AppController extends ChangeNotifier {
   late final CardioRepository cardio;
   late final ProgressRepository progress;
   late final AnalyticsRepository analytics;
+  late final ExerciseRepository exercises;
+  late final ProfileRepository profile;
 
   User? user;
+
+  /// True after the server rejected the token (HTTP 401); the sign-in screen
+  /// explains why the user was signed out.
+  bool sessionExpired = false;
   Locale _locale = supportedLocales.first;
 
   Locale get locale => _locale;
@@ -63,46 +82,29 @@ class AppController extends ChangeNotifier {
 
   String get apiBaseUrl => api.baseUrl;
 
-  void setApiBaseUrl(String url) {
-    final trimmed = url.trim();
-    if (trimmed.isEmpty) return;
-    final normalized = trimmed.endsWith('/')
-        ? trimmed.substring(0, trimmed.length - 1)
-        : trimmed;
-    if (api.baseUrl == normalized) return;
-    api.baseUrl = normalized;
-    notifyListeners();
-  }
-
   // ---------------------------------------------------------------------------
   // Token persistence
   // ---------------------------------------------------------------------------
 
-  /// Persists the current auth token to local storage.
+  /// Persists the current auth token to secure storage.
   Future<void> _persistToken(String? token) async {
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(
-        const Duration(milliseconds: 400),
-      );
-      if (token != null && token.isNotEmpty) {
-        await prefs.setString(_tokenKey, token);
-      } else {
-        await prefs.remove(_tokenKey);
-      }
+      final op = (token != null && token.isNotEmpty)
+          ? _tokenStore.write(token)
+          : _tokenStore.clear();
+      await op.timeout(const Duration(seconds: 2));
     } catch (_) {
       // Storage failures must not break auth flow.
     }
   }
 
-  /// Attempts to restore a previous session from persisted token.
-  /// Returns `true` if session was restored successfully.
+  /// Attempts to restore a previous session from the stored token (migrating
+  /// a legacy SharedPreferences token first). Returns `true` on success.
   Future<bool> tryRestoreSession() async {
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(
-        const Duration(milliseconds: 400),
-      );
-      final token = prefs.getString(_tokenKey);
-      if (token == null || token.isEmpty) return false;
+      final token = await readTokenWithMigration(_tokenStore)
+          .timeout(const Duration(seconds: 2));
+      if (token == null) return false;
 
       api.authToken = token;
       final fresh = await auth.me();
@@ -116,6 +118,17 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// HTTP 401 on an authenticated request: drop the session and return the
+  /// user to sign-in.
+  void _handleUnauthorized() {
+    if (_signingOut || (api.authToken == null && user == null)) return;
+    api.authToken = null;
+    user = null;
+    sessionExpired = true;
+    _persistToken(null);
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------------------------
   // Authentication
   // ---------------------------------------------------------------------------
@@ -125,6 +138,7 @@ class AppController extends ChangeNotifier {
   Future<User> signIn({required String email, required String password}) async {
     final result = await auth.login(email: email, password: password);
     api.authToken = result.token;
+    sessionExpired = false;
     await _persistToken(result.token);
     User fresh;
     try {
@@ -137,45 +151,16 @@ class AppController extends ChangeNotifier {
     return fresh;
   }
 
-  /// Registers a new trainee via the real API.
-  Future<User> register({
-    required String name,
-    required String email,
-    required String password,
-    required String passwordConfirmation,
-    String? gender,
-  }) async {
-    final result = await auth.register(
-      name: name,
-      email: email,
-      password: password,
-      passwordConfirmation: passwordConfirmation,
-    );
-    api.authToken = result.token;
-    await _persistToken(result.token);
-    user = result.user;
-    notifyListeners();
-    return result.user;
-  }
-
-  /// Guest / Instant demo entry for standalone mock operation without backend.
-  void enterAsGuestMock() {
-    api.authToken = 'mock-demo-token';
-    user = const User(
-      id: 1,
-      name: 'Leonidas',
-      email: 'spartan@onemorerep.fit',
-      roles: ['trainee'],
-    );
-    notifyListeners();
-  }
-
   Future<void> signOut() async {
+    _signingOut = true;
     try {
       await auth.logout();
     } catch (_) {
       // Local session discard must succeed regardless of the network result.
+    } finally {
+      _signingOut = false;
     }
+    sessionExpired = false;
     api.authToken = null;
     await _persistToken(null);
     user = null;

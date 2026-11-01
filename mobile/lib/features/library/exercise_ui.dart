@@ -13,6 +13,7 @@ IconData groupIcon(ExerciseGroup group) => switch (group) {
   ExerciseGroup.shoulders => Icons.accessibility_new_rounded,
   ExerciseGroup.arms => Icons.fitness_center,
   ExerciseGroup.core => Icons.center_focus_strong_rounded,
+  ExerciseGroup.fullBody => Icons.accessibility_new_rounded,
 };
 
 String groupLabel(AppStrings strings, ExerciseGroup group) => switch (group) {
@@ -22,6 +23,7 @@ String groupLabel(AppStrings strings, ExerciseGroup group) => switch (group) {
   ExerciseGroup.shoulders => strings.groupShoulders,
   ExerciseGroup.arms => strings.groupArms,
   ExerciseGroup.core => strings.groupCore,
+  ExerciseGroup.fullBody => strings.groupFullBody,
 };
 
 String difficultyLabel(AppStrings strings, ExerciseDifficulty difficulty) =>

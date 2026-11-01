@@ -118,7 +118,7 @@ implementations in `lib/data/` and passes them into the screens/view models)
 
 ## Configuration & security rules
 
-- API base URL: `--dart-define=OMR_API_BASE_URL=https://.../api/v1`
+- API base URL: `--dart-define=API_BASE_URL=https://.../api/v1`
   (default points at the Android-emulator loopback `10.0.2.2:8000/api/v1`);
   the Settings screen also allows runtime override for local development.
 - Auth token is held in memory only (explicit Phase-5 decision; persistence is
@@ -132,7 +132,7 @@ implementations in `lib/data/` and passes them into the screens/view models)
 
 ```
 flutter pub get
-flutter run --dart-define=OMR_API_BASE_URL=http://10.0.2.2:8000/api/v1
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 flutter analyze      # must finish with "No issues found!"
 flutter test         # must be all green (48 tests today)
 flutter build web    # sanity build; real HTTP calls are device-side

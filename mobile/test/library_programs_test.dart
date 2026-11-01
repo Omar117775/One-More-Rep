@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/app_controller.dart';
+import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/features/library/exercise_detail_screen.dart';
 import 'package:mobile/features/library/library_screen.dart';
 import 'package:mobile/features/programs/program_detail_screen.dart';
+import 'package:mobile/features/library/mock_exercise_repository.dart';
 import 'package:mobile/features/programs/programs_screen.dart';
 
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
 AppController _controller() => AppController(
+  tokenStore: MemoryTokenStore(),
+  exercises: const MockExerciseRepository(),
   auth: FakeAuthRepository(),
   train: FakeTrainRepository(),
 );
