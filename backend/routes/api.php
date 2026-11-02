@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Coach\ExerciseRequestController as CoachExerciseRequestController;
 use App\Http\Controllers\Api\V1\Coach\RelationshipController as CoachRelationshipController;
+use App\Http\Controllers\Api\V1\Coach\TraineeAchievementController as CoachTraineeAchievementController;
 use App\Http\Controllers\Api\V1\Coach\TraineeAnalyticsController as CoachTraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Coach\TraineeCardioController as CoachTraineeCardioController;
 use App\Http\Controllers\Api\V1\Coach\TraineeController as CoachTraineeController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\ReceiptController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
 use App\Http\Controllers\Api\V1\Subscriptions\SubscriptionController;
+use App\Http\Controllers\Api\V1\Trainee\AchievementController as TraineeAchievementController;
 use App\Http\Controllers\Api\V1\Trainee\AnalyticsController as TraineeAnalyticsController;
 use App\Http\Controllers\Api\V1\Trainee\CardioSessionController as TraineeCardioSessionController;
 use App\Http\Controllers\Api\V1\Trainee\PersonalRecordController as TraineePersonalRecordController;
@@ -147,6 +149,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/personal-records', [TraineePersonalRecordController::class, 'index']);
 
         Route::get('/analytics', [TraineeAnalyticsController::class, 'show']);
+
+        // Reads stay open after subscription expiry (PRODUCT_DECISIONS_R1 #6).
+        Route::get('/achievements', [TraineeAchievementController::class, 'index']);
     });
 
     // Coach
@@ -160,6 +165,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/trainees/{trainee}/cardio', [CoachTraineeCardioController::class, 'index']);
         Route::get('/trainees/{trainee}/cardio/{cardio}', [CoachTraineeCardioController::class, 'show']);
         Route::get('/trainees/{trainee}/analytics', [CoachTraineeAnalyticsController::class, 'show']);
+        Route::get('/trainees/{trainee}/achievements', [CoachTraineeAchievementController::class, 'show']);
         Route::get('/trainees/{trainee}/personal-records', [CoachTraineePersonalRecordController::class, 'index']);
         Route::get('/trainees/{trainee}/schedule', [CoachTraineeScheduleController::class, 'index']);
         Route::post('/trainees/{trainee}/schedule/generate', [CoachTraineeScheduleController::class, 'generate'])->middleware(['subscription.active:coach', 'throttle:schedule-generate']);

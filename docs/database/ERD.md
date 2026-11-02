@@ -66,6 +66,7 @@ erDiagram
     WORKOUT_SESSIONS ||--o{ WORKOUT_SETS : contains
     EXERCISES ||--o{ WORKOUT_SETS : performed
     USERS ||--o{ PERSONAL_RECORDS : holds
+    USERS ||--o{ USER_ACHIEVEMENTS : earns
     EXERCISES ||--o{ PERSONAL_RECORDS : for
     WORKOUT_SESSIONS ||--o{ PERSONAL_RECORDS : source
 
@@ -264,6 +265,16 @@ erDiagram
         boolean is_completed
     }
 
+    USER_ACHIEVEMENTS {
+        bigint id PK
+        bigint user_id FK
+        string achievement_key
+        timestamp earned_at
+        string source_type
+        bigint source_id
+        json meta
+    }
+
     PERSONAL_RECORDS {
         bigint id PK
         bigint trainee_id FK
@@ -363,6 +374,7 @@ erDiagram
 28. **M3b planned-cardio links.** `cardio_sessions.workout_day_cardio_item_id` and `schedule_entry_id` (both nullable, SET NULL); partial unique `(schedule_entry_id, workout_day_cardio_item_id) WHERE both NOT NULL AND deleted_at IS NULL` so a planned item is completed at most once per entry.
 29. **M4 subscription plans.** `subscription_plans` (`name`, `name_normalized` lowercased and trimmed, `description`, `account_type` coach|trainee, `duration_unit` days|months|years, `duration_value`, `price_minor` bigint >= 0, `currency` char(3) default `EGP`, `is_active`, `created_by`/`updated_by` FK `users` RESTRICT). Unique `(account_type, name_normalized)`; index `(account_type, is_active)`. PostgreSQL CHECKs: account type, duration bounds per unit (days 1..3650, months 1..120, years 1..10), price >= 0, currency pattern. No delete path.
 30. **M4 subscriptions.** `subscriptions` (`user_id` RESTRICT, `account_type`, `plan_id` nullable RESTRICT, immutable plan snapshot `plan_name`/`plan_account_type`/`duration_unit`/`duration_value`/`price_minor`/`currency`, `status` scheduled|active|expired|canceled, `starts_at`/`ends_at` UTC, `source` payment_approval|activation_code|admin_grant, `payment_id` nullable bigint with **no FK yet** (M5), `granted_by`, `grant_reason`, `canceled_at`/`canceled_by`/`cancel_reason`). Indexes: `(user_id, status)`; partial `(ends_at) WHERE status='active'`, `(starts_at) WHERE status='scheduled'`. Partial uniques: `(user_id) WHERE status='active'` (one active per user) and `(user_id, starts_at) WHERE status IN ('scheduled','active')`. PostgreSQL CHECKs: enums, `ends_at > starts_at`, `source='admin_grant'` requires `granted_by` and `grant_reason`, `status='canceled'` requires the three `canceled_*` columns, `plan_account_type = account_type`. Access is computed from `starts_at <= now < ends_at`; see `docs/architecture/SUBSCRIPTIONS.md`. Both `down()` methods refuse when rows exist.
+31. **M11 achievements.** `user_achievements` (`user_id` cascade, `achievement_key` in `first_workout|workouts_10|workouts_50|workouts_100|streak_4_weeks|first_pr|prs_10`, `earned_at` = source event time, `source_type` NULL or `workout_session|personal_record` with `source_id` (soft reference, no FK; both NULL or both set), `meta` json). `UNIQUE (user_id, achievement_key)`: each achievement once per user, awarded by insert-or-ignore. Rows are history and are never revoked when a source is soft-deleted. Definitions live in code (`App\Enums\Enums\AchievementKey`). `down()` refuses while rows exist. See `docs/architecture/ACHIEVEMENTS.md`.
 
 ## 5. Implementation Notes
 

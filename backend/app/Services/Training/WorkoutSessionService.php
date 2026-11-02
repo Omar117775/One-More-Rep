@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Services\Achievements\AchievementService;
 use App\Services\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class WorkoutSessionService
         private readonly PersonalRecordService $personalRecords,
         private readonly SetMetricValidator $metricValidator,
         private readonly ScheduleService $schedule,
+        private readonly AchievementService $achievements,
     ) {}
 
     public function create(User $trainee, array $data): WorkoutSession
@@ -84,6 +86,7 @@ class WorkoutSessionService
 
             $this->replaceSets($session, $data['sets'], $exercises);
             $this->personalRecords->recalculateForSession($session);
+            $this->achievements->evaluateAfterCommit($trainee->id);
 
             if (isset($data['schedule_entry_id'])) {
                 $this->schedule->completeEntry($trainee, (int) $data['schedule_entry_id'], $session);
@@ -158,6 +161,7 @@ class WorkoutSessionService
 
             $affectedExerciseIds = array_merge($affectedExerciseIds, $locked->sets()->pluck('exercise_id')->all());
             $this->personalRecords->recalculateExercises($locked->trainee_id, $affectedExerciseIds);
+            $this->achievements->evaluateAfterCommit($locked->trainee_id);
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_UPDATED->value, $locked, [
                 'workout_assignment_id' => $locked->workout_assignment_id,
@@ -189,6 +193,7 @@ class WorkoutSessionService
             $this->schedule->releaseForSession($locked);
 
             $this->personalRecords->recalculateExercises($locked->trainee_id, $exerciseIds);
+            $this->achievements->evaluateAfterCommit($locked->trainee_id);
         }, 3);
     }
 

@@ -43,6 +43,14 @@ Implementing (a)/(b) means a new relationship model (dropping the one-active ind
 - Tests: `CoachWebManagementTest`, `ScheduleAdherenceTest`, route-table list in `SubscriptionEnforcementTest` extended. No migrations.
 - **Blocked:** nutrition management for coaches (M6 second half) waits on M7 and the owner's nutrition entitlement / product conflict above. Not started.
 
+## M11 Achievements - backend (UNCOMMITTED, not yet security-reviewed)
+
+- Rules from `PRODUCT_DECISIONS_R1.md` #17 only: first/10/50/100 completed workouts, 4-week streak, first/10 PRs. Design, conservative readings and warrior state: `docs/architecture/ACHIEVEMENTS.md`.
+- New: migration `2026_11_06_100001_create_user_achievements_table` (additive, NOT run on the dev DB; owner runs `php artisan migrate`), `AchievementService`, `achievements:backfill {--apply}` (dry run by default; NOT run), `GET /api/v1/trainee/achievements`, `GET /api/v1/coach/trainees/{trainee}/achievements` (access-trainee gate; reads open after expiry).
+- Hooks: `WorkoutSessionService` create/update/delete evaluate after commit. Cardio and measurements affect no #17 rule, so they are not hooked.
+- Tests: `AchievementsTest` (26). Full suite 638 passed; `vendor/bin/pint --test` pass.
+- Open product questions: `docs/architecture/ACHIEVEMENTS.md` section 7. After migrating, owner runs `php artisan achievements:backfill` (dry run), then `--apply`.
+
 ## M0-B results (verified)
 
 - Feature/Unit suite forced to SQLite `:memory:` (`phpunit.xml`); config not cached.
