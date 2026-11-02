@@ -98,9 +98,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       _referenceController.clear();
       _amountController.clear();
       setState(() => _discountId = null);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(strings.paymentsSubmittedToast)));
+      showOmrSuccess(
+        ScaffoldMessenger.of(context),
+        strings.paymentsSubmittedToast,
+      );
     } else {
       setState(() {
         _error = result.throttled

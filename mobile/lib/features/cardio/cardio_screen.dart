@@ -185,8 +185,7 @@ class _EntryCard extends StatelessWidget {
     if (confirmed == true) {
       final ok = await viewModel.delete(entry.id);
       if (ok && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.savedNote)));
+        showOmrSuccess(ScaffoldMessenger.of(context), strings.savedNote);
       }
     }
   }

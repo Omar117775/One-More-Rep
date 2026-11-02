@@ -99,8 +99,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       to: request.to,
     );
     if (result != null && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.scheduleGenerated)));
+      showOmrSuccess(ScaffoldMessenger.of(context), strings.scheduleGenerated);
     }
   }
 
@@ -130,8 +129,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (confirmed != true || !mounted) return;
     final ok = await _viewModel!.cancel(entry);
     if (ok && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.scheduleCanceled)));
+      showOmrSuccess(ScaffoldMessenger.of(context), strings.scheduleCanceled);
     }
   }
 
@@ -185,7 +183,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   ) {
     switch (viewModel.status) {
       case ScheduleLoadStatus.loading:
-        return const OmrLoading();
+        return const OmrSkeletonPage();
       case ScheduleLoadStatus.error:
         return OmrErrorPanel(
           message: viewModel.errorMessage ?? strings.errorGeneric,

@@ -7,6 +7,8 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cardio_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/train_repository.dart';
+import '../features/achievements/achievement_seen_store.dart';
+import '../features/achievements/achievements_repository.dart';
 import '../features/coach/coach_repository.dart';
 import '../features/library/api_exercise_repository.dart';
 import '../features/library/exercise_repository.dart';
@@ -41,6 +43,8 @@ class AppController extends ChangeNotifier {
     ScheduleRepository? schedule,
     PersonalRecordsRepository? personalRecords,
     CoachRepository? coaches,
+    AchievementsRepository? achievements,
+    AchievementSeenStore? achievementSeen,
     TokenStore? tokenStore,
     String? baseUrl,
   }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
@@ -58,6 +62,8 @@ class AppController extends ChangeNotifier {
     this.schedule = schedule ?? ApiScheduleRepository(api);
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
     this.coaches = coaches ?? ApiCoachRepository(api);
+    this.achievements = achievements ?? ApiAchievementsRepository(api);
+    this.achievementSeen = achievementSeen ?? PrefsAchievementSeenStore();
   }
 
   final TokenStore _tokenStore;
@@ -76,6 +82,8 @@ class AppController extends ChangeNotifier {
   late final ScheduleRepository schedule;
   late final PersonalRecordsRepository personalRecords;
   late final CoachRepository coaches;
+  late final AchievementsRepository achievements;
+  late final AchievementSeenStore achievementSeen;
 
   User? user;
 

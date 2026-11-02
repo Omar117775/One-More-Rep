@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/states.dart';
 import '../../components/subscription_required.dart';
 import '../../components/rest_timer_widget.dart';
 import '../../core/api_exception.dart';
@@ -297,10 +298,9 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
         );
       }
       if (mounted && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(finish ? strings.completedBadge : strings.savedNote),
-          ),
+        showOmrSuccess(
+          ScaffoldMessenger.of(context),
+          finish ? strings.completedBadge : strings.savedNote,
         );
         Navigator.of(context).pop(saved);
       }

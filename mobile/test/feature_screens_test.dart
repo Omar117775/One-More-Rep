@@ -6,7 +6,6 @@ import 'package:mobile/core/app_controller.dart';
 import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/design/app_theme.dart';
-import 'package:mobile/features/achievements/achievements_screen.dart';
 import 'package:mobile/features/ai_trainer/ai_trainer_screen.dart';
 import 'package:mobile/features/notifications/notifications_screen.dart';
 import 'package:mobile/localization/app_strings.dart';
@@ -63,25 +62,6 @@ void main() {
         expect(find.text('Hypertrophy & Heavy Compounds'), findsOneWidget);
       },
     );
-
-    testWidgets('AchievementsScreen renders badges and category filters', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_wrapScreen(const AchievementsScreen()));
-      await tester.pumpAndSettle();
-
-      expect(find.text('ACHIEVEMENTS'), findsOneWidget);
-      expect(find.text('Spartan Trophies'), findsOneWidget);
-      expect(find.text('First Blood'), findsOneWidget);
-      expect(find.text('Shield Breaker'), findsOneWidget);
-
-      // Filter by Records (PR)
-      await tester.tap(find.text('Records (PR)'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Shield Breaker'), findsOneWidget);
-      expect(find.text('First Blood'), findsNothing);
-    });
 
     testWidgets(
       'NotificationsScreen displays items and handles mark all read',

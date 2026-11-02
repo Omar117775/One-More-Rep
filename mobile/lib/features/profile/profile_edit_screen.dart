@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -160,9 +161,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         : localeChanged && savedLocale == 'en'
         ? AppStrings.english
         : strings;
-    messenger.showSnackBar(
-      SnackBar(content: Text(messageStrings.profileSaved)),
-    );
+    showOmrSuccess(messenger, messageStrings.profileSaved);
     if (localeChanged && (savedLocale == 'ar' || savedLocale == 'en')) {
       controller.setLocale(Locale(savedLocale!));
     }

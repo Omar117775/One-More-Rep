@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/meta_chip.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import 'exercise.dart';
@@ -70,14 +71,14 @@ class ExerciseDetailScreen extends StatelessWidget {
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        _MetaChip(label: groupLabel(strings, exercise.group)),
-                        _MetaChip(
-                          label: exercise.isCardio
+                        OmrMetaChip(text: groupLabel(strings, exercise.group)),
+                        OmrMetaChip(
+                          text: exercise.isCardio
                               ? strings.typeCardio
                               : strings.typeStrength,
                         ),
-                        _MetaChip(
-                          label:
+                        OmrMetaChip(
+                          text:
                               '${strings.equipmentLabel} '
                               '${exercise.equipment}',
                         ),
@@ -123,34 +124,6 @@ class ExerciseDetailScreen extends StatelessWidget {
           OmrCard(child: Text(exercise.instructions, style: AppText.body)),
           const SizedBox(height: AppSpacing.xl),
         ],
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Text(
-        label,
-        style: AppText.microLabel.copyWith(
-          fontSize: AppFontSizes.small,
-          letterSpacing: 0.2,
-        ),
       ),
     );
   }

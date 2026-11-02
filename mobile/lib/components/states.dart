@@ -240,6 +240,31 @@ class OmrSkeletonList extends StatelessWidget {
   }
 }
 
+/// Full-page initial-load placeholder: a scrollable [OmrSkeletonList] inside
+/// the standard page padding. Replaces the centered spinner on list/detail
+/// screens.
+class OmrSkeletonPage extends StatelessWidget {
+  const OmrSkeletonPage({this.count = 4, super.key});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppBreakpoints.contentMax,
+          ),
+          child: OmrSkeletonList(count: count),
+        ),
+      ),
+    );
+  }
+}
+
 /// Confirmation panel after a completed action. Uses [AppColors.success]
 /// for the icon; gold is reserved for achievements.
 class OmrSuccessPanel extends StatelessWidget {
@@ -291,4 +316,30 @@ class OmrSuccessPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Consistent transient success feedback for completed writes (replaces
+/// ad-hoc SnackBars). Success green icon, token styling, announced to screen
+/// readers; gold stays reserved for achievements.
+void showOmrSuccess(ScaffoldMessengerState messenger, String message) {
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Semantics(
+          liveRegion: true,
+          child: Row(
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                color: AppColors.success,
+                size: 20,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(message)),
+            ],
+          ),
+        ),
+      ),
+    );
 }

@@ -60,7 +60,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case ProgressStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case ProgressStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
@@ -514,8 +514,7 @@ class _EntryCard extends StatelessWidget {
     if (confirmed == true) {
       final ok = await viewModel.delete(entry.id);
       if (ok && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.savedNote)));
+        showOmrSuccess(ScaffoldMessenger.of(context), strings.savedNote);
       }
     }
   }

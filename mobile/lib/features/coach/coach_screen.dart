@@ -62,7 +62,7 @@ class _CoachScreenState extends State<CoachScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case CoachLoadStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case CoachLoadStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,

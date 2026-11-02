@@ -66,7 +66,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case SubscriptionsStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case SubscriptionsStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,

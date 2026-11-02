@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/day_header.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
@@ -65,42 +66,7 @@ class _DayCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.gold.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                  border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Text(
-                  '${strings.dayLabel} ${formatInteger(day.dayNumber, locale: locale)}',
-                  textAlign: TextAlign.center,
-                  style: AppText.microLabel.copyWith(
-                    color: AppColors.goldLight,
-                    fontSize: AppFontSizes.micro,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  day.name.isEmpty
-                      ? '${strings.dayLabel} ${formatInteger(day.dayNumber, locale: locale)}'
-                      : day.name,
-                  style: AppText.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
+          OmrDayHeader(dayNumber: day.dayNumber, name: day.name),
           const SizedBox(height: AppSpacing.md),
           for (var i = 0; i < day.exercises.length; i++)
             _ExerciseRow(

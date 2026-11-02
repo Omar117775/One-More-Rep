@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/meta_chip.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
@@ -161,64 +162,26 @@ class _AssignmentCard extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              _MetaChip(
+              OmrMetaChip(
                 icon: Icons.calendar_view_week_rounded,
                 text: '${assignment.program.days.length} ${strings.trainDays}',
               ),
-              _MetaChip(
+              OmrMetaChip(
                 icon: Icons.fitness_center,
                 text:
                     '${formatInteger(assignment.program.totalExercises, locale: locale)} ${strings.exercisesCount}',
               ),
               if (assignment.startsOn != null)
-                _MetaChip(
+                OmrMetaChip(
                   text:
                       '${strings.trainStarts} ${formatDate(assignment.startsOn, locale: locale)}',
                 ),
               if (assignment.endsOn != null)
-                _MetaChip(
+                OmrMetaChip(
                   text:
                       '${strings.trainEnds} ${formatDate(assignment.endsOn, locale: locale)}',
                 ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({this.icon, required this.text});
-
-  final IconData? icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: AppColors.goldLight),
-            const SizedBox(width: AppSpacing.xxs),
-          ],
-          Text(
-            text,
-            style: AppText.microLabel.copyWith(
-              fontSize: AppFontSizes.small,
-              letterSpacing: 0.2,
-            ),
           ),
         ],
       ),

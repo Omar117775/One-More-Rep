@@ -503,7 +503,7 @@ void main() {
 
   group('release gating (showMockFeatures = false)', () {
     testWidgets(
-      'no entry leads to nutrition, achievements, notifications, AI',
+      'no entry leads to nutrition, notifications, AI; achievements is visible',
       (tester) async {
         AppFeatures.showMockFeatures = false;
         final controller = _controller();
@@ -516,28 +516,34 @@ void main() {
         void expectGone() {
           for (final label in [
             en.nutritionTitle,
-            en.achievementsTitle,
             en.notificationsTitle,
             en.aiTrainerTitle,
             ar.nutritionTitle,
-            ar.achievementsTitle,
             ar.notificationsTitle,
             'AI Coach',
             'Spartan AI Coach',
-            'Achievements',
             'Notifications',
           ]) {
             expect(find.text(label), findsNothing, reason: label);
             expect(find.byTooltip(label), findsNothing, reason: label);
           }
           expect(find.byIcon(Icons.restaurant_menu), findsNothing);
-          expect(find.byIcon(Icons.military_tech_outlined), findsNothing);
           expect(find.byIcon(Icons.notifications_outlined), findsNothing);
           expect(find.byIcon(Icons.psychology_outlined), findsNothing);
           expect(find.byIcon(Icons.auto_awesome), findsNothing);
         }
 
         expectGone();
+        // Achievements is real-API backed and ships in release builds.
+        expect(AppFeatures.achievements, isTrue);
+        expect(
+          find.byTooltip(en.achievementsTitle, skipOffstage: false),
+          findsWidgets,
+        );
+        expect(
+          find.byIcon(Icons.military_tech_outlined, skipOffstage: false),
+          findsWidgets,
+        );
         // Settings destination (account section is where mock rows used to be).
         await tester.tap(find.text(en.navSettings));
         await tester.pump(const Duration(milliseconds: 700));

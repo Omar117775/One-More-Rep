@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/charts.dart';
 import '../../components/common.dart';
+import '../../components/meta_chip.dart';
 import '../../components/spartan_companion.dart';
 import '../../components/stat_tile.dart';
 import '../../components/states.dart';
@@ -14,6 +15,7 @@ import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../achievements/achievements_screen.dart';
+import '../achievements/new_badge_banner.dart';
 import '../../core/app_config.dart';
 import '../ai_trainer/ai_trainer_screen.dart';
 import '../coach/coach_screen.dart';
@@ -56,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
       schedule: AppFeatures.schedule ? controller.schedule : null,
       programs: AppFeatures.programs ? controller.programs : null,
       records: AppFeatures.personalRecords ? controller.personalRecords : null,
+      achievements: AppFeatures.achievements ? controller.achievements : null,
+      seenStore: controller.achievementSeen,
     )..load();
   }
 
@@ -86,19 +90,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          if (AppFeatures.showMockFeatures) ...[
+          if (AppFeatures.achievements)
             IconButton(
               icon: const Icon(
                 Icons.emoji_events_outlined,
                 color: AppColors.metallicGold,
               ),
-              tooltip: 'Achievements',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AchievementsScreen(),
-                ),
-              ),
+              tooltip: strings.achievementsTitle,
+              onPressed: () => AchievementsScreen.push(context),
             ),
+          if (AppFeatures.showMockFeatures) ...[
             IconButton(
               icon: const Icon(Icons.notifications_outlined),
               tooltip: 'Notifications',
@@ -116,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, _) {
           final status = viewModel.status;
           if (status == HomeStatus.loading) {
-            return const OmrLoading();
+            return const OmrSkeletonPage();
           }
           if (status == HomeStatus.error) {
             return OmrErrorPanel(
@@ -162,12 +163,7 @@ class _HomeContent extends StatelessWidget {
     final locale = controller.strings.localeName;
     final data = viewModel.data!;
 
-    final companion = companionFor(
-      analytics: data.analytics,
-      assignments: data.assignments,
-      sessions: data.sessions,
-      now: DateTime.now(),
-    );
+    final companion = companionForWarrior(viewModel.warrior);
 
     final workouts = data.analytics.workouts;
     final cardio = data.analytics.cardio;
@@ -185,6 +181,20 @@ class _HomeContent extends StatelessWidget {
             child: AnimatedCompanion(state: companion),
           ),
         ),
+        if (viewModel.celebration.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Center(
+              child: NewBadgeBanner(
+                badgeKeys: viewModel.celebration,
+                onDismiss: viewModel.dismissCelebration,
+                onOpen: () {
+                  viewModel.dismissCelebration();
+                  AchievementsScreen.push(context);
+                },
+              ),
+            ),
+          ),
         PressableScale(
           onTap: data.activeAssignment != null ? () => onNavigate(1) : null,
           child: _ActiveProgramCard(
@@ -258,6 +268,12 @@ class _HomeContent extends StatelessWidget {
                 label: strings.coachTitle,
                 onTap: () => CoachScreen.push(context),
               ),
+            if (AppFeatures.achievements)
+              QuickActionTile(
+                icon: Icons.military_tech_outlined,
+                label: strings.achievementsTitle,
+                onTap: () => AchievementsScreen.push(context),
+              ),
             if (AppFeatures.showMockFeatures) ...[
               QuickActionTile(
                 // MOCK entry (debug only) — backend nutrition not built yet.
@@ -266,15 +282,6 @@ class _HomeContent extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const NutritionScreen(),
-                  ),
-                ),
-              ),
-              QuickActionTile(
-                icon: Icons.military_tech_outlined,
-                label: strings.achievementsTitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AchievementsScreen(),
                   ),
                 ),
               ),
@@ -557,17 +564,17 @@ class _ActiveProgramCard extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    _Chip(
+                    OmrMetaChip(
                       text:
                           '${assignment!.program.days.length} ${strings.trainDays}',
                     ),
-                    _Chip(
+                    OmrMetaChip(
                       text: assignment!.startsOn != null
                           ? '${strings.trainStarts}: ${formatDate(assignment!.startsOn, locale: locale)}'
                           : strings.trainActive,
                     ),
                     if (assignment!.endsOn != null)
-                      _Chip(
+                      OmrMetaChip(
                         text:
                             '${strings.trainEnds}: ${formatDate(assignment!.endsOn, locale: locale)}',
                       ),
@@ -632,34 +639,6 @@ class _WeeklyVolumeCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Text(
-        text,
-        style: AppText.microLabel.copyWith(
-          fontSize: AppFontSizes.small,
-          letterSpacing: 0.2,
-        ),
       ),
     );
   }

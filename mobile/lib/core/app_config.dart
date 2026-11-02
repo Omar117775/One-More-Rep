@@ -70,7 +70,7 @@ String get defaultApiBaseUrl => resolveApiBaseUrl(
 class AppFeatures {
   const AppFeatures._();
 
-  /// Mock-backed screens (nutrition, achievements, notifications).
+  /// Mock-backed screens (nutrition, notifications).
   /// Overridable in tests.
   static bool showMockFeatures = kDebugMode;
 
@@ -82,6 +82,9 @@ class AppFeatures {
   static const bool programs = true;
   static const bool schedule = true;
   static const bool personalRecords = true;
+
+  /// Achievements, weekly streak and the companion hint (real trainee API).
+  static const bool achievements = true;
 
   /// Coach relationships and coach-assigned programs (real trainee API).
   static const bool coach = true;

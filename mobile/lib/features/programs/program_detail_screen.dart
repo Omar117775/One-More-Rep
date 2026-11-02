@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/day_header.dart';
+import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../components/subscription_required.dart';
-import '../../core/formatters.dart';
 import '../../data/models/assignment.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
@@ -105,14 +106,9 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
           assignment: _program.assignment,
         );
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            deactivate
-                ? strings.programsDeactivated
-                : strings.programsReactivated,
-          ),
-        ),
+      showOmrSuccess(
+        ScaffoldMessenger.of(context),
+        deactivate ? strings.programsDeactivated : strings.programsReactivated,
       );
     } catch (error) {
       if (!mounted) return;
@@ -224,9 +220,6 @@ class _DayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
-    final title = day.name.isEmpty
-        ? '${strings.dayLabel} ${formatInteger(day.dayNumber, locale: locale)}'
-        : day.name;
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
@@ -234,40 +227,7 @@ class _DayCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(AppRadii.sm),
-                    border: Border.all(
-                      color: AppColors.gold.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Text(
-                    '${strings.dayLabel} ${formatInteger(day.dayNumber, locale: locale)}',
-                    textAlign: TextAlign.center,
-                    style: AppText.microLabel.copyWith(
-                      color: AppColors.goldLight,
-                      fontSize: AppFontSizes.micro,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppText.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
+            OmrDayHeader(dayNumber: day.dayNumber, name: day.name),
             const SizedBox(height: AppSpacing.md),
             for (final exercise in day.exercises)
               _ExerciseRow(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/meta_chip.dart';
 import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../core/app_scope.dart';
@@ -80,7 +81,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case ProgramsStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case ProgramsStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
@@ -203,18 +204,18 @@ class ProgramCard extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
               children: [
-                _MetaChip(
+                OmrMetaChip(
                   icon: Icons.calendar_view_week_rounded,
                   text:
                       '${formatInteger(program.days.length, locale: locale)} ${strings.trainDays}',
                 ),
-                _MetaChip(
+                OmrMetaChip(
                   icon: Icons.fitness_center,
                   text:
                       '${formatInteger(program.totalExercises, locale: locale)} ${strings.exercisesCount}',
                 ),
                 if (!program.isOwn)
-                  _MetaChip(
+                  OmrMetaChip(
                     icon: Icons.lock_outline_rounded,
                     text: strings.programsReadOnlyChip,
                   ),
@@ -222,42 +223,6 @@ class ProgramCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: AppColors.goldLight),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(
-            text,
-            style: AppText.microLabel.copyWith(
-              fontSize: AppFontSizes.small,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
       ),
     );
   }

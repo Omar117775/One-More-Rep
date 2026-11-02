@@ -67,7 +67,7 @@ class _PersonalRecordsScreenState extends State<PersonalRecordsScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(strings.recordsTitle)),
       body: switch (_status) {
-        _Status.loading => const OmrLoading(),
+        _Status.loading => const OmrSkeletonPage(),
         _Status.error => OmrErrorPanel(
           message: _error ?? strings.errorGeneric,
           onRetry: _load,

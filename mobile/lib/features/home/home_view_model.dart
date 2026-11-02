@@ -7,6 +7,9 @@ import '../../data/models/assignment.dart';
 import '../../data/models/workout_session.dart';
 import '../../data/repositories/analytics_repository.dart';
 import '../../data/repositories/train_repository.dart';
+import '../achievements/achievement.dart';
+import '../achievements/achievement_seen_store.dart';
+import '../achievements/achievements_repository.dart';
 import '../programs/program_repository.dart';
 import '../programs/workout_program.dart';
 import '../records/personal_record.dart';
@@ -69,6 +72,8 @@ class HomeViewModel extends ChangeNotifier {
     this.schedule,
     this.programs,
     this.records,
+    this.achievements,
+    this.seenStore,
   });
 
   final TrainRepository train;
@@ -76,11 +81,27 @@ class HomeViewModel extends ChangeNotifier {
   final ScheduleRepository? schedule;
   final ProgramRepository? programs;
   final PersonalRecordsRepository? records;
+  final AchievementsRepository? achievements;
+  final AchievementSeenStore? seenStore;
   final DateTime Function() nowProvider;
 
   HomeStatus status = HomeStatus.loading;
   String? errorMessage;
   HomeData? data;
+
+  /// Companion hint from the API; null when achievements could not be loaded
+  /// (the companion then stays neutral).
+  WarriorState? warrior;
+
+  /// Badge keys earned since the last view, awaiting a single celebration.
+  /// Cleared by [dismissCelebration]; a refresh never stacks a second one.
+  List<String> celebration = const [];
+
+  void dismissCelebration() {
+    if (celebration.isEmpty) return;
+    celebration = const [];
+    notifyListeners();
+  }
 
   Future<void> load() async {
     status = status == HomeStatus.ready ? HomeStatus.ready : HomeStatus.loading;
@@ -107,6 +128,7 @@ class HomeViewModel extends ChangeNotifier {
         ),
         _optional(programs?.programs()),
         _optional(records?.records()),
+        _optional(achievements?.overview()),
       ]);
       final fetchedRecords = results[5] as List<PersonalRecord>?;
       data = HomeData(
@@ -117,6 +139,11 @@ class HomeViewModel extends ChangeNotifier {
         catalog: results[4] as ProgramCatalog? ?? const ProgramCatalog(),
         latestRecord: fetchedRecords == null ? null : _latest(fetchedRecords),
       );
+      final overview = results[6] as AchievementOverview?;
+      warrior = overview?.warrior;
+      if (overview != null && seenStore != null && celebration.isEmpty) {
+        celebration = await consumeNewMilestones(overview, seenStore!);
+      }
       status = HomeStatus.ready;
       errorMessage = null;
     } on ApiException catch (error) {

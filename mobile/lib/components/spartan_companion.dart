@@ -24,7 +24,7 @@ enum SpartanState {
 /// Motion rules:
 /// - one-shot animations for idle intro, success and milestone;
 /// - the only repeating loop is the subtle "training" pulse;
-/// - fully static when [MediaQuery.disableAnimations] is on.
+/// - fully static under reduced motion ([AppMotion.reduced]).
 class SpartanCompanion extends StatefulWidget {
   const SpartanCompanion({required this.state, this.size = 96, super.key});
 
@@ -56,7 +56,7 @@ class _SpartanCompanionState extends State<SpartanCompanion>
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.of(context).disableAnimations;
+    final reduced = AppMotion.reduced(context);
     _applyState(widget.state, reduced);
 
     return AnimatedBuilder(
@@ -88,7 +88,7 @@ class _SpartanCompanionState extends State<SpartanCompanion>
               progress: t,
               scale: scale,
               aura: aura.toDouble(),
-              animate: !MediaQuery.of(context).disableAnimations,
+              animate: !reduced,
             ),
           ),
         );

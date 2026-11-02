@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/states.dart';
 import '../../components/subscription_required.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
@@ -73,8 +74,7 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
     final saved = await _viewModel.save();
     if (!mounted) return;
     if (saved != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(strings.programsSaved)));
+      showOmrSuccess(ScaffoldMessenger.of(context), strings.programsSaved);
       Navigator.of(context).pop(true);
       return;
     }

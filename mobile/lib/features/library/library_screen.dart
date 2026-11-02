@@ -51,7 +51,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case LibraryStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case LibraryStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,

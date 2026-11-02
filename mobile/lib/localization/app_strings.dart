@@ -474,6 +474,37 @@ class AppStrings {
     this.notificationsMarkAllRead = 'Mark all read',
     this.achievementsTitle = 'ACHIEVEMENTS',
     this.achievementsUnlockedCount = 'Unlocked',
+    this.achievementsEarnedSection = 'EARNED',
+    this.achievementsLockedSection = 'IN PROGRESS',
+    this.achievementsNoneEarned =
+        'No badges earned yet. Complete a workout to earn your first.',
+    this.achievementsEmptyTitle = 'No achievements yet',
+    this.achievementsEmptySubtitle = 'Badges will appear here as you train.',
+    this.achievementsEarnedOn = 'Earned',
+    this.achievementsStreakTitle = 'WEEKLY STREAK',
+    this.achievementsStreakCurrent = 'Current',
+    this.achievementsStreakBest = 'Best',
+    this.achievementsWeeks = 'weeks',
+    this.achievementsNewBadge = 'New badge earned',
+    this.achievementsDismiss = 'Dismiss',
+    this.achievementTitles = const {
+      'first_workout': 'First Workout',
+      'workouts_10': '10 Workouts',
+      'workouts_50': '50 Workouts',
+      'workouts_100': '100 Workouts',
+      'streak_4_weeks': '4-Week Streak',
+      'first_pr': 'First Personal Record',
+      'prs_10': '10 Personal Records',
+    },
+    this.achievementDescriptions = const {
+      'first_workout': 'Complete your first workout.',
+      'workouts_10': 'Complete 10 workouts.',
+      'workouts_50': 'Complete 50 workouts.',
+      'workouts_100': 'Complete 100 workouts.',
+      'streak_4_weeks': 'Hit your weekly training target 4 weeks in a row.',
+      'first_pr': 'Set your first personal record.',
+      'prs_10': 'Set personal records on 10 different exercises.',
+    },
     this.restTimerTitle = 'REST TIMER',
     this.startRest = 'REST',
     this.skipRest = 'SKIP REST',
@@ -975,6 +1006,33 @@ class AppStrings {
   final String notificationsMarkAllRead;
   final String achievementsTitle;
   final String achievementsUnlockedCount;
+  final String achievementsEarnedSection;
+  final String achievementsLockedSection;
+  final String achievementsNoneEarned;
+  final String achievementsEmptyTitle;
+  final String achievementsEmptySubtitle;
+  final String achievementsEarnedOn;
+  final String achievementsStreakTitle;
+  final String achievementsStreakCurrent;
+  final String achievementsStreakBest;
+  final String achievementsWeeks;
+  final String achievementsNewBadge;
+  final String achievementsDismiss;
+  final Map<String, String> achievementTitles;
+  final Map<String, String> achievementDescriptions;
+
+  /// Readable title for an achievement key; unknown keys (a newer server)
+  /// are humanised instead of shown raw.
+  String achievementTitle(String key) =>
+      achievementTitles[key] ?? _humanizeKey(key);
+
+  String? achievementDescription(String key) => achievementDescriptions[key];
+
+  static String _humanizeKey(String key) {
+    final words = key.replaceAll('_', ' ').trim();
+    return words.isEmpty ? key : words[0].toUpperCase() + words.substring(1);
+  }
+
   final String restTimerTitle;
   final String startRest;
   final String skipRest;
@@ -1884,6 +1942,37 @@ const _ar = AppStrings(
   notificationsMarkAllRead: 'تحديد الكل كمقروء',
   achievementsTitle: 'الإنجازات',
   achievementsUnlockedCount: 'مكتمل',
+  achievementsEarnedSection: 'المكتسبة',
+  achievementsLockedSection: 'قيد التقدم',
+  achievementsNoneEarned:
+      'لم تكتسب أي شارة بعد. أكمل تمرينًا لتحصل على أولى شاراتك.',
+  achievementsEmptyTitle: 'لا توجد إنجازات بعد',
+  achievementsEmptySubtitle: 'ستظهر الشارات هنا مع تقدمك في التمرين.',
+  achievementsEarnedOn: 'تم الحصول عليها في',
+  achievementsStreakTitle: 'السلسلة الأسبوعية',
+  achievementsStreakCurrent: 'الحالية',
+  achievementsStreakBest: 'الأفضل',
+  achievementsWeeks: 'أسابيع',
+  achievementsNewBadge: 'شارة جديدة',
+  achievementsDismiss: 'إخفاء',
+  achievementTitles: {
+    'first_workout': 'أول تمرين',
+    'workouts_10': '١٠ تمارين',
+    'workouts_50': '٥٠ تمرينًا',
+    'workouts_100': '١٠٠ تمرين',
+    'streak_4_weeks': 'سلسلة ٤ أسابيع',
+    'first_pr': 'أول رقم قياسي شخصي',
+    'prs_10': '١٠ أرقام قياسية شخصية',
+  },
+  achievementDescriptions: {
+    'first_workout': 'أكمل أول تمرين لك.',
+    'workouts_10': 'أكمل ١٠ تمارين.',
+    'workouts_50': 'أكمل ٥٠ تمرينًا.',
+    'workouts_100': 'أكمل ١٠٠ تمرين.',
+    'streak_4_weeks': 'حقق هدفك التدريبي الأسبوعي ٤ أسابيع متتالية.',
+    'first_pr': 'سجّل أول رقم قياسي شخصي.',
+    'prs_10': 'سجّل أرقامًا قياسية في ١٠ تمارين مختلفة.',
+  },
   restTimerTitle: 'مؤقت الراحة',
   startRest: 'راحة',
   skipRest: 'تخطي الراحة',
