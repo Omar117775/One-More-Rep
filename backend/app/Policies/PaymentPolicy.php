@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 
 /**
  * Payments belong to their submitter; only super admins review them. Evidence follows the same rule:
@@ -23,7 +24,7 @@ class PaymentPolicy
 
     public function create(User $user): bool
     {
-        return $user->isCoach() xor $user->isTrainee();
+        return app(SubscriptionAccountTypeResolver::class)->accountTypeFor($user) !== null;
     }
 
     public function viewEvidence(User $user, Payment $payment): bool

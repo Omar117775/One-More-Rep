@@ -5,6 +5,7 @@ namespace App\Http\Requests\Payments;
 use App\Enums\Enums\PaymentMethod;
 use App\Models\Discount;
 use App\Models\SubscriptionPlan;
+use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 use App\Support\Payments\PriceCalculator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,7 @@ class StorePaymentRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->isCoach() xor $user->isTrainee());
+        return $user !== null && app(SubscriptionAccountTypeResolver::class)->accountTypeFor($user) !== null;
     }
 
     public function rules(): array

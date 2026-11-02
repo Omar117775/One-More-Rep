@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\PaymentStatus;
+use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionSource;
 use App\Models\ActivationCode;
 use App\Models\Payment;
@@ -73,41 +74,52 @@ class ActivationCodeService
         $canonical = ActivationCodeFormat::normalize($input);
         $subscription = null;
 
-        if ($canonical !== null && $user->isTrainee() && ! $user->isCoach()) {
+        if ($canonical !== null && $this->subscriptions->accountTypeFor($user) === SubscriptionAccountType::TRAINEE) {
             $hash = ActivationCodeFormat::hash($canonical);
 
-            $subscription = DB::transaction(function () use ($user, $hash): ?Subscription {
-                User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            // A ValidationException from createFromPayment (role changed meanwhile) propagates out of the
+            // closure, which rolls the claim back (code stays unredeemed); it is mapped to the generic failure.
+            try {
+                $subscription = DB::transaction(function () use ($user, $hash): ?Subscription {
+                    $locked = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-                $now = CarbonImmutable::now();
-                $claimed = DB::table('activation_codes')
-                    ->where('code_hash', $hash)
-                    ->where('user_id', $user->id)
-                    ->whereNull('redeemed_at')
-                    ->whereNull('revoked_at')
-                    ->where('expires_at', '>', $now)
-                    ->update(['redeemed_at' => $now, 'updated_at' => $now]);
+                    // Re-check the role under the row lock: it may have changed since the first check.
+                    if ($this->subscriptions->accountTypeFor($locked) !== SubscriptionAccountType::TRAINEE) {
+                        return null;
+                    }
 
-                if ($claimed !== 1) {
-                    return null;
-                }
+                    $now = CarbonImmutable::now();
+                    $claimed = DB::table('activation_codes')
+                        ->where('code_hash', $hash)
+                        ->where('user_id', $user->id)
+                        ->whereNull('redeemed_at')
+                        ->whereNull('revoked_at')
+                        ->where('expires_at', '>', $now)
+                        ->update(['redeemed_at' => $now, 'updated_at' => $now]);
 
-                $code = ActivationCode::query()->where('code_hash', $hash)->firstOrFail();
-                $payment = Payment::query()->findOrFail($code->payment_id);
+                    if ($claimed !== 1) {
+                        return null;
+                    }
 
-                $subscription = $this->subscriptions->createFromPayment($payment, SubscriptionSource::ACTIVATION_CODE);
+                    $code = ActivationCode::query()->where('code_hash', $hash)->firstOrFail();
+                    $payment = Payment::query()->findOrFail($code->payment_id);
 
-                DB::table('activation_codes')->where('id', $code->id)->update(['redeemed_subscription_id' => $subscription->id]);
+                    $subscription = $this->subscriptions->createFromPayment($payment, SubscriptionSource::ACTIVATION_CODE);
 
-                $this->auditLogger->log($user, AuditAction::ACTIVATION_CODE_REDEEMED->value, $code, [
-                    'activation_code_id' => $code->id,
-                    'payment_id' => $payment->id,
-                    'subscription_id' => $subscription->id,
-                    'plan_id' => $payment->plan_id,
-                ]);
+                    DB::table('activation_codes')->where('id', $code->id)->update(['redeemed_subscription_id' => $subscription->id]);
 
-                return $subscription;
-            });
+                    $this->auditLogger->log($user, AuditAction::ACTIVATION_CODE_REDEEMED->value, $code, [
+                        'activation_code_id' => $code->id,
+                        'payment_id' => $payment->id,
+                        'subscription_id' => $subscription->id,
+                        'plan_id' => $payment->plan_id,
+                    ]);
+
+                    return $subscription;
+                });
+            } catch (ValidationException) {
+                $subscription = null;
+            }
         }
 
         if ($subscription === null) {

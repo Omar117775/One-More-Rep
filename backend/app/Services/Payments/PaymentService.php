@@ -65,7 +65,7 @@ class PaymentService
     {
         $accountType = $this->subscriptions->accountTypeFor($user);
 
-        if ($accountType === null || ($user->isCoach() && $user->isTrainee())) {
+        if ($accountType === null) {
             throw ValidationException::withMessages(['plan_id' => 'This account cannot purchase a subscription.']);
         }
 
@@ -214,8 +214,7 @@ class PaymentService
             // Under the payer's row lock: the account must still be active and hold the purchased role.
             $payer = User::query()->whereKey($payment->user_id)->lockForUpdate()->firstOrFail();
 
-            if (! $payer->is_active || $this->subscriptions->accountTypeFor($payer) !== $payment->account_type
-                || ($payer->isCoach() && $payer->isTrainee())) {
+            if (! $payer->is_active || $this->subscriptions->accountTypeFor($payer) !== $payment->account_type) {
                 throw new ConflictHttpException('The payer account is inactive or no longer has the purchased role. The payment stays submitted.');
             }
 

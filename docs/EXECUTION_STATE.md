@@ -96,8 +96,12 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 - Tests: tests/Feature/DevProvisionTestAccountsCommandTest.php (5). Fixed clock-dependent TraineeOwnedProgramTest (pinned midday). Full suite **501 passed** (SQLite).
 - **Not yet run against the dev DB:** the auto-mode classifier blocked DB commands on `one_more_rep`. The dev DB has 20 pending migrations (2026_11_01 … 2026_11_04, incl. uncommitted M5). The current code needs them, so coach/trainee pages will error until they are applied. The owner runs: backup → duplicate-relationship dry run → migrate → provision.
 
-## M4 follow-up (requested 2026-11-02) — NOT STARTED (agent hit usage limit before changing files)
-Role-resolution policy for multi-role accounts, stacking/cancellation regression tests, `subscriptions:rollout-report`, PG immutability trigger migration. Rollout analysis and decisions D-R1…D-R4: docs/architecture/SUBSCRIPTIONS_ROLLOUT.md. M5 is reviewed and fixed but UNCOMMITTED (owner declined the commit).
+## M4 follow-up (2026-11-02) — IMPLEMENTED, UNCOMMITTED
+- Multi-role policy: single fail-closed resolver `SubscriptionAccountTypeResolver` (super_admin = no subscription needed; one of coach/trainee = that type; both = ambiguous; neither = none). Ambiguous: self endpoints 409, protected routes 403 `account_type_ambiguous`, grant/payment/redeem/approval refused. Admin create already yields exactly one role (tests added). Admin user page warns on ambiguous accounts. Details: docs/architecture/SUBSCRIPTIONS.md "Role resolution".
+- Stacking/cancellation behaviour locked by tests (no bug found): immutable dates, gap after cancelling the active one (D-R4 still open), exclusive `ends_at`.
+- `php artisan subscriptions:rollout-report [--json]`: read-only counts (SELECT only). NOT yet run against the dev DB.
+- PostgreSQL snapshot-immutability triggers: proposal only (docs/database/SUBSCRIPTION_IMMUTABILITY_TRIGGER_PROPOSAL.md); no migration written, needs owner approval.
+- Open product decisions D-R1 (grandfathering), D-R2 (enforcement date), D-R3 (pre-M4 assignments), D-R4 (cancellation gap): docs/architecture/SUBSCRIPTIONS_ROLLOUT.md. M5 is reviewed and fixed but UNCOMMITTED (owner declined the commit). Security review of the role-resolution change is pending.
 
 ## M7 design (database-specialist; no escalation; security-reviewer on policies)
 4 tables, migrations dated 2026_11_05_*: `nutrition_plans` (source coach|trainee|ai — ai rejected by app; trainee_id NOT NULL subject; coach_id only for coach plans; relationship_id informational only; title, notes, is_active, starts_on/ends_on; soft deletes + deleted_by; no created_by — author derived from source), `nutrition_plan_days` (day_of_week 1..7 or NULL = every day; partial uniques per active row; service enforces "one every-day row OR 1..7 specific days"), `nutrition_meals` (name, meal_time, sort_order, notes), `nutrition_items` (food_name, quantity ≥ 0, unit, kcal/protein_g/carbs_g/fat_g ≥ 0). Edits: header in place; tree changes soft-delete replaced rows and insert new ones (history kept). Totals computed, not stored. Coach edit/read requires a LIVE active relationship; trainee edits own trainee-source plans only; expired trainee read-only (#6). Multiple active plans allowed.
@@ -107,7 +111,7 @@ Role-resolution policy for multi-role accounts, stacking/cancellation regression
 
 ## M4 notes
 - Deployment step after migrating the dev DB: existing coaches/trainees have no subscription → protected writes return 403 `subscription_expired` and pre-M4 coach assignments are hidden from trainees until an admin grants a subscription (admin user page or `POST /api/v1/admin/users/{id}/subscriptions`). `SUBSCRIPTIONS_ENFORCE=false` only for local demos.
-- Open: multi-role accounts resolve to coach in self endpoints; cancel can leave a gap before stacked subscriptions; snapshot immutability is model-level only (no PG trigger yet).
+- Open: cancel can leave a gap before stacked subscriptions (D-R4); snapshot immutability is model-level only (PG trigger proposed, not applied).
 
 ## Exercise catalog (workbook)
 

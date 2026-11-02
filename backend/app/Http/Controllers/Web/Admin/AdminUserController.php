@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Enums\Enums\SubscriptionAccountResolution;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\AuditLog;
@@ -53,6 +54,7 @@ class AdminUserController extends Controller
 
         return view('admin.users.show', [
             'subscriptionAccountType' => $accountType,
+            'subscriptionAmbiguous' => $this->subscriptions->resolution($user) === SubscriptionAccountResolution::AMBIGUOUS,
             'subscriptionHistory' => $subscriptionHistory,
             'grantablePlans' => $grantablePlans,
             'user' => $user,

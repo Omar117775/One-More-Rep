@@ -84,6 +84,10 @@
         </table>
     </div>
 
+    @if ($subscriptionAmbiguous)
+        <div class="alert alert-error" style="margin-bottom: 24px;">Ambiguous account: this user holds a role combination that cannot hold a subscription (coach + trainee, or super admin with coach or trainee). Subscription access is denied everywhere, and subscriptions cannot be granted or purchased until the extra role is removed.</div>
+    @endif
+
     @if ($subscriptionAccountType)
         @php
             $subFieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';

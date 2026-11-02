@@ -3,6 +3,7 @@
 namespace App\Services\Subscriptions;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\SubscriptionAccountResolution;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionSource;
 use App\Enums\Enums\SubscriptionStatus;
@@ -32,6 +33,7 @@ class SubscriptionService
     public function __construct(
         private readonly AuditLogger $auditLogger,
         private readonly DurationCalculator $durations,
+        private readonly SubscriptionAccountTypeResolver $resolver,
     ) {}
 
     public function enforced(): bool
@@ -39,14 +41,18 @@ class SubscriptionService
         return (bool) config('subscriptions.enforce', true);
     }
 
-    /** Account type implied by a user's roles; null for users that never hold subscriptions. */
+    public function resolution(User $user): SubscriptionAccountResolution
+    {
+        return $this->resolver->resolve($user);
+    }
+
+    /**
+     * Unambiguous account type implied by a user's roles (see SubscriptionAccountTypeResolver);
+     * null for super admins, multi-role (ambiguous) and role-less users. Never picks one of two roles.
+     */
     public function accountTypeFor(User $user): ?SubscriptionAccountType
     {
-        if ($user->isCoach()) {
-            return SubscriptionAccountType::COACH;
-        }
-
-        return $user->isTrainee() ? SubscriptionAccountType::TRAINEE : null;
+        return $this->resolver->accountTypeFor($user);
     }
 
     /**
@@ -69,7 +75,13 @@ class SubscriptionService
             return true;
         }
 
-        return $this->currentAccess($user, $accountType) !== null;
+        // Fail closed: only an unambiguous role matching the requested type can hold access.
+        return match ($this->resolver->resolve($user)) {
+            SubscriptionAccountResolution::SUPER_ADMIN => true,
+            SubscriptionAccountResolution::COACH, SubscriptionAccountResolution::TRAINEE => $this->resolver->accountTypeFor($user) === $accountType
+                && $this->currentAccess($user, $accountType) !== null,
+            default => false,
+        };
     }
 
     private function coveringQuery(int $userId, CarbonInterface $at): Builder
@@ -132,7 +144,7 @@ class SubscriptionService
      */
     public function grant(User $actor, User $target, SubscriptionPlan $plan, string $reason): Subscription
     {
-        if ($target->isCoach() && $target->isTrainee()) {
+        if ($this->resolver->isAmbiguous($target)) {
             throw ValidationException::withMessages([
                 'user' => 'Multi-role accounts cannot hold subscriptions.',
             ]);
@@ -219,6 +231,14 @@ class SubscriptionService
             $this->syncUser($payment->user_id);
 
             $target = User::query()->findOrFail($payment->user_id);
+
+            // Defence in depth: the purchased account type must match the payer's unambiguous role.
+            if ($this->accountTypeFor($target) !== $payment->account_type) {
+                throw ValidationException::withMessages([
+                    'user' => 'The account type of this purchase does not match the account role.',
+                ]);
+            }
+
             $now = CarbonImmutable::now();
             $startsAt = $this->stackedStart($target->id, $now);
             $endsAt = $this->durations->endsAt(

@@ -64,14 +64,35 @@ Relationships and history are never ended or deleted by expiry (#7). Renewal res
 
 Subscriptions are also created by `SubscriptionService::createFromPayment()` from an approved payment: a coach purchase on approval (`source = payment_approval`) or a trainee activation-code redemption (`source = activation_code`). `payment_id` is set, `granted_by` stays null, the plan snapshot comes from the payment (what was bought and priced), and the new subscription stacks after the user's latest active or scheduled one (I-5) under the same user row lock. `price_minor` on the subscription is the plan price at purchase; what was actually paid is on the payment and receipt. The purchase and renewal endpoints are not behind `subscription.active`. See `docs/architecture/PAYMENTS.md`.
 
+## Role resolution (account type of a user)
+
+One resolver decides it, `App\Services\Subscriptions\SubscriptionAccountTypeResolver` (exposed as `SubscriptionService::resolution()` / `accountTypeFor()`). Every call site uses it; there is no "coach wins" path.
+
+| Roles held | Resolution | Effect |
+|---|---|---|
+| pure `super_admin` (no coach/trainee role) | `super_admin` | No subscription needed; passes `subscription.active`; no self subscription (403); cannot be granted or purchase one. |
+| exactly one of `coach` / `trainee` | that account type | Normal behaviour. |
+| both `coach` and `trainee`, **or `super_admin` combined with `coach` and/or `trainee`** | `ambiguous` | `GET /subscription` and `GET /subscription-plans` return **409** `account_type_ambiguous`; `subscription.active` returns **403** `account_type_ambiguous` (web: redirect with flash) when enforcement is on; `hasAccess()` is false for both types even if subscription rows exist; payment submission is refused (403 policy, 422 in the service); activation-code redemption fails with the generic 422; payment approval returns 409 and the payment stays `submitted`; admin grant returns 422 on `user`. The admin user page shows an "Ambiguous account" warning and no grant form. |
+| neither | `none` | No access; no self subscription (403); grant refused (422). |
+
+Admin grant, payment approval, activation-code redemption and `createFromPayment()` also refuse to create a subscription whose `account_type` differs from the user's unambiguous resolved type. Admin account creation (`AccountProvisioningService`, API and web) accepts exactly one role (`coach` or `trainee`; `roles` is prohibited), so it cannot create ambiguous accounts. The only way to become ambiguous is a role added outside that flow; fix it by removing the extra role (no tool does this automatically).
+
+The super_admin exemption is deliberately narrow (the owner has not confirmed a wider one). Coach-route authorization never uses a super_admin shortcut for a coach: the `access-trainee` gate and `AuthorizesCoachAccess` apply the normal active-assignment check to anyone holding the coach role, so a super_admin+coach cannot read or write unassigned trainees through coach routes. Activation-code redemption re-checks the role under the user row lock; any failure (including a role change mid-transaction) rolls back, leaves the code unredeemed, writes the `activation_code.redeem_failed` audit row and returns the generic 422. Discount issuance also requires an unambiguous trainee.
+
+With `SUBSCRIPTIONS_ENFORCE=false` the middleware does not block anything, ambiguous accounts included.
+
 ## Hardening notes
 
-- Users holding both the coach and trainee roles cannot be granted subscriptions (422 `user`: multi-role accounts cannot hold subscriptions). The middleware is unchanged and checks the account type named in the route.
+- Role resolution is centralized (see "Role resolution" below). Multi-role accounts are ambiguous and fail closed everywhere.
 - `Subscription` rejects (LogicException) any update to identity/snapshot columns (`plan_name`, `plan_account_type`, `duration_*`, `price_minor`, `currency`, `user_id`, `account_type`, `starts_at`, `ends_at`, `source`, `granted_by`, `plan_id`, and `payment_id` once set); only `status` and the `canceled_*` columns change.
 - Grant and cancel audit metadata include the admin-entered `grant_reason` / `cancel_reason` plus `starts_at` / `ends_at` (admin free text, not personal data).
 - Boot logs a warning when `app.env=production` and `subscriptions.enforce` is false. The client `GET /subscription` response no longer exposes the enforcement flag.
 
+- Snapshot immutability at database level is proposed in `docs/database/SUBSCRIPTION_IMMUTABILITY_TRIGGER_PROPOSAL.md` (not applied; no migration written).
+- Stacking and cancellation behaviour (immutable dates, gap after cancelling the active one, exclusive `ends_at`) is locked by `SubscriptionStackingCancellationTest`. Whether the gap should be closed is open decision D-R4.
+
 ## Operations
 
+- `php artisan subscriptions:rollout-report [--json]` is a read-only counts report (see SUBSCRIPTIONS_ROLLOUT.md).
 - The scheduler must run (`php artisan schedule:run` every minute) for status labels; access does not depend on it.
 - Migrations `2026_11_03_100001` / `100002` are additive; their `down()` refuses when rows exist. `subscriptions.payment_id` gets its FK to `payments` (PostgreSQL only) in M5 migration `2026_11_04_100008`.

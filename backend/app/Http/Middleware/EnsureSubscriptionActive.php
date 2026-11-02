@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Enums\SubscriptionAccountResolution;
 use App\Enums\Enums\SubscriptionAccountType;
+use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 use App\Services\Subscriptions\SubscriptionService;
 use Closure;
 use Illuminate\Http\Request;
@@ -32,6 +34,19 @@ class EnsureSubscriptionActive
             }
 
             return redirect()->guest('/login');
+        }
+
+        // Multi-role accounts are never resolved to one type: fail closed with a distinct code.
+        if ($this->subscriptions->enforced() && $this->subscriptions->resolution($user) === SubscriptionAccountResolution::AMBIGUOUS) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'message' => SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE,
+                    'code' => SubscriptionAccountTypeResolver::AMBIGUOUS_CODE,
+                ], 403);
+            }
+
+            return redirect()->route($type === SubscriptionAccountType::COACH ? 'coach.dashboard' : 'login')
+                ->with('error', SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE);
         }
 
         if ($this->subscriptions->hasAccess($user, $type)) {

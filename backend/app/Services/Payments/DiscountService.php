@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,10 @@ use Illuminate\Validation\ValidationException;
  */
 class DiscountService
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly SubscriptionAccountTypeResolver $resolver,
+    ) {}
 
     /** @param array{status?: string, trainee_id?: int} $filters */
     public function adminQuery(array $filters = []): Builder
@@ -94,7 +98,7 @@ class DiscountService
     {
         $trainee = User::query()->findOrFail($data['trainee_id']);
 
-        if (! $trainee->isTrainee() || $trainee->isCoach()) {
+        if ($this->resolver->accountTypeFor($trainee) !== SubscriptionAccountType::TRAINEE) {
             throw ValidationException::withMessages(['trainee_id' => 'Discounts can only be issued to trainees.']);
         }
 

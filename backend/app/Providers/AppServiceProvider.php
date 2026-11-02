@@ -97,8 +97,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('access-trainee', function (User $user, User $trainee): bool {
-            if ($user->isSuperAdmin()) {
-                return true;
+            // Only a pure super admin (no coach role) has the admin shortcut. Anyone holding the coach
+            // role, super_admin or not, goes through the normal coach-trainee assignment check.
+            if ($user->isSuperAdmin() && ! $user->isCoach()) {
+                return ! $user->isTrainee();
             }
 
             if (! $user->isCoach() || ! $trainee->is_active || ! $trainee->isTrainee()) {
