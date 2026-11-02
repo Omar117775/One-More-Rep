@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/subscription_required.dart';
 import '../../components/rest_timer_widget.dart';
+import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -77,6 +79,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
   bool _saving = false;
   bool _showRestTimer = false;
   String? _errorText;
+  bool _subscriptionRequired = false;
 
   @override
   void initState() {
@@ -182,7 +185,10 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (_saving) return;
     final controller = AppScope.of(context);
     final strings = AppStrings.of(context);
-    setState(() => _errorText = null);
+    setState(() {
+      _errorText = null;
+      _subscriptionRequired = false;
+    });
 
     final sets = <Map<String, dynamic>>[];
     for (final rows in _rowsPerExercise.values) {
@@ -238,6 +244,8 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     } catch (error) {
       setState(() {
         _saving = false;
+        _subscriptionRequired =
+            error is ApiException && error.isSubscriptionExpired;
         _errorText = strings.saveSessionFailed;
       });
     }
@@ -304,7 +312,12 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          if (_errorText != null)
+          if (_subscriptionRequired)
+            const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: SubscriptionRequiredPanel(),
+            )
+          else if (_errorText != null)
             Container(
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
               padding: const EdgeInsets.all(AppSpacing.sm),

@@ -9,9 +9,6 @@ import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/achievements/achievements_screen.dart';
 import 'package:mobile/features/ai_trainer/ai_trainer_screen.dart';
 import 'package:mobile/features/notifications/notifications_screen.dart';
-import 'package:mobile/features/subscriptions/mock_subscription_repository.dart';
-import 'package:mobile/features/subscriptions/payments_screen.dart';
-import 'package:mobile/features/subscriptions/subscriptions_view_model.dart';
 import 'package:mobile/localization/app_strings.dart';
 
 import 'fake_auth_repository.dart';
@@ -138,36 +135,6 @@ void main() {
         await tester.pump();
         expect(completed, isTrue);
         expect(find.text('REST FINISHED! NEXT SET'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'PaymentsScreen validates Vodafone Cash reference and updates history',
-      (tester) async {
-        final vm = SubscriptionsViewModel(
-          repository: const MockSubscriptionRepository(),
-        );
-        await vm.load();
-
-        await tester.pumpWidget(_wrapScreen(PaymentsScreen(viewModel: vm)));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Payments'), findsOneWidget);
-        expect(find.text('Vodafone Cash'), findsOneWidget);
-
-        // Enter reference
-        final field = find.byType(TextFormField).first;
-        await tester.ensureVisible(field);
-        await tester.enterText(field, 'VF-998822');
-
-        final submitBtn = find.text('Submit reference');
-        await tester.ensureVisible(submitBtn);
-        await tester.pumpAndSettle();
-        await tester.tap(submitBtn);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(find.textContaining('VF-998822'), findsOneWidget);
       },
     );
   });

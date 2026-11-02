@@ -11,6 +11,8 @@ import '../features/library/api_exercise_repository.dart';
 import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
 import '../features/profile/profile_repository.dart';
+import '../features/subscriptions/api_subscription_repository.dart';
+import '../features/subscriptions/subscription_repository.dart';
 import '../localization/app_strings.dart';
 import 'api_client.dart';
 import 'token_store.dart';
@@ -29,6 +31,7 @@ class AppController extends ChangeNotifier {
     AnalyticsRepository? analytics,
     ExerciseRepository? exercises,
     ProfileRepository? profile,
+    SubscriptionRepository? subscriptions,
     TokenStore? tokenStore,
     String? baseUrl,
   }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
@@ -41,6 +44,7 @@ class AppController extends ChangeNotifier {
     this.analytics = analytics ?? ApiAnalyticsRepository(api);
     this.exercises = exercises ?? ApiExerciseRepository(api);
     this.profile = profile ?? ApiProfileRepository(api);
+    this.subscriptions = subscriptions ?? ApiSubscriptionRepository(api);
   }
 
   final TokenStore _tokenStore;
@@ -54,6 +58,7 @@ class AppController extends ChangeNotifier {
   late final AnalyticsRepository analytics;
   late final ExerciseRepository exercises;
   late final ProfileRepository profile;
+  late final SubscriptionRepository subscriptions;
 
   User? user;
 

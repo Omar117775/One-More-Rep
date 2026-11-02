@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/subscription_required.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -38,6 +39,7 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
   DateTime _performedAt = DateTime.now();
   bool _saving = false;
   String? _errorText;
+  bool _subscriptionRequired = false;
 
   @override
   void initState() {
@@ -103,6 +105,7 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
     setState(() {
       _saving = true;
       _errorText = null;
+      _subscriptionRequired = false;
     });
     final ok = await widget.viewModel.save(
       isUpdate: isUpdate,
@@ -119,6 +122,7 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
     } else {
       setState(() {
         _saving = false;
+        _subscriptionRequired = widget.viewModel.subscriptionRequired;
         _errorText = widget.viewModel.errorMessage ?? strings.errorGeneric;
       });
     }
@@ -198,7 +202,10 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
                 if (dt != null) setState(() => _performedAt = dt);
               },
             ),
-            if (_errorText != null) ...[
+            if (_subscriptionRequired) ...[
+              const SizedBox(height: AppSpacing.md),
+              const SubscriptionRequiredPanel(),
+            ] else if (_errorText != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
                 _errorText!,

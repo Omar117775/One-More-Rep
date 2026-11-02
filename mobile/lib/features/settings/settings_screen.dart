@@ -52,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    if (AppFeatures.showMockFeatures) ...[
+                    if (AppFeatures.subscriptions) ...[
                       const Divider(height: 1),
                       _SettingsNavRow(
                         icon: Icons.card_membership_outlined,
@@ -63,6 +63,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                       ),
+                    ],
+                    if (AppFeatures.showMockFeatures) ...[
                       const Divider(height: 1),
                       _SettingsNavRow(
                         icon: Icons.notifications_outlined,

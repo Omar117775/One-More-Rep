@@ -71,3 +71,23 @@ String formatSecondsCompact(int? seconds, {required String locale}) {
   if (minutes > 0) return '${minutes}m';
   return '${seconds}s';
 }
+
+/// Formats an integer minor-unit amount (e.g. piastres) as `1,250.50 EGP`.
+/// Pure integer arithmetic: it only displays a price, never derives one.
+String formatMinorUnits(
+  int? minor, {
+  required String currency,
+  required String locale,
+  String fallback = '—',
+}) {
+  if (minor == null) return fallback;
+  final abs = minor.abs();
+  final major = abs ~/ 100;
+  final cents = abs % 100;
+  final zero = cents < 10 ? formatInteger(0, locale: locale) : '';
+  final centsText = '$zero${formatInteger(cents, locale: locale)}';
+  final separator = locale == 'ar' ? '٫' : '.';
+  final sign = minor < 0 ? '-' : '';
+  return '$sign${formatInteger(major, locale: locale)}$separator$centsText '
+      '$currency';
+}

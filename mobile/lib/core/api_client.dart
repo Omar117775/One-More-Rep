@@ -109,10 +109,14 @@ class ApiClient {
         }
       });
     }
+    final code = decoded is Map && decoded['code'] is String
+        ? decoded['code'] as String
+        : null;
     return ApiException.server(
       message: message,
       statusCode: response.statusCode,
       fieldErrors: errors,
+      code: code,
     );
   }
 }

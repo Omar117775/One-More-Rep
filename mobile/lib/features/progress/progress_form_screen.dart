@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/subscription_required.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -50,6 +51,7 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
   DateTime _measuredOn = DateTime.now();
   bool _saving = false;
   String? _errorText;
+  bool _subscriptionRequired = false;
 
   @override
   void initState() {
@@ -119,6 +121,7 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
     setState(() {
       _saving = true;
       _errorText = null;
+      _subscriptionRequired = false;
     });
     final ok = await widget.viewModel.save(
       isUpdate: widget.entry != null,
@@ -136,6 +139,7 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
     } else {
       setState(() {
         _saving = false;
+        _subscriptionRequired = widget.viewModel.subscriptionRequired;
         _errorText = widget.viewModel.errorMessage ?? strings.errorGeneric;
       });
     }
@@ -208,7 +212,9 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
                   validator: (value) => _validateOptional(spec, value),
                 ),
               ),
-            if (_errorText != null)
+            if (_subscriptionRequired)
+              const SubscriptionRequiredPanel()
+            else if (_errorText != null)
               Text(
                 _errorText!,
                 style: AppText.secondary.copyWith(color: AppColors.danger),

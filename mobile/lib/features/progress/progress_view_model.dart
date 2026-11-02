@@ -111,6 +111,7 @@ class ProgressViewModel extends ChangeNotifier {
     double? chestCm,
     double? armCm,
   }) async {
+    subscriptionRequired = false;
     try {
       if (isUpdate) {
         final updated = await progressRepo.update(
@@ -140,11 +141,15 @@ class ProgressViewModel extends ChangeNotifier {
       return true;
     } on ApiException catch (error) {
       errorMessage = error.message;
+      subscriptionRequired = error.isSubscriptionExpired;
       fieldErrors = error.fieldErrors;
       notifyListeners();
       return false;
     }
   }
+
+  /// Last save failed because the subscription expired (backend decision).
+  bool subscriptionRequired = false;
 
   Map<String, List<String>> fieldErrors = const {};
 }

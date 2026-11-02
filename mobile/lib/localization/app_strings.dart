@@ -218,6 +218,61 @@ class AppStrings {
     required this.voucherStatusValid,
     required this.voucherStatusRedeemed,
     required this.voucherHistoryHeader,
+    required this.subActiveUntil,
+    required this.subStatusActive,
+    required this.subStatusExpired,
+    required this.subExpiredTitle,
+    required this.subExpiredBody,
+    required this.subNoneTitle,
+    required this.subNoneBody,
+    required this.subNextStarts,
+    required this.subDurationDay,
+    required this.subDurationWeek,
+    required this.subDurationMonth,
+    required this.subDurationYear,
+    required this.plansEmpty,
+    required this.plansEmptySub,
+    required this.paymentsAndReceiptsRow,
+    required this.paymentsMethodsHeader,
+    required this.paymentMethodVodafoneCash,
+    required this.paymentMethodBankTransfer,
+    required this.paymentsPlanLabel,
+    required this.paymentsPayerLabel,
+    required this.paymentsAmountLabel,
+    required this.paymentsAmountInvalid,
+    required this.paymentsDateLabel,
+    required this.paymentsDiscountLabel,
+    required this.paymentsNoDiscount,
+    required this.paymentsShortField,
+    required this.paymentsEvidenceNote,
+    required this.paymentsPriceNote,
+    required this.paymentsEmpty,
+    required this.paymentsEmptySub,
+    required this.paymentStatusRejected,
+    required this.paymentsReasonLabel,
+    required this.paymentsThrottled,
+    required this.paymentsFailed,
+    required this.paymentsPriceRow,
+    required this.paymentsFinalRow,
+    required this.paymentsStatusRow,
+    required this.paymentsDateRow,
+    required this.paymentsMethodRow,
+    required this.paymentsViewReceipt,
+    required this.receiptsHeader,
+    required this.receiptsTitle,
+    required this.receiptsEmpty,
+    required this.receiptsEmptySub,
+    required this.receiptTotal,
+    required this.receiptVoid,
+    required this.receiptIssued,
+    required this.redeemEmpty,
+    required this.redeemSuccess,
+    required this.redeemInvalid,
+    required this.redeemThrottled,
+    required this.redeemNetwork,
+    required this.subRequiredTitle,
+    required this.subRequiredBody,
+    required this.subRequiredCta,
     // Exercise library (mock catalog in P5)
     required this.libraryTitle,
     required this.librarySearchHint,
@@ -526,6 +581,61 @@ class AppStrings {
   final String voucherStatusValid;
   final String voucherStatusRedeemed;
   final String voucherHistoryHeader;
+  final String subActiveUntil;
+  final String subStatusActive;
+  final String subStatusExpired;
+  final String subExpiredTitle;
+  final String subExpiredBody;
+  final String subNoneTitle;
+  final String subNoneBody;
+  final String subNextStarts;
+  final String subDurationDay;
+  final String subDurationWeek;
+  final String subDurationMonth;
+  final String subDurationYear;
+  final String plansEmpty;
+  final String plansEmptySub;
+  final String paymentsAndReceiptsRow;
+  final String paymentsMethodsHeader;
+  final String paymentMethodVodafoneCash;
+  final String paymentMethodBankTransfer;
+  final String paymentsPlanLabel;
+  final String paymentsPayerLabel;
+  final String paymentsAmountLabel;
+  final String paymentsAmountInvalid;
+  final String paymentsDateLabel;
+  final String paymentsDiscountLabel;
+  final String paymentsNoDiscount;
+  final String paymentsShortField;
+  final String paymentsEvidenceNote;
+  final String paymentsPriceNote;
+  final String paymentsEmpty;
+  final String paymentsEmptySub;
+  final String paymentStatusRejected;
+  final String paymentsReasonLabel;
+  final String paymentsThrottled;
+  final String paymentsFailed;
+  final String paymentsPriceRow;
+  final String paymentsFinalRow;
+  final String paymentsStatusRow;
+  final String paymentsDateRow;
+  final String paymentsMethodRow;
+  final String paymentsViewReceipt;
+  final String receiptsHeader;
+  final String receiptsTitle;
+  final String receiptsEmpty;
+  final String receiptsEmptySub;
+  final String receiptTotal;
+  final String receiptVoid;
+  final String receiptIssued;
+  final String redeemEmpty;
+  final String redeemSuccess;
+  final String redeemInvalid;
+  final String redeemThrottled;
+  final String redeemNetwork;
+  final String subRequiredTitle;
+  final String subRequiredBody;
+  final String subRequiredCta;
 
   // Exercise library (P5)
   final String libraryTitle;
@@ -821,32 +931,84 @@ const _en = AppStrings(
   subscriptionsCurrentHeader: 'CURRENT PLAN',
   subscriptionsDaysRemaining: 'days remaining',
   subscriptionsPlansHeader: 'AVAILABLE PLANS',
-  planSelectCta: 'Select plan',
+  planSelectCta: 'Pay for this plan',
   planSelectToast:
       'Plan enrollment and pricing are handled by the backend. Coming soon.',
   settingsAccountSection: 'ACCOUNT',
   settingsSubscriptionsRow: 'Subscriptions & payments',
   paymentsTitle: 'Payments',
   paymentsReferenceLabel: 'PAYMENT REFERENCE',
-  paymentsReferenceHint: 'Vodafone Cash reference number',
+  paymentsReferenceHint: 'Transfer reference number',
   paymentsSubmitCta: 'Submit reference',
   paymentsSubmittedToast: 'Reference recorded — pending admin approval.',
-  paymentsInfoNote:
-      'Payments are never confirmed in this app. A super admin reviews '
-      'every reference before activation.',
+  paymentsInfoNote: 'Payments are never confirmed in this app. An admin reviews every reference before activation.',
   paymentsHistoryHeader: 'PAYMENT HISTORY',
   paymentStatusPending: 'Pending',
   paymentStatusApproved: 'Approved',
   paymentsPrivacyNote: 'Card numbers are never requested or stored.',
-  voucherSectionHeader: 'VOUCHERS',
-  voucherCodeLabel: 'VOUCHER CODE',
+  voucherSectionHeader: 'ACTIVATION CODE',
+  voucherCodeLabel: 'ACTIVATION CODE',
   voucherRedeemCta: 'Redeem code',
-  voucherInfoNote:
-      'Voucher codes are validated server-side. In the real system the '
-      'backend checks validity and usage rules.',
+  voucherInfoNote: 'Codes are validated by the server. Entering a code never grants access by itself.',
   voucherStatusValid: 'Valid',
   voucherStatusRedeemed: 'Redeemed',
   voucherHistoryHeader: 'REDEMPTIONS',
+  subActiveUntil: 'Active until {date}',
+  subStatusActive: 'ACTIVE',
+  subStatusExpired: 'EXPIRED',
+  subExpiredTitle: 'Subscription expired',
+  subExpiredBody: 'Your plan ended on {date}. Renew with a payment or an activation code to keep logging workouts.',
+  subNoneTitle: 'No active subscription',
+  subNoneBody: 'Choose a plan or redeem an activation code to get started.',
+  subNextStarts: 'Next plan starts {date}',
+  subDurationDay: '{n} day(s)',
+  subDurationWeek: '{n} week(s)',
+  subDurationMonth: '{n} month(s)',
+  subDurationYear: '{n} year(s)',
+  plansEmpty: 'No plans are available right now.',
+  plansEmptySub: 'Please check back later.',
+  paymentsAndReceiptsRow: 'Payments and receipts',
+  paymentsMethodsHeader: 'PAYMENT METHOD',
+  paymentMethodVodafoneCash: 'Vodafone Cash',
+  paymentMethodBankTransfer: 'Bank transfer',
+  paymentsPlanLabel: 'PLAN',
+  paymentsPayerLabel: 'Sender number or account',
+  paymentsAmountLabel: 'Amount you paid',
+  paymentsAmountInvalid: 'Enter the amount, e.g. 650 or 650.50',
+  paymentsDateLabel: 'Transfer date',
+  paymentsDiscountLabel: 'Discount',
+  paymentsNoDiscount: 'No discount',
+  paymentsShortField: 'Enter at least 3 characters',
+  paymentsEvidenceNote: 'Attaching a screenshot is not available in the app yet. The transfer reference is used for review.',
+  paymentsPriceNote: 'The final price and any discount are confirmed by the server when you submit.',
+  paymentsEmpty: 'No payments yet',
+  paymentsEmptySub: 'Submitted payments appear here with their review status.',
+  paymentStatusRejected: 'Rejected',
+  paymentsReasonLabel: 'Reason',
+  paymentsThrottled: 'Too many attempts. Please try again later.',
+  paymentsFailed:
+      'Could not submit the payment. Check the details and try again.',
+  paymentsPriceRow: 'Price',
+  paymentsFinalRow: 'Final amount',
+  paymentsStatusRow: 'Status',
+  paymentsDateRow: 'Date',
+  paymentsMethodRow: 'Method',
+  paymentsViewReceipt: 'View receipt',
+  receiptsHeader: 'RECEIPTS',
+  receiptsTitle: 'Receipt',
+  receiptsEmpty: 'No receipts yet',
+  receiptsEmptySub: 'A receipt is issued when a payment is approved.',
+  receiptTotal: 'Total',
+  receiptVoid: 'VOID',
+  receiptIssued: 'Issued',
+  redeemEmpty: 'Enter your activation code.',
+  redeemSuccess: 'Code redeemed. Your subscription is updated.',
+  redeemInvalid: 'This code could not be redeemed. Check it and try again.',
+  redeemThrottled: 'Too many attempts. Please wait a while and try again.',
+  redeemNetwork: 'Could not reach the server. Check your connection.',
+  subRequiredTitle: 'Subscription required',
+  subRequiredBody: 'Your subscription has expired, so this could not be saved. Renew to keep tracking your training.',
+  subRequiredCta: 'View subscription',
   libraryTitle: 'Exercise Library',
   librarySearchHint: 'Search exercises…',
   libraryEmpty: 'No exercises match your search',
@@ -1070,31 +1232,85 @@ const _ar = AppStrings(
   subscriptionsCurrentHeader: 'الخطة الحالية',
   subscriptionsDaysRemaining: 'يوم متبقٍ',
   subscriptionsPlansHeader: 'الخطط المتاحة',
-  planSelectCta: 'اختر الخطة',
+  planSelectCta: 'ادفع لهذه الخطة',
   planSelectToast: 'الاشتراك والأسعار تُدار من الخادم. قريباً.',
   settingsAccountSection: 'الحساب',
   settingsSubscriptionsRow: 'الاشتراكات والمدفوعات',
   paymentsTitle: 'المدفوعات',
   paymentsReferenceLabel: 'المرجع',
-  paymentsReferenceHint: 'رقم مرجع فودافون كاش',
+  paymentsReferenceHint: 'رقم مرجع التحويل',
   paymentsSubmitCta: 'إرسال المرجع',
   paymentsSubmittedToast: 'سُجّل المرجع — بانتظار موافقة المدير.',
   paymentsInfoNote:
-      'لا يتم تأكيد أي دفعة من هذا التطبيق أبداً. يراجع المدير الأعلى كل '
-      'مرجع قبل التفعيل.',
+      'لا يتم تأكيد أي دفعة من هذا التطبيق. يراجع المسؤول كل مرجع قبل التفعيل.',
   paymentsHistoryHeader: 'سجل المدفوعات',
   paymentStatusPending: 'قيد المراجعة',
   paymentStatusApproved: 'مقبول',
   paymentsPrivacyNote: 'لا تُطلب أرقام البطاقات أبداً ولا تُخزّن.',
-  voucherSectionHeader: 'القسائم',
-  voucherCodeLabel: 'رمز القسيمة',
+  voucherSectionHeader: 'رمز التفعيل',
+  voucherCodeLabel: 'رمز التفعيل',
   voucherRedeemCta: 'استخدام الرمز',
-  voucherInfoNote:
-      'تُتحقق رموز القسائم على الخادم. في النظام الفعلي يتحقق الخادم من '
-      'الصلاحية وقواعد الاستخدام.',
+  voucherInfoNote: 'يتحقق الخادم من الرموز. إدخال الرمز وحده لا يمنح الوصول.',
   voucherStatusValid: 'صالحة',
   voucherStatusRedeemed: 'مستخدمة',
   voucherHistoryHeader: 'الاستخدامات',
+  subActiveUntil: 'نشط حتى {date}',
+  subStatusActive: 'نشط',
+  subStatusExpired: 'منتهٍ',
+  subExpiredTitle: 'انتهى الاشتراك',
+  subExpiredBody:
+      'انتهت خطتك في {date}. جدّد بدفعة أو برمز تفعيل لمواصلة تسجيل التمارين.',
+  subNoneTitle: 'لا يوجد اشتراك نشط',
+  subNoneBody: 'اختر خطة أو استخدم رمز تفعيل للبدء.',
+  subNextStarts: 'تبدأ الخطة التالية في {date}',
+  subDurationDay: '{n} يوم',
+  subDurationWeek: '{n} أسبوع',
+  subDurationMonth: '{n} شهر',
+  subDurationYear: '{n} سنة',
+  plansEmpty: 'لا توجد خطط متاحة حالياً.',
+  plansEmptySub: 'يرجى المراجعة لاحقاً.',
+  paymentsAndReceiptsRow: 'المدفوعات والإيصالات',
+  paymentsMethodsHeader: 'طريقة الدفع',
+  paymentMethodVodafoneCash: 'فودافون كاش',
+  paymentMethodBankTransfer: 'تحويل بنكي',
+  paymentsPlanLabel: 'الخطة',
+  paymentsPayerLabel: 'رقم أو حساب المُرسِل',
+  paymentsAmountLabel: 'المبلغ الذي دفعته',
+  paymentsAmountInvalid: 'أدخل المبلغ، مثل 650 أو 650.50',
+  paymentsDateLabel: 'تاريخ التحويل',
+  paymentsDiscountLabel: 'الخصم',
+  paymentsNoDiscount: 'بدون خصم',
+  paymentsShortField: 'أدخل 3 أحرف على الأقل',
+  paymentsEvidenceNote: 'إرفاق صورة الإيصال غير متاح في التطبيق بعد. يُستخدم مرجع التحويل للمراجعة.',
+  paymentsPriceNote: 'يؤكد الخادم السعر النهائي وأي خصم عند الإرسال.',
+  paymentsEmpty: 'لا توجد مدفوعات بعد',
+  paymentsEmptySub: 'تظهر المدفوعات المرسلة هنا مع حالة المراجعة.',
+  paymentStatusRejected: 'مرفوض',
+  paymentsReasonLabel: 'السبب',
+  paymentsThrottled: 'محاولات كثيرة. يرجى المحاولة لاحقاً.',
+  paymentsFailed: 'تعذّر إرسال الدفعة. تحقق من البيانات وأعد المحاولة.',
+  paymentsPriceRow: 'السعر',
+  paymentsFinalRow: 'المبلغ النهائي',
+  paymentsStatusRow: 'الحالة',
+  paymentsDateRow: 'التاريخ',
+  paymentsMethodRow: 'الطريقة',
+  paymentsViewReceipt: 'عرض الإيصال',
+  receiptsHeader: 'الإيصالات',
+  receiptsTitle: 'الإيصال',
+  receiptsEmpty: 'لا توجد إيصالات بعد',
+  receiptsEmptySub: 'يُصدر إيصال عند الموافقة على الدفعة.',
+  receiptTotal: 'الإجمالي',
+  receiptVoid: 'ملغى',
+  receiptIssued: 'تاريخ الإصدار',
+  redeemEmpty: 'أدخل رمز التفعيل.',
+  redeemSuccess: 'تم استخدام الرمز. تم تحديث اشتراكك.',
+  redeemInvalid: 'تعذّر استخدام هذا الرمز. تحقق منه وأعد المحاولة.',
+  redeemThrottled: 'محاولات كثيرة. يرجى الانتظار قليلاً ثم المحاولة.',
+  redeemNetwork: 'تعذّر الوصول إلى الخادم. تحقق من الاتصال.',
+  subRequiredTitle: 'الاشتراك مطلوب',
+  subRequiredBody:
+      'انتهى اشتراكك، لذلك تعذّر الحفظ. جدّد اشتراكك لمواصلة تتبّع تدريبك.',
+  subRequiredCta: 'عرض الاشتراك',
   libraryTitle: 'مكتبة التمارين',
   librarySearchHint: 'ابحث عن تمارين…',
   libraryEmpty: 'لا توجد تمارين مطابقة للبحث',

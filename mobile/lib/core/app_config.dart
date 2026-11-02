@@ -64,13 +64,17 @@ String get defaultApiBaseUrl => resolveApiBaseUrl(
 /// Feature visibility for the 1.0 release.
 ///
 /// Features without backend support still ship local mock data. They are
-/// visible in debug builds only and hidden in release builds.
+/// visible in debug builds only and hidden in release builds. Features backed
+/// by the real API (subscriptions) ship in every build.
 class AppFeatures {
   const AppFeatures._();
 
-  /// Mock-backed screens (nutrition, programs catalog, subscriptions,
-  /// achievements, notifications). Overridable in tests.
+  /// Mock-backed screens (nutrition, programs catalog, achievements,
+  /// notifications). Overridable in tests.
   static bool showMockFeatures = kDebugMode;
+
+  /// Subscriptions, payments, receipts and activation codes (real backend).
+  static const bool subscriptions = true;
 
   /// AI Trainer is out of scope for Release 1.0.
   static const bool aiTrainer = false;
