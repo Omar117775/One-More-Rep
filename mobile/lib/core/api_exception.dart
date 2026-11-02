@@ -36,6 +36,10 @@ class ApiException implements Exception {
   bool get isNetwork => kind == ApiExceptionKind.network;
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
+
+  /// I-8: a trainee with an active coach cannot create own programs.
+  bool get isCoachManagedTrainee =>
+      statusCode == 403 && code == 'coach_managed_trainee';
   bool get isValidation => statusCode == 422;
   bool get isNotFound => statusCode == 404;
   bool get isRateLimited => statusCode == 429;

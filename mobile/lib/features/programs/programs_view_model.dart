@@ -20,9 +20,9 @@ class ProgramWriteFailure {
     if (error is ApiException) {
       return ProgramWriteFailure(
         subscriptionRequired: error.isSubscriptionExpired,
-        // Any other 403 on program writes is the "active coach" rule (I-8):
-        // the backend decides, the UI only explains it gracefully.
-        forbidden: error.isForbidden && !error.isSubscriptionExpired,
+        // I-8 "active coach" rule, identified by the backend's stable code.
+        // Other 403s fall through to the server message.
+        forbidden: error.isCoachManagedTrainee,
         message: error.isNetwork || !error.isValidation ? error.message : null,
         fieldErrors: error.isValidation ? error.fieldErrors : const {},
       );

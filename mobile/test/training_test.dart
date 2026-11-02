@@ -540,12 +540,22 @@ void main() {
         expect(repo.createCalls, 1);
 
         repo.writeError = const ApiException.server(
-          message: 'This action is unauthorized.',
+          message: 'You are managed by a coach.',
           statusCode: 403,
+          code: 'coach_managed_trainee',
         );
         expect(await vm.save(), isNull);
         expect(vm.failure!.forbidden, isTrue);
         expect(vm.failure!.subscriptionRequired, isFalse);
+
+        // A 403 without the I-8 code is not misreported as the coach rule.
+        repo.writeError = const ApiException.server(
+          message: 'This action is unauthorized.',
+          statusCode: 403,
+        );
+        expect(await vm.save(), isNull);
+        expect(vm.failure!.forbidden, isFalse);
+        expect(vm.failure!.message, 'This action is unauthorized.');
 
         repo.writeError = const ApiException.server(
           message: 'Subscription expired',
@@ -829,8 +839,9 @@ void main() {
     ) async {
       final repo = FakeProgramRepository()
         ..writeError = const ApiException.server(
-          message: 'This action is unauthorized.',
+          message: 'You are managed by a coach.',
           statusCode: 403,
+          code: 'coach_managed_trainee',
         );
       await tester.pumpWidget(
         _harness(
