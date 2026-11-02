@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreExerciseRequest;
 use App\Http\Requests\Admin\UpdateExerciseRequest;
 use App\Models\Exercise;
+use App\Models\ExerciseCategory;
 use App\Services\Training\ExerciseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class AdminExerciseController extends Controller
         $filters = $request->validate([
             'visibility' => ['nullable', Rule::in(['public', 'unpublished'])],
             'muscle_group' => ['nullable', Rule::enum(ExerciseMuscleGroup::class)],
+            'category' => ['nullable', 'string', 'max:80', Rule::exists('exercise_categories', 'slug')],
             'search' => ['nullable', 'string', 'max:80'],
         ]);
 
@@ -40,6 +42,9 @@ class AdminExerciseController extends Controller
         if (! empty($filters['muscle_group'])) {
             $query['muscle_group'] = $filters['muscle_group'];
         }
+        if (! empty($filters['category'])) {
+            $query['category'] = $filters['category'];
+        }
         if (! empty($filters['search'])) {
             $query['search'] = $filters['search'];
         }
@@ -48,6 +53,7 @@ class AdminExerciseController extends Controller
             'exercises' => $this->exercises->adminQuery($query)->paginate(20)->withQueryString(),
             'filters' => $filters,
             'muscleGroups' => ExerciseMuscleGroup::values(),
+            'categories' => ExerciseCategory::query()->orderBy('sort_order')->orderBy('id')->get(['slug', 'name']),
         ]);
     }
 

@@ -4,7 +4,7 @@ Status: proposal. No migration has been applied, and no persistent data has been
 
 ## Impact on existing accounts
 
-The M4 migrations only create tables (`subscription_plans`, `subscriptions`; guarded `down()`), plus a PostgreSQL-only immutability trigger. They do not modify existing rows.
+The M4 migrations only create tables (`subscription_plans`, `subscriptions`; guarded `down()`). They do not modify existing rows. Snapshot immutability is enforced in the model only; a PostgreSQL trigger is proposed, not written.
 
 Behaviour changes for existing coaches and trainees once the code runs with `SUBSCRIPTIONS_ENFORCE=true` (the default) come from the absence of a `subscriptions` row:
 

@@ -109,6 +109,13 @@ Role-resolution policy for multi-role accounts, stacking/cancellation regression
 - Deployment step after migrating the dev DB: existing coaches/trainees have no subscription → protected writes return 403 `subscription_expired` and pre-M4 coach assignments are hidden from trainees until an admin grants a subscription (admin user page or `POST /api/v1/admin/users/{id}/subscriptions`). `SUBSCRIPTIONS_ENFORCE=false` only for local demos.
 - Open: multi-role accounts resolve to coach in self endpoints; cancel can leave a gap before stacked subscriptions; snapshot immutability is model-level only (no PG trigger yet).
 
+## Exercise catalog (workbook)
+
+- The workbook (`mobile/Complete_World_Workout_Exercises.xlsx`, converted to `backend/database/data/exercise_catalog.json`) has **173 rows / 163 unique names**, NOT 174 as stated in the directive. 9 names appear in more than one category; none were renamed, merged or dropped (173 category links).
+- Implemented (uncommitted): migrations `2026_11_05_000001`-`000002`, `exercises:import-catalog`, category API + filter, admin list column/filter, tests.
+- **Import NOT yet applied to the dev DB.** Owner steps: back up the DB, `php artisan migrate`, `php artisan exercises:import-catalog` (dry run), then `php artisan exercises:import-catalog --apply`.
+- PostgreSQL pivot constraint tests (`tests/Integration/ExerciseCategoryConstraintsTest.php`) are written but NOT run.
+
 ## Approval gates awaiting the owner
 
 1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`. `origin/main` is at `2467b19`; later local commits are unpushed.

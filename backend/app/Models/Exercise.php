@@ -6,6 +6,7 @@ use App\Enums\Enums\ExerciseMetricType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Exercise extends Model
@@ -33,6 +34,11 @@ class Exercise extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(ExerciseCategory::class, 'exercise_category_exercise')->withTimestamps();
     }
 
     public function dayExercises(): HasMany

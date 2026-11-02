@@ -388,6 +388,33 @@ erDiagram
 
 All financial FKs are RESTRICT. Details: `docs/architecture/PAYMENTS.md`.
 
+## 5c. Exercise catalog categories (migrations `2026_11_05_000001`-`000002`)
+
+```mermaid
+erDiagram
+    exercise_categories {
+        bigint id PK
+        varchar slug UK
+        varchar name UK
+        smallint sort_order
+        timestamp created_at
+        timestamp updated_at
+    }
+    exercise_category_exercise {
+        bigint id PK
+        bigint exercise_id FK
+        bigint exercise_category_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    exercises ||--o{ exercise_category_exercise : "categorised in"
+    exercise_categories ||--o{ exercise_category_exercise : groups
+```
+
+- Many-to-many: an exercise can sit in several workbook categories. `UNIQUE (exercise_id, exercise_category_id)`; both FKs are `RESTRICT`, so linked exercises and categories cannot be deleted.
+- PostgreSQL CHECKs: `char_length(trim(name)) >= 2` and a lowercase-hyphen slug pattern. `down()` refuses to drop either table while it holds rows.
+- Source data is `database/data/exercise_catalog.json` (173 workbook rows, 163 unique names). Loaded by `php artisan exercises:import-catalog` (dry run by default; `--apply` writes).
+
 ## 6. Planned Schema (not implemented)
 - Schedule statuses: Scheduled, Completed, Rest Day, Missed, Canceled (a Rest Day is never Missed).
 - Optional nutrition plans with source/ownership (coach, trainee, AI).

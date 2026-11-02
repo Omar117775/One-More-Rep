@@ -1,3 +1,9 @@
+
+## Exercise catalog (workbook)
+
+The owner's workbook is the authoritative shared catalog (`backend/database/data/exercise_catalog.json`: 8 categories, 173 rows, 163 unique names; 9 names appear in several categories). `exercises:import-catalog` (dry run by default, `--apply` to write) runs in one transaction under the public-name advisory lock: it creates categories in workbook order, reuses an existing public exercise matched case-insensitively (never renamed or modified) or creates a public exercise with `created_by = NULL`, and links every (exercise, category) pair. Attribute mapping (muscle group from the first category, metric type, equipment) lives in `App\Support\Catalog\ExerciseCatalogMapper`. It is idempotent and writes one `exercise_catalog.imported` audit event (ids and counts only).
+
+API: `GET /api/v1/exercise-categories` (any authenticated role; ordered by `sort_order`, with `exercises_count` of public exercises); `GET /api/v1/exercises?category=<slug>` filters by category; `ExerciseResource` includes `categories` (`slug`, `name`) on list and show. The admin web exercise list shows categories and has a category filter. There is no category editing UI.
 ﻿# P5 - Training, Cardio, Analytics, and Trainee App
 
 All routes are versioned under `/api/v1` and return JSON. Authentication uses Sanctum bearer tokens. Business rules and tenant isolation are enforced server-side; see `AUTHORIZATION.md`.

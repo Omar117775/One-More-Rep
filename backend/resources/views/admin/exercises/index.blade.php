@@ -18,6 +18,12 @@
                         <option value="{{ $group }}" {{ ($filters['muscle_group'] ?? '') === $group ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $group)) }}</option>
                     @endforeach
                 </select>
+                <select name="category" style="{{ $fieldStyle }}">
+                    <option value="">All categories</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->slug }}" {{ ($filters['category'] ?? '') === $category->slug ? 'selected' : '' }}>{{ $category->name }}</option>
+                    @endforeach
+                </select>
                 <select name="visibility" style="{{ $fieldStyle }}">
                     <option value="">Public and unpublished</option>
                     <option value="public" {{ ($filters['visibility'] ?? '') === 'public' ? 'selected' : '' }}>Public</option>
@@ -30,20 +36,21 @@
         </div>
         <table>
             <thead>
-                <tr><th>Name</th><th>Muscle group</th><th>Equipment</th><th>Status</th><th>Action</th></tr>
+                <tr><th>Name</th><th>Muscle group</th><th>Categories</th><th>Equipment</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
                 @forelse ($exercises as $exercise)
                     <tr>
                         <td><strong>{{ $exercise->name }}</strong></td>
                         <td><span class="badge badge-gold">{{ ucfirst(str_replace('_', ' ', $exercise->muscle_group)) }}</span></td>
+                        <td>{{ $exercise->categories->pluck('name')->implode(', ') ?: '-' }}</td>
                         <td>{{ $exercise->equipment ? ucfirst(str_replace('_', ' ', $exercise->equipment)) : '-' }}</td>
                         <td><span class="badge {{ $exercise->is_public ? 'badge-active' : 'badge-inactive' }}">{{ $exercise->is_public ? 'Public' : 'Unpublished' }}</span></td>
                         <td><a href="{{ route('admin.exercises.edit', $exercise->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px;">Edit</a></td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No exercises found.</td>
+                        <td colspan="6" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No exercises found.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -18,6 +18,9 @@ class ExerciseResource extends JsonResource
             'metric_type' => $this->metric_type?->value ?? $this->metric_type,
             'instructions' => $this->instructions,
             'is_public' => $this->is_public,
+            'categories' => $this->whenLoaded('categories', fn () => $this->categories
+                ->map(fn ($category) => ['slug' => $category->slug, 'name' => $category->name])
+                ->values()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

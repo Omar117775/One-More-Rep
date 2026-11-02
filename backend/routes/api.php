@@ -30,6 +30,7 @@ use App\Http\Controllers\Api\V1\Coach\TraineeWorkoutController as CoachTraineeWo
 use App\Http\Controllers\Api\V1\Coach\WorkoutAssignmentController as CoachWorkoutAssignmentController;
 use App\Http\Controllers\Api\V1\Coach\WorkoutProgramController as CoachWorkoutProgramController;
 use App\Http\Controllers\Api\V1\Directory\CoachController as CoachDirectoryController;
+use App\Http\Controllers\Api\V1\Directory\ExerciseCategoryController;
 use App\Http\Controllers\Api\V1\Directory\ExerciseController as ExerciseDirectoryController;
 use App\Http\Controllers\Api\V1\Payments\ActivationCodeController;
 use App\Http\Controllers\Api\V1\Payments\DiscountController;
@@ -71,6 +72,9 @@ Route::prefix('v1')->group(function () {
         // Non-sensitive coach directory (name, display name, bio only; no email).
         Route::get('/coaches', [CoachDirectoryController::class, 'index']);
         Route::get('/coaches/{coach}', [CoachDirectoryController::class, 'show']);
+
+        // Catalog categories (read-only, every authenticated role).
+        Route::get('/exercise-categories', [ExerciseCategoryController::class, 'index']);
 
         // Shared, authorization-scoped exercise library.
         Route::middleware(['role:coach,trainee'])->group(function () {

@@ -1,0 +1,698 @@
+{
+  "source": "mobile/Complete_World_Workout_Exercises.xlsx (sheet \"Categorized List\")",
+  "count": 173,
+  "exercises": [
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Barbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Dumbbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Dumbbell Flyes"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Machine Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Low-to-High Cable Crossover"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Smith Machine Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Landmine Chest Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Flat Barbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Flat Dumbbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Flat Dumbbell Flyes"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Flat Machine Chest Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Pec Deck Fly / Machine Fly"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Cable Crossover (Mid-Level)"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Standard Push-ups"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Decline Barbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Decline Dumbbell Bench Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "High-to-Low Cable Crossover"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Parallel Bar Dips (Chest Version)"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Decline Machine Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Guillotine Press (Neck Press)"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Floor Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Squeeze Press"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Pullover (Dumbbell/Barbell)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Pull-ups (Wide Grip)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Chin-ups (Underhand Grip)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Lat Pulldown (Wide Grip)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Close-Grip / V-Bar Lat Pulldown"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Neutral Grip Lat Pulldown"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Straight-Arm Pulldown"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Single-Arm Cable Pulldown"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Assisted Pull-up Machine"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Barbell Bent-Over Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Pendlay Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Dumbbell One-Arm Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Seated Cable Row (Wide or Narrow Grip)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "T-Bar Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Chest-Supported Machine Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Meadows Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Seal Row"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Barbell Deadlift"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Romanian Deadlift (RDL)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Rack Pull"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Hyperextensions (Back Extensions)"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Good Mornings"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Face Pull"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Barbell Shrugs"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Dumbbell Shrugs"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Cable Shrugs"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Dumbbell Lateral Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Seated Dumbbell Lateral Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Lateral Raise (Behind/Front)"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Machine Lateral Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Lean-Away Cable Lateral Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Upright Row (Wide Grip)"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Barbell Overhead Press (OHP)"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Seated Dumbbell Shoulder Press"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Arnold Press"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Machine Shoulder Press"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Smith Machine Overhead Press"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell Front Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Plate Front Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Front Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Reverse Pec Deck Fly (Machine)"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Bent-Over Dumbbell Rear Delt Fly"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Face Pull"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Rear Delt Fly (High Pulley)"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Bent-Over Cable Lateral Raise"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Landmine Rear Delt Row"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Barbell Shrugs"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell Shrugs"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Smith Machine Shrugs"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Farmer’s Walk"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Standard Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Cable Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Decline Bench Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Machine Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Stability Ball Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Hanging Leg Raise"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Hanging Knee Raise"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Captain’s Chair Leg Raise"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Lying Leg Raise"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Reverse Crunch"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Flutter Kicks"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Scissor Kicks"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Mountain Climbers"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Russian Twist"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Side Plank"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Side Plank Hip Dips"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Bicycle Crunches"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Cable Woodchopper"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Dumbbell Side Bend"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Windshield Wipers"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Standard Plank (Forearm Plank)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Long-Lever Plank (Extended Plank)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Ab Wheel Rollout"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Dead Bug"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Bodyweight Hollow Body Hold"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Stability Ball Plank"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Pallof Press"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Single-Arm Farmers Walk"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Renegade Row"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Bird-Dog"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Side Plank (Standard & Dynamic)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Hanging Leg/Knee Raises"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Cable Crunch"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Weighted Russian Twist"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Bicycle Crunches"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Woodchopper (High-to-Low / Low-to-High)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Stomach Vacuum (Abdominal Vacuum)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Hyperextensions (Back Extensions)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Romanian Deadlift (RDL)"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Good Mornings"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Superman Exercise"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Reverse Hyperextensions"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Back Squat (High Bar)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Front Squat"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Leg Press"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Hack Squat (Machine)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Leg Extension"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Bulgarian Split Squat"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Goblet Squat"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Walking Lunges"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Reverse Lunges"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Romanian Deadlift (RDL)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Stiff-Legged Deadlift"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Lying Leg Curl (Machine)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Seated Leg Curl (Machine)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Standing Single-Leg Curl"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Glute-Ham Raise (GHR)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Nordic Hamstring Curl"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Hip Thrust"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Machine Hip Thrust"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Cable Pull-Through"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Glute Bridge"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Cable Kickbacks"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Sumo Deadlift"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Step-Ups"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Clamshells"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Standing Calf Raise (Machine)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Seated Calf Raise (Machine)"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Leg Press Calf Raise"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Donkey Calf Raise"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Single-Leg Calf Raise (Dumbbell)"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Zumba"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Belly Dance Workout"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Bollywood Dance Fitness"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Hip-Hop Dance Fitness"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Samba & Latin Cardio"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Cardio Twist Workouts"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Aerobics (Classic)"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Step Aerobics"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Cardio Kickboxing / BodyCombat"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Barre Workout"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Pilates / Mat Pilates"
+    },
+    {
+      "category": "Dance, Rhythm & Group Fitness",
+      "name": "Cardio Sculpt"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Jumping Jacks"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "High Knees"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Butt Kicks"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Burpees"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Mountain Climbers"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Skater Hops (Speed Skaters)"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Jump Squats"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Box Jumps"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Shadow Boxing"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Shadow Kickboxing"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Shadow Boxing with Pivots & Footwork"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Shadow Boxing with Light Dumbbells"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Jump Rope"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Agility Ladder Drills"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Shuttle Runs"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Tuck Jumps"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Broad Jumps"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Split Squat Jumps (Jump Lunges)"
+    }
+  ]
+}

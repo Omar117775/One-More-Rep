@@ -52,14 +52,16 @@ class ExerciseService
     /**
      * Super admin library listing (approved and unpublished).
      *
-     * @param  array{is_public?: bool, muscle_group?: string, search?: string|null}  $filters
+     * @param  array{is_public?: bool, muscle_group?: string, category?: string, search?: string|null}  $filters
      */
     public function adminQuery(array $filters): Builder
     {
         return Exercise::query()
             ->when(array_key_exists('is_public', $filters), fn (Builder $q) => $q->where('is_public', (bool) $filters['is_public']))
             ->when(isset($filters['muscle_group']), fn (Builder $q) => $q->where('muscle_group', $filters['muscle_group']))
+            ->when(isset($filters['category']), fn (Builder $q) => $q->whereHas('categories', fn (Builder $c) => $c->where('slug', $filters['category'])))
             ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $q) => LikeEscaper::whereContains($q, ['name'], (string) $filters['search']))
+            ->with('categories')
             ->orderBy('name')
             ->orderBy('id');
     }

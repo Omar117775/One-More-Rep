@@ -25,6 +25,7 @@ class ExerciseController extends Controller
             'search' => ['sometimes', 'nullable', 'string', 'max:80'],
             'muscle_group' => ['sometimes', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['sometimes', Rule::enum(ExerciseEquipment::class)],
+            'category' => ['sometimes', 'string', 'max:80', Rule::exists('exercise_categories', 'slug')],
             'approved_only' => ['sometimes', 'boolean'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
@@ -36,6 +37,8 @@ class ExerciseController extends Controller
             ->when($request->boolean('approved_only'), fn ($query) => $query->where('is_public', true))
             ->when(isset($filters['muscle_group']), fn ($query) => $query->where('muscle_group', $filters['muscle_group']))
             ->when(isset($filters['equipment']), fn ($query) => $query->where('equipment', $filters['equipment']))
+            ->when(isset($filters['category']), fn ($query) => $query->whereHas('categories', fn ($categories) => $categories->where('slug', $filters['category'])))
+            ->with('categories')
             ->orderBy('name')
             ->orderBy('id');
 
@@ -48,6 +51,6 @@ class ExerciseController extends Controller
     {
         Gate::authorize('view', $exercise);
 
-        return (new ExerciseResource($exercise))->response();
+        return (new ExerciseResource($exercise->load('categories')))->response();
     }
 }
