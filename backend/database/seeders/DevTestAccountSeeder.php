@@ -145,6 +145,19 @@ class DevTestAccountSeeder extends Seeder
             ]
         );
 
+        $this->seedTrainingFixtures($admin, $coach, $trainee);
+
+        $this->command?->info('Development ecosystem seeded for local use.');
+    }
+
+    /**
+     * Minimal training data for local testing: public exercise catalog, a coach-owned 3-day program
+     * and an active assignment to the trainee. Idempotent. Also used by dev:provision-test-accounts.
+     */
+    public function seedTrainingFixtures(User $admin, User $coach, User $trainee): void
+    {
+        $now = Carbon::now();
+
         // ---------------------------------------------------------------------
         // 5. Exercise Catalog (Public + Coach created)
         // ---------------------------------------------------------------------
@@ -218,7 +231,10 @@ class DevTestAccountSeeder extends Seeder
         foreach ($exercisesData as $item) {
             $exercises[$item['name']] = Exercise::firstOrCreate(
                 ['name' => $item['name']],
-                array_merge($item, ['created_by' => $admin->id])
+                array_merge($item, [
+                    'created_by' => $admin->id,
+                    'metric_type' => $item['equipment'] === 'bodyweight' ? 'bodyweight_reps' : 'weight_reps',
+                ])
             );
         }
 
@@ -383,8 +399,6 @@ class DevTestAccountSeeder extends Seeder
                 'status' => WorkoutAssignmentStatus::ACTIVE,
             ]
         );
-
-        $this->command?->info('Development ecosystem seeded for local use.');
     }
 
     /**

@@ -19,6 +19,14 @@ class TraineeOwnedProgramTest extends FeatureTestCase
     use CreatesTrainingData;
     use CreatesUsers;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Sessions are logged "2 hours ago"; pin midday so that is never the previous UTC date.
+        $this->travelTo(now('UTC')->setTime(12, 0));
+    }
+
     private function payload(int $exerciseId, array $overrides = []): array
     {
         return array_merge([

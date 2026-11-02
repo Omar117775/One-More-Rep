@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 return [
     /*
@@ -16,5 +16,14 @@ return [
         'admin' => env('DEV_ADMIN_PASSWORD'),
         'coach' => env('DEV_COACH_PASSWORD'),
         'trainee' => env('DEV_TRAINEE_PASSWORD'),
+    ],
+
+    /*
+    | Safety allow-list for `php artisan dev:provision-test-accounts` (APP_ENV=local only).
+    | The default connection must point at a loopback host and one of these databases.
+    */
+    'provisioning' => [
+        'allowed_hosts' => ['127.0.0.1', 'localhost', '::1'],
+        'allowed_databases' => array_values(array_filter(array_map('trim', explode(',', (string) env('DEV_PROVISION_DATABASES', 'one_more_rep'))))),
     ],
 ];
