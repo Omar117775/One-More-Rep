@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     {{-- Design tokens. Names and values mirror mobile/docs/design/DESIGN_TOKENS.md.
          This is the only block where hex colors may appear; everything else uses var(--...). --}}
-    <style id="design-tokens">
+    <style id="design-tokens" nonce="{{ $cspNonce ?? '' }}">
         :root {
             /* Color: backgrounds and surfaces */
             --color-background: #080808;
@@ -100,7 +100,7 @@
             --focus-ring: 2px solid var(--color-gold-light);
         }
     </style>
-    <style id="dashboard-components">
+    <style id="dashboard-components" nonce="{{ $cspNonce ?? '' }}">
         * {
             box-sizing: border-box;
             margin: 0;
@@ -713,5 +713,19 @@
             @yield('content')
         </main>
     </div>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        document.addEventListener('submit', function (event) {
+            var message = event.target && event.target.getAttribute && event.target.getAttribute('data-confirm');
+            if (message && !window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+        document.addEventListener('click', function (event) {
+            var el = event.target.closest ? event.target.closest('[data-action="print"]') : null;
+            if (el) {
+                window.print();
+            }
+        });
+    </script>
 </body>
 </html>

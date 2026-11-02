@@ -17,7 +17,7 @@
             </button>
         </form>
         <form action="{{ route('coach.programs.destroy', $program->id) }}" method="POST"
-              onsubmit="return confirm('Delete this program? Programs with assignment history cannot be deleted.');">
+              data-confirm="Delete this program? Programs with assignment history cannot be deleted.">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn-danger btn-small" @disabled(! $coachCanManage)>Delete</button>
@@ -118,7 +118,7 @@
                         <td>
                             @if($assignment->status->value === 'active')
                                 <form action="{{ route('coach.assignments.end', $assignment->id) }}" method="POST"
-                                      onsubmit="return confirm('End this assignment? Future scheduled entries will be canceled.');">
+                                      data-confirm="End this assignment? Future scheduled entries will be canceled.">
                                     @csrf
                                     <button type="submit" class="btn-danger btn-small" @disabled(! $coachCanManage)>End</button>
                                 </form>

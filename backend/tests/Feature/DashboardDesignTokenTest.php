@@ -39,7 +39,7 @@ class DashboardDesignTokenTest extends FeatureTestCase
     /** Remove the single block where hex colors are allowed. */
     private function withoutTokenBlock(string $html): string
     {
-        return preg_replace('#<style id="design-tokens">.*?</style>#s', '', $html) ?? $html;
+        return preg_replace('#<style id="design-tokens"[^>]*>.*?</style>#s', '', $html) ?? $html;
     }
 
     private function assertTokenOnly(string $html, string $page): void

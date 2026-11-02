@@ -10,7 +10,7 @@
             <div class="table-title">Receipt {{ $receipt->number }} @if ($receipt->void) — VOID @endif</div>
             <div class="no-print flex gap-compact">
                 <a href="{{ route('admin.receipts') }}" class="btn-outline">Back</a>
-                <button type="button" class="btn-gold btn-compact" onclick="window.print()">Print</button>
+                <button type="button" class="btn-gold btn-compact" data-action="print">Print</button>
             </div>
         </div>
         <x-table>

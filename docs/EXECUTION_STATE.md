@@ -169,3 +169,24 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 1. Read this file + playbook; `git status`, `git log --oneline -8`, compare with `origin/main` (local commits may be unpushed).
 2. Owner files (`.claude/**`, `CLAUDE.md`, `.gitignore`, `AndroidManifest.xml`) are uncommitted in the tree — never discard or commit them without the owner.
 3. Next action: M8 design-system audit (Flutter + web; consistency fixes only, no redesign before owner approval), M9 leftovers (app label/icon/splash need assets; `allowBackup` sits in the owner-modified AndroidManifest), then M11 achievements backend (#17). Blocked: M7 + multi-coach (product conflict), PG integration (gate 1b), push (permission), dev-DB `php artisan migrate` for `2026_11_05_*` + `exercises:import-catalog --apply` (owner).
+
+## M12 production hardening (application code/config only)
+
+Status: implemented, uncommitted. No hosting, vendor, CI or deployment changes; no migrations; no DB commands.
+
+- Trusted proxies/hosts via TRUSTED_PROXIES / TRUSTED_HOSTS (default: trust none) in bootstrap/app.php; App\Support\TrustedNetworks.
+- SecurityHeaders middleware on web + api: nosniff, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy, COOP, HSTS (secure + production only), nonce-based CSP for Blade dashboards (SECURITY_CSP_MODE, config/security.php), Cache-Control no-store on authenticated API responses.
+- Session cookie secure defaults to true in production; sanctum:prune-expired scheduled daily (SANCTUM_EXPIRATION default unchanged, 10080).
+- php artisan app:production-check (read-only, non-zero on FAIL).
+- Log audit: no log call references request bodies or secrets; guarded by a static test.
+- Docs: docs/operations/PRODUCTION_READINESS.md, docs/operations/CI_PROPOSAL.md (owner approval required, not in .github/).
+- Owner follow-ups: set TRUSTED_PROXIES at the host; verify CSP in a browser (try report-only first); decide on CI.
+
+## M13 Android release readiness prep (2026-11-01)
+
+- `mobile/android/app/build.gradle.kts`: release signing from gitignored `android/key.properties`; release builds fail fast with a clear message when it is missing (verified); R8 minify + shrinkResources + `proguard-rules.pro` enabled (not yet verified on a signed release); versionCode/Name from pubspec; applicationId `com.onemorerep.mobile` (owner to confirm final).
+- `flutter build apk --debug` passes (on this Windows setup only with Kotlin incremental disabled via GRADLE_OPTS, see checklist).
+- Checklist: `docs/release/ANDROID_RELEASE_CHECKLIST.md`. Manifest label/allowBackup/data-extraction diffs are proposed only (owner uncommitted manifest untouched).
+- Owner/legal pending: upload keystore + key.properties, icon/splash assets, privacy policy, Data Safety review, Play Console setup, account-deletion flow.
+
+M12 review fixes: trusted proxies/hosts now come from config/security.php via TrustProxiesFromConfig / TrustHostsFromConfig (env was not loaded when the kernel was built); production-check reads config and warns on `*`, empty TRUSTED_HOSTS and non-enforced CSP; no-store on all API and authenticated web responses; SecurityHeaders is global; configurable HSTS includeSubDomains and CSP report-uri; nonce-aware error views.

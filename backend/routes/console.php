@@ -14,3 +14,9 @@ Schedule::command('schedule:mark-missed')->hourly()->withoutOverlapping();
 // Hourly status maintenance for subscriptions (PRODUCT_DECISIONS_R1 #6-#8). Access is computed
 // from timestamps, so a delayed run never extends or removes access.
 Schedule::command('subscriptions:sync-status')->hourly()->withoutOverlapping();
+
+// Daily cleanup of expired Sanctum tokens (only meaningful when SANCTUM_EXPIRATION is set).
+// Never revokes unexpired tokens.
+if (config('sanctum.expiration')) {
+    Schedule::command('sanctum:prune-expired', ['--hours' => 24])->daily()->withoutOverlapping();
+}

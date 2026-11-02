@@ -61,8 +61,8 @@
         @php
             $builderData = ['catalog' => $catalog, 'categories' => $categories, 'cardioTypes' => $cardioTypes, 'days' => $initialDays];
         @endphp
-        <script type="application/json" id="builder-data">@json($builderData)</script>
-        <script>
+        <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
+        <script nonce="{{ $cspNonce ?? '' }}">
             (function () {
                 const data = JSON.parse(document.getElementById('builder-data').textContent);
                 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];

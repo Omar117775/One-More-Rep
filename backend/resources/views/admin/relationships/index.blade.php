@@ -67,7 +67,7 @@
                         <td>{{ $rel->ended_at?->format('Y-m-d') ?? '-' }}</td>
                         <td>
                             @if ($rel->status->value === 'active')
-                                <form action="{{ route('admin.relationships.end', $rel->id) }}" method="POST" onsubmit="return confirm('End this assignment? The coach will lose access to this trainee and their active workout assignments will end. History is kept.');">
+                                <form action="{{ route('admin.relationships.end', $rel->id) }}" method="POST" data-confirm="End this assignment? The coach will lose access to this trainee and their active workout assignments will end. History is kept.">
                                     @csrf
                                     <button type="submit" class="btn-outline btn-xs btn-outline-danger">End assignment</button>
                                 </form>
