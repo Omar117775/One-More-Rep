@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing: android/key.properties (gitignored) with storeFile,
+// storePassword, keyAlias, keyPassword. See docs/release/ANDROID_RELEASE_CHECKLIST.md.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKey = keystorePropertiesFile.exists()
+if (hasReleaseKey) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
 android {
@@ -29,12 +40,47 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
+    }
+}
+
+// Never sign a release with the debug key: fail fast when key.properties is missing.
+gradle.taskGraph.whenReady {
+    val releaseRequested = allTasks.any { task ->
+        task.project == project &&
+            (task.name.startsWith("assembleRelease") ||
+                task.name.startsWith("bundleRelease") ||
+                task.name.startsWith("packageRelease") ||
+                task.name.startsWith("validateSigningRelease"))
+    }
+    if (releaseRequested && !hasReleaseKey) {
+        throw GradleException(
+            "Release signing is not configured: android/key.properties is missing. " +
+                "Create it (storeFile, storePassword, keyAlias, keyPassword) pointing at your " +
+                "upload keystore stored OUTSIDE the repo. See docs/release/ANDROID_RELEASE_CHECKLIST.md.",
+        )
     }
 }
 
