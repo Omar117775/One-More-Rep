@@ -6,10 +6,10 @@
     @include('coach.partials.errors')
 
     @unless($coachCanManage)
-        <div class="alert alert-warning">Saving is disabled while your coach subscription is expired.</div>
+        <x-alert type="warning">Saving is disabled while your coach subscription is expired.</x-alert>
     @endunless
 
-    <div style="margin-bottom: 20px;">
+    <div class="mb-md">
         <a href="{{ $program ? route('coach.programs.show', $program->id) : route('coach.programs') }}" class="btn-outline btn-small">← Back</a>
     </div>
 
@@ -19,8 +19,7 @@
             @method('PUT')
         @endif
 
-        <div class="table-card">
-            <div class="table-header"><div class="table-title">Program details</div></div>
+        <x-card title="Program details">
             <div class="panel-body stack">
                 <div>
                     <label class="form-label" for="name">Name</label>
@@ -35,24 +34,24 @@
                     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $program?->is_active ?? true))> Active (can be assigned)
                 </label>
             </div>
-        </div>
+        </x-card>
 
         @if($daysLocked)
-            <div class="alert alert-warning">
+            <x-alert type="warning">
                 This program has assignment history, so its training days can no longer be replaced. Only the name, description and status can change.
                 Create a new program to change the days.
-            </div>
+            </x-alert>
         @else
-            <div class="table-card">
-                <div class="table-header">
-                    <div class="table-title">Training days</div>
+            <x-card title="Training days">
+        <x-slot:actions>
                     <button type="button" class="btn-outline btn-small" id="add-day">Add day</button>
-                </div>
+                
+        </x-slot:actions>
                 <div class="panel-body">
-                    <p class="muted" style="margin-bottom: 14px;">Each day maps to a weekday (1 = Monday ... 7 = Sunday). Pick exercises from the shared catalog; the targets shown depend on the exercise type.</p>
+                    <p class="muted mb-md">Each day maps to a weekday (1 = Monday ... 7 = Sunday). Pick exercises from the shared catalog; the targets shown depend on the exercise type.</p>
                     <div id="days"></div>
                 </div>
-            </div>
+            </x-card>
         @endif
 
         <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ $program ? 'Save changes' : 'Create program' }}</button>

@@ -1,11 +1,8 @@
     <!-- Assign a program -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assign a program</div>
-        </div>
+    <x-card title="Assign a program">
         <div class="panel-body">
             @if($availablePrograms->isEmpty())
-                <p class="muted">You have no active programs. <a href="{{ route('coach.programs.create') }}" style="color: var(--metallic-gold);">Create one</a> first.</p>
+                <p class="muted">You have no active programs. <a class="text-gold" href="{{ route('coach.programs.create') }}">Create one</a> first.</p>
             @else
                 <form action="{{ route('coach.assignments.store') }}" method="POST" class="form-grid">
                     @csrf
@@ -30,23 +27,23 @@
                 </form>
             @endif
         </div>
-    </div>
+    </x-card>
 
     <!-- Schedule -->
     @php
         $statusBadge = ['completed' => 'badge-active', 'missed' => 'badge-danger', 'canceled' => 'badge-inactive', 'scheduled' => 'badge-gold', 'rest_day' => 'badge-gold'];
         $activeAssignments = $trainee->workoutAssignments->filter(fn ($a) => $a->status->value === 'active');
     @endphp
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Schedule</div>
+    <x-card title="Schedule">
+        <x-slot:actions>
             <form action="{{ route('coach.trainees.show', $trainee->id) }}" method="GET" class="row-actions">
-                <input type="date" name="from" value="{{ $agendaFrom }}" class="form-field" aria-label="From" style="width: auto;">
-                <input type="date" name="to" value="{{ $agendaTo }}" class="form-field" aria-label="To" style="width: auto;">
+                <input type="date" name="from" value="{{ $agendaFrom }}" class="form-field w-auto" aria-label="From">
+                <input type="date" name="to" value="{{ $agendaTo }}" class="form-field w-auto" aria-label="To">
                 <button type="submit" class="btn-outline btn-small">Show</button>
             </form>
-        </div>
-        <table>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr><th>Date</th><th>Program</th><th>Day</th><th>Status</th><th></th></tr>
             </thead>
@@ -67,12 +64,12 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="muted" style="text-align: center; padding: 24px;">No schedule entries in this range.</td></tr>
+                    <x-table-empty :cols="5">No schedule entries in this range.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
+        </x-table>
         <div class="panel-body">
-            <div class="table-title" style="margin-bottom: 12px;">Generate schedule</div>
+            <div class="table-title mb-sm">Generate schedule</div>
             @if($activeAssignments->isEmpty())
                 <p class="muted">Assign a program first; schedules are generated from an active assignment.</p>
             @else
@@ -96,17 +93,14 @@
                     </div>
                     <div><button type="submit" class="btn-gold" @disabled(! $coachCanManage)>Generate</button></div>
                 </form>
-                <p class="muted" style="margin-top: 8px;">Up to 92 days ahead. Existing entries are never duplicated.</p>
+                <p class="muted mt-compact">Up to 92 days ahead. Existing entries are never duplicated.</p>
             @endif
         </div>
-    </div>
+    </x-card>
 
     <!-- Personal records -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Personal Records</div>
-        </div>
-        <table>
+    <x-card title="Personal Records">
+        <x-table>
             <thead>
                 <tr><th>Exercise</th><th>Record</th><th>Value</th><th>Achieved</th></tr>
             </thead>
@@ -119,18 +113,15 @@
                         <td>{{ $record->achieved_at?->toFormattedDateString() }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="muted" style="text-align: center; padding: 24px;">No personal records yet.</td></tr>
+                    <x-table-empty :cols="4">No personal records yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     <!-- Recent sessions -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Recent Workout Sessions</div>
-        </div>
-        <table>
+    <x-card title="Recent Workout Sessions">
+        <x-table>
             <thead>
                 <tr><th>Started</th><th>Program</th><th>Status</th></tr>
             </thead>
@@ -142,8 +133,8 @@
                         <td><span class="badge {{ $session->completed_at ? 'badge-active' : 'badge-gold' }}">{{ $session->completed_at ? 'Completed' : 'In progress' }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="muted" style="text-align: center; padding: 24px;">No sessions logged on your programs yet.</td></tr>
+                    <x-table-empty :cols="3">No sessions logged on your programs yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>

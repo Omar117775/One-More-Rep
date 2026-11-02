@@ -28,12 +28,12 @@
     </div>
 
     <!-- Trainees Section -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assigned Trainees Roster</div>
+    <x-card title="Assigned Trainees Roster">
+        <x-slot:actions>
             <a href="{{ route('coach.trainees') }}" class="btn-outline">View All Trainees</a>
-        </div>
-        <table>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr>
                     <th>Trainee Name</th>
@@ -49,27 +49,23 @@
                         <td><span class="badge badge-gold">{{ $rel->relationship_type?->value }}</span></td>
                         <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
                         <td>
-                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 12px;">Review Profile</a>
+                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
-                            No trainees currently assigned.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="4">No trainees currently assigned.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     <!-- Active Programs Section -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Your Workout Programs</div>
+    <x-card title="Your Workout Programs">
+        <x-slot:actions>
             <a href="{{ route('coach.programs') }}" class="btn-outline">Manage Programs</a>
-        </div>
-        <table>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr>
                     <th>Program Name</th>
@@ -83,7 +79,7 @@
                 @forelse($programs as $prog)
                     <tr>
                         <td><strong>{{ $prog->name }}</strong></td>
-                        <td style="max-width: 320px; font-size: 12.5px; color: var(--neutral-gray)">{{ $prog->description }}</td>
+                        <td class="maxw-sm fs-label text-muted">{{ $prog->description }}</td>
                         <td><span class="badge badge-gold">{{ $prog->days->count() }} Days</span></td>
                         <td>{{ $prog->days->sum(fn($d) => $d->exercises->count()) }} Movements</td>
                         <td>
@@ -93,13 +89,9 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
-                            No programs created yet.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="5">No programs created yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection

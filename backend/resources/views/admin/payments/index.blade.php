@@ -4,40 +4,33 @@
 
 @section('content')
     @php
-        $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
         $badge = ['submitted' => 'badge-gold', 'approved' => 'badge-active', 'rejected' => 'badge-inactive'];
     @endphp
 
-    @if ($errors->any())
-        <div class="alert alert-error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
+    <x-form-errors />
 
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Payments</div>
-            <form action="{{ route('admin.payments') }}" method="GET" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <select name="status" style="{{ $fieldStyle }}">
+    <x-card title="Payments">
+        <x-slot:actions>
+            <x-filter-bar :action="route('admin.payments')" class="gap-compact">
+                <select class="field" name="status">
                     <option value="">All statuses</option>
                     @foreach ($statuses as $s)
                         <option value="{{ $s }}" {{ ($filters['status'] ?? '') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach
                 </select>
-                <select name="method" style="{{ $fieldStyle }}">
+                <select class="field" name="method">
                     <option value="">All methods</option>
                     @foreach ($methods as $m)
                         <option value="{{ $m }}" {{ ($filters['method'] ?? '') === $m ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $m)) }}</option>
                     @endforeach
                 </select>
-                <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" style="{{ $fieldStyle }}">
-                <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" style="{{ $fieldStyle }}">
+                <input class="field" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
+                <input class="field" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
                 <button type="submit" class="btn-outline">Filter</button>
-            </form>
-        </div>
-        <table>
+            </x-filter-bar>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr><th>#</th><th>Submitted</th><th>User</th><th>Plan</th><th>Method</th><th>Due</th><th>Status</th><th>Receipt</th><th>Action</th></tr>
             </thead>
@@ -52,17 +45,13 @@
                         <td>{{ \App\Support\Money::format($payment->final_minor, $payment->currency) }}</td>
                         <td><span class="badge {{ $badge[$payment->status->value] }}">{{ ucfirst($payment->status->value) }}</span></td>
                         <td>{{ $payment->receipt?->number ?? '—' }}</td>
-                        <td><a href="{{ route('admin.payments.show', $payment->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px;">Review</a></td>
+                        <td><a href="{{ route('admin.payments.show', $payment->id) }}" class="btn-outline btn-xs">Review</a></td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="9" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No payments match.</td>
-                    </tr>
+                    <x-table-empty :cols="9">No payments match.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-        <div style="padding: 16px 24px;">
-            {{ $payments->links() }}
-        </div>
-    </div>
+        </x-table>
+        <x-pager :paginator="$payments" />
+    </x-card>
 @endsection

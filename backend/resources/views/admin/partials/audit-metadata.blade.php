@@ -12,7 +12,7 @@
     };
 @endphp
 @forelse ($pairs as $key => $value)
-    <div style="font-size: 12px;"><span style="color: var(--neutral-gray);">{{ $key }}:</span> {{ $format($value) }}</div>
+    <div class="fs-label"><span class="text-muted">{{ $key }}:</span> {{ $format($value) }}</div>
 @empty
-    <span style="color: var(--neutral-gray); font-size: 12px;">-</span>
+    <span class="text-muted fs-label">-</span>
 @endforelse

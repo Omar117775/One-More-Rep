@@ -3,11 +3,8 @@
 @section('title', 'Exercise Catalog')
 
 @section('content')
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Exercise Library</div>
-        </div>
-        <table>
+    <x-card title="Exercise Library">
+        <x-table>
             <thead>
                 <tr>
                     <th>Exercise Name</th>
@@ -23,7 +20,7 @@
                         <td><strong>{{ $ex->name }}</strong></td>
                         <td><span class="badge badge-gold">{{ ucfirst($ex->muscle_group) }}</span></td>
                         <td>{{ ucfirst($ex->equipment ?? 'None') }}</td>
-                        <td style="max-width: 320px; font-size: 12.5px; color: var(--neutral-gray)">
+                        <td class="maxw-sm fs-label text-muted">
                             {{ \Illuminate\Support\Str::limit($ex->instructions, 70) }}
                         </td>
                         <td>
@@ -33,63 +30,42 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
-                            No exercises available.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="5">No exercises available.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-        <div style="padding: 16px 24px;">
-            {{ $exercises->links() }}
-        </div>
-    </div>
+        </x-table>
+        <x-pager :paginator="$exercises" />
+    </x-card>
 
-    @php
-        $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
-    @endphp
-    <div class="table-card" style="margin-top: 24px;">
-        <div class="table-header">
-            <div class="table-title">Request missing exercise</div>
-        </div>
-        <div style="padding: 24px;">
-            @if ($errors->any())
-                <div class="alert alert-error">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
-            @endif
-            <p style="color: var(--neutral-gray); font-size: 13px; margin-bottom: 16px;">
+    <x-card title="Request missing exercise" class="mt-lg">
+        <div class="p-lg">
+            <x-form-errors />
+            <p class="text-muted fs-secondary mb-md">
                 Can't find an exercise? Ask the super admin to add it to the library. You can use it in programs once it is approved.
             </p>
-            <form action="{{ route('coach.exercise-requests.store') }}" method="POST" style="display: flex; flex-direction: column; gap: 12px; max-width: 520px;">
+            <form class="flex flex-col gap-sm maxw-lg" action="{{ route('coach.exercise-requests.store') }}" method="POST">
                 @csrf
-                <input type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="Exercise name" style="{{ $fieldStyle }}">
-                <select name="muscle_group" required style="{{ $fieldStyle }}">
+                <input class="field" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="Exercise name">
+                <select class="field" name="muscle_group" required>
                     @foreach ($muscleGroups as $group)
                         <option value="{{ $group }}" {{ old('muscle_group') === $group ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $group)) }}</option>
                     @endforeach
                 </select>
-                <select name="equipment" style="{{ $fieldStyle }}">
+                <select class="field" name="equipment">
                     <option value="">No equipment specified</option>
                     @foreach ($equipment as $item)
                         <option value="{{ $item }}" {{ old('equipment') === $item ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $item)) }}</option>
                     @endforeach
                 </select>
-                <textarea name="instructions" rows="3" maxlength="5000" placeholder="Instructions (optional)" style="{{ $fieldStyle }}">{{ old('instructions') }}</textarea>
-                <textarea name="justification" rows="2" maxlength="1000" placeholder="Why is it needed? (optional)" style="{{ $fieldStyle }}">{{ old('justification') }}</textarea>
-                <button type="submit" class="btn-gold" style="padding: 8px 14px;">Submit Request</button>
+                <textarea class="field" name="instructions" rows="3" maxlength="5000" placeholder="Instructions (optional)">{{ old('instructions') }}</textarea>
+                <textarea class="field" name="justification" rows="2" maxlength="1000" placeholder="Why is it needed? (optional)">{{ old('justification') }}</textarea>
+                <button type="submit" class="btn-gold btn-compact">Submit Request</button>
             </form>
         </div>
-    </div>
+    </x-card>
 
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">My exercise requests</div>
-        </div>
-        <table>
+    <x-card title="My exercise requests">
+        <x-table>
             <thead>
                 <tr><th>Name</th><th>Muscle Group</th><th>Status</th><th>Rejection Reason</th></tr>
             </thead>
@@ -103,26 +79,21 @@
                                 {{ ucfirst($req->status->value) }}
                             </span>
                         </td>
-                        <td style="font-size: 12.5px; color: var(--neutral-gray);">{{ $req->rejection_reason }}</td>
+                        <td class="fs-label text-muted">{{ $req->rejection_reason }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No requests yet.</td>
-                    </tr>
+                    <x-table-empty :cols="4">No requests yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     @if ($legacyPrivate->isNotEmpty())
-        <div class="table-card" style="margin-top: 24px;">
-            <div class="table-header">
-                <div class="table-title">Legacy private exercises (read-only)</div>
-            </div>
-            <p style="padding: 0 24px; color: var(--neutral-gray); font-size: 12.5px;">
+        <x-card title="Legacy private exercises (read-only)" class="mt-lg">
+            <p class="px-lg text-muted fs-label">
                 These were created before the approved library. They remain visible for existing programs but cannot be used in new programs.
             </p>
-            <table>
+            <x-table>
                 <thead>
                     <tr><th>Exercise Name</th><th>Muscle Group</th><th>Equipment</th></tr>
                 </thead>
@@ -135,7 +106,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
+            </x-table>
+        </x-card>
     @endif
 @endsection

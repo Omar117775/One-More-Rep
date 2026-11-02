@@ -3,60 +3,47 @@
 @section('title', 'Coach Assignments')
 
 @section('content')
-    @php
-        $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
-    @endphp
+    <x-form-errors />
 
-    @if ($errors->any())
-        <div class="alert alert-error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-
-    <div class="table-card" style="margin-bottom: 24px;">
-        <div class="table-header">
-            <div class="table-title">Assign a trainee to a coach</div>
-        </div>
-        <div style="padding: 24px;">
-            <p style="color: var(--neutral-gray); font-size: 13px; margin-bottom: 16px;">
+    <x-card title="Assign a trainee to a coach" class="mb-lg">
+        <div class="p-lg">
+            <p class="text-muted fs-secondary mb-md">
                 A trainee can have only one active coach. End the current assignment before assigning a different coach.
             </p>
-            <form action="{{ route('admin.relationships.store') }}" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <form class="flex gap-sm flex-wrap" action="{{ route('admin.relationships.store') }}" method="POST">
                 @csrf
-                <select name="coach_id" required style="{{ $fieldStyle }}">
+                <select class="field" name="coach_id" required>
                     <option value="">Select coach</option>
                     @foreach ($coaches as $coach)
                         <option value="{{ $coach->id }}" {{ (string) old('coach_id') === (string) $coach->id ? 'selected' : '' }}>{{ $coach->name }} ({{ $coach->email }})</option>
                     @endforeach
                 </select>
-                <select name="trainee_id" required style="{{ $fieldStyle }}">
+                <select class="field" name="trainee_id" required>
                     <option value="">Select trainee</option>
                     @foreach ($trainees as $trainee)
                         <option value="{{ $trainee->id }}" {{ (string) old('trainee_id') === (string) $trainee->id ? 'selected' : '' }}>{{ $trainee->name }} ({{ $trainee->email }})</option>
                     @endforeach
                 </select>
-                <button type="submit" class="btn-gold" style="padding: 8px 14px;">Assign</button>
+                <button type="submit" class="btn-gold btn-compact">Assign</button>
             </form>
         </div>
-    </div>
+    </x-card>
 
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assignments</div>
-            <form action="{{ route('admin.relationships') }}" method="GET" style="display: flex; gap: 8px;">
-                <input type="text" name="search" value="{{ $search }}" maxlength="100" placeholder="Coach or trainee name..." style="{{ $fieldStyle }}">
-                <select name="status" style="{{ $fieldStyle }}">
+    <x-card title="Assignments">
+        <x-slot:actions>
+            <x-filter-bar :action="route('admin.relationships')" class="gap-compact">
+                <input class="field" type="text" name="search" value="{{ $search }}" maxlength="100" placeholder="Coach or trainee name...">
+                <select class="field" name="status">
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All</option>
                     @foreach ($statuses as $s)
                         <option value="{{ $s }}" {{ $status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach
                 </select>
                 <button type="submit" class="btn-outline">Filter</button>
-            </form>
-        </div>
-        <table>
+            </x-filter-bar>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr><th>Trainee</th><th>Coach</th><th>Status</th><th>Started</th><th>Ended</th><th>Action</th></tr>
             </thead>
@@ -65,12 +52,12 @@
                     <tr>
                         <td>
                             @if ($rel->trainee)
-                                <a href="{{ route('admin.users.show', $rel->trainee_id) }}" style="color: var(--metallic-gold);">{{ $rel->trainee->name }}</a>
+                                <a class="text-gold" href="{{ route('admin.users.show', $rel->trainee_id) }}">{{ $rel->trainee->name }}</a>
                             @endif
                         </td>
                         <td>
                             @if ($rel->coach)
-                                <a href="{{ route('admin.users.show', $rel->coach_id) }}" style="color: var(--metallic-gold);">{{ $rel->coach->name }}</a>
+                                <a class="text-gold" href="{{ route('admin.users.show', $rel->coach_id) }}">{{ $rel->coach->name }}</a>
                             @endif
                         </td>
                         <td>
@@ -82,20 +69,16 @@
                             @if ($rel->status->value === 'active')
                                 <form action="{{ route('admin.relationships.end', $rel->id) }}" method="POST" onsubmit="return confirm('End this assignment? The coach will lose access to this trainee and their active workout assignments will end. History is kept.');">
                                     @csrf
-                                    <button type="submit" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px; border-color: var(--danger); color: var(--danger);">End assignment</button>
+                                    <button type="submit" class="btn-outline btn-xs btn-outline-danger">End assignment</button>
                                 </form>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No assignments found.</td>
-                    </tr>
+                    <x-table-empty :cols="6">No assignments found.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-        <div style="padding: 16px 24px;">
-            {{ $relationships->links() }}
-        </div>
-    </div>
+        </x-table>
+        <x-pager :paginator="$relationships" />
+    </x-card>
 @endsection

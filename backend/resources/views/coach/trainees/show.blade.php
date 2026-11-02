@@ -4,15 +4,15 @@
 
 @section('content')
     @include('coach.partials.errors')
-    <div style="margin-bottom: 20px;">
-        <a href="{{ route('coach.trainees') }}" class="btn-outline" style="font-size: 12px; padding: 6px 12px;">← Back to Trainees</a>
+    <div class="mb-md">
+        <a href="{{ route('coach.trainees') }}" class="btn-outline btn-xs">← Back to Trainees</a>
     </div>
 
     <!-- Trainee Summary Cards -->
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-label">Physical Stats</div>
-            <div class="kpi-value" style="font-size: 22px;">
+            <div class="kpi-value fs-heading-large">
                 @if($trainee->traineeProfile)
                     {{ $trainee->traineeProfile->height_cm }} cm / {{ $trainee->traineeProfile->initial_weight_kg }} kg
                 @else
@@ -46,11 +46,8 @@
     </div>
 
     <!-- Program Assignments -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assigned Workout Programs</div>
-        </div>
-        <table>
+    <x-card title="Assigned Workout Programs">
+        <x-table>
             <thead>
                 <tr>
                     <th>Program</th>
@@ -82,24 +79,17 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5"style="text-align: center; color: var(--neutral-gray); padding: 20px;">
-                            No programs assigned yet.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="5">No programs assigned yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     @include('coach.trainees.management')
 
     <!-- Recent Body Measurements -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Recent Body Measurements</div>
-        </div>
-        <table>
+    <x-card title="Recent Body Measurements">
+        <x-table>
             <thead>
                 <tr>
                     <th>Date</th>
@@ -121,13 +111,9 @@
                         <td>{{ $measurement->arm_cm ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
-                            No measurements recorded yet.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="6">No measurements recorded yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection

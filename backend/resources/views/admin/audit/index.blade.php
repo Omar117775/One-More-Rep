@@ -3,36 +3,26 @@
 @section('title', 'Audit Log')
 
 @section('content')
-    @php
-        $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
-    @endphp
+    <x-form-errors />
 
-    @if ($errors->any())
-        <div class="alert alert-error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
-
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Audit events (read-only)</div>
-            <form action="{{ route('admin.audit') }}" method="GET" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <select name="action" style="{{ $fieldStyle }}">
+    <x-card title="Audit events (read-only)">
+        <x-slot:actions>
+            <x-filter-bar :action="route('admin.audit')" class="gap-compact">
+                <select class="field" name="action">
                     <option value="">All actions</option>
                     @foreach ($actions as $action)
                         <option value="{{ $action->value }}" {{ ($filters['action'] ?? '') === $action->value ? 'selected' : '' }}>{{ $action->value }}</option>
                     @endforeach
                 </select>
-                <input type="number" name="actor_id" min="1" value="{{ $filters['actor_id'] ?? '' }}" placeholder="Actor user id" style="{{ $fieldStyle }} width: 130px;">
-                <input type="text" name="entity_type" maxlength="120" value="{{ $filters['entity_type'] ?? '' }}" placeholder="Entity type (e.g. User)" style="{{ $fieldStyle }}">
-                <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" style="{{ $fieldStyle }}">
-                <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" style="{{ $fieldStyle }}">
+                <input class="field w-md" type="number" name="actor_id" min="1" value="{{ $filters['actor_id'] ?? '' }}" placeholder="Actor user id">
+                <input class="field" type="text" name="entity_type" maxlength="120" value="{{ $filters['entity_type'] ?? '' }}" placeholder="Entity type (e.g. User)">
+                <input class="field" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
+                <input class="field" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
                 <button type="submit" class="btn-outline">Filter</button>
-            </form>
-        </div>
-        <table>
+            </x-filter-bar>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr><th>When</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr>
             </thead>
@@ -46,14 +36,10 @@
                         <td>@include('admin.partials.audit-metadata', ['metadata' => $log->metadata])</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 30px;">No audit events match.</td>
-                    </tr>
+                    <x-table-empty :cols="5">No audit events match.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-        <div style="padding: 16px 24px;">
-            {{ $logs->links() }}
-        </div>
-    </div>
+        </x-table>
+        <x-pager :paginator="$logs" />
+    </x-card>
 @endsection

@@ -4,26 +4,19 @@
 
 @section('content')
     @php
-        $fieldStyle = 'padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;';
         $money = fn (?int $minor) => $minor === null ? '—' : \App\Support\Money::format($minor, $payment->currency);
     @endphp
 
     @include('admin.partials.one-time-code')
 
-    @if ($errors->any())
-        <div class="alert alert-error">
-            @foreach ($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
-        </div>
-    @endif
+    <x-form-errors />
 
-    <div class="table-card" style="margin-bottom: 24px;">
+    <x-card class="mb-lg">
         <div class="table-header">
             <div class="table-title">Payment #{{ $payment->id }} — {{ ucfirst($payment->status->value) }}</div>
             <a href="{{ route('admin.payments') }}" class="btn-outline">Back to queue</a>
         </div>
-        <table>
+        <x-table>
             <tbody>
                 <tr><th>User</th><td>{{ $payment->user?->name }} ({{ $payment->user?->email }}) — {{ ucfirst($payment->account_type->value) }}</td></tr>
                 <tr><th>Plan</th><td>{{ $payment->plan_name }} ({{ $payment->duration_value }} {{ $payment->duration_unit }})</td></tr>
@@ -37,7 +30,7 @@
                 <tr><th>Transaction date</th><td>{{ $payment->transaction_date?->toDateString() ?? '—' }}</td></tr>
                 <tr><th>Evidence</th><td>
                     @if ($payment->hasEvidence())
-                        <a href="{{ route('admin.payments.evidence', $payment->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 11.5px;">Download evidence</a>
+                        <a href="{{ route('admin.payments.evidence', $payment->id) }}" class="btn-outline btn-xs">Download evidence</a>
                     @else
                         None uploaded
                     @endif
@@ -53,14 +46,13 @@
                     <tr><th>Receipt</th><td><a href="{{ route('admin.receipts.show', $payment->receipt->id) }}">{{ $payment->receipt->number }}</a></td></tr>
                 @endif
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     @if ($payment->status === \App\Enums\Enums\PaymentStatus::SUBMITTED)
-        <div class="table-card" style="margin-bottom: 24px;">
-            <div class="table-header"><div class="table-title">Approve</div></div>
-            <div style="padding: 24px;">
-                <p style="color: var(--neutral-gray); font-size: 13px; margin-bottom: 16px;">
+        <x-card title="Approve" class="mb-lg">
+            <div class="p-lg">
+                <p class="text-muted fs-secondary mb-md">
                     Approve only after verifying the transfer in the Vodafone Cash / bank records. A WhatsApp message or the payer's screenshot alone is not proof of payment.
                     @if ($payment->account_type === \App\Enums\Enums\SubscriptionAccountType::TRAINEE)
                         Approval issues a receipt and an activation code for the trainee.
@@ -68,25 +60,24 @@
                         Approval issues a receipt and starts the coach subscription.
                     @endif
                 </p>
-                <form action="{{ route('admin.payments.approve', $payment->id) }}" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <form class="flex gap-sm flex-wrap" action="{{ route('admin.payments.approve', $payment->id) }}" method="POST">
                     @csrf
                     @if ($payment->final_minor > 0)
-                        <input type="text" name="amount" inputmode="decimal" required placeholder="Amount received (e.g. 650.00)" style="{{ $fieldStyle }}">
+                        <input class="field" type="text" name="amount" inputmode="decimal" required placeholder="Amount received (e.g. 650.00)">
                     @endif
-                    <button type="submit" class="btn-gold" style="padding: 8px 14px;">Approve</button>
+                    <button type="submit" class="btn-gold btn-compact">Approve</button>
                 </form>
             </div>
-        </div>
+        </x-card>
 
-        <div class="table-card">
-            <div class="table-header"><div class="table-title">Reject</div></div>
-            <div style="padding: 24px;">
-                <form action="{{ route('admin.payments.reject', $payment->id) }}" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <x-card title="Reject">
+            <div class="p-lg">
+                <form class="flex gap-sm flex-wrap" action="{{ route('admin.payments.reject', $payment->id) }}" method="POST">
                     @csrf
-                    <input type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason (required)" style="{{ $fieldStyle }} min-width: 320px;">
+                    <input class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason (required)">
                     <button type="submit" class="btn-outline">Reject</button>
                 </form>
             </div>
-        </div>
+        </x-card>
     @endif
 @endsection

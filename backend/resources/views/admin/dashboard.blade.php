@@ -28,12 +28,12 @@
     </div>
 
     <!-- Recent Users Table -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Recent User Registrations</div>
+    <x-card title="Recent User Registrations">
+        <x-slot:actions>
             <a href="{{ route('admin.users') }}" class="btn-outline">Open Directory</a>
-        </div>
-        <table>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr>
                     <th>User</th>
@@ -61,22 +61,15 @@
                         <td>{{ $user->created_at ? $user->created_at->diffForHumans() : 'N/A' }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
-                            No users registered yet.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="5">No users registered yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 
     <!-- Recent Audit Logs Table -->
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Security & System Audit Log</div>
-        </div>
-        <table>
+    <x-card title="Security & System Audit Log">
+        <x-table>
             <thead>
                 <tr>
                     <th>Timestamp</th>
@@ -94,13 +87,9 @@
                         <td>{{ class_basename($log->entity_type ?? 'Entity') }} #{{ $log->entity_id ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
-                            Audit log is clean.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="4">Audit log is clean.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection

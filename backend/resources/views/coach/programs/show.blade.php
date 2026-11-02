@@ -5,7 +5,7 @@
 @section('content')
     @include('coach.partials.errors')
 
-    <div style="margin-bottom: 20px;" class="row-actions">
+    <div class="row-actions mb-md">
         <a href="{{ route('coach.programs') }}" class="btn-outline btn-small">← Back to Programs</a>
         @if($coachCanManage)
             <a href="{{ route('coach.programs.edit', $program->id) }}" class="btn-outline btn-small">Edit</a>
@@ -24,7 +24,7 @@
         </form>
     </div>
 
-    <div class="table-card">
+    <x-card>
         <div class="table-header">
             <div class="table-title">{{ $program->name }}</div>
             <span class="badge {{ $program->is_active ? 'badge-active' : 'badge-inactive' }}">{{ $program->is_active ? 'Active' : 'Inactive' }}</span>
@@ -32,14 +32,14 @@
         <div class="panel-body">
             <p class="muted">{{ $program->description ?: 'No description.' }}</p>
         </div>
-    </div>
+    </x-card>
 
     @foreach($program->days as $day)
-        <div class="table-card">
+        <x-card>
             <div class="table-header">
                 <div class="table-title">{{ ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][$day->day_number] ?? 'Day '.$day->day_number }} — {{ $day->name }}</div>
             </div>
-            <table>
+            <x-table>
                 <thead>
                     <tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Weight (kg)</th><th>Duration (s)</th><th>Distance (km)</th><th>Rest (s)</th></tr>
                 </thead>
@@ -65,14 +65,11 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
+            </x-table>
+        </x-card>
     @endforeach
 
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assign to a trainee</div>
-        </div>
+    <x-card title="Assign to a trainee">
         <div class="panel-body">
             @if(! $program->is_active)
                 <p class="muted">Inactive programs cannot be assigned.</p>
@@ -104,13 +101,10 @@
                 </form>
             @endif
         </div>
-    </div>
+    </x-card>
 
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Assignments</div>
-        </div>
-        <table>
+    <x-card title="Assignments">
+        <x-table>
             <thead>
                 <tr><th>Trainee</th><th>Starts</th><th>Ends</th><th>Status</th><th></th></tr>
             </thead>
@@ -132,9 +126,9 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="muted" style="text-align: center; padding: 24px;">Not assigned yet.</td></tr>
+                    <x-table-empty :cols="5">Not assigned yet.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection

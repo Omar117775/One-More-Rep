@@ -4,16 +4,16 @@
 
 @section('content')
     @include('coach.partials.errors')
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">Authored Workout Programs</div>
+    <x-card title="Authored Workout Programs">
+        <x-slot:actions>
             @if($coachCanManage)
                 <a href="{{ route('coach.programs.create') }}" class="btn-gold">New Program</a>
             @else
                 <span class="btn-gold btn-disabled" aria-disabled="true">New Program</span>
             @endif
-        </div>
-        <table>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr>
                     <th>Program Title</th>
@@ -29,11 +29,11 @@
                 @forelse($programs as $prog)
                     <tr>
                         <td><strong>{{ $prog->name }}</strong></td>
-                        <td class="muted" style="max-width: 300px;">{{ $prog->description }}</td>
+                        <td class="muted maxw-sm">{{ $prog->description }}</td>
                         <td><span class="badge badge-gold">{{ $prog->days->count() }} Training Days</span></td>
                         <td>
                             @foreach($prog->days as $day)
-                                <div style="font-size: 12px; margin-bottom: 2px;">
+                                <div class="fs-label mb-hairline">
                                     <strong>Day {{ $day->day_number }}:</strong> {{ $day->name }} ({{ $day->exercises->count() }} exercises)
                                 </div>
                             @endforeach
@@ -54,13 +54,9 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="7" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
-                            No programs found.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="7">No programs found.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection

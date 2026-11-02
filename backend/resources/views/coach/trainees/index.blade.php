@@ -3,15 +3,15 @@
 @section('title', 'Trainees Roster')
 
 @section('content')
-    <div class="table-card">
-        <div class="table-header">
-            <div class="table-title">All Assigned Trainees</div>
-            <form action="{{ route('coach.trainees') }}" method="GET" style="display: flex; gap: 10px;">
-                <input type="text" name="search" value="{{ $search }}" placeholder="Search by name..." style="padding: 8px 14px; background: #0d0d0d; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: var(--warm-white); font-size: 13px;">
-                <button type="submit" class="btn-gold" style="padding: 8px 14px;">Filter</button>
-            </form>
-        </div>
-        <table>
+    <x-card title="All Assigned Trainees">
+        <x-slot:actions>
+            <x-filter-bar :action="route('coach.trainees')" class="gap-sm">
+                <input class="field" type="text" name="search" value="{{ $search }}" placeholder="Search by name...">
+                <button type="submit" class="btn-gold btn-compact">Filter</button>
+            </x-filter-bar>
+        
+        </x-slot:actions>
+        <x-table>
             <thead>
                 <tr>
                     <th>Trainee</th>
@@ -32,23 +32,19 @@
                             @if($activeAssignment && $activeAssignment->program)
                                 <span class="badge badge-gold">{{ $activeAssignment->program->name }}</span>
                             @else
-                                <span style="color: var(--neutral-gray)">None Assigned</span>
+                                <span class="text-muted">None Assigned</span>
                             @endif
                         </td>
                         <td>{{ $rel->started_at ? \Illuminate\Support\Carbon::parse($rel->started_at)->toFormattedDateString() : 'N/A' }}</td>
                         <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
                         <td>
-                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline" style="padding: 4px 10px; font-size: 12px;">Review Profile</a>
+                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: var(--neutral-gray); padding: 30px;">
-                            No trainees matched your filter.
-                        </td>
-                    </tr>
+                    <x-table-empty :cols="5">No trainees matched your filter.</x-table-empty>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+        </x-table>
+    </x-card>
 @endsection
