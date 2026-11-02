@@ -2,26 +2,38 @@
 
 Continuation record per playbook §12-E. Verify against Git before trusting.
 
-- **Last updated:** 2026-11-01
+- **Last updated:** 2026-11-01 (state re-verified against Git and the dev DB)
 - **Branch:** `main` · **Remote:** `origin` (GitHub, private per owner)
-- **Base at session start:** `fc912cd` (= `origin/main`)
-- **Push status:** NOT PUSHED — `git push origin main` denied by Claude Code permission settings. All commits below are local only.
-- **Current phase:** M5 Codes/Discounts/Payments/Receipts (M4 done)
+- **Push status (verified):** `origin/main` = `2467b19` (M9). Local commits after it are unpushed (`git rev-list --count origin/main..main`). Push from this tool is denied by permission settings; owner pushes manually.
+- **Dev DB (verified 2026-11-01, read-only `migrate:status`):** all 43 migrations Ran, including M5 `2026_11_04_*`. Owner backup after migration: `D:\FitnessApp-backups\one_more_rep_pre_provision.dump`.
+- **Test accounts (verified):** `php artisan dev:provision-test-accounts --keep-passwords` reported all three accounts already present ("Updated", passwords unchanged, relationship and subscriptions already in place). Real login with the owner's passwords is NOT verified by Claude (passwords are only known to the owner).
+- **Current phase:** M10 Flutter trainee features (backend M1–M5 implemented; M6/M7 blocked on the product conflict below).
+
+## Product conflict — owner decision required (blocks M6 nutrition, M7, multi-coach)
+
+The 2026-11-01 "autonomous continuous execution" directive asks for (a) a trainee subscribed to **multiple coaches** with separate coach workspaces, and (b) **separate workout and nutrition service entitlements** per coach (workout only / nutrition only / both). Both contradict the approved sources:
+- Playbook §2: "A trainee may have at most one active Coach, or may be independent." This is enforced by the applied migration `2026_11_01_000001_add_one_active_relationship_per_trainee_index` (partial unique index) and by `RelationshipService`.
+- Decisions #6–#8 and M4/M5: subscriptions are per **account type** (coach platform subscription, trainee platform subscription), not per coach service. I-8: a trainee with a coach cannot create own programs (the directive wants own programs alongside coach programs).
+Implementing (a)/(b) means a new relationship model (dropping the one-active index on a live DB), per-coach per-service entitlements, and a redesign of M4/M5 enforcement and payments. Not started. Work that does not depend on the answer continues.
 
 ## Phase status
 
 | Phase | Status | Evidence / commit |
 |---|---|---|
 | M0-A | COMPLETE | Read-only audit report 2026-11-01 |
-| M0-B | BLOCKED / APPROVAL REQUIRED | Guards fixed `5075d22`; backup + test-DB reset need approval |
-| M0-C | BLOCKED / APPROVAL REQUIRED | Needs M0-B approvals |
+| M0-B | BLOCKED — `DB_TEST_PASSWORD` not configured | Guards fixed `5075d22` |
+| M0-C | PARTIAL — dev-DB migrations applied by owner; PG integration suite never run | Needs M0-B |
 | M0-D | IN PROGRESS (approval gated) | Stabilization committed `cd57073` (backend) + `4dc914e` (docs); FK proposal `docs/database/FK_HISTORY_PROTECTION_PROPOSAL.md` |
 | M1 | PASS WITH KNOWN LIMITATIONS | `6a8c65f`; PostgreSQL tests written, not run |
-| M2 | COMPLETE | `ddce1d2` |
-| M3 | PASS WITH KNOWN LIMITATIONS | M3a `f5324d7`, M3b commit; PG integration + dev-DB migrations not run (gates 1b, 4) |
-| M4 | PASS WITH KNOWN LIMITATIONS | `feat(subscriptions)` M4 commit; SQLite 429 passed; security review fixed; PG not run |
-| M5, M7, M11 | PENDING — decisions approved | `docs/PRODUCT_DECISIONS_R1.md` (owner-approved, authoritative) |
-| M9 | PASS WITH KNOWN LIMITATIONS | `feat(mobile)` M9 commit (see git log) |
+| M2 | COMPLETE (SQLite) | `ddce1d2` |
+| M3 | PASS WITH KNOWN LIMITATIONS | `f5324d7`, `7c1d4ba`; PG integration not run |
+| M4 | PASS WITH KNOWN LIMITATIONS | `0420678`; follow-up (multi-role rule, cancellation-gap tests, rollout report, PG trigger) NOT STARTED; rollout decisions D-R1–D-R4 open |
+| M5 | PASS WITH KNOWN LIMITATIONS | Was UNCOMMITTED until this session (see git log `feat(payments)`); migrations already applied to dev DB; PG integration not run |
+| M6 | PENDING — partly blocked by product conflict | Coach web is read-only for programs |
+| M7 | BLOCKED — product conflict (nutrition entitlement model) | Design below assumes the approved single-coach model |
+| M9 | PASS WITH KNOWN LIMITATIONS | `2467b19` |
+| M10 | IN PROGRESS | Flutter uses only auth/profile/exercises/assignments/sessions/cardio/progress/analytics APIs |
+| M8, M11–M14 | PENDING | — |
 
 ## M0-B results (verified)
 
@@ -72,17 +84,38 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 
 9 new tables, no existing table altered: `subscription_plans` (account_type coach|trainee, duration_unit days|months|years + value, price_minor bigint, currency EGP, is_active; no delete), `discounts` (trainee-only, fixed amount_minor | percent_bp, single-use, revocable), `payments` (plan + discount snapshots, price/discount/final minor, method vodafone_cash|bank_transfer, normalized reference partial-unique while submitted/approved, private evidence file, submitted|approved|rejected), `receipt_counters` (per-year row lock), `receipts` (OMR-YYYY-NNNNNN, immutable, customer/plan snapshot), `receipt_lines` (price + negative discount line), `receipt_voids` (insert-only, reason), `subscriptions` (immutable plan snapshot, scheduled|active|expired|canceled, source payment_approval|activation_code|admin_grant, one active per user, stacking under user row lock, access computed from ends_at), `activation_codes` (HMAC-SHA256 hash + prefix, trainee+plan+payment, 30-day expiry, atomic conditional UPDATE redemption, generic error, rate-limited). All financial FKs RESTRICT; users are anonymized, never deleted, once financial rows exist. Interpretations I-1…I-8 appended to `docs/PRODUCT_DECISIONS_R1.md`.
 
+## Local test accounts (2026-11-02) — UNCOMMITTED
+
+- New `php artisan dev:provision-test-accounts [--keep-passwords]` (app/Console/Commands/ProvisionDevTestAccountsCommand.php). It refuses unless APP_ENV=local, the connection has no DB_URL, the host is loopback, and the database is in `DEV_PROVISION_DATABASES` (default `one_more_rep`). It also checks that the required tables exist.
+- It creates or repairs admin@onemorerep.fit (super_admin), coach@onemorerep.fit (coach) and test@gmail.com (trainee):
+  - Sets new random passwords (hashed, printed once), active, email-verified, exactly one role each.
+  - Ensures coach/trainee profiles and an active coach→trainee relationship (via RelationshipService).
+  - Grants coach and trainee subscriptions from "Local Development - Coach/Trainee" plans (0 EGP, 1 year, admin grant with reason, no payment).
+  - Adds training fixtures (DevTestAccountSeeder::seedTrainingFixtures).
+  - Idempotent.
+- Tests: tests/Feature/DevProvisionTestAccountsCommandTest.php (5). Fixed clock-dependent TraineeOwnedProgramTest (pinned midday). Full suite **501 passed** (SQLite).
+- **Not yet run against the dev DB:** the auto-mode classifier blocked DB commands on `one_more_rep`. The dev DB has 20 pending migrations (2026_11_01 … 2026_11_04, incl. uncommitted M5). The current code needs them, so coach/trainee pages will error until they are applied. The owner runs: backup → duplicate-relationship dry run → migrate → provision.
+
+## M4 follow-up (requested 2026-11-02) — NOT STARTED (agent hit usage limit before changing files)
+Role-resolution policy for multi-role accounts, stacking/cancellation regression tests, `subscriptions:rollout-report`, PG immutability trigger migration. Rollout analysis and decisions D-R1…D-R4: docs/architecture/SUBSCRIPTIONS_ROLLOUT.md. M5 is reviewed and fixed but UNCOMMITTED (owner declined the commit).
+
+## M7 design (database-specialist; no escalation; security-reviewer on policies)
+4 tables, migrations dated 2026_11_05_*: `nutrition_plans` (source coach|trainee|ai — ai rejected by app; trainee_id NOT NULL subject; coach_id only for coach plans; relationship_id informational only; title, notes, is_active, starts_on/ends_on; soft deletes + deleted_by; no created_by — author derived from source), `nutrition_plan_days` (day_of_week 1..7 or NULL = every day; partial uniques per active row; service enforces "one every-day row OR 1..7 specific days"), `nutrition_meals` (name, meal_time, sort_order, notes), `nutrition_items` (food_name, quantity ≥ 0, unit, kcal/protein_g/carbs_g/fat_g ≥ 0). Edits: header in place; tree changes soft-delete replaced rows and insert new ones (history kept). Totals computed, not stored. Coach edit/read requires a LIVE active relationship; trainee edits own trainee-source plans only; expired trainee read-only (#6). Multiple active plans allowed.
+
+## M5 notes
+- Production requires `ACTIVATION_CODE_PEPPER` (code issue/redeem throw otherwise); changing it invalidates unredeemed codes. Activation codes are 128-bit, shown once (no-store, no session storage). Evidence files on the private local disk (`serve=false`) need backups; no retention policy yet. Trusted proxies must be configured for the per-IP redeem limit. Receipts keep customer name/email snapshots (erasure policy = product decision).
+
 ## M4 notes
 - Deployment step after migrating the dev DB: existing coaches/trainees have no subscription → protected writes return 403 `subscription_expired` and pre-M4 coach assignments are hidden from trainees until an admin grants a subscription (admin user page or `POST /api/v1/admin/users/{id}/subscriptions`). `SUBSCRIPTIONS_ENFORCE=false` only for local demos.
 - Open: multi-role accounts resolve to coach in self endpoints; cancel can leave a gap before stacked subscriptions; snapshot immutability is model-level only (no PG trigger yet).
 
 ## Approval gates awaiting the owner
 
-1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`. Still denied on 2026-11-01 after M2 (`ddce1d2`) — 6 local commits unpushed.
+1. **Allow `git push origin main`** (permission settings) or push manually: `! git push origin main`. `origin/main` is at `2467b19`; later local commits are unpushed.
 1b. **PostgreSQL test password** — `vendor/bin/phpunit -c phpunit.integration.xml` (2026-11-01): 31 errors, `fe_sendauth: no password supplied` for `one_more_rep_test`; nothing was migrated. Owner: set `DB_TEST_PASSWORD` (and `DB_TEST_USERNAME` if not `postgres`) in `backend/.env` or the shell env, ensure DB `one_more_rep_test` exists, then rerun.
-2. **Backup dev DB** — `"C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -h 127.0.0.1 -p 5432 -U postgres -d one_more_rep -F c -f "D:\FitnessApp-backups\one_more_rep_<timestamp>.dump"`; verify with `pg_restore.exe --list <file>` + SHA-256. Read-only on DB.
+2. **DONE (owner, 2026-11-01):** `D:\FitnessApp-backups\one_more_rep_pre_provision.dump`. For future backups: `"C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -h 127.0.0.1 -p 5432 -U postgres -d one_more_rep -F c -f "D:\FitnessApp-backups\one_more_rep_<timestamp>.dump"`; verify with `pg_restore.exe --list <file>` + SHA-256. Read-only on DB.
 3. **Test DB `one_more_rep_test` reset** — `cd backend && composer test:pgsql` runs `migrate:fresh` on `one_more_rep_test` only (guarded).
-4. **Pending dev-DB migrations** (after 2): `php artisan migrate:status`, `php artisan migrate --pretend`, dry run `php artisan relationships:resolve-active-duplicates`, then `php artisan migrate` (adds one-active-relationship index + `exercise_requests` table).
+4. **DONE (owner, 2026-11-01):** all 43 migrations Ran (verified with `migrate:status`). Historical procedure: `php artisan migrate:status`, `php artisan migrate --pretend`, dry run `php artisan relationships:resolve-active-duplicates`, then `php artisan migrate` (adds one-active-relationship index + `exercise_requests` table).
 5. **FK history protection** — approve writing, then running, the proposal migration.
 6. **Public exercise name unique index** — read-only duplicate check `SELECT lower(name), count(*) FROM exercises WHERE is_public GROUP BY 1 HAVING count(*) > 1`, then approve an additive migration `CREATE UNIQUE INDEX exercises_public_name_unique ON exercises (lower(name)) WHERE is_public`.
 7. **Credential rotation** for the three dev demo accounts exposed in `fc912cd` + token/session revocation (`docs/security/development-seeder-credentials.md`).
@@ -96,9 +129,10 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 
 ## Tests (latest)
 
-- Last committed state `6a8c65f`: `php artisan test --compact` (SQLite :memory:) **286 passed, 0 failed, 1,493 assertions**.
-- After M2: `php artisan test --compact` (SQLite :memory:) **294 passed, 0 failed, 1,631 assertions**.
-- Pint `--test` on all touched PHP files: pass.
+- 2026-11-01 audit: `php artisan test --compact` (SQLite :memory:) **501 passed, 0 failed, 3,300 assertions**.
+- `vendor/bin/pint --test` (whole backend): pass after formatting `EnsureUserHasRole.php` (pre-existing failure from `fc912cd`).
+- Flutter: `flutter analyze` no issues; `flutter test` **70 passed**; `dart format --set-exit-if-changed lib test` 0 changed.
+- No backend static analysis tool installed (no PHPStan/Larastan). No Flutter integration_test directory.
 - PostgreSQL integration suite: **NOT VERIFIED** — attempted 2026-11-01, connection failed (no `DB_TEST_PASSWORD`), see gate 1b.
 
 ## Resume instructions

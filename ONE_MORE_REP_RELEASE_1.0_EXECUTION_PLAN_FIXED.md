@@ -790,9 +790,9 @@ because implementation is finished.
                           LIMITATIONS --- PG      security review fixed
                           not run                 
 
-  M5 Activation Codes,    PENDING --- decisions   #9-14
-  Discounts, Payments &   approved                
-  Receipts                                        
+  M5 Activation Codes,    PASS WITH KNOWN         SQLite 496 passed;
+  Discounts, Payments &   LIMITATIONS --- PG      security review fixed
+  Receipts                not run                 
 
   M6 Coach Dashboard      PENDING                 
   Management                                      
