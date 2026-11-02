@@ -54,6 +54,14 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         'POST api/v1/coach/trainees/{trainee}/schedule/{entry}/cancel',
         'POST api/v1/coach/exercise-requests',
         'POST coach/exercise-requests',
+        'POST coach/programs',
+        'PUT coach/programs/{id}',
+        'DELETE coach/programs/{id}',
+        'POST coach/programs/{id}/toggle-active',
+        'POST coach/assignments',
+        'POST coach/assignments/{id}/end',
+        'POST coach/trainees/{trainee}/schedule/generate',
+        'POST coach/trainees/{trainee}/schedule/{entry}/cancel',
     ];
 
     private User $coach;

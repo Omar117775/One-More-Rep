@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\Enums\SubscriptionAccountType;
 use App\Models\User;
+use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -10,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -94,6 +97,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('verification', function (Request $request) {
             return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Coach web: UI hint only (banner + disabled write buttons). Writes are enforced server-side by
+        // the `subscription.active:coach` route middleware regardless of this value.
+        View::composer('coach.*', function ($view) {
+            $user = auth()->user();
+
+            $view->with('coachCanManage', $user !== null && app(SubscriptionService::class)->hasAccess($user, SubscriptionAccountType::COACH));
         });
 
         Gate::define('access-trainee', function (User $user, User $trainee): bool {

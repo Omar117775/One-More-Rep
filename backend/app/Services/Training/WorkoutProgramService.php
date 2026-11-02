@@ -5,6 +5,7 @@ namespace App\Services\Training;
 use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\WorkoutAssignmentStatus;
+use App\Exceptions\CoachManagedTraineeException;
 use App\Models\Exercise;
 use App\Models\ScheduleEntry;
 use App\Models\User;
@@ -14,7 +15,6 @@ use App\Models\WorkoutProgramDay;
 use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -67,7 +67,7 @@ class WorkoutProgramService
             $locked = User::query()->lockForUpdate()->findOrFail($trainee->id);
 
             if (! $locked->isTrainee() || $locked->hasActivePrimaryCoach()) {
-                throw new AuthorizationException('Trainees with an active coach cannot create their own programs.');
+                throw new CoachManagedTraineeException;
             }
 
             $activeOwn = WorkoutProgram::query()->ownedByTrainee($locked->id)->where('is_active', true)->count();

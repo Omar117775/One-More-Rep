@@ -5,21 +5,25 @@ namespace App\Http\Controllers\Web\Coach;
 use App\Enums\Enums\ExerciseEquipment;
 use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Coach\TraineeAgendaRequest;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Exercise;
 use App\Models\ExerciseRequest;
+use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Services\Training\ScheduleService;
 use App\Support\Database\LikeEscaper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CoachDashboardController extends Controller
 {
+    public function __construct(private readonly ScheduleService $schedule) {}
+
     public function index(): View
     {
         $coach = Auth::user();
@@ -97,19 +101,14 @@ class CoachDashboardController extends Controller
         ]);
     }
 
-    public function showTrainee(int $id): View
+    public function showTrainee(TraineeAgendaRequest $request): View
     {
         $coach = Auth::user();
 
-        // Security / Tenant Isolation: only an active assignment to an active trainee grants access
-        // (same rule as the API `access-trainee` gate). Anything else is a 404, not a 403.
-        $relationship = CoachTraineeRelationship::forCoach($coach)
-            ->active()
-            ->where('trainee_id', $id)
-            ->whereHas('trainee', fn ($q) => $q->where('is_active', true))
-            ->firstOrFail();
-
-        abort_unless(Gate::forUser($coach)->allows('access-trainee', $relationship->trainee), 404);
+        // Security / Tenant Isolation: TraineeAgendaRequest resolved the trainee through
+        // CoachTraineeAccess (active relationship + `access-trainee` gate, else 404).
+        $resolved = $request->route('trainee');
+        $relationship = CoachTraineeRelationship::forCoach($coach)->active()->where('trainee_id', $resolved->id)->firstOrFail();
 
         $trainee = User::with([
             'traineeProfile',
@@ -122,10 +121,25 @@ class CoachDashboardController extends Controller
                 ->whereHas('program', fn ($p) => $p->ownedByCoach($coach->id))
                 ->with('program'),
             'cardioSessions' => fn ($q) => $q->latest('performed_at')->take(10),
-        ])->findOrFail($id);
+        ])->findOrFail($resolved->id);
 
         $availablePrograms = WorkoutProgram::ownedByCoach($coach->id)
             ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        $from = (string) $request->input('from');
+        $to = (string) $request->input('to');
+        $entries = $this->schedule->range($trainee->id, $from, $to, $coach->id)->load('assignment.program');
+
+        // Same visibility as the API: only records sourced from this coach's own programs.
+        $personalRecords = PersonalRecord::query()
+            ->where('trainee_id', $trainee->id)
+            ->whereHas('session.assignment.program', fn ($program) => $program->ownedByCoach($coach->id))
+            ->with('exercise:id,name')
+            ->orderBy('exercise_id')
+            ->orderBy('record_type')
+            ->limit(25)
             ->get();
 
         return view('coach.trainees.show', [
@@ -133,21 +147,11 @@ class CoachDashboardController extends Controller
             'relationship' => $relationship,
             'trainee' => $trainee,
             'availablePrograms' => $availablePrograms,
-        ]);
-    }
-
-    public function programs(): View
-    {
-        $coach = Auth::user();
-
-        $programs = WorkoutProgram::with(['days.exercises.exercise', 'assignments'])
-            ->ownedByCoach($coach->id)
-            ->latest()
-            ->paginate(10);
-
-        return view('coach.programs.index', [
-            'coach' => $coach,
-            'programs' => $programs,
+            'entries' => $entries,
+            'agendaFrom' => $from,
+            'agendaTo' => $to,
+            'adherence' => $this->schedule->adherenceSummary($trainee->id, $coach->id),
+            'personalRecords' => $personalRecords,
         ]);
     }
 

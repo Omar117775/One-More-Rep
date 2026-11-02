@@ -333,6 +333,55 @@ class ScheduleService
         return $marked;
     }
 
+    public const ADHERENCE_WEEKS = 4;
+
+    /**
+     * Adherence over the last N weeks (default 4, ending today in the trainee timezone) from schedule
+     * entries on this coach's own programs. Rest days and canceled entries are not counted.
+     *
+     * @return array{from: string, to: string, completed: int, missed: int, scheduled: int, percent: int|null}
+     */
+    public function adherenceSummary(int $traineeId, int $coachId, int $weeks = self::ADHERENCE_WEEKS, ?CarbonImmutable $now = null): array
+    {
+        $to = CarbonImmutable::parse($this->todayFor($traineeId, $now));
+        $from = $to->subDays($weeks * 7 - 1);
+
+        $counts = ScheduleEntry::query()
+            ->where('trainee_id', $traineeId)
+            ->whereBetween('scheduled_date', [$from->toDateString(), $to->toDateString()])
+            ->whereIn('status', [ScheduleEntryStatus::COMPLETED->value, ScheduleEntryStatus::MISSED->value, ScheduleEntryStatus::SCHEDULED->value])
+            ->whereHas('assignment.program', fn ($program) => $program->ownedByCoach($coachId))
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->all();
+
+        return ['from' => $from->toDateString(), 'to' => $to->toDateString()] + self::adherenceFromCounts($counts);
+    }
+
+    /**
+     * Pure calculation. Percent = completed / (completed + missed), i.e. over entries already resolved;
+     * entries still `scheduled` inside the window (today, or awaiting the missed sweep) are reported
+     * separately. Null when nothing has been resolved yet.
+     *
+     * @param  array<string, int|string>  $counts  keyed by schedule status value
+     * @return array{completed: int, missed: int, scheduled: int, percent: int|null}
+     */
+    public static function adherenceFromCounts(array $counts): array
+    {
+        $completed = (int) ($counts[ScheduleEntryStatus::COMPLETED->value] ?? 0);
+        $missed = (int) ($counts[ScheduleEntryStatus::MISSED->value] ?? 0);
+        $scheduled = (int) ($counts[ScheduleEntryStatus::SCHEDULED->value] ?? 0);
+        $resolved = $completed + $missed;
+
+        return [
+            'completed' => $completed,
+            'missed' => $missed,
+            'scheduled' => $scheduled,
+            'percent' => $resolved === 0 ? null : (int) round($completed / $resolved * 100),
+        ];
+    }
+
     /**
      * The actor must own the program: the assigning coach (with an active relationship to the
      * trainee) for coach programs, the trainee themself for trainee-owned programs.

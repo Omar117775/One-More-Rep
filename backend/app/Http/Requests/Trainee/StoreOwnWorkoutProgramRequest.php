@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Trainee;
 
+use App\Exceptions\CoachManagedTraineeException;
 use App\Http\Requests\Coach\StoreWorkoutProgramRequest;
 use App\Models\WorkoutProgram;
 
@@ -13,6 +14,12 @@ class StoreOwnWorkoutProgramRequest extends StoreWorkoutProgramRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can('createOwn', WorkoutProgram::class);
+        $user = $this->user();
+
+        if ($user?->isTrainee() && $user->hasActivePrimaryCoach()) {
+            throw new CoachManagedTraineeException;
+        }
+
+        return (bool) $user?->can('createOwn', WorkoutProgram::class);
     }
 }

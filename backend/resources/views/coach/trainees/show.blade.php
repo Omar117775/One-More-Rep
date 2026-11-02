@@ -3,6 +3,7 @@
 @section('title', 'Trainee Profile: ' . $trainee->name)
 
 @section('content')
+    @include('coach.partials.errors')
     <div style="margin-bottom: 20px;">
         <a href="{{ route('coach.trainees') }}" class="btn-outline" style="font-size: 12px; padding: 6px 12px;">← Back to Trainees</a>
     </div>
@@ -35,6 +36,13 @@
             <div class="kpi-value">{{ $trainee->bodyMeasurements->count() }}</div>
             <div class="kpi-sub">Logged body weight/fat records</div>
         </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Adherence (4 weeks)</div>
+            <div class="kpi-value">{{ $adherence['percent'] !== null ? $adherence['percent'].'%' : 'N/A' }}</div>
+            <div class="kpi-sub">
+                {{ $adherence['completed'] }} completed · {{ $adherence['missed'] }} missed · {{ $adherence['scheduled'] }} scheduled
+            </div>
+        </div>
     </div>
 
     <!-- Program Assignments -->
@@ -49,6 +57,7 @@
                     <th>Starts On</th>
                     <th>Ends On</th>
                     <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -62,10 +71,19 @@
                                 {{ ucfirst($assignment->status->value) }}
                             </span>
                         </td>
+                        <td>
+                            @if($assignment->status->value === 'active')
+                                <form action="{{ route('coach.assignments.end', $assignment->id) }}" method="POST"
+                                      onsubmit="return confirm('End this assignment? Future scheduled entries will be canceled.');">
+                                    @csrf
+                                    <button type="submit" class="btn-danger btn-small" @disabled(! $coachCanManage)>End</button>
+                                </form>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="text-align: center; color: var(--neutral-gray); padding: 20px;">
+                        <td colspan="5"style="text-align: center; color: var(--neutral-gray); padding: 20px;">
                             No programs assigned yet.
                         </td>
                     </tr>
@@ -73,6 +91,8 @@
             </tbody>
         </table>
     </div>
+
+    @include('coach.trainees.management')
 
     <!-- Recent Body Measurements -->
     <div class="table-card">

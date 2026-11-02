@@ -72,3 +72,14 @@ Read-only relationship GET routes for trainees and coaches are unchanged. Exerci
 ## Conventions for relationships
 - A trainee has at most one active coach; assigning a second returns 422.
 - Mutations that would change tenant access are admin-only and audited.
+
+## Error codes
+Error bodies are `{"message": "...", "code": "..."}`; `code` is stable and safe to branch on in clients, `message` is human readable and may change.
+
+| HTTP | `code` | When |
+|---|---|---|
+| 403 | `subscription_expired` | A subscription-protected write without a current subscription of the account type (see SUBSCRIPTIONS.md). |
+| 403 | `account_type_ambiguous` | Multi-role account that cannot be resolved to one subscription type (fails closed). |
+| 403 | `coach_managed_trainee` | I-8: `POST /api/v1/trainee/programs` by a trainee who has an active coach. Their coach assigns the training; who may create own programs is unchanged. |
+
+Responses without a `code` (for example the generic 403 `This action is unauthorized` or 422 validation errors) must not be parsed for behaviour.

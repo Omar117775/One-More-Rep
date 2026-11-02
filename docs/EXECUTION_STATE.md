@@ -29,11 +29,19 @@ Implementing (a)/(b) means a new relationship model (dropping the one-active ind
 | M3 | PASS WITH KNOWN LIMITATIONS | `f5324d7`, `7c1d4ba`; PG integration not run |
 | M4 | PASS WITH KNOWN LIMITATIONS | `0420678`; follow-up (multi-role rule, cancellation-gap tests, rollout report, PG trigger) NOT STARTED; rollout decisions D-R1–D-R4 open |
 | M5 | PASS WITH KNOWN LIMITATIONS | Was UNCOMMITTED until this session (see git log `feat(payments)`); migrations already applied to dev DB; PG integration not run |
-| M6 | PENDING — partly blocked by product conflict | Coach web is read-only for programs |
+| M6 | IN PROGRESS — training management DONE (UNCOMMITTED, security review pending); nutrition part BLOCKED on M7 / product conflict | See M6 status below |
 | M7 | BLOCKED — product conflict (nutrition entitlement model) | Design below assumes the approved single-coach model |
 | M9 | PASS WITH KNOWN LIMITATIONS | `2467b19` |
 | M10 | IN PROGRESS | Flutter uses only auth/profile/exercises/assignments/sessions/cardio/progress/analytics APIs |
 | M8, M11–M14 | PENDING | — |
+
+## M6 Coach Dashboard Management — training part implemented (UNCOMMITTED)
+
+- Coach web (`/coach/*`) now manages the training workflow end to end: program builder (create/edit/deactivate/delete, catalog category filter + search, metric-type targets, cardio items), assign/end assignment, trainee schedule (agenda range, generate, cancel), adherence (last 4 weeks, `ScheduleService::adherenceSummary`), PRs and recent sessions. Design and rules: `docs/architecture/COACH_DASHBOARD.md`.
+- Reuses `WorkoutProgramService`, `ScheduleService` and the API FormRequests; tenant lookups in `App\Services\Coaching\CoachTraineeAccess` (404 for anything outside the coach's own trainees/programs).
+- Writes carry `subscription.active:coach`; reads stay open for an expired coach; UI banner + disabled buttons are hints only.
+- Tests: `CoachWebManagementTest`, `ScheduleAdherenceTest`, route-table list in `SubscriptionEnforcementTest` extended. No migrations.
+- **Blocked:** nutrition management for coaches (M6 second half) waits on M7 and the owner's nutrition entitlement / product conflict above. Not started.
 
 ## M0-B results (verified)
 

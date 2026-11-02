@@ -396,6 +396,52 @@
             background: rgba(198, 161, 91, 0.1);
             border-color: var(--metallic-gold);
         }
+
+        /* Forms and builder (coach management) */
+        .panel-body { padding: 24px; }
+        .muted { color: var(--neutral-gray); font-size: 12.5px; }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+        .form-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--neutral-gray); margin-bottom: 4px; }
+        .form-field {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--secondary-black);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            color: var(--warm-white);
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .form-field:focus { outline: none; border-color: var(--metallic-gold); }
+        .form-field[hidden], .field-wrap[hidden] { display: none; }
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-small { padding: 4px 10px; font-size: 12px; }
+        button:disabled, .btn-disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .alert-warning {
+            background: var(--dark-graphite);
+            color: var(--metallic-gold);
+            border: 1px solid var(--border-glow);
+        }
+        .builder-day, .builder-item {
+            background: var(--dark-graphite);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .builder-item { background: var(--secondary-black); padding: 12px; margin-bottom: 10px; }
+        .builder-title { font-size: 14px; font-weight: 700; color: var(--metallic-gold); margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -493,6 +539,12 @@
             @endif
             @if(session('error'))
                 <div class="alert alert-error">{{ session('error') }}</div>
+            @endif
+
+            @if(isset($coachCanManage) && $coachCanManage === false)
+                <div class="alert alert-warning" role="alert">
+                    Your coach subscription has expired. You can still view your trainees, programs and history, but creating or changing programs, assignments and schedules is disabled until you renew.
+                </div>
             @endif
 
             @yield('content')
