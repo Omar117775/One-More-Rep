@@ -120,6 +120,12 @@ class _FilterRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (viewModel.categories.isNotEmpty)
+          CategoryChipRow(
+            categories: viewModel.categories,
+            selected: viewModel.categoryFilter,
+            onSelected: viewModel.setCategory,
+          ),
         SizedBox(
           height: AppSpacing.touchTarget * 0.72,
           child: ListView(
@@ -190,6 +196,56 @@ class _FilterRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Horizontal category chips fed by GET /exercise-categories. Shared with
+/// the program builder's exercise picker.
+class CategoryChipRow extends StatelessWidget {
+  const CategoryChipRow({
+    required this.categories,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<ExerciseCategory> categories;
+  final String? selected;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return SizedBox(
+      height: AppSpacing.touchTarget * 0.72,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+            child: ChoiceChip(
+              label: Text(strings.libraryAllCategories),
+              selected: selected == null,
+              selectedColor: AppColors.gold.withValues(alpha: 0.35),
+              showCheckmark: false,
+              onSelected: (_) => onSelected(null),
+            ),
+          ),
+          for (final category in categories)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+              child: ChoiceChip(
+                label: Text(category.name),
+                selected: selected == category.slug,
+                selectedColor: AppColors.gold.withValues(alpha: 0.35),
+                showCheckmark: false,
+                onSelected: (_) => onSelected(category.slug),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

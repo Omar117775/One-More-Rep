@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
 import '../../components/states.dart';
+import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../data/models/workout_session.dart';
 import '../../localization/app_strings.dart';
+import '../programs/program_ui.dart';
+import '../records/personal_records_screen.dart';
 import 'session_log_screen.dart';
 
 /// Session history with edit, delete and detail (slides-up sheet per session).
@@ -125,7 +128,17 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
     final locale = controller.strings.localeName;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.sessionHistory)),
+      appBar: AppBar(
+        title: Text(strings.sessionHistory),
+        actions: [
+          if (AppFeatures.personalRecords)
+            IconButton(
+              tooltip: strings.recordsTitle,
+              icon: const Icon(Icons.emoji_events_outlined),
+              onPressed: () => PersonalRecordsScreen.push(context),
+            ),
+        ],
+      ),
       body: switch (_status) {
         SessionLoadStatus.loading => const OmrLoading(),
         SessionLoadStatus.error => OmrErrorPanel(
@@ -338,8 +351,7 @@ class _ExerciseSetGroup extends StatelessWidget {
                   ),
                   Text(
                     '${set.isCompleted ? '✓' : '•'} '
-                    '${set.reps > 0 ? formatInteger(set.reps, locale: locale) : '—'} ${strings.targetRepsShort}'
-                    ' · ${set.weightKg != null ? formatDecimal(set.weightKg, locale: locale) : '—'} ${strings.targetWeightShort}',
+                    '${setSummary(strings, locale, set)}',
                     style: AppText.secondary,
                   ),
                 ],

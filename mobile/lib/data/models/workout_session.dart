@@ -8,7 +8,11 @@ class SessionSet {
     this.exerciseId,
     required this.setNumber,
     this.weightKg,
+    this.addedLoadKg,
     required this.reps,
+    this.durationSeconds,
+    this.distanceKm,
+    this.metricType,
     this.isCompleted = false,
     required this.exercise,
   });
@@ -17,9 +21,20 @@ class SessionSet {
   final Object? exerciseId;
   final int setNumber;
   final double? weightKg;
+  final double? addedLoadKg;
   final int reps;
+  final int? durationSeconds;
+  final double? distanceKm;
+
+  /// Metric type snapshotted on the set by the backend (falls back to the
+  /// exercise's current type).
+  final String? metricType;
   final bool isCompleted;
   final ExerciseInfo exercise;
+
+  /// Effective metric type for editing/rendering.
+  String get effectiveMetricType =>
+      metricType ?? exercise.metricType ?? 'weight_reps';
 
   double get volume => (weightKg ?? 0) * reps;
 
@@ -30,7 +45,11 @@ class SessionSet {
       exerciseId: raw['exercise_id'],
       setNumber: parseInt(raw['set_number']) ?? 0,
       weightKg: parseDecimal(raw['weight_kg']),
+      addedLoadKg: parseDecimal(raw['added_load_kg']),
       reps: parseInt(raw['reps']) ?? 0,
+      durationSeconds: parseInt(raw['duration_seconds']),
+      distanceKm: parseDecimal(raw['distance_km']),
+      metricType: raw['metric_type']?.toString(),
       isCompleted: parseBool(raw['is_completed']),
       exercise: ExerciseInfo.fromJson(raw['exercise']),
     );
@@ -83,10 +102,12 @@ Map<String, dynamic> buildSessionPayload({
   required DateTime startedAt,
   DateTime? completedAt,
   String? notes,
+  Object? scheduleEntryId,
   required List<Map<String, dynamic>> sets,
 }) {
   return {
     'assignment_id': assignmentId,
+    'schedule_entry_id': ?scheduleEntryId,
     'started_at': startedAt.toIso8601String(),
     if (completedAt != null) 'completed_at': completedAt.toIso8601String(),
     if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
@@ -94,19 +115,60 @@ Map<String, dynamic> buildSessionPayload({
   };
 }
 
-/// Builds one set payload; [weightKg] omitted when null/invalid.
+/// Which set fields each exercise metric type may carry (mirrors the
+/// backend's SetMetricValidator; the server stays the authority).
+const Map<String, List<String>> setFieldsByMetric = {
+  'weight_reps': ['reps', 'weight_kg'],
+  'bodyweight_reps': ['reps', 'added_load_kg'],
+  'duration': ['duration_seconds'],
+  'distance_duration': ['duration_seconds', 'distance_km'],
+};
+
+/// Required set fields per metric type.
+const Map<String, List<String>> requiredSetFieldsByMetric = {
+  'weight_reps': ['reps'],
+  'bodyweight_reps': ['reps'],
+  'duration': ['duration_seconds'],
+  'distance_duration': ['duration_seconds', 'distance_km'],
+};
+
+/// True when [values] carries every required field of [metricType] with a
+/// positive value (rows without them are skipped by the form).
+bool isSetComplete(String metricType, Map<String, num?> values) {
+  final required =
+      requiredSetFieldsByMetric[metricType] ??
+      requiredSetFieldsByMetric['weight_reps']!;
+  return required.every((field) => (values[field] ?? 0) > 0);
+}
+
+/// Builds one metric-type-correct set payload. Fields that the metric type
+/// does not allow are never sent (the backend rejects them); optional fields
+/// are omitted when null or non-positive.
 Map<String, dynamic> buildSetPayload({
   required Object? exerciseId,
   required int setNumber,
-  required int reps,
+  String metricType = 'weight_reps',
+  int? reps,
   double? weightKg,
+  double? addedLoadKg,
+  int? durationSeconds,
+  double? distanceKm,
   bool isCompleted = false,
 }) {
+  final allowed =
+      setFieldsByMetric[metricType] ?? setFieldsByMetric['weight_reps']!;
+  final values = <String, num?>{
+    'reps': reps,
+    'weight_kg': weightKg,
+    'added_load_kg': addedLoadKg,
+    'duration_seconds': durationSeconds,
+    'distance_km': distanceKm,
+  };
   return {
     'exercise_id': exerciseId,
     'set_number': setNumber,
-    'weight_kg': ?weightKg,
-    'reps': reps,
+    for (final field in allowed)
+      if (values[field] != null && values[field]! > 0) field: values[field],
     'is_completed': isCompleted,
   };
 }

@@ -65,16 +65,23 @@ String get defaultApiBaseUrl => resolveApiBaseUrl(
 ///
 /// Features without backend support still ship local mock data. They are
 /// visible in debug builds only and hidden in release builds. Features backed
-/// by the real API (subscriptions) ship in every build.
+/// by the real API (subscriptions, programs, schedule, personal records) ship
+/// in every build.
 class AppFeatures {
   const AppFeatures._();
 
-  /// Mock-backed screens (nutrition, programs catalog, achievements,
-  /// notifications). Overridable in tests.
+  /// Mock-backed screens (nutrition, achievements, notifications).
+  /// Overridable in tests.
   static bool showMockFeatures = kDebugMode;
 
   /// Subscriptions, payments, receipts and activation codes (real backend).
   static const bool subscriptions = true;
+
+  /// Programs (coach-assigned + own), schedule and personal records, all
+  /// served by the real trainee API.
+  static const bool programs = true;
+  static const bool schedule = true;
+  static const bool personalRecords = true;
 
   /// AI Trainer is out of scope for Release 1.0.
   static const bool aiTrainer = false;

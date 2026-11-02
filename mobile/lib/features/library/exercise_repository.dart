@@ -1,8 +1,10 @@
 import 'exercise.dart';
 
-/// Source of truth for the exercise library. Backed by
-/// [MockExerciseRepository] for now; a real backend-backed implementation
-/// (appending to `lib/data/`) can be dropped in without UI changes.
+/// Source of truth for the exercise library (GET /api/v1/exercises). The
+/// local [MockExerciseRepository] is used by tests only.
 abstract class ExerciseRepository {
-  Future<List<Exercise>> exercises();
+  /// All exercises, optionally narrowed server-side by a category slug.
+  Future<List<Exercise>> exercises({String? category});
+
+  Future<List<ExerciseCategory>> categories();
 }

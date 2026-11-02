@@ -15,6 +15,7 @@ abstract class TrainRepository {
     required DateTime startedAt,
     DateTime? completedAt,
     String? notes,
+    Object? scheduleEntryId,
     required List<Map<String, dynamic>> sets,
   });
 
@@ -77,6 +78,7 @@ class ApiTrainRepository implements TrainRepository {
     required DateTime startedAt,
     DateTime? completedAt,
     String? notes,
+    Object? scheduleEntryId,
     required List<Map<String, dynamic>> sets,
   }) async {
     final payload = buildSessionPayload(
@@ -84,6 +86,7 @@ class ApiTrainRepository implements TrainRepository {
       startedAt: startedAt,
       completedAt: completedAt,
       notes: notes,
+      scheduleEntryId: scheduleEntryId,
       sets: sets,
     );
     final body = await _client.post('/trainee/sessions', body: payload);

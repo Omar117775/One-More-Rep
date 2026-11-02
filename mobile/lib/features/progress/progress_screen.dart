@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../components/charts.dart';
 import '../../components/common.dart';
 import '../../components/states.dart';
+import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../data/models/progress_entry.dart';
 import '../../localization/app_strings.dart';
+import '../records/personal_records_screen.dart';
 import 'progress_form_screen.dart';
 import 'progress_view_model.dart';
 
@@ -42,7 +44,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final strings = AppStrings.of(context);
     final viewModel = _viewModel!;
     return Scaffold(
-      appBar: AppBar(title: Text(strings.progressTitle)),
+      appBar: AppBar(
+        title: Text(strings.progressTitle),
+        actions: [
+          if (AppFeatures.personalRecords)
+            IconButton(
+              tooltip: strings.recordsTitle,
+              icon: const Icon(Icons.emoji_events_outlined),
+              onPressed: () => PersonalRecordsScreen.push(context),
+            ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {

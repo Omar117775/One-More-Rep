@@ -11,6 +11,10 @@ import '../features/library/api_exercise_repository.dart';
 import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
 import '../features/profile/profile_repository.dart';
+import '../features/programs/api_program_repository.dart';
+import '../features/programs/program_repository.dart';
+import '../features/records/personal_records_repository.dart';
+import '../features/schedule/schedule_repository.dart';
 import '../features/subscriptions/api_subscription_repository.dart';
 import '../features/subscriptions/subscription_repository.dart';
 import '../localization/app_strings.dart';
@@ -32,6 +36,9 @@ class AppController extends ChangeNotifier {
     ExerciseRepository? exercises,
     ProfileRepository? profile,
     SubscriptionRepository? subscriptions,
+    ProgramRepository? programs,
+    ScheduleRepository? schedule,
+    PersonalRecordsRepository? personalRecords,
     TokenStore? tokenStore,
     String? baseUrl,
   }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
@@ -45,6 +52,9 @@ class AppController extends ChangeNotifier {
     this.exercises = exercises ?? ApiExerciseRepository(api);
     this.profile = profile ?? ApiProfileRepository(api);
     this.subscriptions = subscriptions ?? ApiSubscriptionRepository(api);
+    this.programs = programs ?? ApiProgramRepository(api);
+    this.schedule = schedule ?? ApiScheduleRepository(api);
+    this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
   }
 
   final TokenStore _tokenStore;
@@ -59,6 +69,9 @@ class AppController extends ChangeNotifier {
   late final ExerciseRepository exercises;
   late final ProfileRepository profile;
   late final SubscriptionRepository subscriptions;
+  late final ProgramRepository programs;
+  late final ScheduleRepository schedule;
+  late final PersonalRecordsRepository personalRecords;
 
   User? user;
 

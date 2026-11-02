@@ -10,8 +10,8 @@ class CardioActivityOption {
   final String value;
 
   String label(AppStrings strings) => switch (value) {
-    'run' => strings.activityRun,
-    'walk' => strings.activityWalk,
+    'running' => strings.activityRun,
+    'walking' => strings.activityWalk,
     'cycling' => strings.activityCycling,
     'swimming' => strings.activitySwimming,
     'rowing' => strings.activityRowing,
@@ -19,8 +19,8 @@ class CardioActivityOption {
   };
 
   IconData get icon => switch (value) {
-    'run' => Icons.directions_run,
-    'walk' => Icons.directions_walk,
+    'running' => Icons.directions_run,
+    'walking' => Icons.directions_walk,
     'cycling' => Icons.directions_bike,
     'swimming' => Icons.pool,
     'rowing' => Icons.rowing,
@@ -28,8 +28,8 @@ class CardioActivityOption {
   };
 
   static const List<CardioActivityOption> options = [
-    CardioActivityOption('run'),
-    CardioActivityOption('walk'),
+    CardioActivityOption('running'),
+    CardioActivityOption('walking'),
     CardioActivityOption('cycling'),
     CardioActivityOption('swimming'),
     CardioActivityOption('rowing'),
@@ -44,9 +44,9 @@ class CardioActivityOption {
       if (value == option.value) return option;
     }
     switch (value) {
-      case 'running':
+      case 'run':
         return options[0];
-      case 'walking':
+      case 'walk':
         return options[1];
       case 'cycle' || 'bike' || 'biking':
         return options[2];

@@ -1,4 +1,5 @@
 import '../../core/api_client.dart';
+import '../../core/parsing.dart';
 import '../../data/repositories/pagination_helper.dart';
 import 'exercise.dart';
 import 'exercise_repository.dart';
@@ -10,11 +11,38 @@ class ApiExerciseRepository implements ExerciseRepository {
   final ApiClient _client;
 
   @override
-  Future<List<Exercise>> exercises() async {
-    final entries = await fetchAllPageEntries(_client, '/exercises');
+  Future<List<Exercise>> exercises({String? category}) async {
+    final entries = await fetchAllPageEntries(
+      _client,
+      '/exercises',
+      query: {
+        if (category != null && category.isNotEmpty) 'category': category,
+      },
+    );
     return entries.whereType<Map>().map(parseExercise).toList(growable: false);
   }
+
+  @override
+  Future<List<ExerciseCategory>> categories() async {
+    final body = await _client.get('/exercise-categories');
+    final entries = body is Map && body['data'] is List
+        ? body['data'] as List
+        : body is List
+        ? body
+        : const [];
+    return entries
+        .whereType<Map>()
+        .map(parseExerciseCategory)
+        .where((c) => c.slug.isNotEmpty)
+        .toList(growable: false);
+  }
 }
+
+ExerciseCategory parseExerciseCategory(Map raw) => ExerciseCategory(
+  slug: raw['slug']?.toString() ?? '',
+  name: raw['name']?.toString() ?? '',
+  exercisesCount: parseInt(raw['exercises_count']) ?? 0,
+);
 
 /// Maps an `ExerciseResource` payload. Backend muscle groups without a
 /// dedicated UI bucket fold into the nearest one (biceps/triceps -> arms,
@@ -37,6 +65,13 @@ Exercise parseExercise(Map raw) {
     equipment: _humanize(raw['equipment']?.toString()),
     isCardio: muscle == 'cardio',
     instructions: raw['instructions']?.toString() ?? '',
+    metricType: raw['metric_type']?.toString() ?? 'weight_reps',
+    categorySlugs: raw['categories'] is List
+        ? [
+            for (final c in raw['categories'] as List)
+              if (c is Map && c['slug'] != null) c['slug'].toString(),
+          ]
+        : const [],
   );
 }
 

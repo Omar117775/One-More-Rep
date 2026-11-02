@@ -46,7 +46,8 @@ class ApiException implements Exception {
 
   /// Subscription endpoint hit by an account whose type cannot be resolved.
   bool get isAccountTypeAmbiguous =>
-      statusCode == 409 && code == 'account_type_ambiguous';
+      (statusCode == 409 || statusCode == 403) &&
+      code == 'account_type_ambiguous';
 
   String get firstFieldError => fieldErrors.isEmpty
       ? message

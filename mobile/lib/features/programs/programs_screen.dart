@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../components/common.dart';
 import '../../components/states.dart';
-import '../../design/motion/pressable_scale.dart';
+import '../../components/status_chip.dart';
+import '../../core/app_scope.dart';
+import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import 'program_builder_screen.dart';
 import 'program_detail_screen.dart';
 import 'program_repository.dart';
 import 'programs_view_model.dart';
 import 'workout_program.dart';
 
-/// Workout programs: premium list of the mock catalog. Gradient-black cards
-/// with a bronze accent bar; detail via the theme page transition. The
-/// enrollment CTA is explicitly labeled mock ("Coming soon") — no fake
-/// server flows.
+/// Programs: coach-assigned programs (read-only) and the trainee's own
+/// programs, both served by the backend.
 class ProgramsScreen extends StatefulWidget {
   const ProgramsScreen({this.repository, super.key});
 
   /// Optional injection point so tests can supply fixtures; defaults to the
-  /// mock catalog.
+  /// controller's API-backed repository.
   final ProgramRepository? repository;
 
   static Future<void> push(BuildContext context) => Navigator.of(context)
@@ -29,11 +31,32 @@ class ProgramsScreen extends StatefulWidget {
 
 class _ProgramsScreenState extends State<ProgramsScreen> {
   ProgramsViewModel? _viewModel;
+  late ProgramRepository _repository;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= ProgramsViewModel(repository: widget.repository)..load();
+    if (_viewModel == null) {
+      _repository = widget.repository ?? AppScope.of(context).programs;
+      _viewModel = ProgramsViewModel(repository: _repository)..load();
+    }
+  }
+
+  Future<void> _create() async {
+    final saved = await ProgramBuilderScreen.push(
+      context,
+      repository: _repository,
+    );
+    if (saved == true) await _viewModel!.load();
+  }
+
+  Future<void> _open(WorkoutProgram program) async {
+    await ProgramDetailScreen.push(
+      context,
+      program: program,
+      repository: _repository,
+    );
+    if (mounted) await _viewModel!.load();
   }
 
   @override
@@ -42,7 +65,16 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
     final viewModel = _viewModel!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.programsTitle)),
+      appBar: AppBar(
+        title: Text(strings.programsTitle),
+        actions: [
+          IconButton(
+            tooltip: strings.programsCreate,
+            icon: const Icon(Icons.add_rounded),
+            onPressed: _create,
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
@@ -55,23 +87,59 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 onRetry: viewModel.load,
               );
             case ProgramsStatus.ready:
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppBreakpoints.contentMax,
-                  ),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
+              final catalog = viewModel.catalog;
+              if (catalog.isEmpty) {
+                return OmrEmptyPanel(
+                  icon: Icons.assignment_outlined,
+                  title: strings.programsEmpty,
+                  subtitle: strings.programsEmptySub,
+                  actionLabel: strings.programsCreate,
+                  onAction: _create,
+                );
+              }
+              return RefreshIndicator(
+                onRefresh: viewModel.load,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoints.contentMax,
                     ),
-                    itemCount: viewModel.programs.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) =>
-                        _ProgramCard(program: viewModel.programs[index]),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.md,
+                        AppSpacing.lg,
+                        AppSpacing.xl,
+                      ),
+                      children: [
+                        if (catalog.coachPrograms.isNotEmpty) ...[
+                          SectionHeader(title: strings.programsCoachSection),
+                          for (final program in catalog.coachPrograms)
+                            _ProgramCard(
+                              program: program,
+                              onTap: () => _open(program),
+                            ),
+                        ],
+                        SectionHeader(title: strings.programsOwnSection),
+                        if (catalog.ownPrograms.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.md,
+                            ),
+                            child: Text(
+                              strings.programsOwnEmpty,
+                              style: AppText.secondary,
+                            ),
+                          )
+                        else
+                          for (final program in catalog.ownPrograms)
+                            _ProgramCard(
+                              program: program,
+                              onTap: () => _open(program),
+                            ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -83,123 +151,76 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
 }
 
 class _ProgramCard extends StatelessWidget {
-  const _ProgramCard({required this.program});
+  const _ProgramCard({required this.program, required this.onTap});
 
   final WorkoutProgram program;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final levelLabel = switch (program.level) {
-      ProgramLevel.beginner => strings.difficultyBeginner,
-      ProgramLevel.intermediate => strings.difficultyIntermediate,
-      ProgramLevel.advanced => strings.difficultyAdvanced,
-    };
+    final locale = strings.localeName;
 
-    return PressableScale(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => ProgramDetailScreen.push(context, program),
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppColors.surface,
-                  AppColors.surfaceLight,
-                  AppColors.surface,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    width: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 2),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                      color: AppColors.bronze,
-                    ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: OmrCard(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    program.name,
+                    style: AppText.title.copyWith(fontSize: 17),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                program.name,
-                                style: AppText.title.copyWith(fontSize: 17),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadii.pill,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.gold.withValues(alpha: 0.45),
-                                ),
-                              ),
-                              child: Text(
-                                strings.mockPreview,
-                                style: AppText.microLabel.copyWith(
-                                  color: AppColors.goldLight,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          program.description,
-                          style: AppText.secondary,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            _MetaChip(
-                              text:
-                                  '${program.weeks} '
-                                  '${strings.programWeeksLabel}',
-                            ),
-                            _MetaChip(
-                              text:
-                                  '${program.sessionsPerWeek} '
-                                  '${strings.programSessionsLabel}',
-                            ),
-                            _MetaChip(text: levelLabel),
-                            _MetaChip(text: program.tag),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                OmrStatusChip(
+                  label: program.isActive
+                      ? strings.trainActive
+                      : strings.programsInactive,
+                  color: program.isActive
+                      ? AppColors.goldLight
+                      : AppColors.muted,
+                ),
+              ],
             ),
-          ),
+            if (program.description.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                program.description,
+                style: AppText.secondary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                _MetaChip(
+                  icon: Icons.calendar_view_week_rounded,
+                  text:
+                      '${formatInteger(program.days.length, locale: locale)} ${strings.trainDays}',
+                ),
+                _MetaChip(
+                  icon: Icons.fitness_center,
+                  text:
+                      '${formatInteger(program.totalExercises, locale: locale)} ${strings.exercisesCount}',
+                ),
+                if (!program.isOwn)
+                  _MetaChip(
+                    icon: Icons.lock_outline_rounded,
+                    text: strings.programsReadOnlyChip,
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -207,8 +228,9 @@ class _ProgramCard extends StatelessWidget {
 }
 
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.text});
+  const _MetaChip({required this.icon, required this.text});
 
+  final IconData icon;
   final String text;
 
   @override
@@ -223,9 +245,19 @@ class _MetaChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(
-        text,
-        style: AppText.microLabel.copyWith(fontSize: 10.5, letterSpacing: 0.2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.goldLight),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: AppText.microLabel.copyWith(
+              fontSize: 10.5,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -6,9 +6,7 @@ import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/features/library/exercise_detail_screen.dart';
 import 'package:mobile/features/library/library_screen.dart';
-import 'package:mobile/features/programs/program_detail_screen.dart';
 import 'package:mobile/features/library/mock_exercise_repository.dart';
-import 'package:mobile/features/programs/programs_screen.dart';
 
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
@@ -86,34 +84,5 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Back Squat'), findsOneWidget);
     expect(find.text('Barbell Bench Press'), findsNothing);
-  });
-
-  testWidgets('programs screen shows mock cards and mock-only CTA', (
-    tester,
-  ) async {
-    await _pump(tester, const ProgramsScreen());
-
-    expect(find.byType(ProgramsScreen), findsOneWidget);
-    expect(find.text('MOCK PREVIEW'), findsWidgets);
-    expect(find.text('Foundations of Strength'), findsOneWidget);
-    expect(find.text('Hypertrophy Engine'), findsOneWidget);
-
-    // Open a program: weekly schedule + coming-soon CTA render.
-    await tester.tap(find.text('Foundations of Strength'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(ProgramDetailScreen), findsOneWidget);
-    expect(find.text('WEEKLY SCHEDULE'), findsOneWidget);
-    expect(find.text('Coming soon'), findsOneWidget);
-
-    // The CTA answers with the local mock toast; it never navigates.
-    await tester.tap(find.text('Coming soon'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(
-      find.textContaining('Program enrollment ships with the backend'),
-      findsOneWidget,
-    );
-    expect(find.byType(ProgramDetailScreen), findsOneWidget);
   });
 }

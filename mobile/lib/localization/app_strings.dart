@@ -273,6 +273,115 @@ class AppStrings {
     required this.subRequiredTitle,
     required this.subRequiredBody,
     required this.subRequiredCta,
+    required this.libraryAllCategories,
+    required this.programsCoachSection,
+    required this.programsOwnSection,
+    required this.programsCoachReadOnly,
+    required this.programsEmpty,
+    required this.programsEmptySub,
+    required this.programsOwnEmpty,
+    required this.programsCreate,
+    required this.programsInactive,
+    required this.programsEdit,
+    required this.programsDeactivate,
+    required this.programsDeactivateConfirm,
+    required this.programsReactivate,
+    required this.programsDeactivated,
+    required this.programsReactivated,
+    required this.programsCoachBlocked,
+    required this.programsWriteFailed,
+    required this.programsCardioPlan,
+    required this.programsSaved,
+    required this.builderCreateTitle,
+    required this.builderEditTitle,
+    required this.builderNameLabel,
+    required this.builderDescriptionLabel,
+    required this.builderDaysSection,
+    required this.builderAddDay,
+    required this.builderDayNameLabel,
+    required this.builderDayNameHint,
+    required this.builderRemove,
+    required this.builderMoveUp,
+    required this.builderMoveDown,
+    required this.builderAddExercise,
+    required this.builderAddCardio,
+    required this.builderSave,
+    required this.builderFixErrors,
+    required this.builderSetsLabel,
+    required this.builderRepsMinLabel,
+    required this.builderRepsMaxLabel,
+    required this.builderWeightLabel,
+    required this.builderDurationSecLabel,
+    required this.builderDurationMinLabel,
+    required this.builderDistanceLabel,
+    required this.builderRestLabel,
+    required this.builderCardioActivity,
+    required this.builderCardioNotes,
+    required this.metricWeightReps,
+    required this.metricBodyweightReps,
+    required this.metricDuration,
+    required this.metricDistanceDuration,
+    required this.issueRequired,
+    required this.issueNameLength,
+    required this.issueDayNameLength,
+    required this.issueTooManyDays,
+    required this.issueNoExercises,
+    required this.issueTooManyExercises,
+    required this.issueTooManyCardio,
+    required this.issueSets,
+    required this.issueReps,
+    required this.issueRepsOrder,
+    required this.issueWeight,
+    required this.issueDuration,
+    required this.issueDistance,
+    required this.issueRest,
+    required this.issueNeedsTarget,
+    required this.pickerTitle,
+    required this.scheduleTitle,
+    required this.scheduleEmpty,
+    required this.scheduleEmptySub,
+    required this.scheduleGenerate,
+    required this.scheduleGenerateTitle,
+    required this.scheduleGenerateHint,
+    required this.scheduleNoOwnPrograms,
+    required this.scheduleProgramLabel,
+    required this.scheduleFrom,
+    required this.scheduleTo,
+    required this.scheduleGenerated,
+    required this.scheduleCancelEntry,
+    required this.scheduleCancelConfirm,
+    required this.scheduleKeep,
+    required this.scheduleCanceled,
+    required this.scheduleWriteFailed,
+    required this.scheduleStart,
+    required this.scheduleStatusScheduled,
+    required this.scheduleStatusCompleted,
+    required this.scheduleStatusRestDay,
+    required this.scheduleStatusMissed,
+    required this.scheduleStatusCanceled,
+    required this.schedulePrevious,
+    required this.scheduleNext,
+    required this.scheduleToday,
+    required this.scheduleMonthEmpty,
+    required this.scheduleCardioPlanned,
+    required this.recordsTitle,
+    required this.recordsEmpty,
+    required this.recordsEmptySub,
+    required this.recordMaxWeight,
+    required this.recordE1rm,
+    required this.recordMaxBodyweightReps,
+    required this.recordEstimatedNote,
+    required this.recordSession,
+    required this.recordAtReps,
+    required this.recordRepsUnit,
+    required this.sessionSecondsShort,
+    required this.sessionKmShort,
+    required this.sessionAddedLoadShort,
+    required this.sessionIncompleteSets,
+    required this.builderWeekdayLabel,
+    required this.issueDayTaken,
+    required this.programsReadOnlyChip,
+    required this.scheduleStartedFromEntry,
     // Exercise library (mock catalog in P5)
     required this.libraryTitle,
     required this.librarySearchHint,
@@ -636,6 +745,115 @@ class AppStrings {
   final String subRequiredTitle;
   final String subRequiredBody;
   final String subRequiredCta;
+  final String libraryAllCategories;
+  final String programsCoachSection;
+  final String programsOwnSection;
+  final String programsCoachReadOnly;
+  final String programsEmpty;
+  final String programsEmptySub;
+  final String programsOwnEmpty;
+  final String programsCreate;
+  final String programsInactive;
+  final String programsEdit;
+  final String programsDeactivate;
+  final String programsDeactivateConfirm;
+  final String programsReactivate;
+  final String programsDeactivated;
+  final String programsReactivated;
+  final String programsCoachBlocked;
+  final String programsWriteFailed;
+  final String programsCardioPlan;
+  final String programsSaved;
+  final String builderCreateTitle;
+  final String builderEditTitle;
+  final String builderNameLabel;
+  final String builderDescriptionLabel;
+  final String builderDaysSection;
+  final String builderAddDay;
+  final String builderDayNameLabel;
+  final String builderDayNameHint;
+  final String builderRemove;
+  final String builderMoveUp;
+  final String builderMoveDown;
+  final String builderAddExercise;
+  final String builderAddCardio;
+  final String builderSave;
+  final String builderFixErrors;
+  final String builderSetsLabel;
+  final String builderRepsMinLabel;
+  final String builderRepsMaxLabel;
+  final String builderWeightLabel;
+  final String builderDurationSecLabel;
+  final String builderDurationMinLabel;
+  final String builderDistanceLabel;
+  final String builderRestLabel;
+  final String builderCardioActivity;
+  final String builderCardioNotes;
+  final String metricWeightReps;
+  final String metricBodyweightReps;
+  final String metricDuration;
+  final String metricDistanceDuration;
+  final String issueRequired;
+  final String issueNameLength;
+  final String issueDayNameLength;
+  final String issueTooManyDays;
+  final String issueNoExercises;
+  final String issueTooManyExercises;
+  final String issueTooManyCardio;
+  final String issueSets;
+  final String issueReps;
+  final String issueRepsOrder;
+  final String issueWeight;
+  final String issueDuration;
+  final String issueDistance;
+  final String issueRest;
+  final String issueNeedsTarget;
+  final String pickerTitle;
+  final String scheduleTitle;
+  final String scheduleEmpty;
+  final String scheduleEmptySub;
+  final String scheduleGenerate;
+  final String scheduleGenerateTitle;
+  final String scheduleGenerateHint;
+  final String scheduleNoOwnPrograms;
+  final String scheduleProgramLabel;
+  final String scheduleFrom;
+  final String scheduleTo;
+  final String scheduleGenerated;
+  final String scheduleCancelEntry;
+  final String scheduleCancelConfirm;
+  final String scheduleKeep;
+  final String scheduleCanceled;
+  final String scheduleWriteFailed;
+  final String scheduleStart;
+  final String scheduleStatusScheduled;
+  final String scheduleStatusCompleted;
+  final String scheduleStatusRestDay;
+  final String scheduleStatusMissed;
+  final String scheduleStatusCanceled;
+  final String schedulePrevious;
+  final String scheduleNext;
+  final String scheduleToday;
+  final String scheduleMonthEmpty;
+  final String scheduleCardioPlanned;
+  final String recordsTitle;
+  final String recordsEmpty;
+  final String recordsEmptySub;
+  final String recordMaxWeight;
+  final String recordE1rm;
+  final String recordMaxBodyweightReps;
+  final String recordEstimatedNote;
+  final String recordSession;
+  final String recordAtReps;
+  final String recordRepsUnit;
+  final String sessionSecondsShort;
+  final String sessionKmShort;
+  final String sessionAddedLoadShort;
+  final String sessionIncompleteSets;
+  final String builderWeekdayLabel;
+  final String issueDayTaken;
+  final String programsReadOnlyChip;
+  final String scheduleStartedFromEntry;
 
   // Exercise library (P5)
   final String libraryTitle;
@@ -1009,6 +1227,120 @@ const _en = AppStrings(
   subRequiredTitle: 'Subscription required',
   subRequiredBody: 'Your subscription has expired, so this could not be saved. Renew to keep tracking your training.',
   subRequiredCta: 'View subscription',
+  libraryAllCategories: 'All categories',
+  programsCoachSection: 'Assigned by your coach',
+  programsOwnSection: 'My programs',
+  programsCoachReadOnly: 'Read-only. Your coach manages this program.',
+  programsEmpty: 'No programs yet',
+  programsEmptySub:
+      'Create your own program, or wait for your coach to assign one.',
+  programsOwnEmpty: 'You have not created any programs yet.',
+  programsCreate: 'Create program',
+  programsInactive: 'Inactive',
+  programsEdit: 'Edit',
+  programsDeactivate: 'Deactivate',
+  programsDeactivateConfirm:
+      'Deactivate this program? Your training history is kept.',
+  programsReactivate: 'Reactivate',
+  programsDeactivated: 'Program deactivated',
+  programsReactivated: 'Program reactivated',
+  programsCoachBlocked:
+      'You cannot create your own programs while you are working with a coach.',
+  programsWriteFailed: 'Could not save the program. Please try again.',
+  programsCardioPlan: 'Cardio plan',
+  programsSaved: 'Program saved',
+  builderCreateTitle: 'New program',
+  builderEditTitle: 'Edit program',
+  builderNameLabel: 'Program name',
+  builderDescriptionLabel: 'Description (optional)',
+  builderDaysSection: 'Days',
+  builderAddDay: 'Add day',
+  builderDayNameLabel: 'Day name',
+  builderDayNameHint: 'e.g. Push day',
+  builderRemove: 'Remove',
+  builderMoveUp: 'Move up',
+  builderMoveDown: 'Move down',
+  builderAddExercise: 'Add exercise',
+  builderAddCardio: 'Add cardio',
+  builderSave: 'Save program',
+  builderFixErrors: 'Please fix the highlighted fields.',
+  builderSetsLabel: 'Sets',
+  builderRepsMinLabel: 'Min reps',
+  builderRepsMaxLabel: 'Max reps',
+  builderWeightLabel: 'Weight (kg)',
+  builderDurationSecLabel: 'Duration (sec)',
+  builderDurationMinLabel: 'Duration (min)',
+  builderDistanceLabel: 'Distance (km)',
+  builderRestLabel: 'Rest (sec)',
+  builderCardioActivity: 'Activity',
+  builderCardioNotes: 'Notes',
+  metricWeightReps: 'Weight and reps',
+  metricBodyweightReps: 'Bodyweight reps',
+  metricDuration: 'Duration',
+  metricDistanceDuration: 'Distance and duration',
+  issueRequired: 'Required',
+  issueNameLength: 'Use 2 to 120 characters',
+  issueDayNameLength: 'Use 2 to 100 characters',
+  issueTooManyDays: 'At most 7 days',
+  issueNoExercises: 'Add at least one exercise',
+  issueTooManyExercises: 'At most 30 exercises per day',
+  issueTooManyCardio: 'At most 5 cardio items per day',
+  issueSets: 'Sets must be 1 to 20',
+  issueReps: 'Reps must be 1 to 100',
+  issueRepsOrder: 'Max reps must be at least min reps',
+  issueWeight: 'Weight must be 0 to 1000 kg',
+  issueDuration: 'Enter a valid duration',
+  issueDistance: 'Enter a valid distance',
+  issueRest: 'Rest must be 0 to 3600 sec',
+  issueNeedsTarget: 'Enter a duration and/or distance',
+  pickerTitle: 'Choose exercise',
+  scheduleTitle: 'Schedule',
+  scheduleEmpty: 'Nothing scheduled',
+  scheduleEmptySub: 'Generate a schedule from one of your programs.',
+  scheduleGenerate: 'Generate',
+  scheduleGenerateTitle: 'Generate schedule',
+  scheduleGenerateHint: 'Pick one of your programs and a range of up to {days} days, starting today or later. Dates follow your account timezone.',
+  scheduleNoOwnPrograms:
+      'Create your own program first to generate a schedule.',
+  scheduleProgramLabel: 'Program',
+  scheduleFrom: 'From',
+  scheduleTo: 'To',
+  scheduleGenerated: 'Schedule generated',
+  scheduleCancelEntry: 'Cancel workout',
+  scheduleCancelConfirm: 'Cancel this scheduled workout?',
+  scheduleKeep: 'Keep',
+  scheduleCanceled: 'Workout canceled',
+  scheduleWriteFailed: 'Could not update the schedule. Please try again.',
+  scheduleStart: 'Start',
+  scheduleStatusScheduled: 'Scheduled',
+  scheduleStatusCompleted: 'Completed',
+  scheduleStatusRestDay: 'Rest day',
+  scheduleStatusMissed: 'Missed',
+  scheduleStatusCanceled: 'Canceled',
+  schedulePrevious: 'Previous month',
+  scheduleNext: 'Next month',
+  scheduleToday: 'Today',
+  scheduleMonthEmpty: 'No entries in this month',
+  scheduleCardioPlanned: 'Cardio planned',
+  recordsTitle: 'Personal records',
+  recordsEmpty: 'No records yet',
+  recordsEmptySub: 'Log workout sessions to set your first record.',
+  recordMaxWeight: 'Max weight',
+  recordE1rm: 'Estimated 1RM',
+  recordMaxBodyweightReps: 'Max bodyweight reps',
+  recordEstimatedNote: 'Calculated estimate, not a measured lift',
+  recordSession: 'Session',
+  recordAtReps: 'at {reps} reps',
+  recordRepsUnit: 'reps',
+  sessionSecondsShort: 'Sec',
+  sessionKmShort: 'km',
+  sessionAddedLoadShort: '+ kg',
+  sessionIncompleteSets:
+      'Fill in the required values for each set you want to log.',
+  builderWeekdayLabel: 'Weekday',
+  issueDayTaken: 'Each day needs a different weekday',
+  programsReadOnlyChip: 'Read-only',
+  scheduleStartedFromEntry: 'Session logged',
   libraryTitle: 'Exercise Library',
   librarySearchHint: 'Search exercises…',
   libraryEmpty: 'No exercises match your search',
@@ -1311,6 +1643,115 @@ const _ar = AppStrings(
   subRequiredBody:
       'انتهى اشتراكك، لذلك تعذّر الحفظ. جدّد اشتراكك لمواصلة تتبّع تدريبك.',
   subRequiredCta: 'عرض الاشتراك',
+  libraryAllCategories: 'كل الفئات',
+  programsCoachSection: 'من مدربك',
+  programsOwnSection: 'برامجي',
+  programsCoachReadOnly: 'للقراءة فقط. مدربك يدير هذا البرنامج.',
+  programsEmpty: 'لا توجد برامج بعد',
+  programsEmptySub: 'أنشئ برنامجك الخاص، أو انتظر أن يعيّن لك مدربك برنامجاً.',
+  programsOwnEmpty: 'لم تنشئ أي برنامج بعد.',
+  programsCreate: 'إنشاء برنامج',
+  programsInactive: 'غير نشط',
+  programsEdit: 'تعديل',
+  programsDeactivate: 'إيقاف',
+  programsDeactivateConfirm: 'إيقاف هذا البرنامج؟ يبقى سجل تدريبك محفوظاً.',
+  programsReactivate: 'إعادة التفعيل',
+  programsDeactivated: 'تم إيقاف البرنامج',
+  programsReactivated: 'تمت إعادة تفعيل البرنامج',
+  programsCoachBlocked: 'لا يمكنك إنشاء برامج خاصة أثناء عملك مع مدرب.',
+  programsWriteFailed: 'تعذّر حفظ البرنامج. حاول مرة أخرى.',
+  programsCardioPlan: 'خطة الكارديو',
+  programsSaved: 'تم حفظ البرنامج',
+  builderCreateTitle: 'برنامج جديد',
+  builderEditTitle: 'تعديل البرنامج',
+  builderNameLabel: 'اسم البرنامج',
+  builderDescriptionLabel: 'الوصف (اختياري)',
+  builderDaysSection: 'الأيام',
+  builderAddDay: 'إضافة يوم',
+  builderDayNameLabel: 'اسم اليوم',
+  builderDayNameHint: 'مثال: يوم الدفع',
+  builderRemove: 'حذف',
+  builderMoveUp: 'نقل لأعلى',
+  builderMoveDown: 'نقل لأسفل',
+  builderAddExercise: 'إضافة تمرين',
+  builderAddCardio: 'إضافة كارديو',
+  builderSave: 'حفظ البرنامج',
+  builderFixErrors: 'يرجى تصحيح الحقول المحددة.',
+  builderSetsLabel: 'المجموعات',
+  builderRepsMinLabel: 'أقل تكرار',
+  builderRepsMaxLabel: 'أعلى تكرار',
+  builderWeightLabel: 'الوزن (كجم)',
+  builderDurationSecLabel: 'المدة (ثانية)',
+  builderDurationMinLabel: 'المدة (دقيقة)',
+  builderDistanceLabel: 'المسافة (كم)',
+  builderRestLabel: 'الراحة (ثانية)',
+  builderCardioActivity: 'النشاط',
+  builderCardioNotes: 'ملاحظات',
+  metricWeightReps: 'وزن وتكرارات',
+  metricBodyweightReps: 'تكرارات بوزن الجسم',
+  metricDuration: 'مدة',
+  metricDistanceDuration: 'مسافة ومدة',
+  issueRequired: 'مطلوب',
+  issueNameLength: 'استخدم من 2 إلى 120 حرفاً',
+  issueDayNameLength: 'استخدم من 2 إلى 100 حرف',
+  issueTooManyDays: 'الحد الأقصى 7 أيام',
+  issueNoExercises: 'أضف تمريناً واحداً على الأقل',
+  issueTooManyExercises: 'الحد الأقصى 30 تمريناً لكل يوم',
+  issueTooManyCardio: 'الحد الأقصى 5 عناصر كارديو لكل يوم',
+  issueSets: 'المجموعات من 1 إلى 20',
+  issueReps: 'التكرارات من 1 إلى 100',
+  issueRepsOrder: 'يجب ألا يقل الحد الأعلى عن الأدنى',
+  issueWeight: 'الوزن من 0 إلى 1000 كجم',
+  issueDuration: 'أدخل مدة صحيحة',
+  issueDistance: 'أدخل مسافة صحيحة',
+  issueRest: 'الراحة من 0 إلى 3600 ثانية',
+  issueNeedsTarget: 'أدخل مدة و/أو مسافة',
+  pickerTitle: 'اختر تمريناً',
+  scheduleTitle: 'الجدول',
+  scheduleEmpty: 'لا يوجد شيء مجدول',
+  scheduleEmptySub: 'أنشئ جدولاً من أحد برامجك.',
+  scheduleGenerate: 'إنشاء',
+  scheduleGenerateTitle: 'إنشاء جدول',
+  scheduleGenerateHint: 'اختر أحد برامجك ونطاقاً حتى {days} يوماً، يبدأ اليوم أو لاحقاً. التواريخ حسب المنطقة الزمنية لحسابك.',
+  scheduleNoOwnPrograms: 'أنشئ برنامجاً خاصاً أولاً لإنشاء جدول.',
+  scheduleProgramLabel: 'البرنامج',
+  scheduleFrom: 'من',
+  scheduleTo: 'إلى',
+  scheduleGenerated: 'تم إنشاء الجدول',
+  scheduleCancelEntry: 'إلغاء التمرين',
+  scheduleCancelConfirm: 'إلغاء هذا التمرين المجدول؟',
+  scheduleKeep: 'إبقاء',
+  scheduleCanceled: 'تم إلغاء التمرين',
+  scheduleWriteFailed: 'تعذّر تحديث الجدول. حاول مرة أخرى.',
+  scheduleStart: 'ابدأ',
+  scheduleStatusScheduled: 'مجدول',
+  scheduleStatusCompleted: 'مكتمل',
+  scheduleStatusRestDay: 'يوم راحة',
+  scheduleStatusMissed: 'فائت',
+  scheduleStatusCanceled: 'ملغى',
+  schedulePrevious: 'الشهر السابق',
+  scheduleNext: 'الشهر التالي',
+  scheduleToday: 'اليوم',
+  scheduleMonthEmpty: 'لا توجد عناصر في هذا الشهر',
+  scheduleCardioPlanned: 'كارديو مخطط',
+  recordsTitle: 'الأرقام القياسية',
+  recordsEmpty: 'لا توجد أرقام قياسية بعد',
+  recordsEmptySub: 'سجّل جلسات تمرين لتحقيق أول رقم قياسي.',
+  recordMaxWeight: 'أعلى وزن',
+  recordE1rm: 'أقصى وزن لتكرار واحد (تقديري)',
+  recordMaxBodyweightReps: 'أعلى تكرارات بوزن الجسم',
+  recordEstimatedNote: 'تقدير محسوب وليس رفعة مقاسة',
+  recordSession: 'الجلسة',
+  recordAtReps: 'عند {reps} تكرارات',
+  recordRepsUnit: 'تكرار',
+  sessionSecondsShort: 'ثانية',
+  sessionKmShort: 'كم',
+  sessionAddedLoadShort: '+ كجم',
+  sessionIncompleteSets: 'أدخل القيم المطلوبة لكل مجموعة تريد تسجيلها.',
+  builderWeekdayLabel: 'اليوم من الأسبوع',
+  issueDayTaken: 'لكل يوم يجب اختيار يوم مختلف من الأسبوع',
+  programsReadOnlyChip: 'للقراءة فقط',
+  scheduleStartedFromEntry: 'تم تسجيل الجلسة',
   libraryTitle: 'مكتبة التمارين',
   librarySearchHint: 'ابحث عن تمارين…',
   libraryEmpty: 'لا توجد تمارين مطابقة للبحث',

@@ -22,6 +22,8 @@ class FakeTrainRepository implements TrainRepository {
   String? lastUpdateNotes;
   List<Map<String, dynamic>>? lastUpdateSets;
   DateTime? lastUpdateCompletedAt;
+  List<Map<String, dynamic>>? lastCreatedSets;
+  Object? lastCreateScheduleEntryId;
 
   @override
   Future<List<Assignment>> assignments() async => assignmentsToReturn;
@@ -35,8 +37,20 @@ class FakeTrainRepository implements TrainRepository {
     required DateTime startedAt,
     DateTime? completedAt,
     String? notes,
+    Object? scheduleEntryId,
     required List<Map<String, dynamic>> sets,
-  }) => throw UnimplementedError();
+  }) async {
+    lastCreatedSets = sets;
+    lastCreateScheduleEntryId = scheduleEntryId;
+    return WorkoutSessionModel(
+      id: 999,
+      workoutAssignmentId: assignmentId,
+      startedAt: startedAt,
+      completedAt: completedAt,
+      notes: notes,
+      sets: const [],
+    );
+  }
 
   @override
   Future<bool> deleteSession(Object? sessionId) async => true;

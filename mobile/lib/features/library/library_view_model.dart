@@ -19,11 +19,15 @@ class LibraryViewModel extends ChangeNotifier {
   LibraryStatus status = LibraryStatus.loading;
   String? errorMessage;
   List<Exercise> exercises = const [];
+  List<ExerciseCategory> categories = const [];
+  String? _category;
 
   String _query = '';
   ExerciseGroup? _group;
   bool? _isCardio; // null = both, false = strength, true = cardio
 
+  /// Selected category slug (server-side filter) or null for all.
+  String? get categoryFilter => _category;
   ExerciseGroup? get groupFilter => _group;
   bool? get typeFilter => _isCardio;
 
@@ -31,7 +35,34 @@ class LibraryViewModel extends ChangeNotifier {
     status = LibraryStatus.loading;
     notifyListeners();
     try {
-      exercises = await _repository.exercises();
+      exercises = await _repository.exercises(category: _category);
+      status = LibraryStatus.ready;
+      // Categories only enrich the filter; failing to load them must not
+      // block the catalog.
+      if (categories.isEmpty) {
+        try {
+          categories = await _repository.categories();
+        } catch (_) {
+          categories = const [];
+        }
+      }
+    } catch (error) {
+      errorMessage = error is ApiException ? error.message : null;
+      status = LibraryStatus.error;
+    }
+    notifyListeners();
+  }
+
+  /// Re-queries the backend with `?category=`; null clears the filter.
+  Future<void> setCategory(String? slug) {
+    if (slug == _category) return Future.value();
+    _category = slug;
+    return _reloadExercises();
+  }
+
+  Future<void> _reloadExercises() async {
+    try {
+      exercises = await _repository.exercises(category: _category);
       status = LibraryStatus.ready;
     } catch (error) {
       errorMessage = error is ApiException ? error.message : null;

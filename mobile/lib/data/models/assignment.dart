@@ -8,6 +8,7 @@ class ExerciseInfo {
     this.muscleGroup = '',
     this.equipment = '',
     this.instructions = '',
+    this.metricType,
   });
 
   final Object? id;
@@ -15,6 +16,11 @@ class ExerciseInfo {
   final String muscleGroup;
   final String equipment;
   final String instructions;
+
+  /// `weight_reps`, `bodyweight_reps`, `duration` or `distance_duration`.
+  /// Null when the payload did not carry it (treated as weight_reps by the
+  /// session form; the backend validates the final payload).
+  final String? metricType;
 
   factory ExerciseInfo.fromJson(dynamic raw) {
     if (raw is! Map) return const ExerciseInfo(id: null);
@@ -24,6 +30,7 @@ class ExerciseInfo {
       muscleGroup: raw['muscle_group']?.toString() ?? '',
       equipment: raw['equipment']?.toString() ?? '',
       instructions: raw['instructions']?.toString() ?? '',
+      metricType: raw['metric_type']?.toString(),
     );
   }
 }
@@ -38,6 +45,8 @@ class ProgramExercise {
     this.targetRepsMin,
     this.targetRepsMax,
     this.targetWeightKg,
+    this.targetDurationSeconds,
+    this.targetDistanceKm,
     this.restSeconds,
     required this.exercise,
   });
@@ -49,6 +58,8 @@ class ProgramExercise {
   final int? targetRepsMin;
   final int? targetRepsMax;
   final double? targetWeightKg;
+  final int? targetDurationSeconds;
+  final double? targetDistanceKm;
   final int? restSeconds;
   final ExerciseInfo exercise;
 
@@ -71,8 +82,42 @@ class ProgramExercise {
       targetRepsMin: parseInt(raw['target_reps_min']),
       targetRepsMax: parseInt(raw['target_reps_max']),
       targetWeightKg: parseDecimal(raw['target_weight_kg']),
+      targetDurationSeconds: parseInt(raw['target_duration_seconds']),
+      targetDistanceKm: parseDecimal(raw['target_distance_km']),
       restSeconds: parseInt(raw['rest_seconds']),
       exercise: ExerciseInfo.fromJson(raw['exercise']),
+    );
+  }
+}
+
+/// Planned cardio on a program day (targets only; actuals live on cardio
+/// sessions).
+class ProgramCardioItem {
+  const ProgramCardioItem({
+    required this.id,
+    this.sortOrder = 0,
+    required this.activityType,
+    this.targetDurationSeconds,
+    this.targetDistanceKm,
+    this.notes = '',
+  });
+
+  final Object? id;
+  final int sortOrder;
+  final String activityType;
+  final int? targetDurationSeconds;
+  final double? targetDistanceKm;
+  final String notes;
+
+  factory ProgramCardioItem.fromJson(dynamic raw) {
+    if (raw is! Map) throw const FormatException('cardio item');
+    return ProgramCardioItem(
+      id: raw['id'],
+      sortOrder: parseInt(raw['sort_order']) ?? 0,
+      activityType: raw['activity_type']?.toString() ?? 'other',
+      targetDurationSeconds: parseInt(raw['target_duration_seconds']),
+      targetDistanceKm: parseDecimal(raw['target_distance_km']),
+      notes: raw['notes']?.toString() ?? '',
     );
   }
 }
@@ -84,12 +129,14 @@ class ProgramDay {
     required this.dayNumber,
     required this.name,
     required this.exercises,
+    this.cardioItems = const [],
   });
 
   final Object? id;
   final int dayNumber;
   final String name;
   final List<ProgramExercise> exercises;
+  final List<ProgramCardioItem> cardioItems;
 
   factory ProgramDay.fromJson(dynamic raw) {
     if (raw is! Map) throw const FormatException('program day');
@@ -98,6 +145,7 @@ class ProgramDay {
       dayNumber: parseInt(raw['day_number']) ?? 0,
       name: raw['name']?.toString() ?? '',
       exercises: mapList(raw['exercises'], ProgramExercise.fromJson),
+      cardioItems: mapList(raw['cardio_items'], ProgramCardioItem.fromJson),
     );
   }
 }
@@ -108,6 +156,7 @@ class ProgramSummary {
     required this.name,
     this.description = '',
     this.isActive = false,
+    this.ownerType = 'coach',
     required this.days,
   });
 
@@ -115,7 +164,12 @@ class ProgramSummary {
   final String name;
   final String description;
   final bool isActive;
+
+  /// `coach` (assigned, read-only for the trainee) or `trainee` (own).
+  final String ownerType;
   final List<ProgramDay> days;
+
+  bool get isOwn => ownerType == 'trainee';
 
   int get totalExercises => days.fold(0, (acc, d) => acc + d.exercises.length);
 
@@ -126,6 +180,7 @@ class ProgramSummary {
       name: raw['name']?.toString() ?? '',
       description: raw['description']?.toString() ?? '',
       isActive: parseBool(raw['is_active']),
+      ownerType: raw['owner_type']?.toString() ?? 'coach',
       days: mapList(raw['days'], ProgramDay.fromJson),
     );
   }

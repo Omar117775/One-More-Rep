@@ -1,39 +1,43 @@
-/// Workout programs domain types (Phase 5: local mock catalog until coach
-/// publishing + subscriptions land on the backend — see
-/// [MockProgramRepository]).
+/// Workout program domain types backed by the real API:
+/// `GET /trainee/programs` (own programs) joined with `GET /trainee/assignments`
+/// (coach-assigned programs and the self-assignment of each own program).
 library;
 
+import '../../data/models/assignment.dart';
+
+/// A program the trainee can see, with the assignment used to start sessions.
 class WorkoutProgram {
-  const WorkoutProgram({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.weeks,
-    required this.sessionsPerWeek,
-    required this.level,
-    required this.tag,
-    required this.weeklySchedule,
-  });
+  const WorkoutProgram({required this.summary, this.assignment});
 
-  final String id;
-  final String name;
-  final String description;
+  final ProgramSummary summary;
 
-  /// Program length in weeks.
-  final int weeks;
-  final int sessionsPerWeek;
+  /// Assignment tying the program to this trainee. Own programs get a self
+  /// assignment from the backend; null when none could be resolved (the UI
+  /// then simply does not offer "start session").
+  final Assignment? assignment;
 
-  /// beginner / intermediate / advanced — localized in the UI layer through
-  /// the difficulty strings (same ladder as exercises).
-  final ProgramLevel level;
+  Object? get id => summary.id;
+  String get name => summary.name;
+  String get description => summary.description;
+  bool get isActive => summary.isActive;
+  bool get isOwn => summary.isOwn;
+  List<ProgramDay> get days => summary.days;
+  int get totalExercises => summary.totalExercises;
 
-  /// Mock catalog tag, e.g. Strength / Hypertrophy / Conditioning.
-  /// Tag copy is catalog content (English-only by design, like the rest of
-  /// the mock data); UI labels around it are localized via AppStrings.
-  final String tag;
-
-  /// One entry per session in the weekly schedule, e.g. "Day 1 — Full body".
-  final List<String> weeklySchedule;
+  bool get canStartSession => assignment?.isActive == true && isActive;
 }
 
-enum ProgramLevel { beginner, intermediate, advanced }
+/// Programs split by owner for the programs screen.
+class ProgramCatalog {
+  const ProgramCatalog({
+    this.coachPrograms = const [],
+    this.ownPrograms = const [],
+  });
+
+  final List<WorkoutProgram> coachPrograms;
+  final List<WorkoutProgram> ownPrograms;
+
+  bool get isEmpty => coachPrograms.isEmpty && ownPrograms.isEmpty;
+
+  List<WorkoutProgram> get all => [...coachPrograms, ...ownPrograms];
+}

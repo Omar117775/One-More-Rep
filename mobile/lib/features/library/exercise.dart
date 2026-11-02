@@ -17,6 +17,8 @@ class Exercise {
     required this.isCardio,
     required this.instructions,
     this.difficulty,
+    this.metricType = 'weight_reps',
+    this.categorySlugs = const [],
   });
 
   final String id;
@@ -32,4 +34,24 @@ class Exercise {
 
   /// Not provided by the backend catalog; null hides the badge.
   final ExerciseDifficulty? difficulty;
+
+  /// `weight_reps`, `bodyweight_reps`, `duration` or `distance_duration`;
+  /// decides which targets/set fields apply (validated by the backend).
+  final String metricType;
+
+  /// Catalog category slugs this exercise belongs to.
+  final List<String> categorySlugs;
+}
+
+/// Catalog category served by GET /api/v1/exercise-categories.
+class ExerciseCategory {
+  const ExerciseCategory({
+    required this.slug,
+    required this.name,
+    this.exercisesCount = 0,
+  });
+
+  final String slug;
+  final String name;
+  final int exercisesCount;
 }

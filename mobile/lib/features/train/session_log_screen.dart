@@ -11,6 +11,8 @@ import '../../design/tokens.dart';
 import '../../data/models/assignment.dart';
 import '../../data/models/workout_session.dart';
 import '../../localization/app_strings.dart';
+import '../programs/program_draft.dart' show metricUsesDuration, metricUsesReps;
+import '../programs/program_ui.dart';
 
 /// In-session logging form. Prefills every exercise of the chosen program day
 /// with its target sets/reps/weights; sets can be toggled complete, edited and
@@ -19,13 +21,22 @@ import '../../localization/app_strings.dart';
 /// Pass [session] to edit an existing workout; otherwise [assignment] and
 /// [day] start a new session.
 class SessionLogScreen extends StatefulWidget {
-  const SessionLogScreen({this.assignment, this.day, this.session, super.key})
-    : assert(session != null || (assignment != null && day != null)),
-      assert(session == null || (assignment == null && day == null));
+  const SessionLogScreen({
+    this.assignment,
+    this.day,
+    this.session,
+    this.scheduleEntryId,
+    super.key,
+  }) : assert(session != null || (assignment != null && day != null)),
+       assert(session == null || (assignment == null && day == null));
 
   final Assignment? assignment;
   final ProgramDay? day;
   final WorkoutSessionModel? session;
+
+  /// Schedule entry this session fulfils (sent as `schedule_entry_id`; the
+  /// backend verifies ownership and updates the entry).
+  final Object? scheduleEntryId;
 
   bool get isEditing => session != null;
 
@@ -33,10 +44,15 @@ class SessionLogScreen extends StatefulWidget {
     BuildContext context, {
     required Assignment assignment,
     required ProgramDay day,
+    Object? scheduleEntryId,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute<WorkoutSessionModel>(
-        builder: (_) => SessionLogScreen(assignment: assignment, day: day),
+        builder: (_) => SessionLogScreen(
+          assignment: assignment,
+          day: day,
+          scheduleEntryId: scheduleEntryId,
+        ),
       ),
     );
   }
@@ -60,17 +76,41 @@ class _LoggedRow {
   _LoggedRow({
     required this.exerciseId,
     required this.setNumber,
+    required this.metricType,
     required this.repsController,
     required this.weightController,
+    required this.durationController,
+    required this.distanceController,
     required this.completed,
   });
 
   final Object? exerciseId;
   int setNumber;
+  final String metricType;
   final TextEditingController repsController;
+
+  /// weight_kg for weight_reps, added_load_kg for bodyweight_reps.
   final TextEditingController weightController;
+  final TextEditingController durationController;
+  final TextEditingController distanceController;
   bool completed;
+
+  void dispose() {
+    repsController.dispose();
+    weightController.dispose();
+    durationController.dispose();
+    distanceController.dispose();
+  }
 }
+
+String _metricOf(ProgramExercise planned) =>
+    planned.exercise.metricType ?? 'weight_reps';
+
+String _text(num? value) => value == null || value <= 0
+    ? ''
+    : value is double && value != value.roundToDouble()
+    ? value.toString()
+    : value.round().toString();
 
 class _SessionLogScreenState extends State<SessionLogScreen> {
   late final TextEditingController _notesController;
@@ -95,22 +135,22 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             (planned.targetSets != null && planned.targetSets! > 0)
             ? planned.targetSets!
             : 3;
-        final targets = planned.targetRepsMin ?? planned.targetRepsMax ?? 0;
-        final reps = targets > 0 ? targets : 0;
+        final reps = planned.targetRepsMin ?? planned.targetRepsMax;
         for (var i = 1; i <= targetSets; i++) {
           rows.add(
             _LoggedRow(
               exerciseId: planned.exerciseId,
               setNumber: i,
-              repsController: TextEditingController(
-                text: reps > 0 ? '$reps' : '',
-              ),
+              metricType: _metricOf(planned),
+              repsController: TextEditingController(text: _text(reps)),
               weightController: TextEditingController(
-                text:
-                    planned.targetWeightKg != null &&
-                        planned.targetWeightKg! > 0
-                    ? _trimDecimals(planned.targetWeightKg!)
-                    : '',
+                text: _text(planned.targetWeightKg),
+              ),
+              durationController: TextEditingController(
+                text: _text(planned.targetDurationSeconds),
+              ),
+              distanceController: TextEditingController(
+                text: _text(planned.targetDistanceKm),
               ),
               completed: true,
             ),
@@ -131,13 +171,20 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             _LoggedRow(
               exerciseId: key,
               setNumber: set.setNumber,
-              repsController: TextEditingController(
-                text: set.reps > 0 ? '${set.reps}' : '',
-              ),
+              metricType: set.effectiveMetricType,
+              repsController: TextEditingController(text: _text(set.reps)),
               weightController: TextEditingController(
-                text: set.weightKg != null && set.weightKg! > 0
-                    ? _trimDecimals(set.weightKg!)
-                    : '',
+                text: _text(
+                  set.effectiveMetricType == 'bodyweight_reps'
+                      ? set.addedLoadKg
+                      : set.weightKg,
+                ),
+              ),
+              durationController: TextEditingController(
+                text: _text(set.durationSeconds),
+              ),
+              distanceController: TextEditingController(
+                text: _text(set.distanceKm),
               ),
               completed: set.isCompleted,
             ),
@@ -160,22 +207,24 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
           id: null,
           exerciseId: entry.key,
           targetSets: entry.value.length,
-          exercise: entry.value.first.exercise,
+          exercise: ExerciseInfo(
+            id: entry.value.first.exercise.id,
+            name: entry.value.first.exercise.name,
+            muscleGroup: entry.value.first.exercise.muscleGroup,
+            equipment: entry.value.first.exercise.equipment,
+            instructions: entry.value.first.exercise.instructions,
+            metricType: entry.value.first.effectiveMetricType,
+          ),
         ),
     ];
   }
-
-  String _trimDecimals(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toString();
 
   @override
   void dispose() {
     _notesController.dispose();
     for (final rows in _rowsPerExercise.values) {
       for (final row in rows) {
-        row.repsController.dispose();
-        row.weightController.dispose();
+        row.dispose();
       }
     }
     super.dispose();
@@ -195,22 +244,35 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
       var number = 0;
       for (final row in rows) {
         number += 1;
-        final reps = parseInt(row.repsController.text) ?? 0;
-        if (reps <= 0) continue;
-        final weight = parseDecimal(row.weightController.text);
+        final reps = parseInt(row.repsController.text);
+        final load = parseDecimal(row.weightController.text);
+        final duration = parseInt(row.durationController.text);
+        final distance = parseDecimal(row.distanceController.text);
+        // Rows without the metric type's required values are not logged.
+        if (!isSetComplete(row.metricType, {
+          'reps': reps,
+          'duration_seconds': duration,
+          'distance_km': distance,
+        })) {
+          continue;
+        }
         sets.add(
           buildSetPayload(
             exerciseId: row.exerciseId,
             setNumber: number,
+            metricType: row.metricType,
             reps: reps,
-            weightKg: weight != null && weight > 0 ? weight : null,
+            weightKg: row.metricType == 'weight_reps' ? load : null,
+            addedLoadKg: row.metricType == 'bodyweight_reps' ? load : null,
+            durationSeconds: duration,
+            distanceKm: distance,
             isCompleted: row.completed,
           ),
         );
       }
     }
     if (sets.isEmpty) {
-      setState(() => _errorText = strings.noSetsSelected);
+      setState(() => _errorText = strings.sessionIncompleteSets);
       return;
     }
     setState(() => _saving = true);
@@ -223,6 +285,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
           startedAt: now,
           completedAt: finish ? now : null,
           notes: _notesController.text,
+          scheduleEntryId: widget.scheduleEntryId,
           sets: sets,
         );
       } else {
@@ -377,18 +440,25 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
     final last = _rows.isNotEmpty ? _rows.last : null;
     final targetReps =
         widget.planned.targetRepsMin ?? widget.planned.targetRepsMax;
-    final reps =
-        last?.repsController.text ??
-        (targetReps != null && targetReps > 0 ? '$targetReps' : '');
-    final weight = last?.weightController.text ?? '';
     setState(() {
       widget.rows[_key] = [
         ..._rows,
         _LoggedRow(
           exerciseId: _key,
           setNumber: _rows.length + 1,
-          repsController: TextEditingController(text: reps),
-          weightController: TextEditingController(text: weight),
+          metricType: _metricOf(widget.planned),
+          repsController: TextEditingController(
+            text: last?.repsController.text ?? _text(targetReps),
+          ),
+          weightController: TextEditingController(
+            text: last?.weightController.text ?? '',
+          ),
+          durationController: TextEditingController(
+            text: last?.durationController.text ?? '',
+          ),
+          distanceController: TextEditingController(
+            text: last?.distanceController.text ?? '',
+          ),
           completed: true,
         ),
       ];
@@ -399,8 +469,7 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
   void _removeRow() {
     if (_rows.length <= 1) return;
     final removed = _rows.removeLast();
-    removed.repsController.dispose();
-    removed.weightController.dispose();
+    removed.dispose();
     setState(() {});
     widget.onChanged();
   }
@@ -411,13 +480,7 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
 
-    final tags = <String>[
-      '${strings.targetSetsShort}: ${formatInteger(widget.planned.targetSets, locale: locale)}',
-      '${strings.targetRepsShort}: ${widget.planned.repsLabel}',
-      if (widget.planned.targetWeightKg != null &&
-          widget.planned.targetWeightKg! > 0)
-        '${strings.targetWeightShort}: ${formatDecimal(widget.planned.targetWeightKg, locale: locale)} kg',
-    ];
+    final tags = exerciseTargetTags(strings, locale, widget.planned);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -513,29 +576,71 @@ class _RowWidget extends StatelessWidget {
             width: 64,
             child: Text('#${row.setNumber}', style: AppText.secondary),
           ),
-          Expanded(
-            flex: 3,
-            child: TextField(
+          if (row.metricType == 'weight_reps')
+            _RowField(
               controller: row.weightController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(hintText: strings.targetWeightShort),
-              textAlign: TextAlign.center,
+              hint: strings.targetWeightShort,
+              decimal: true,
+              flex: 3,
             ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            flex: 2,
-            child: TextField(
+          if (row.metricType == 'bodyweight_reps')
+            _RowField(
+              controller: row.weightController,
+              hint: strings.sessionAddedLoadShort,
+              decimal: true,
+              flex: 3,
+            ),
+          if (row.metricType == 'distance_duration')
+            _RowField(
+              controller: row.distanceController,
+              hint: strings.sessionKmShort,
+              decimal: true,
+              flex: 3,
+            ),
+          if (metricUsesDuration(row.metricType))
+            _RowField(
+              controller: row.durationController,
+              hint: strings.sessionSecondsShort,
+              flex: 2,
+            ),
+          if (metricUsesReps(row.metricType))
+            _RowField(
               controller: row.repsController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(hintText: strings.targetRepsShort),
-              textAlign: TextAlign.center,
+              hint: strings.targetRepsShort,
+              flex: 2,
             ),
-          ),
           _CompletedToggle(row: row),
         ],
+      ),
+    );
+  }
+}
+
+class _RowField extends StatelessWidget {
+  const _RowField({
+    required this.controller,
+    required this.hint,
+    required this.flex,
+    this.decimal = false,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final int flex;
+  final bool decimal;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+        child: TextField(
+          controller: controller,
+          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+          decoration: InputDecoration(hintText: hint),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }

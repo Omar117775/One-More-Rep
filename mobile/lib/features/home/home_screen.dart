@@ -20,6 +20,8 @@ import '../library/library_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../nutrition/nutrition_screen.dart';
 import '../programs/programs_screen.dart';
+import '../records/personal_records_screen.dart';
+import '../schedule/schedule_screen.dart';
 import 'companion_state.dart';
 import 'home_view_model.dart';
 
@@ -217,13 +219,25 @@ class _HomeContent extends StatelessWidget {
               label: strings.homeQuickLibrary,
               onTap: () => LibraryScreen.push(context),
             ),
-            if (AppFeatures.showMockFeatures) ...[
+            if (AppFeatures.programs)
               QuickActionTile(
-                // MOCK entry (debug only) — workout programs.
                 icon: Icons.assignment_outlined,
                 label: strings.homeQuickPrograms,
                 onTap: () => ProgramsScreen.push(context),
               ),
+            if (AppFeatures.schedule)
+              QuickActionTile(
+                icon: Icons.event_note_outlined,
+                label: strings.scheduleTitle,
+                onTap: () => ScheduleScreen.push(context),
+              ),
+            if (AppFeatures.personalRecords)
+              QuickActionTile(
+                icon: Icons.emoji_events_outlined,
+                label: strings.recordsTitle,
+                onTap: () => PersonalRecordsScreen.push(context),
+              ),
+            if (AppFeatures.showMockFeatures) ...[
               QuickActionTile(
                 // MOCK entry (debug only) — backend nutrition not built yet.
                 icon: Icons.restaurant_menu,
