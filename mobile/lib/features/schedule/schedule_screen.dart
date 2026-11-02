@@ -369,6 +369,7 @@ class ScheduleEntryCard extends StatelessWidget {
     required this.busy,
     required this.onStart,
     required this.onCancel,
+    this.allowCancel = true,
     super.key,
   });
 
@@ -378,10 +379,14 @@ class ScheduleEntryCard extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onCancel;
 
+  /// Hides the cancel action (read-only surfaces such as the home dashboard).
+  final bool allowCancel;
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
+    final cancelable = allowCancel && entry.status.cancelable;
     final style = scheduleStatusStyle(strings, entry.status);
     final title = entry.status == ScheduleStatus.restDay
         ? strings.scheduleStatusRestDay
@@ -421,7 +426,7 @@ class ScheduleEntryCard extends StatelessWidget {
               style: AppText.secondary,
             ),
           ],
-          if (canStart || entry.status.cancelable) ...[
+          if (canStart || cancelable) ...[
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
@@ -436,9 +441,9 @@ class ScheduleEntryCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (canStart && entry.status.cancelable)
+                if (canStart && cancelable)
                   const SizedBox(width: AppSpacing.sm),
-                if (entry.status.cancelable)
+                if (cancelable)
                   Expanded(
                     child: SizedBox(
                       height: AppSpacing.touchTarget,

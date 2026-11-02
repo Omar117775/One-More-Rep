@@ -7,6 +7,7 @@ import '../../design/brand/spartan_emblem.dart';
 import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../coach/coach_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
@@ -52,6 +53,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
+                    if (AppFeatures.coach) ...[
+                      const Divider(height: 1),
+                      _SettingsNavRow(
+                        icon: Icons.groups_outlined,
+                        title: strings.coachTitle,
+                        onTap: () => CoachScreen.push(context),
+                      ),
+                    ],
                     if (AppFeatures.subscriptions) ...[
                       const Divider(height: 1),
                       _SettingsNavRow(

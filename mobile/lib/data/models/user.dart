@@ -21,6 +21,9 @@ class User {
     return n.isEmpty ? email : n;
   }
 
+  User withName(String newName) =>
+      User(id: id, name: newName, email: email, roles: roles);
+
   bool get isTrainee => roles.any((r) => r == 'trainee');
 
   factory User.fromJson(dynamic raw) {

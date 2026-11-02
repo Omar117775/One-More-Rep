@@ -9,8 +9,8 @@ import 'profile_repository.dart';
 /// replace the mock without changing the UI shell.
 enum ProfileStatus { loading, error, ready }
 
-/// Thin loader over the profile repository. Editing belongs to the backend: this
-/// view model exposes read-only data and never persists anything.
+/// Loader and editor over the profile repository. All validation rules live
+/// on the backend; 422 field errors are exposed by backend field name.
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({required this._repository});
 
@@ -19,6 +19,14 @@ class ProfileViewModel extends ChangeNotifier {
   ProfileStatus status = ProfileStatus.loading;
   String? errorMessage;
   TraineeProfile? profile;
+
+  bool saving = false;
+
+  /// Failure of the last [save]: backend field errors (422) and/or a
+  /// general message (network, forbidden, server).
+  Map<String, List<String>> fieldErrors = const {};
+  String? saveError;
+  bool saveFailed = false;
 
   Future<void> load() async {
     status = ProfileStatus.loading;
@@ -31,5 +39,33 @@ class ProfileViewModel extends ChangeNotifier {
       status = ProfileStatus.error;
     }
     notifyListeners();
+  }
+
+  /// PATCHes [fields] (backend names). Returns true on success; on failure
+  /// [fieldErrors]/[saveError] describe what the backend rejected.
+  Future<bool> save(Map<String, Object?> fields) async {
+    if (saving) return false;
+    saving = true;
+    fieldErrors = const {};
+    saveError = null;
+    saveFailed = false;
+    notifyListeners();
+    var ok = false;
+    try {
+      profile = await _repository.update(fields);
+      ok = true;
+    } on ApiException catch (error) {
+      if (error.isValidation && error.fieldErrors.isNotEmpty) {
+        fieldErrors = error.fieldErrors;
+      } else {
+        saveError = error.message;
+      }
+    } catch (_) {
+      // Unexpected failure: the UI shows its generic localized message.
+    }
+    saving = false;
+    saveFailed = !ok;
+    notifyListeners();
+    return ok;
   }
 }

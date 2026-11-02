@@ -220,6 +220,7 @@ class OmrTextField extends StatelessWidget {
     this.suffixIcon,
     this.hintText,
     this.autoValidate,
+    this.onChanged,
     super.key,
   });
 
@@ -232,6 +233,7 @@ class OmrTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final String? hintText;
   final AutovalidateMode? autoValidate;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -246,6 +248,7 @@ class OmrTextField extends StatelessWidget {
           keyboardType: keyboardType,
           obscureText: obscure,
           enabled: enabled,
+          onChanged: onChanged,
           autovalidateMode: autoValidate ?? AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             hintText: hintText,

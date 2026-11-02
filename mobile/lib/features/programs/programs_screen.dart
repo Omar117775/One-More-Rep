@@ -116,7 +116,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                         if (catalog.coachPrograms.isNotEmpty) ...[
                           SectionHeader(title: strings.programsCoachSection),
                           for (final program in catalog.coachPrograms)
-                            _ProgramCard(
+                            ProgramCard(
                               program: program,
                               onTap: () => _open(program),
                             ),
@@ -134,7 +134,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                           )
                         else
                           for (final program in catalog.ownPrograms)
-                            _ProgramCard(
+                            ProgramCard(
                               program: program,
                               onTap: () => _open(program),
                             ),
@@ -150,8 +150,8 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   }
 }
 
-class _ProgramCard extends StatelessWidget {
-  const _ProgramCard({required this.program, required this.onTap});
+class ProgramCard extends StatelessWidget {
+  const ProgramCard({required this.program, required this.onTap, super.key});
 
   final WorkoutProgram program;
   final VoidCallback onTap;

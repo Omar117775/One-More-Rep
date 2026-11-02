@@ -10,17 +10,18 @@ import '../../design/motion/progress_ring_bar.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../progress/progress_screen.dart';
+import 'profile_edit_screen.dart';
 import 'profile_repository.dart';
 import 'profile_view_model.dart';
 
 /// Trainee profile: ember-glow avatar, headline stats with
 /// count-up numbers, the weekly-goal ring (first ProgressRingBar consumer),
 /// goals summary and a body-at-a-glance link into the existing Progress
-/// screen. Editing is explicitly mock — toast only, nothing persists.
+/// screen. Editing goes through [ProfileEditScreen] (PATCH /profile).
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({this.repository, super.key});
 
-  /// Optional injection point for tests; defaults to the mock catalog.
+  /// Optional injection point for tests; defaults to the API repository.
   final ProfileRepository? repository;
 
   @override
@@ -118,10 +119,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SizedBox(
                         height: AppSpacing.touchTarget,
                         child: OutlinedButton.icon(
-                          // Explicitly mock: never implies persistence.
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(strings.profileEditToast)),
+                          onPressed: () async {
+                            // The view model already holds the saved profile.
+                            await ProfileEditScreen.push(
+                              context,
+                              viewModel: viewModel,
                             );
                           },
                           icon: const Icon(Icons.edit_outlined, size: 20),

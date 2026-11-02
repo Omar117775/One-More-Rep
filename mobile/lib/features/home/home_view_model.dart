@@ -1,11 +1,18 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../../core/parsing.dart';
 import '../../data/models/analytics_summary.dart';
 import '../../data/models/assignment.dart';
 import '../../data/models/workout_session.dart';
 import '../../data/repositories/analytics_repository.dart';
 import '../../data/repositories/train_repository.dart';
+import '../programs/program_repository.dart';
+import '../programs/workout_program.dart';
+import '../records/personal_record.dart';
+import '../records/personal_records_repository.dart';
+import '../schedule/schedule_entry.dart';
+import '../schedule/schedule_repository.dart';
 
 enum HomeStatus { loading, ready, error }
 
@@ -15,11 +22,24 @@ class HomeData {
     required this.analytics,
     required this.assignments,
     required this.sessions,
+    this.todayEntries,
+    this.catalog = const ProgramCatalog(),
+    this.latestRecord,
   });
 
   final AnalyticsSummary analytics;
   final List<Assignment> assignments;
   final List<WorkoutSessionModel> sessions;
+
+  /// Today's schedule entries; null when the schedule could not be loaded
+  /// (the dashboard then hides that section instead of guessing).
+  final List<ScheduleEntry>? todayEntries;
+
+  /// Programs used to resolve the Start action of today's entries.
+  final ProgramCatalog catalog;
+
+  /// Most recently achieved personal record, if any.
+  final PersonalRecord? latestRecord;
 
   Assignment? get activeAssignment {
     final active = assignments.where((a) => a.isActive).toList()
@@ -46,10 +66,16 @@ class HomeViewModel extends ChangeNotifier {
     required this.train,
     required this.analytics,
     required this.nowProvider,
+    this.schedule,
+    this.programs,
+    this.records,
   });
 
   final TrainRepository train;
   final AnalyticsRepository analytics;
+  final ScheduleRepository? schedule;
+  final ProgramRepository? programs;
+  final PersonalRecordsRepository? records;
   final DateTime Function() nowProvider;
 
   HomeStatus status = HomeStatus.loading;
@@ -62,15 +88,34 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       final now = nowProvider().toUtc();
+      final local = nowProvider();
+      final today = DateTime(local.year, local.month, local.day);
       final results = await Future.wait([
         train.assignments(),
         train.sessions(),
         analytics.fetch(from: now.subtract(const Duration(days: 30)), to: now),
+        // Optional sections: a failure only hides that section.
+        _optional(
+          schedule
+              ?.range(from: today, to: today)
+              .then(
+                (entries) => [
+                  for (final e in entries)
+                    if (e.dateKey == formatDateYdm(today)) e,
+                ],
+              ),
+        ),
+        _optional(programs?.programs()),
+        _optional(records?.records()),
       ]);
+      final fetchedRecords = results[5] as List<PersonalRecord>?;
       data = HomeData(
         assignments: results[0] as List<Assignment>,
         sessions: results[1] as List<WorkoutSessionModel>,
         analytics: results[2] as AnalyticsSummary,
+        todayEntries: results[3] as List<ScheduleEntry>?,
+        catalog: results[4] as ProgramCatalog? ?? const ProgramCatalog(),
+        latestRecord: fetchedRecords == null ? null : _latest(fetchedRecords),
       );
       status = HomeStatus.ready;
       errorMessage = null;
@@ -91,5 +136,25 @@ class HomeViewModel extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  static Future<T?> _optional<T>(Future<T>? future) async {
+    if (future == null) return null;
+    try {
+      return await future;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static PersonalRecord? _latest(List<PersonalRecord> records) {
+    PersonalRecord? best;
+    for (final record in records) {
+      final at = record.achievedAt;
+      if (at == null) continue;
+      final bestAt = best?.achievedAt;
+      if (bestAt == null || at.isAfter(bestAt)) best = record;
+    }
+    return best;
   }
 }

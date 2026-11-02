@@ -16,12 +16,16 @@ import '../../localization/app_strings.dart';
 import '../achievements/achievements_screen.dart';
 import '../../core/app_config.dart';
 import '../ai_trainer/ai_trainer_screen.dart';
+import '../coach/coach_screen.dart';
 import '../library/library_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../nutrition/nutrition_screen.dart';
 import '../programs/programs_screen.dart';
+import '../schedule/schedule_view_model.dart';
 import '../records/personal_records_screen.dart';
+import '../schedule/schedule_entry.dart';
 import '../schedule/schedule_screen.dart';
+import '../train/session_log_screen.dart';
 import 'companion_state.dart';
 import 'home_view_model.dart';
 
@@ -49,6 +53,9 @@ class _HomeScreenState extends State<HomeScreen> {
       train: controller.train,
       analytics: controller.analytics,
       nowProvider: () => DateTime.now(),
+      schedule: AppFeatures.schedule ? controller.schedule : null,
+      programs: AppFeatures.programs ? controller.programs : null,
+      records: AppFeatures.personalRecords ? controller.personalRecords : null,
     )..load();
   }
 
@@ -182,6 +189,11 @@ class _HomeContent extends StatelessWidget {
             onNavigate: onNavigate,
           ),
         ),
+        if (data.todayEntries != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(title: strings.homeTodayTitle),
+          _TodaySection(viewModel: viewModel),
+        ],
         const SizedBox(height: AppSpacing.lg),
         SectionHeader(title: strings.homeQuickActions),
         // 4 columns on wide viewports keep the first row within the shell's
@@ -236,6 +248,12 @@ class _HomeContent extends StatelessWidget {
                 icon: Icons.emoji_events_outlined,
                 label: strings.recordsTitle,
                 onTap: () => PersonalRecordsScreen.push(context),
+              ),
+            if (AppFeatures.coach)
+              QuickActionTile(
+                icon: Icons.groups_outlined,
+                label: strings.coachTitle,
+                onTap: () => CoachScreen.push(context),
               ),
             if (AppFeatures.showMockFeatures) ...[
               QuickActionTile(
@@ -310,6 +328,21 @@ class _HomeContent extends StatelessWidget {
               '${formatDecimal(v, locale: locale, maxDigits: 2)} kg',
         ),
         const SizedBox(height: AppSpacing.sm),
+        if (data.latestRecord != null) ...[
+          PressableScale(
+            onTap: () => PersonalRecordsScreen.push(context),
+            child: AnimatedStatTile(
+              icon: Icons.emoji_events_outlined,
+              label: strings.homeLatestRecord,
+              value: recordValueText(strings, locale, data.latestRecord!),
+              caption: [
+                data.latestRecord!.exerciseName,
+                formatDate(data.latestRecord!.achievedAt, locale: locale),
+              ].where((part) => part.isNotEmpty).join('  •  '),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (workouts.hasData)
           _WeeklyVolumeCard(workouts: workouts, locale: locale),
       ],
@@ -330,6 +363,65 @@ class _HomeContent extends StatelessWidget {
     if (hour >= 12 && hour < 17) return strings.greetingAfternoon;
     if (hour >= 17 && hour < 22) return strings.greetingEvening;
     return strings.greetingNight;
+  }
+}
+
+/// Today's schedule entries with the same Start action as the schedule
+/// screen. Read-only here: canceling happens on the schedule screen.
+class _TodaySection extends StatelessWidget {
+  const _TodaySection({required this.viewModel});
+
+  final HomeViewModel viewModel;
+
+  Future<void> _start(BuildContext context, ScheduleEntry entry) async {
+    final data = viewModel.data!;
+    final target = resolveScheduleStart(data.catalog, entry);
+    final assignment = target?.program.assignment;
+    if (target == null || assignment == null) return;
+    final saved = await SessionLogScreen.push(
+      context,
+      assignment: assignment,
+      day: target.day,
+      scheduleEntryId: entry.id,
+    );
+    if (saved != null) await viewModel.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final data = viewModel.data!;
+    final entries = data.todayEntries!;
+    if (entries.isEmpty) {
+      return OmrCard(
+        onTap: () => ScheduleScreen.push(context),
+        child: Row(
+          children: [
+            const Icon(Icons.event_note_outlined, color: AppColors.goldLight),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(strings.homeTodayNone, style: AppText.secondary),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final entry in entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: ScheduleEntryCard(
+              entry: entry,
+              busy: false,
+              allowCancel: false,
+              canStart: resolveScheduleStart(data.catalog, entry) != null,
+              onStart: () => _start(context, entry),
+              onCancel: () {},
+            ),
+          ),
+      ],
+    );
   }
 }
 

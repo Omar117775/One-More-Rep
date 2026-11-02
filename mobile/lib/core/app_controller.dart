@@ -7,6 +7,7 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cardio_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/train_repository.dart';
+import '../features/coach/coach_repository.dart';
 import '../features/library/api_exercise_repository.dart';
 import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
@@ -39,6 +40,7 @@ class AppController extends ChangeNotifier {
     ProgramRepository? programs,
     ScheduleRepository? schedule,
     PersonalRecordsRepository? personalRecords,
+    CoachRepository? coaches,
     TokenStore? tokenStore,
     String? baseUrl,
   }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
@@ -55,6 +57,7 @@ class AppController extends ChangeNotifier {
     this.programs = programs ?? ApiProgramRepository(api);
     this.schedule = schedule ?? ApiScheduleRepository(api);
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
+    this.coaches = coaches ?? ApiCoachRepository(api);
   }
 
   final TokenStore _tokenStore;
@@ -72,6 +75,7 @@ class AppController extends ChangeNotifier {
   late final ProgramRepository programs;
   late final ScheduleRepository schedule;
   late final PersonalRecordsRepository personalRecords;
+  late final CoachRepository coaches;
 
   User? user;
 
@@ -95,6 +99,14 @@ class AppController extends ChangeNotifier {
         : supportedLocales.first;
     if (next == _locale) return;
     _locale = next;
+    notifyListeners();
+  }
+
+  /// Reflects a saved profile name in the signed-in user (home greeting).
+  void updateUserName(String name) {
+    final current = user;
+    if (current == null || current.name == name) return;
+    user = current.withName(name);
     notifyListeners();
   }
 

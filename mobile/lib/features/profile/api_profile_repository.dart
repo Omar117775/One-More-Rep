@@ -17,6 +17,13 @@ class ApiProfileRepository implements ProfileRepository {
     final data = body is Map && body['data'] is Map ? body['data'] : body;
     return parseProfile(data, now: DateTime.now());
   }
+
+  @override
+  Future<TraineeProfile> update(Map<String, Object?> fields) async {
+    final body = await _client.patch('/profile', body: fields);
+    final data = body is Map && body['data'] is Map ? body['data'] : body;
+    return parseProfile(data, now: DateTime.now());
+  }
 }
 
 TraineeProfile parseProfile(dynamic raw, {required DateTime now}) {
@@ -43,5 +50,10 @@ TraineeProfile parseProfile(dynamic raw, {required DateTime now}) {
     heightCm: height?.round(),
     weightKg: parseDecimal(trainee['initial_weight_kg']),
     isMale: sex == null ? null : sex == 'male',
+    locale: map['locale']?.toString(),
+    timezone: map['timezone']?.toString(),
+    dateOfBirth: dob,
+    sex: sex,
+    heightCmExact: height,
   );
 }

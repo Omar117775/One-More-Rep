@@ -1,6 +1,5 @@
 /// Trainee profile domain. Served by GET /api/v1/profile; fields the backend
 /// does not provide are null and their UI sections are hidden (never faked).
-/// [MockProfileRepository] is used by tests only.
 library;
 
 class TraineeProfile {
@@ -18,6 +17,11 @@ class TraineeProfile {
     this.weeklyGoalSessions,
     this.weeklyDoneSessions,
     this.goals = const [],
+    this.locale,
+    this.timezone,
+    this.dateOfBirth,
+    this.sex,
+    this.heightCmExact,
   });
 
   final String displayName;
@@ -42,6 +46,15 @@ class TraineeProfile {
   /// Mock goals summary copy (English-only catalog content, like the other
   /// mock data); the section header is localized via AppStrings.
   final List<String> goals;
+
+  // Editable account/profile values (PATCH /profile). Raw backend values.
+  final String? locale;
+  final String? timezone;
+  final DateTime? dateOfBirth;
+
+  /// `male`, `female`, `other` or `prefer_not_to_say`.
+  final String? sex;
+  final double? heightCmExact;
 
   bool get hasStats =>
       sessionsCompleted != null &&

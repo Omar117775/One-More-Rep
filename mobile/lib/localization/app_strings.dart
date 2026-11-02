@@ -165,7 +165,6 @@ class AppStrings {
     required this.profileSessionsShort,
     required this.profileGoalsHeader,
     required this.profileEditCta,
-    required this.profileEditToast,
     required this.profileBodyHeader,
     required this.profileOpenProgress,
     required this.unitCentimeters,
@@ -403,15 +402,41 @@ class AppStrings {
     required this.difficultyBeginner,
     required this.difficultyIntermediate,
     required this.difficultyAdvanced,
-    // Workout programs (mock catalog in P5)
+    // Workout programs
     required this.programsTitle,
-    required this.programWeeksLabel,
-    required this.programSessionsLabel,
-    required this.programLevelLabel,
-    required this.programSchedule,
-    required this.mockPreview,
-    required this.comingSoon,
-    required this.comingSoonToast,
+    required this.coachTitle,
+    required this.coachCurrentSection,
+    required this.coachHistorySection,
+    required this.coachProgramsSection,
+    required this.coachNoPrograms,
+    required this.coachEmptyTitle,
+    required this.coachEmptySub,
+    required this.coachRolePrimary,
+    required this.coachRoleSecondary,
+    required this.coachSince,
+    required this.coachEndedOn,
+    required this.coachStatusEnded,
+    required this.coachStatusPending,
+    required this.coachStatusRejected,
+    required this.coachStatusCancelled,
+    required this.homeTodayTitle,
+    required this.homeTodayNone,
+    required this.homeLatestRecord,
+    required this.profileFieldName,
+    required this.profileFieldTimezone,
+    required this.profileFieldDob,
+    required this.profileFieldSex,
+    required this.profileFieldHeight,
+    required this.profileFieldWeight,
+    required this.profileNotSet,
+    required this.sexMale,
+    required this.sexFemale,
+    required this.sexOther,
+    required this.sexPreferNot,
+    required this.profileNameInvalid,
+    required this.profileSaveCta,
+    required this.profileSaved,
+    required this.profileSaveFailed,
     // Onboarding
     this.onboardingTitle1 = 'DISCIPLINE OVER MOTIVATION',
     this.onboardingDesc1 = 'Consistency is the warrior way. Every repetition brings you closer to peak mastery.',
@@ -635,7 +660,6 @@ class AppStrings {
   final String profileSessionsShort;
   final String profileGoalsHeader;
   final String profileEditCta;
-  final String profileEditToast;
   final String profileBodyHeader;
   final String profileOpenProgress;
   final String unitCentimeters;
@@ -879,13 +903,40 @@ class AppStrings {
 
   // Workout programs
   final String programsTitle;
-  final String programWeeksLabel;
-  final String programSessionsLabel;
-  final String programLevelLabel;
-  final String programSchedule;
-  final String mockPreview;
-  final String comingSoon;
-  final String comingSoonToast;
+
+  final String coachTitle;
+  final String coachCurrentSection;
+  final String coachHistorySection;
+  final String coachProgramsSection;
+  final String coachNoPrograms;
+  final String coachEmptyTitle;
+  final String coachEmptySub;
+  final String coachRolePrimary;
+  final String coachRoleSecondary;
+  final String coachSince;
+  final String coachEndedOn;
+  final String coachStatusEnded;
+  final String coachStatusPending;
+  final String coachStatusRejected;
+  final String coachStatusCancelled;
+  final String homeTodayTitle;
+  final String homeTodayNone;
+  final String homeLatestRecord;
+  final String profileFieldName;
+  final String profileFieldTimezone;
+  final String profileFieldDob;
+  final String profileFieldSex;
+  final String profileFieldHeight;
+  final String profileFieldWeight;
+  final String profileNotSet;
+  final String sexMale;
+  final String sexFemale;
+  final String sexOther;
+  final String sexPreferNot;
+  final String profileNameInvalid;
+  final String profileSaveCta;
+  final String profileSaved;
+  final String profileSaveFailed;
 
   // Onboarding
   final String onboardingTitle1;
@@ -1093,7 +1144,7 @@ const _en = AppStrings(
   signOutConfirm: 'Sign out? Your local session will be discarded.',
   aboutSection: 'ABOUT',
   appVersionLabel: 'One More Rep • Trainee App v1.0 (P5)',
-  profileNote: 'Profile management arrives in the next release (P7).',
+  profileNote: 'Your training data is tied to your One More Rep account.',
   ok: 'OK',
   cancel: 'Cancel',
   delete: 'Delete',
@@ -1117,7 +1168,6 @@ const _en = AppStrings(
   profileSessionsShort: 'sessions',
   profileGoalsHeader: 'GOALS SUMMARY',
   profileEditCta: 'Edit profile',
-  profileEditToast: 'Profile editing arrives with the backend. Coming soon.',
   profileBodyHeader: 'BODY AT A GLANCE',
   profileOpenProgress: 'Open progress',
   unitCentimeters: 'cm',
@@ -1362,13 +1412,39 @@ const _en = AppStrings(
   difficultyIntermediate: 'Intermediate',
   difficultyAdvanced: 'Advanced',
   programsTitle: 'Workout Programs',
-  programWeeksLabel: 'WEEKS',
-  programSessionsLabel: 'SESSIONS / WEEK',
-  programLevelLabel: 'LEVEL',
-  programSchedule: 'WEEKLY SCHEDULE',
-  mockPreview: 'MOCK PREVIEW',
-  comingSoon: 'Coming soon',
-  comingSoonToast: 'Program enrollment ships with the backend. Stay tuned.',
+  coachTitle: 'My coach',
+  coachCurrentSection: 'Current coach',
+  coachHistorySection: 'Coaching history',
+  coachProgramsSection: 'Programs from your coach',
+  coachNoPrograms: 'Your coach has not assigned a program yet.',
+  coachEmptyTitle: 'No coach assigned',
+  coachEmptySub: 'Coaches are assigned by the administrator. You can keep training with your own programs in the meantime.',
+  coachRolePrimary: 'Primary coach',
+  coachRoleSecondary: 'Secondary coach',
+  coachSince: 'Since',
+  coachEndedOn: 'Ended',
+  coachStatusEnded: 'Ended',
+  coachStatusPending: 'Pending',
+  coachStatusRejected: 'Rejected',
+  coachStatusCancelled: 'Cancelled',
+  homeTodayTitle: 'Today\'s workout',
+  homeTodayNone: 'Nothing scheduled for today.',
+  homeLatestRecord: 'Latest personal record',
+  profileFieldName: 'Name',
+  profileFieldTimezone: 'Timezone',
+  profileFieldDob: 'Date of birth',
+  profileFieldSex: 'Sex',
+  profileFieldHeight: 'Height (cm)',
+  profileFieldWeight: 'Starting weight (kg)',
+  profileNotSet: 'Not set',
+  sexMale: 'Male',
+  sexFemale: 'Female',
+  sexOther: 'Other',
+  sexPreferNot: 'Prefer not to say',
+  profileNameInvalid: 'Name must be 2 to 120 characters.',
+  profileSaveCta: 'Save changes',
+  profileSaved: 'Profile updated.',
+  profileSaveFailed: 'Could not update the profile. Please try again.',
 );
 
 const _ar = AppStrings(
@@ -1508,7 +1584,7 @@ const _ar = AppStrings(
   signOutConfirm: 'تسجيل الخروج؟ سيتم إسقاط جلستك المحلية.',
   aboutSection: 'حول التطبيق',
   appVersionLabel: 'One More Rep • تطبيق المتدرب v1.0 (P5)',
-  profileNote: 'إدارة الملف الشخصي ستتوفر في الإصدار القادم (P7).',
+  profileNote: 'بيانات تدريبك مرتبطة بحسابك في One More Rep.',
   ok: 'حسناً',
   cancel: 'إلغاء',
   delete: 'حذف',
@@ -1532,7 +1608,6 @@ const _ar = AppStrings(
   profileSessionsShort: 'جلسات',
   profileGoalsHeader: 'ملخص الأهداف',
   profileEditCta: 'تعديل الملف الشخصي',
-  profileEditToast: 'تعديل الملف الشخصي سيصل مع الخادم. قريباً.',
   profileBodyHeader: 'الجسم بنظرة',
   profileOpenProgress: 'افتح التقدم',
   unitCentimeters: 'سم',
@@ -1773,13 +1848,6 @@ const _ar = AppStrings(
   difficultyIntermediate: 'متوسط',
   difficultyAdvanced: 'متقدم',
   programsTitle: 'برامج التمرين',
-  programWeeksLabel: 'أسابيع',
-  programSessionsLabel: 'حصص أسبوعياً',
-  programLevelLabel: 'المستوى',
-  programSchedule: 'الجدول الأسبوعي',
-  mockPreview: 'عرض تجريبي',
-  comingSoon: 'قريباً',
-  comingSoonToast: 'سيصلك تسجيل البرامج مع الخادم. ترقب.',
   // Onboarding
   onboardingTitle1: 'الانضباط أساس القوة',
   onboardingDesc1: 'الاستمرارية هي عقلية المحارب. كل تكرار يقربك من هدفك.',
@@ -1820,6 +1888,39 @@ const _ar = AppStrings(
   startRest: 'راحة',
   skipRest: 'تخطي الراحة',
   finishWorkoutCta: 'إنهاء التمرين',
+  coachTitle: 'مدربي',
+  coachCurrentSection: 'المدرب الحالي',
+  coachHistorySection: 'سجل التدريب',
+  coachProgramsSection: 'برامج من مدربك',
+  coachNoPrograms: 'لم يعيّن مدربك برنامجاً بعد.',
+  coachEmptyTitle: 'لا يوجد مدرب معيّن',
+  coachEmptySub: 'يتم تعيين المدربين بواسطة المسؤول. يمكنك مواصلة التدريب على برامجك الخاصة في الأثناء.',
+  coachRolePrimary: 'مدرب أساسي',
+  coachRoleSecondary: 'مدرب ثانوي',
+  coachSince: 'منذ',
+  coachEndedOn: 'انتهى في',
+  coachStatusEnded: 'منتهية',
+  coachStatusPending: 'قيد الانتظار',
+  coachStatusRejected: 'مرفوضة',
+  coachStatusCancelled: 'ملغاة',
+  homeTodayTitle: 'تمرين اليوم',
+  homeTodayNone: 'لا يوجد تمرين مجدول اليوم.',
+  homeLatestRecord: 'أحدث رقم قياسي',
+  profileFieldName: 'الاسم',
+  profileFieldTimezone: 'المنطقة الزمنية',
+  profileFieldDob: 'تاريخ الميلاد',
+  profileFieldSex: 'الجنس',
+  profileFieldHeight: 'الطول (سم)',
+  profileFieldWeight: 'الوزن الابتدائي (كجم)',
+  profileNotSet: 'غير محدد',
+  sexMale: 'ذكر',
+  sexFemale: 'أنثى',
+  sexOther: 'آخر',
+  sexPreferNot: 'أفضّل عدم الإفصاح',
+  profileNameInvalid: 'يجب أن يتكون الاسم من 2 إلى 120 حرفاً.',
+  profileSaveCta: 'حفظ التغييرات',
+  profileSaved: 'تم تحديث الملف الشخصي.',
+  profileSaveFailed: 'تعذّر تحديث الملف الشخصي. حاول مرة أخرى.',
 );
 
 /// Supported locales: English (LTR) and Arabic (RTL).

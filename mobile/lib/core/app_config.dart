@@ -83,6 +83,9 @@ class AppFeatures {
   static const bool schedule = true;
   static const bool personalRecords = true;
 
+  /// Coach relationships and coach-assigned programs (real trainee API).
+  static const bool coach = true;
+
   /// AI Trainer is out of scope for Release 1.0.
   static const bool aiTrainer = false;
 }

@@ -113,20 +113,7 @@ class ScheduleViewModel extends ChangeNotifier {
   /// (program, day) the entry points to, when both can be resolved.
   ({WorkoutProgram program, ProgramDay day})? resolveStart(
     ScheduleEntry entry,
-  ) {
-    if (entry.status != ScheduleStatus.scheduled) return null;
-    for (final program in catalog.all) {
-      final assignment = program.assignment;
-      if (assignment == null || !program.canStartSession) continue;
-      if ('${assignment.id}' != '${entry.assignmentId}') continue;
-      for (final day in program.days) {
-        if ('${day.id}' == '${entry.dayId}') {
-          return (program: program, day: day);
-        }
-      }
-    }
-    return null;
-  }
+  ) => resolveScheduleStart(catalog, entry);
 
   Future<bool> cancel(ScheduleEntry entry) =>
       _write(() => repository.cancel(entry.id));
@@ -168,4 +155,25 @@ class ScheduleViewModel extends ChangeNotifier {
     if (ok) await load();
     return ok;
   }
+}
+
+/// (program, day) a scheduled entry points to, when the entry can still be
+/// started and both are in [catalog]. Eligibility is re-checked by the
+/// backend when the session is saved.
+({WorkoutProgram program, ProgramDay day})? resolveScheduleStart(
+  ProgramCatalog catalog,
+  ScheduleEntry entry,
+) {
+  if (entry.status != ScheduleStatus.scheduled) return null;
+  for (final program in catalog.all) {
+    final assignment = program.assignment;
+    if (assignment == null || !program.canStartSession) continue;
+    if ('${assignment.id}' != '${entry.assignmentId}') continue;
+    for (final day in program.days) {
+      if ('${day.id}' == '${entry.dayId}') {
+        return (program: program, day: day);
+      }
+    }
+  }
+  return null;
 }
