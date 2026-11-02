@@ -7,7 +7,7 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Push status (verified):** `origin/main` = `2467b19` (M9). Local commits after it are unpushed (`git rev-list --count origin/main..main`). Push from this tool is denied by permission settings; owner pushes manually.
 - **Dev DB (verified 2026-11-01, read-only `migrate:status`):** all 43 migrations Ran, including M5 `2026_11_04_*`. Owner backup after migration: `D:\FitnessApp-backups\one_more_rep_pre_provision.dump`.
 - **Test accounts (verified):** `php artisan dev:provision-test-accounts --keep-passwords` reported all three accounts already present ("Updated", passwords unchanged, relationship and subscriptions already in place). Real login with the owner's passwords is NOT verified by Claude (passwords are only known to the owner).
-- **Current phase:** M8 design audit / M10 finishing (M6 training part committed `41e2856`; M7 and M6-nutrition blocked on the product conflict below).
+- **Current phase:** owner-gated. All dependency-ready implementation through M13 prep is committed (HEAD `d45a1a2`, 21 commits ahead of `origin/main`). Remaining work needs owner input (see "Owner actions" below).
 
 ## Product conflict — owner decision required (blocks M6 nutrition, M7, multi-coach)
 
@@ -32,8 +32,12 @@ Implementing (a)/(b) means a new relationship model (dropping the one-active ind
 | M6 | PARTIAL — training management COMMITTED `41e2856` (security review: no blockers, Lows fixed); nutrition part BLOCKED on M7 / product conflict | See M6 status below |
 | M7 | BLOCKED — product conflict (nutrition entitlement model) | Design below assumes the approved single-coach model |
 | M9 | PASS WITH KNOWN LIMITATIONS | `2467b19` |
-| M10 | IN PROGRESS | Real APIs: subscriptions/payments/receipts/redeem `ed6f800`; programs builder/schedule/PRs/catalog categories `6e6cc22`; coach section/profile edit/home `2fbcb92`; I-8 code `99e9ec0`. Remaining: nutrition (blocked), achievements (M11), payment evidence upload (needs file-picker dependency approval), device/E2E verification |
-| M8, M11–M14 | PENDING | — |
+| M10 | PARTIAL | Real APIs: subscriptions/payments/receipts/redeem `ed6f800`; programs builder/schedule/PRs/catalog categories `6e6cc22`; coach section/profile edit/home `2fbcb92`; I-8 code `99e9ec0`; achievements `94c4da1`. Remaining: nutrition (blocked), payment evidence upload (needs file-picker dependency approval), device/E2E verification against a running backend |
+| M8 | PARTIAL — foundation done, owner sign-off pending | Flutter tokens/a11y `d4ec612`, skeletons/success/shared widgets `94c4da1`, web tokens/components `c296b80`. Sign-off: silver adoption, bronze change, light theme, icon/logo/splash assets |
+| M11 | PASS WITH KNOWN LIMITATIONS | Backend `19453d9` (security reviewed, fixed); Flutter `94c4da1`. Migration `2026_11_06_100001` not applied to dev DB; open product confirmations in docs/architecture/ACHIEVEMENTS.md §7 |
+| M12 | PARTIAL — app-level hardening done | `d45a1a2` (security reviewed; HIGH fixed). Hosting, domain, mail, monitoring, backups storage, CI need owner approval (docs/operations/*) |
+| M13 | PARTIAL — prep done | `00079c3`. Needs keystore, assets, manifest diff (owner file), privacy policy, Play Console |
+| M14 | PENDING | Needs everything above |
 
 ## M6 Coach Dashboard Management — training part (committed `41e2856`)
 
@@ -43,7 +47,7 @@ Implementing (a)/(b) means a new relationship model (dropping the one-active ind
 - Tests: `CoachWebManagementTest`, `ScheduleAdherenceTest`, route-table list in `SubscriptionEnforcementTest` extended. No migrations.
 - **Blocked:** nutrition management for coaches (M6 second half) waits on M7 and the owner's nutrition entitlement / product conflict above. Not started.
 
-## M11 Achievements - backend (UNCOMMITTED, not yet security-reviewed)
+## M11 Achievements - backend (committed `19453d9`, security reviewed)
 
 - Rules from `PRODUCT_DECISIONS_R1.md` #17 only: first/10/50/100 completed workouts, 4-week streak, first/10 PRs. Design, conservative readings and warrior state: `docs/architecture/ACHIEVEMENTS.md`.
 - New: migration `2026_11_06_100001_create_user_achievements_table` (additive, NOT run on the dev DB; owner runs `php artisan migrate`), `AchievementService`, `achievements:backfill {--apply}` (dry run by default; NOT run), `GET /api/v1/trainee/achievements`, `GET /api/v1/coach/trainees/{trainee}/achievements` (access-trainee gate; reads open after expiry).
@@ -168,7 +172,15 @@ Plan (database-specialist proposal, 8 additive migrations; ESCALATE: opus → se
 
 1. Read this file + playbook; `git status`, `git log --oneline -8`, compare with `origin/main` (local commits may be unpushed).
 2. Owner files (`.claude/**`, `CLAUDE.md`, `.gitignore`, `AndroidManifest.xml`) are uncommitted in the tree — never discard or commit them without the owner.
-3. Next action: M8 design-system audit (Flutter + web; consistency fixes only, no redesign before owner approval), M9 leftovers (app label/icon/splash need assets; `allowBackup` sits in the owner-modified AndroidManifest), then M11 achievements backend (#17). Blocked: M7 + multi-coach (product conflict), PG integration (gate 1b), push (permission), dev-DB `php artisan migrate` for `2026_11_05_*` + `exercises:import-catalog --apply` (owner).
+3. Next action: nothing dependency-ready remains without owner input. Owner actions, in order:
+   a. Push: `! git push origin main` (21 local commits).
+   b. Dev DB: backup, then `php artisan migrate` (adds `2026_11_05_000001/000002` exercise categories, `2026_11_06_100001` user_achievements). Until then GET /exercises and achievements endpoints error on the dev DB. Then `php artisan exercises:import-catalog` (dry run) and `--apply`; `php artisan achievements:backfill` (dry run) and `--apply`.
+   c. `DB_TEST_PASSWORD` in backend/.env + DB `one_more_rep_test` → PG integration suite (gate 1b).
+   d. Product decision: multi-coach + separate workout/nutrition entitlements vs approved single-coach model → unblocks M7 and M6 nutrition.
+   e. Commit the owner AndroidManifest change (INTERNET permission is required for release builds) and apply the proposed manifest diff from docs/release/ANDROID_RELEASE_CHECKLIST.md.
+   f. Design sign-off items (M8), assets (icons, logo, splash), keystore, privacy policy, hosting/CI approvals (M12/M13).
+   g. Approve a file-picker dependency for payment evidence upload (optional).
+   h. Local dev: if Vite HMR or local pages are blocked by the CSP, set `SECURITY_CSP_MODE=off` (or `report-only`) in backend/.env.
 
 ## M12 production hardening (application code/config only)
 
