@@ -106,7 +106,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                     ),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
                         AppSpacing.lg,
                         AppSpacing.md,
                         AppSpacing.lg,
@@ -173,7 +173,7 @@ class ProgramCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     program.name,
-                    style: AppText.title.copyWith(fontSize: 17),
+                    style: AppText.title.copyWith(fontSize: AppFontSizes.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -249,11 +249,11 @@ class _MetaChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: AppColors.goldLight),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xxs),
           Text(
             text,
             style: AppText.microLabel.copyWith(
-              fontSize: 10.5,
+              fontSize: AppFontSizes.small,
               letterSpacing: 0.2,
             ),
           ),

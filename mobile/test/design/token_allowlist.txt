@@ -1,0 +1,3 @@
+# Justified exceptions to the hardcoded-color guard (token_guard_test.dart).
+# Format: relative/path.dart | reason
+# Currently empty: all feature and component colors use AppColors tokens.

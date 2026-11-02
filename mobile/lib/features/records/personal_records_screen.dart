@@ -178,7 +178,7 @@ class _ExerciseRecordsCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.hairline),
                   Text(
                     recordValueText(strings, locale, record),
                     style: AppText.headline,
@@ -194,7 +194,9 @@ class _ExerciseRecordsCard extends StatelessWidget {
                       if (record.sessionId != null)
                         '${strings.recordSession} #${formatInteger(num.tryParse('${record.sessionId}'), locale: locale, fallback: '${record.sessionId}')}',
                     ].join('  •  '),
-                    style: AppText.microLabel.copyWith(fontSize: 10.5),
+                    style: AppText.microLabel.copyWith(
+                      fontSize: AppFontSizes.small,
+                    ),
                   ),
                 ],
               ),

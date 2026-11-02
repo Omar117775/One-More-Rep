@@ -271,7 +271,7 @@ class _SettingsNavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.md),
@@ -285,7 +285,10 @@ class _SettingsNavRow extends StatelessWidget {
               Icon(icon, color: AppColors.metallicGold, size: 20),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(title, style: AppText.title.copyWith(fontSize: 14)),
+                child: Text(
+                  title,
+                  style: AppText.title.copyWith(fontSize: AppFontSizes.body),
+                ),
               ),
               const Icon(
                 Icons.chevron_right,

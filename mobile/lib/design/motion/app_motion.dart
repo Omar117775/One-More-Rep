@@ -20,6 +20,30 @@ abstract final class AppMotion {
   /// Long shimmer sweep loop.
   static const Duration shimmer = Duration(milliseconds: 3400);
 
+  /// Chart draw-in reveal.
+  static const Duration chartReveal = Duration(milliseconds: 800);
+
+  /// Stat tile numeric reveal.
+  static const Duration statReveal = Duration(milliseconds: 650);
+
+  /// Companion idle loop period.
+  static const Duration companionCycle = Duration(milliseconds: 1200);
+
+  /// Companion alert/pulse loop period.
+  static const Duration companionPulse = Duration(milliseconds: 900);
+
+  /// Very slow ambient loop (splash embers).
+  static const Duration ambientLoop = Duration(milliseconds: 14000);
+
+  /// True when the platform asks for reduced motion
+  /// (`MediaQuery.disableAnimations`). Every animation must consult this.
+  static bool reduced(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  /// [duration], or [Duration.zero] under reduced motion.
+  static Duration resolve(BuildContext context, Duration duration) =>
+      reduced(context) ? Duration.zero : duration;
+
   // Curves.
   static const Curve easeOut = Curves.easeOut;
   static const Curve easeOutCubic = Curves.easeOutCubic;

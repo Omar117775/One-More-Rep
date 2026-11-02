@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../design/motion/app_motion.dart';
 import '../design/tokens.dart';
 import '../localization/app_strings.dart';
 
 /// Shared async-state widgets: loading spinner, error panel with retry,
-/// and empty-state panel with optional action.
+/// empty-state panel with optional action, skeleton placeholders and a
+/// success panel.
 
 class OmrLoading extends StatelessWidget {
   const OmrLoading({this.label, super.key});
@@ -144,6 +146,147 @@ class OmrEmptyPanel extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Placeholder block for content that is loading. Pulses between
+/// [AppColors.surfaceLight] and [AppColors.border]; static under reduced
+/// motion. Decorative: excluded from semantics.
+class OmrSkeleton extends StatefulWidget {
+  const OmrSkeleton({
+    this.width,
+    this.height = AppSpacing.md,
+    this.radius = AppRadii.sm,
+    super.key,
+  });
+
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  State<OmrSkeleton> createState() => _OmrSkeletonState();
+}
+
+class _OmrSkeletonState extends State<OmrSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.breathe,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _controller
+        ..stop()
+        ..value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: Color.lerp(
+              AppColors.surfaceLight,
+              AppColors.border,
+              AppMotion.easeInOut.transform(_controller.value),
+            ),
+            borderRadius: BorderRadius.circular(widget.radius),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A card-shaped skeleton list used while a list screen loads.
+class OmrSkeletonList extends StatelessWidget {
+  const OmrSkeletonList({this.count = 3, super.key});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppStrings.of(context).loadingLabel,
+      child: Column(
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            const OmrSkeleton(height: AppSpacing.xl * 2, radius: AppRadii.md),
+            if (i < count - 1) const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Confirmation panel after a completed action. Uses [AppColors.success]
+/// for the icon; gold is reserved for achievements.
+class OmrSuccessPanel extends StatelessWidget {
+  const OmrSuccessPanel({
+    required this.title,
+    this.subtitle,
+    this.actionLabel,
+    this.onAction,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                color: AppColors.success,
+                size: 40,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(title, style: AppText.title, textAlign: TextAlign.center),
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  subtitle!,
+                  style: AppText.secondary,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (actionLabel != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
+            ],
+          ),
         ),
       ),
     );

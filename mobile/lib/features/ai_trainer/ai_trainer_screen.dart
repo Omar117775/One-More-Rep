@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../components/spartan_companion.dart';
+import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 
@@ -86,10 +87,15 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
+        final target = _scrollController.position.maxScrollExtent;
+        if (AppMotion.reduced(context)) {
+          _scrollController.jumpTo(target);
+          return;
+        }
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          target,
           duration: AppDurations.fast,
-          curve: Curves.easeOutCubic,
+          curve: AppMotion.easeOutCubic,
         );
       }
     });
@@ -183,13 +189,15 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                 children: [
                   Text(
                     strings.aiTrainerTitle,
-                    style: AppText.title.copyWith(fontSize: 15),
+                    style: AppText.title.copyWith(
+                      fontSize: AppFontSizes.bodyLarge,
+                    ),
                   ),
                   Text(
                     'Disciplined AI Guidance',
                     style: AppText.caption.copyWith(
                       color: AppColors.metallicGold,
-                      fontSize: 10,
+                      fontSize: AppFontSizes.caption,
                     ),
                   ),
                 ],
@@ -207,9 +215,8 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
             child: Column(
               children: [
                 // Quick Suggestion Chips
-                Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                SizedBox(
+                  height: AppSpacing.touchTarget,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(
@@ -220,17 +227,19 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                         const SizedBox(width: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final prompt = _suggestedPrompts[index];
-                      return ActionChip(
-                        backgroundColor: AppColors.secondaryBlack,
-                        side: const BorderSide(color: AppColors.border),
-                        label: Text(
-                          prompt,
-                          style: AppText.secondary.copyWith(
-                            fontSize: 11.5,
-                            color: AppColors.warmWhite,
+                      return Center(
+                        child: ActionChip(
+                          backgroundColor: AppColors.secondaryBlack,
+                          side: const BorderSide(color: AppColors.border),
+                          label: Text(
+                            prompt,
+                            style: AppText.secondary.copyWith(
+                              fontSize: AppFontSizes.label,
+                              color: AppColors.warmWhite,
+                            ),
                           ),
+                          onPressed: () => _sendMessage(prompt),
                         ),
-                        onPressed: () => _sendMessage(prompt),
                       );
                     },
                   ),
@@ -298,7 +307,9 @@ class _AiTrainerScreenState extends State<AiTrainerScreen> {
                           onSubmitted: _sendMessage,
                           decoration: InputDecoration(
                             hintText: strings.aiTrainerHint,
-                            hintStyle: AppText.secondary.copyWith(fontSize: 13),
+                            hintStyle: AppText.secondary.copyWith(
+                              fontSize: AppFontSizes.secondary,
+                            ),
                             filled: true,
                             fillColor: AppColors.darkGraphite,
                             contentPadding: const EdgeInsets.symmetric(
@@ -355,12 +366,12 @@ class _MessageBubble extends StatelessWidget {
             children: [
               if (!isUser) ...[
                 const SpartanCompanion(state: SpartanState.aiActive, size: 22),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
                   'SPARTAN COACH',
                   style: AppText.caption.copyWith(
                     color: AppColors.metallicGold,
-                    fontSize: 9.5,
+                    fontSize: AppFontSizes.caption,
                   ),
                 ),
               ] else ...[
@@ -368,13 +379,13 @@ class _MessageBubble extends StatelessWidget {
                   'YOU',
                   style: AppText.caption.copyWith(
                     color: AppColors.neutralGray,
-                    fontSize: 9.5,
+                    fontSize: AppFontSizes.caption,
                   ),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           Container(
             constraints: const BoxConstraints(maxWidth: 480),
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -446,14 +457,17 @@ class _RecommendationCard extends StatelessWidget {
                   isWorkout ? 'WORKOUT REGIMEN' : 'NUTRITION TARGET',
                   style: AppText.caption.copyWith(
                     color: AppColors.metallicGold,
-                    fontSize: 10,
+                    fontSize: AppFontSizes.caption,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.compact,
+                  vertical: AppSpacing.hairline,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.metallicGold.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -462,16 +476,22 @@ class _RecommendationCard extends StatelessWidget {
                   rec.metric,
                   style: AppText.caption.copyWith(
                     color: AppColors.metallicGold,
-                    fontSize: 10,
+                    fontSize: AppFontSizes.caption,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(rec.title, style: AppText.title.copyWith(fontSize: 15)),
-          const SizedBox(height: 2),
-          Text(rec.subtitle, style: AppText.secondary.copyWith(fontSize: 12)),
+          Text(
+            rec.title,
+            style: AppText.title.copyWith(fontSize: AppFontSizes.bodyLarge),
+          ),
+          const SizedBox(height: AppSpacing.hairline),
+          Text(
+            rec.subtitle,
+            style: AppText.secondary.copyWith(fontSize: AppFontSizes.label),
+          ),
         ],
       ),
     );

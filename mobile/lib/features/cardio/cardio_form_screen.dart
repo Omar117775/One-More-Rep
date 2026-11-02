@@ -252,7 +252,7 @@ class _DateRow extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             backgroundColor: AppColors.surface,
             foregroundColor: AppColors.white,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           ),
           onPressed: () async {

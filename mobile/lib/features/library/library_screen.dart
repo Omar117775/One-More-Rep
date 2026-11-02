@@ -62,7 +62,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.lg,
                       AppSpacing.md,
                       AppSpacing.lg,
@@ -85,7 +85,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             subtitle: strings.librarySearchHint,
                           )
                         : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
                               AppSpacing.lg,
                               AppSpacing.md,
                               AppSpacing.lg,
@@ -127,13 +127,13 @@ class _FilterRow extends StatelessWidget {
             onSelected: viewModel.setCategory,
           ),
         SizedBox(
-          height: AppSpacing.touchTarget * 0.72,
+          height: AppSpacing.touchTarget,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                 child: ChoiceChip(
                   label: Text(strings.libraryAll),
                   selected: viewModel.groupFilter == null,
@@ -144,7 +144,7 @@ class _FilterRow extends StatelessWidget {
               ),
               for (final group in groups)
                 Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                   child: ChoiceChip(
                     label: Text(groupLabel(strings, group)),
                     selected: viewModel.groupFilter == group,
@@ -157,13 +157,13 @@ class _FilterRow extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: AppSpacing.touchTarget * 0.72,
+          height: AppSpacing.touchTarget,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                 child: ChoiceChip(
                   label: Text(strings.libraryAll),
                   selected: viewModel.typeFilter == null,
@@ -173,7 +173,7 @@ class _FilterRow extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                 child: ChoiceChip(
                   label: Text(strings.typeStrength),
                   selected: viewModel.typeFilter == false,
@@ -183,7 +183,7 @@ class _FilterRow extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
                 child: ChoiceChip(
                   label: Text(strings.typeCardio),
                   selected: viewModel.typeFilter == true,
@@ -218,7 +218,7 @@ class CategoryChipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return SizedBox(
-      height: AppSpacing.touchTarget * 0.72,
+      height: AppSpacing.touchTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -293,15 +293,19 @@ class _ExerciseCard extends StatelessWidget {
               children: [
                 Text(
                   exercise.name,
-                  style: AppText.title.copyWith(fontSize: 15),
+                  style: AppText.title.copyWith(
+                    fontSize: AppFontSizes.bodyLarge,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   '${groupLabel(strings, exercise.group)}'
                   '  •  ${exercise.equipment}',
-                  style: AppText.secondary.copyWith(fontSize: 11.5),
+                  style: AppText.secondary.copyWith(
+                    fontSize: AppFontSizes.label,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

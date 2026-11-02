@@ -271,7 +271,7 @@ class _SessionDetailSheet extends StatelessWidget {
     final locale = controller.strings.localeName;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         0,
         AppSpacing.lg,
@@ -283,7 +283,7 @@ class _SessionDetailSheet extends StatelessWidget {
         children: [
           Text(
             formatDateTime(session.startedAt, locale: locale),
-            style: AppText.headline.copyWith(fontSize: 20),
+            style: AppText.headline.copyWith(fontSize: AppFontSizes.heading),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
@@ -339,7 +339,7 @@ class _ExerciseSetGroup extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           for (final set in sets)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: Row(
                 children: [
                   SizedBox(

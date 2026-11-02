@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/motion/app_motion.dart';
 import '../design/tokens.dart';
 import '../localization/app_strings.dart';
 
@@ -42,8 +43,8 @@ class AnimatedLineChart extends StatelessWidget {
     final animate = !MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 800),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.chartReveal,
+      curve: AppMotion.easeOutCubic,
       builder: (context, t, _) => CustomPaint(
         size: Size.fromHeight(height),
         painter: _LinePainter(
@@ -77,8 +78,8 @@ class AnimatedBarChart extends StatelessWidget {
     final animate = !MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 800),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.chartReveal,
+      curve: AppMotion.easeOutCubic,
       builder: (context, t, _) => CustomPaint(
         size: Size.fromHeight(height),
         painter: _BarPainter(
@@ -326,7 +327,7 @@ class _BarPainter extends _BaseChartPainter {
       final y = yFor(v, rect, bottom, top);
       final rrect = RRect.fromRectAndRadius(
         Rect.fromLTRB(x - barWidth / 2, y, x + barWidth / 2, rect.bottom),
-        const Radius.circular(5),
+        const Radius.circular(AppRadii.xs),
       );
       canvas.drawRRect(
         rrect,

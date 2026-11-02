@@ -171,7 +171,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 item.title,
-                style: AppText.title.copyWith(fontSize: 18),
+                style: AppText.title.copyWith(
+                  fontSize: AppFontSizes.titleLarge,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -194,7 +196,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         ? AppColors.success
                         : AppColors.metallicGold,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     item.unlocked
                         ? 'Unlocked on ${item.unlockedDate}'
@@ -255,12 +257,16 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                           children: [
                             Text(
                               'Spartan Trophies',
-                              style: AppText.title.copyWith(fontSize: 16),
+                              style: AppText.title.copyWith(
+                                fontSize: AppFontSizes.subtitle,
+                              ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpacing.hairline),
                             Text(
                               '$unlockedCount of ${_allAchievements.length} ${strings.achievementsUnlockedCount}',
-                              style: AppText.secondary.copyWith(fontSize: 12),
+                              style: AppText.secondary.copyWith(
+                                fontSize: AppFontSizes.label,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             ClipRRect(
@@ -383,12 +389,14 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               item.title,
-                              style: AppText.title.copyWith(fontSize: 14),
+                              style: AppText.title.copyWith(
+                                fontSize: AppFontSizes.body,
+                              ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpacing.hairline),
                             Text(
                               item.unlocked
                                   ? 'Unlocked'
@@ -397,7 +405,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                 color: item.unlocked
                                     ? AppColors.success
                                     : AppColors.neutralGray,
-                                fontSize: 10,
+                                fontSize: AppFontSizes.caption,
                               ),
                             ),
                           ],
@@ -430,23 +438,37 @@ class _CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.metallicGold.withValues(alpha: 0.16)
-              : AppColors.secondaryBlack,
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          border: Border.all(
-            color: selected ? AppColors.metallicGold : AppColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppText.secondary.copyWith(
-            color: selected ? AppColors.metallicGold : AppColors.neutralGray,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            fontSize: 12,
+      behavior: HitTestBehavior.opaque,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.touchTarget),
+        child: Center(
+          widthFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm + AppSpacing.xxs,
+              vertical: AppSpacing.compact,
+            ),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.metallicGold.withValues(alpha: 0.16)
+                  : AppColors.secondaryBlack,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              border: Border.all(
+                color: selected ? AppColors.metallicGold : AppColors.border,
+              ),
+            ),
+            child: Text(
+              label,
+              style: AppText.secondary.copyWith(
+                color: selected
+                    ? AppColors.metallicGold
+                    : AppColors.neutralGray,
+                fontWeight: selected
+                    ? AppFontWeights.bold
+                    : AppFontWeights.medium,
+                fontSize: AppFontSizes.label,
+              ),
+            ),
           ),
         ),
       ),

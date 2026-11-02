@@ -31,7 +31,7 @@ class OmrCard extends StatelessWidget {
     if (onTap == null) return card;
     return PressableScale(
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         borderRadius: BorderRadius.circular(AppRadii.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -61,9 +61,9 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.xs,
-        right: AppSpacing.xs,
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.xs,
+        end: AppSpacing.xs,
         bottom: AppSpacing.sm,
       ),
       child: Row(
@@ -118,7 +118,7 @@ class PrimaryButton extends StatelessWidget {
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.4,
-                  color: Colors.white,
+                  color: AppColors.onAccent,
                 ),
               )
             : Text(label),
@@ -143,7 +143,7 @@ class QuickActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.md),
@@ -160,14 +160,16 @@ class QuickActionTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, color: AppColors.goldLight, size: 22),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xxs),
               // Single line keeps the tile usable at narrow phone widths where
               // the grid cell is short; the full label remains in the tooltip.
               Tooltip(
                 message: label,
                 child: Text(
                   label,
-                  style: AppText.secondary.copyWith(fontSize: 12),
+                  style: AppText.secondary.copyWith(
+                    fontSize: AppFontSizes.label,
+                  ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -83,7 +83,7 @@ class _DayCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppText.microLabel.copyWith(
                     color: AppColors.goldLight,
-                    fontSize: 8.5,
+                    fontSize: AppFontSizes.micro,
                     letterSpacing: 0,
                   ),
                 ),
@@ -193,18 +193,22 @@ class _ExerciseRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   tags.join('  •  '),
-                  style: AppText.microLabel.copyWith(fontSize: 10),
+                  style: AppText.microLabel.copyWith(
+                    fontSize: AppFontSizes.caption,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (exercise.exercise.instructions.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     exercise.exercise.instructions,
-                    style: AppText.secondary.copyWith(fontSize: 11.5),
+                    style: AppText.secondary.copyWith(
+                      fontSize: AppFontSizes.label,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

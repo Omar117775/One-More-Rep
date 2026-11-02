@@ -147,7 +147,10 @@ class _MetaChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppText.microLabel.copyWith(fontSize: 10.5, letterSpacing: 0.2),
+        style: AppText.microLabel.copyWith(
+          fontSize: AppFontSizes.small,
+          letterSpacing: 0.2,
+        ),
       ),
     );
   }

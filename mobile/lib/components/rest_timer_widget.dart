@@ -150,15 +150,15 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
                   isDone ? 'REST FINISHED! NEXT SET' : 'SPARTAN REST TIMER',
                   style: AppText.caption.copyWith(
                     color: isDone ? AppColors.success : AppColors.metallicGold,
-                    fontSize: 10,
+                    fontSize: AppFontSizes.caption,
                     letterSpacing: 1.1,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.hairline),
                 Text(
                   _formatTime(_remainingSeconds),
                   style: AppText.display.copyWith(
-                    fontSize: 22,
+                    fontSize: AppFontSizes.headingLarge,
                     letterSpacing: 1.0,
                     color: AppColors.warmWhite,
                   ),
@@ -195,7 +195,7 @@ class _RestTimerWidgetState extends State<RestTimerWidget> {
                   '+30s',
                   style: AppText.caption.copyWith(
                     color: AppColors.warmWhite,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: AppFontWeights.bold,
                   ),
                 ),
               ),

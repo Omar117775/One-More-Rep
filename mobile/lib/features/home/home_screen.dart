@@ -67,7 +67,10 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(
           'ONE MORE REP',
-          style: AppText.title.copyWith(fontSize: 15, letterSpacing: 1.6),
+          style: AppText.title.copyWith(
+            fontSize: AppFontSizes.bodyLarge,
+            letterSpacing: 1.6,
+          ),
         ),
         actions: [
           if (AppFeatures.aiTrainer)
@@ -454,7 +457,9 @@ class _HeroHeader extends StatelessWidget {
               ),
               Text(
                 formatDate(DateTime.now(), locale: locale),
-                style: AppText.microLabel.copyWith(fontSize: 10),
+                style: AppText.microLabel.copyWith(
+                  fontSize: AppFontSizes.caption,
+                ),
               ),
             ],
           ),
@@ -532,7 +537,9 @@ class _ActiveProgramCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   assignment!.program.name,
-                  style: AppText.title.copyWith(fontSize: 19),
+                  style: AppText.title.copyWith(
+                    fontSize: AppFontSizes.titleLarge,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -649,7 +656,10 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: AppText.microLabel.copyWith(fontSize: 10.5, letterSpacing: 0.2),
+        style: AppText.microLabel.copyWith(
+          fontSize: AppFontSizes.small,
+          letterSpacing: 0.2,
+        ),
       ),
     );
   }

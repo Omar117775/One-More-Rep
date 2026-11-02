@@ -167,7 +167,7 @@ class _PlanCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   plan.name,
-                  style: AppText.title.copyWith(fontSize: 17),
+                  style: AppText.title.copyWith(fontSize: AppFontSizes.title),
                 ),
               ),
               Text(
@@ -228,7 +228,12 @@ class _EntryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.title.copyWith(fontSize: 15)),
+                Text(
+                  title,
+                  style: AppText.title.copyWith(
+                    fontSize: AppFontSizes.bodyLarge,
+                  ),
+                ),
                 Text(subtitle, style: AppText.secondary),
               ],
             ),

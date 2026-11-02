@@ -96,7 +96,7 @@ class _CoachScreenState extends State<CoachScreen> {
                     ),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
                         AppSpacing.lg,
                         AppSpacing.md,
                         AppSpacing.lg,
@@ -234,7 +234,9 @@ class _CoachCard extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: AppText.title.copyWith(fontSize: 17),
+                      style: AppText.title.copyWith(
+                        fontSize: AppFontSizes.title,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -314,7 +316,7 @@ class _HistoryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (dates.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.hairline),
                   Text(dates, style: AppText.microLabel),
                 ],
               ],

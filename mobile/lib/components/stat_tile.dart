@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/motion/app_motion.dart';
 import '../design/motion/count_up_number.dart';
 import '../design/tokens.dart';
 
@@ -45,7 +46,7 @@ class AnimatedStatTile extends StatelessWidget {
 
     Widget valueWidget = Text(
       value,
-      style: AppText.headline.copyWith(fontSize: 22),
+      style: AppText.headline.copyWith(fontSize: AppFontSizes.headingLarge),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -54,13 +55,13 @@ class AnimatedStatTile extends StatelessWidget {
       valueWidget = CountUpNumber(
         value: countValue!,
         format: countFormat!,
-        style: AppText.headline.copyWith(fontSize: 22),
+        style: AppText.headline.copyWith(fontSize: AppFontSizes.headingLarge),
       );
     } else if (animated) {
       valueWidget = TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.statReveal,
+        curve: AppMotion.easeOutCubic,
         builder: (context, t, child) {
           return Transform.translate(
             offset: Offset(0, (1 - t) * 8),
@@ -100,7 +101,9 @@ class AnimatedStatTile extends StatelessWidget {
                 if (caption != null)
                   Text(
                     caption!,
-                    style: AppText.secondary.copyWith(fontSize: 11),
+                    style: AppText.secondary.copyWith(
+                      fontSize: AppFontSizes.small,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

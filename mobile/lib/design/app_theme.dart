@@ -38,7 +38,8 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
     surface: surface,
     onSurface: textColor,
     error: AppColors.danger,
-    onError: isDark ? Colors.white : Colors.white,
+    // Ink on danger: 5.24:1 (white was 3.82:1, below AA).
+    onError: AppColors.onAccent,
     outline: borderColor,
   );
 

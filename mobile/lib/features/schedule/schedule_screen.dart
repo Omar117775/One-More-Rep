@@ -203,7 +203,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
+                padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.lg,
                   AppSpacing.sm,
                   AppSpacing.lg,
@@ -409,7 +409,7 @@ class ScheduleEntryCard extends StatelessWidget {
                 child: Text(
                   title,
                   style: AppText.title.copyWith(
-                    fontSize: 16,
+                    fontSize: AppFontSizes.subtitle,
                     decoration: struck ? TextDecoration.lineThrough : null,
                   ),
                   maxLines: 1,
@@ -519,7 +519,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
     final locale = strings.localeName;
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           AppSpacing.lg,
           AppSpacing.lg,
           AppSpacing.lg,

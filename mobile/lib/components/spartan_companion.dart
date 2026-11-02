@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/motion/app_motion.dart';
 import '../design/tokens.dart';
 
 /// Spartan states communicated by the dynamic warrior companion.
@@ -43,7 +44,7 @@ class _SpartanCompanionState extends State<SpartanCompanion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: AppMotion.companionCycle,
     );
   }
 
@@ -98,28 +99,28 @@ class _SpartanCompanionState extends State<SpartanCompanion>
   void _applyState(SpartanState state, bool reducedMotion) {
     if (reducedMotion) {
       _controller.stop();
-      _controller.duration = const Duration(milliseconds: 1200);
+      _controller.duration = AppMotion.companionCycle;
       _controller.value = 1;
       return;
     }
     switch (state) {
       case SpartanState.training:
       case SpartanState.aiActive:
-        if (_controller.duration != const Duration(milliseconds: 900)) {
+        if (_controller.duration != AppMotion.companionPulse) {
           _controller
             ..stop()
-            ..duration = const Duration(milliseconds: 900)
+            ..duration = AppMotion.companionPulse
             ..repeat();
         } else if (_controller.status != AnimationStatus.forward) {
           _controller.repeat();
         }
       default:
-        if (_controller.duration != const Duration(milliseconds: 1200) ||
+        if (_controller.duration != AppMotion.companionCycle ||
             _controller.status == AnimationStatus.completed ||
             _controller.status == AnimationStatus.dismissed) {
           _controller
             ..stop()
-            ..duration = const Duration(milliseconds: 1200)
+            ..duration = AppMotion.companionCycle
             ..forward(from: 0);
         }
     }
@@ -220,7 +221,7 @@ class _SpartanPainter extends CustomPainter {
     }
     if (state == SpartanState.milestone && animate && progress < 0.7) {
       final t = (progress / 0.7).clamp(0, 1).toDouble();
-      canvas.drawPaint(Paint()..color = const Color(0x00000000));
+      canvas.drawPaint(Paint()..color = AppColors.transparent);
       for (var i = 0; i < 8; i++) {
         final angle = i * 3.14159 / 4 + 0.4;
         final from = radius * (1.1 + t * 0.25);
@@ -292,14 +293,14 @@ class _SpartanPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-r * 0.62, -r * 0.1, -r * 0.12, r * 0.14),
-        const Radius.circular(6),
+        const Radius.circular(AppRadii.xs),
       ),
       slitPaint,
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(r * 0.12, -r * 0.1, r * 0.62, r * 0.14),
-        const Radius.circular(6),
+        const Radius.circular(AppRadii.xs),
       ),
       slitPaint,
     );

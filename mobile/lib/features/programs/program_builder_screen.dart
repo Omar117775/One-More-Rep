@@ -463,7 +463,9 @@ class _ExerciseEditor extends StatelessWidget {
                     ),
                     Text(
                       metricLabel(strings, metric),
-                      style: AppText.microLabel.copyWith(fontSize: 10),
+                      style: AppText.microLabel.copyWith(
+                        fontSize: AppFontSizes.caption,
+                      ),
                     ),
                   ],
                 ),

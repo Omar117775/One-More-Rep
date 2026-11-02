@@ -123,7 +123,9 @@ class _AssignmentCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   assignment.program.name,
-                  style: AppText.title.copyWith(fontSize: 18),
+                  style: AppText.title.copyWith(
+                    fontSize: AppFontSizes.titleLarge,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -209,12 +211,12 @@ class _MetaChip extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: AppColors.goldLight),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xxs),
           ],
           Text(
             text,
             style: AppText.microLabel.copyWith(
-              fontSize: 10.5,
+              fontSize: AppFontSizes.small,
               letterSpacing: 0.2,
             ),
           ),

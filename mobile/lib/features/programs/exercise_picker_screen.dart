@@ -68,7 +68,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSpacing.lg,
                       AppSpacing.md,
                       AppSpacing.lg,

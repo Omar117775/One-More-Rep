@@ -116,7 +116,7 @@ class _RangeSelector extends StatelessWidget {
         children: [
           for (final entry in choices.entries)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
               child: ChoiceChip(
                 label: Text(entry.value),
                 selected: viewModel.rangeDays == entry.key,
@@ -272,10 +272,12 @@ class _TrendRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: AppText.secondary),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.hairline),
               Text(
                 detail,
-                style: AppText.microLabel.copyWith(fontSize: 10),
+                style: AppText.microLabel.copyWith(
+                  fontSize: AppFontSizes.caption,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -285,7 +287,7 @@ class _TrendRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Text(
           value,
-          style: AppText.title.copyWith(fontSize: 15),
+          style: AppText.title.copyWith(fontSize: AppFontSizes.bodyLarge),
           textAlign: TextAlign.end,
         ),
       ],
@@ -450,7 +452,7 @@ class _EntryCard extends StatelessWidget {
               '${entry.measuredOn.day}',
               style: AppText.title.copyWith(
                 color: AppColors.bronze,
-                fontSize: 16,
+                fontSize: AppFontSizes.subtitle,
               ),
             ),
           ),
@@ -463,7 +465,7 @@ class _EntryCard extends StatelessWidget {
                   formatDate(entry.measuredOn, locale: locale),
                   style: AppText.title,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   values.isEmpty ? '—' : values.join('  •  '),
                   style: AppText.secondary,

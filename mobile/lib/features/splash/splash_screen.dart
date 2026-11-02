@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../design/brand/animated_spartan_mark.dart';
+import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 
@@ -40,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _emberController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 14000),
+      duration: AppMotion.ambientLoop,
     );
 
     _titleOpacity = CurvedAnimation(
@@ -111,14 +112,21 @@ class _SplashScreenState extends State<SplashScreen>
                           minHeight: constraints.maxHeight,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            AppSpacing.lg + AppSpacing.xxs,
+                            AppSpacing.compact,
+                            AppSpacing.lg + AppSpacing.xxs,
+                            AppSpacing.lg + AppSpacing.xxs,
+                          ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Column(
                                 children: [
                                   AnimatedSpartanMark(size: emblemSize),
-                                  const SizedBox(height: 28),
+                                  const SizedBox(
+                                    height: AppSpacing.lg + AppSpacing.xxs,
+                                  ),
                                   SlideTransition(
                                     position: _titleSlide,
                                     child: Opacity(
@@ -130,14 +138,14 @@ class _SplashScreenState extends State<SplashScreen>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 9),
+                                  const SizedBox(height: AppSpacing.sm),
                                   Opacity(
                                     opacity: _subtitleOpacity.value,
                                     child: Text(
                                       strings.splashTagline.toUpperCase(),
                                       textAlign: TextAlign.center,
                                       style: AppText.microLabel.copyWith(
-                                        fontSize: 11,
+                                        fontSize: AppFontSizes.small,
                                         letterSpacing: 2.4,
                                       ),
                                     ),
@@ -157,13 +165,13 @@ class _SplashScreenState extends State<SplashScreen>
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: AppSpacing.md),
                                   Text(
                                     strings.splashMotto,
                                     textAlign: TextAlign.center,
                                     style: AppText.microLabel,
                                   ),
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: AppSpacing.sm),
                                 ],
                               ),
                             ],
@@ -204,9 +212,9 @@ class _AmbientBackground extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
+        PositionedDirectional(
           top: -120,
-          right: -100,
+          end: -100,
           child: Container(
             width: 280,
             height: 280,
@@ -216,9 +224,9 @@ class _AmbientBackground extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
+        PositionedDirectional(
           bottom: -170,
-          left: -100,
+          start: -100,
           child: Container(
             width: 300,
             height: 300,

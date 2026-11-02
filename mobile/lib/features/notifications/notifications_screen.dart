@@ -118,7 +118,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 strings.notificationsMarkAllRead,
                 style: AppText.secondary.copyWith(
                   color: AppColors.metallicGold,
-                  fontSize: 12,
+                  fontSize: AppFontSizes.label,
                 ),
               ),
             ),
@@ -188,10 +188,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           child: Text(
                                             item.title,
                                             style: AppText.title.copyWith(
-                                              fontSize: 14,
+                                              fontSize: AppFontSizes.body,
                                               fontWeight: item.read
-                                                  ? FontWeight.w500
-                                                  : FontWeight.w700,
+                                                  ? AppFontWeights.medium
+                                                  : AppFontWeights.bold,
                                             ),
                                           ),
                                         ),
@@ -206,14 +206,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                           ),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: AppSpacing.xxs),
                                     Text(
                                       item.body,
                                       style: AppText.body.copyWith(
                                         color: item.read
                                             ? AppColors.neutralGray
                                             : AppColors.warmWhite,
-                                        fontSize: 12.5,
+                                        fontSize: AppFontSizes.label,
                                         height: 1.35,
                                       ),
                                     ),

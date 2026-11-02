@@ -75,7 +75,12 @@ class SubscriptionStatusCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppText.headline.copyWith(fontSize: 20)),
+                    Text(
+                      title,
+                      style: AppText.headline.copyWith(
+                        fontSize: AppFontSizes.heading,
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.xs / 2),
                     Text(body, style: AppText.secondary),
                   ],

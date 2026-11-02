@@ -125,7 +125,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       strings.signInTitle,
                       textAlign: TextAlign.center,
                       style: AppText.display.copyWith(
-                        fontSize: 25,
+                        fontSize: AppFontSizes.headline,
                         letterSpacing: 1.4,
                       ),
                     ),
@@ -229,7 +229,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             strings.forgotPasswordLink,
                             style: AppText.secondary.copyWith(
                               color: AppColors.metallicGold,
-                              fontSize: 12,
+                              fontSize: AppFontSizes.label,
                             ),
                           ),
                         ),

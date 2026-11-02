@@ -61,7 +61,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.deepBlack,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -105,7 +105,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       strings.forgotPasswordTitle,
                       textAlign: TextAlign.center,
                       style: AppText.display.copyWith(
-                        fontSize: 22,
+                        fontSize: AppFontSizes.headingLarge,
                         letterSpacing: 1.4,
                       ),
                     ),
@@ -143,7 +143,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         strings.alreadyHaveAccount,
                         style: AppText.secondary.copyWith(
                           color: AppColors.metallicGold,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: AppFontWeights.semibold,
                         ),
                       ),
                     ),

@@ -37,7 +37,7 @@ class _CardioScreenState extends State<CardioScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'cardio-add',
         backgroundColor: AppColors.gold,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onAccent,
         icon: const Icon(Icons.add),
         label: Text(strings.addCardio),
         onPressed: () {
@@ -68,7 +68,7 @@ class _CardioScreenState extends State<CardioScreen> {
                 onRefresh: viewModel.load,
                 child: ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.lg,
                     AppSpacing.md,
                     AppSpacing.lg,
@@ -128,12 +128,12 @@ class _EntryCard extends StatelessWidget {
                   cardioActivityLabel(strings, entry.activityType),
                   style: AppText.title,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   formatDateTime(entry.performedAt, locale: locale),
                   style: AppText.secondary,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   '${formatSecondsCompact(entry.durationSeconds, locale: locale)}'
                   '${entry.distanceKm != null ? ' • ${formatDecimal(entry.distanceKm, locale: locale)} km' : ''}'

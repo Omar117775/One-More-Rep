@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
 import '../../design/brand/spartan_emblem.dart';
+import '../../design/motion/app_motion.dart';
 import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
@@ -30,8 +31,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _nextPage() {
     if (_currentPage < 2) {
       _pageController.nextPage(
-        duration: AppDurations.medium,
-        curve: Curves.easeOutCubic,
+        duration: AppMotion.resolve(context, AppDurations.medium),
+        curve: AppMotion.easeOutCubic,
       );
     } else {
       widget.onFinish();
@@ -86,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           strings.onboardingSkip,
                           style: AppText.secondary.copyWith(
                             color: AppColors.neutralGray,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: AppFontWeights.semibold,
                           ),
                         ),
                       ),
@@ -124,10 +125,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: List.generate(
                           slides.length,
                           (i) => AnimatedContainer(
-                            duration: AppDurations.fast,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: _currentPage == i ? 24 : 8,
-                            height: 8,
+                            duration: AppMotion.resolve(
+                              context,
+                              AppDurations.fast,
+                            ),
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xxs,
+                            ),
+                            width: _currentPage == i
+                                ? AppSpacing.lg
+                                : AppSpacing.compact,
+                            height: AppSpacing.compact,
                             decoration: BoxDecoration(
                               color: _currentPage == i
                                   ? AppColors.metallicGold
@@ -209,7 +217,7 @@ class _OnboardingSlide extends StatelessWidget {
           title,
           textAlign: TextAlign.center,
           style: AppText.display.copyWith(
-            fontSize: 22,
+            fontSize: AppFontSizes.headingLarge,
             letterSpacing: 1.6,
             color: AppColors.warmWhite,
           ),

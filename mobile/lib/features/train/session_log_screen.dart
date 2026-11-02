@@ -499,7 +499,9 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
                   ),
                   Text(
                     tags.join('  •  '),
-                    style: AppText.microLabel.copyWith(fontSize: 10),
+                    style: AppText.microLabel.copyWith(
+                      fontSize: AppFontSizes.caption,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -550,7 +552,6 @@ class _CompletedToggleState extends State<_CompletedToggle> {
   Widget build(BuildContext context) {
     return Checkbox(
       value: _value,
-      visualDensity: VisualDensity.compact,
       onChanged: (value) => setState(() {
         _value = value ?? false;
         widget.row.completed = _value;

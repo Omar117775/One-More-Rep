@@ -123,7 +123,7 @@ class _RangeChips extends StatelessWidget {
         children: [
           for (final entry in choices.entries)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xs),
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
               child: ChoiceChip(
                 label: Text(entry.value),
                 selected: viewModel.range == entry.key,
@@ -200,20 +200,25 @@ class _EnergyCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.hairline),
                 Text(
                   viewModel.energyEstimateKcal != null
                       ? '${formatInteger(viewModel.energyEstimateKcal!, locale: locale)} '
                             '${strings.unitKcal}'
                       : '—',
-                  style: AppText.headline.copyWith(fontSize: 22),
+                  style: AppText.headline.copyWith(
+                    fontSize: AppFontSizes.headingLarge,
+                  ),
                 ),
                 Text(
                   '${strings.nutritionTargetLabel} '
                   '${formatInteger(viewModel.data!.targets.calories, locale: locale)} '
                   '${strings.unitKcal} '
                   '• ${strings.nutritionDisclaimer}',
-                  style: AppText.secondary.copyWith(fontSize: 11, height: 1.25),
+                  style: AppText.secondary.copyWith(
+                    fontSize: AppFontSizes.small,
+                    height: 1.25,
+                  ),
                 ),
               ],
             ),
@@ -259,11 +264,13 @@ class _TodayTargets extends StatelessWidget {
                       viewModel.caloriesConsumedToday.round(),
                       locale: locale,
                     ),
-                    style: AppText.title.copyWith(fontSize: 14),
+                    style: AppText.title.copyWith(fontSize: AppFontSizes.body),
                   ),
                   Text(
                     '/ ${formatInteger(targets.calories, locale: locale)}',
-                    style: AppText.microLabel.copyWith(fontSize: 9),
+                    style: AppText.microLabel.copyWith(
+                      fontSize: AppFontSizes.micro,
+                    ),
                   ),
                 ],
               ),
@@ -349,7 +356,10 @@ class _MacroRow extends StatelessWidget {
         Text(value, style: AppText.body),
         if (target.isNotEmpty) ...[
           const SizedBox(width: AppSpacing.xs),
-          Text(target, style: AppText.secondary.copyWith(fontSize: 11)),
+          Text(
+            target,
+            style: AppText.secondary.copyWith(fontSize: AppFontSizes.small),
+          ),
         ],
       ],
     );
@@ -442,13 +452,15 @@ class _MealCard extends StatelessWidget {
               children: [
                 Text(
                   _mealLabel(strings),
-                  style: AppText.title.copyWith(fontSize: 14),
+                  style: AppText.title.copyWith(fontSize: AppFontSizes.body),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.hairline),
                 // Mock meal copy (English-only catalog content).
                 Text(
                   meal.name,
-                  style: AppText.secondary.copyWith(fontSize: 11.5),
+                  style: AppText.secondary.copyWith(
+                    fontSize: AppFontSizes.label,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -461,7 +473,7 @@ class _MealCard extends StatelessWidget {
               Text(
                 '${formatInteger(meal.calories, locale: locale)} '
                 '${strings.unitKcal}',
-                style: AppText.title.copyWith(fontSize: 14),
+                style: AppText.title.copyWith(fontSize: AppFontSizes.body),
               ),
             ],
           ),

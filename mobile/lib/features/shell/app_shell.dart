@@ -88,7 +88,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(index: _index, children: screens),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpacing.md,
             0,
             AppSpacing.md,
@@ -104,7 +104,7 @@ class _AppShellState extends State<AppShell> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.45),
+                  color: AppColors.deepBlack.withValues(alpha: 0.45),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -118,7 +118,7 @@ class _AppShellState extends State<AppShell> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               child: NavigationBar(
-                backgroundColor: Colors.transparent,
+                backgroundColor: AppColors.transparent,
                 elevation: 0,
                 height: 68,
                 selectedIndex: _index,

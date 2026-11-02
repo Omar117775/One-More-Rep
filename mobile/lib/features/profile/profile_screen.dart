@@ -187,12 +187,12 @@ class _IdentityHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.hairline),
                 Text(
                   profile.handle,
                   style: AppText.secondary.copyWith(color: AppColors.goldLight),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.hairline),
                 if (profile.joinedOn != null)
                   Text(
                     // Joined date is a dated record → localized formatting.
@@ -283,7 +283,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               Text(
                 '${formatInteger(done, locale: locale)}'
                 ' / ${formatInteger(goal, locale: locale)}',
-                style: AppText.title.copyWith(fontSize: 15),
+                style: AppText.title.copyWith(fontSize: AppFontSizes.bodyLarge),
               ),
             ],
           ),
@@ -339,18 +339,16 @@ class _BodyGlanceCard extends StatelessWidget {
                   // live in the Progress screen (history, never overwritten).
                   '${strings.profileOpenProgress}: '
                   '${strings.chartBodyWeight}',
-                  style: AppText.secondary.copyWith(fontSize: 11.5),
+                  style: AppText.secondary.copyWith(
+                    fontSize: AppFontSizes.label,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right,
-            color: AppColors.goldLight,
-            textDirection: TextDirection.ltr,
-          ),
+          Icon(Icons.chevron_right, color: AppColors.goldLight),
         ],
       ),
     );

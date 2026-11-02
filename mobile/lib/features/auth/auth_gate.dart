@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_scope.dart';
+import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../shell/app_shell.dart';
 import '../splash/splash_screen.dart';
@@ -72,8 +73,8 @@ class _AuthGateState extends State<AuthGate> {
       duration: MediaQuery.of(context).disableAnimations
           ? Duration.zero
           : AppDurations.page,
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
+      switchInCurve: AppMotion.easeOutCubic,
+      switchOutCurve: AppMotion.easeInCubic,
       child: screen,
     );
   }
