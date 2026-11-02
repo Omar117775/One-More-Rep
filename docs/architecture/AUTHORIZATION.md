@@ -117,6 +117,14 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 - Protected writes use the `subscription.active:trainee|coach` middleware (403 `subscription_expired`); see `docs/architecture/SUBSCRIPTIONS.md` for the full enforcement matrix. Coach expiry blocks management writes but keeps read-only views and never blocks trainee logging. Trainee expiry keeps login and own-history reads.
 - Audited with IDs and enums only: `subscription_plan.*`, `subscription.granted|canceled|expired|activated`.
 
+### Payments, discounts, receipts and activation codes (M5, PRODUCT_DECISIONS_R1 #9-#14)
+
+- Coach/trainee self endpoints (`/api/v1/payments`, `/receipts`, `/activation-codes/redeem`, trainee `/discounts`) query only the caller's own rows (404 for others, `PaymentPolicy` / `ReceiptPolicy`). They are deliberately not behind `subscription.active` so expired users can renew. Super admins have no self endpoints (403) and use the admin routes.
+- Payment review (list, approve, reject), evidence download for admins, discount create/revoke, receipt list/void and activation-code list/revoke/reissue are **super_admin only** (policies + FormRequest `authorize()` + `role:super_admin`). Evidence is downloadable only by the owner and super admins as an authorized stream from the private disk; there is no public URL.
+- The client never supplies `user_id`, role, price, discount amount, final amount or status; the server derives them. Trainees may only use their own discounts; coaches cannot use discounts.
+- Redemption is generic-422 for every failure (including coaches) and rate limited; admin responses expose code prefix and status only, never the hash or plaintext.
+- Audited with IDs, enums and reasons only; see `docs/architecture/PAYMENTS.md`.
+
 ## Assignment Safety
 - `role`, `roles`, `is_active`, `is_super_admin`, `email_verified_at`, `user_id`, `password`, `email` are prohibited on self-service profile updates and on registration where applicable.
 - Email changes are intentionally out of scope for P3 (would require re-verification).
@@ -144,7 +152,4 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 - Trainees are told to sign in through the mobile app after setting a password.
 
 ## Planned (not implemented)
-- Subscription purchase (payments, discounts, receipts, activation codes) is M5; M4 only has plans, super-admin grants and enforcement.
-- Activation codes: admin-generated, unique, single-use, tracked; used by a trainee to activate a subscription.
-- Special discounts: granted individually by super_admin only, shown as a separate negative receipt line; no public or reusable discount codes; separate from activation codes.
 - In-app request for a coach assignment: today a coach tells the super admin the trainee's account identifier out of band.

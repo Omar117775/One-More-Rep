@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Never expose the private disk (payment evidence) via the /storage/{path} signed-URL route.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

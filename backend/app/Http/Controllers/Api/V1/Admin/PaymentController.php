@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\PaymentMethod;
+use App\Enums\Enums\PaymentStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ApprovePaymentRequest;
+use App\Http\Requests\Admin\ReasonRequest;
+use App\Http\Resources\ActivationCodeResource;
+use App\Http\Resources\PaymentResource;
+use App\Http\Resources\ReceiptResource;
+use App\Http\Resources\SubscriptionResource;
+use App\Models\Payment;
+use App\Services\Audit\AuditLogger;
+use App\Services\Payments\PaymentService;
+use App\Support\Pagination\PaginationConfig;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Super-admin payment queue and review. */
+class PaymentController extends Controller
+{
+    public function __construct(
+        private readonly PaymentService $payments,
+        private readonly AuditLogger $auditLogger,
+    ) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Payment::class);
+
+        $filters = $request->validate([
+            'status' => ['sometimes', Rule::enum(PaymentStatus::class)],
+            'method' => ['sometimes', Rule::enum(PaymentMethod::class)],
+            'from' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'user_id' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $page = $this->payments->adminQuery($filters)->paginate(PaginationConfig::perPage($request->integer('per_page') ?: null));
+
+        return PaymentResource::collection($page)->response();
+    }
+
+    public function show(int $payment): JsonResponse
+    {
+        $model = Payment::query()->with('receipt:id,payment_id,number')->findOrFail($payment);
+        $this->authorize('view', $model);
+
+        return (new PaymentResource($model))->response();
+    }
+
+    public function approve(ApprovePaymentRequest $request, int $payment): JsonResponse
+    {
+        $this->authorize('review', Payment::findOrFail($payment));
+
+        $result = $this->payments->approve($request->user(), $payment, $request->validated()['amount'] ?? null);
+
+        $data = [
+            'payment' => (new PaymentResource($result['payment']))->resolve($request),
+            'receipt' => (new ReceiptResource($result['receipt']->load('lines')))->resolve($request),
+            'subscription' => $result['subscription'] ? (new SubscriptionResource($result['subscription']))->resolve($request) : null,
+            'activation_code' => null,
+        ];
+
+        if ($result['activation_code'] !== null) {
+            // The plaintext exists only in this response; it is never stored or logged.
+            $data['activation_code'] = [
+                ...(new ActivationCodeResource($result['activation_code']))->resolve($request),
+                'code' => $result['activation_code_plain'],
+            ];
+        }
+
+        return response()->json(['data' => $data], 200, ['Cache-Control' => 'no-store']);
+    }
+
+    public function reject(ReasonRequest $request, int $payment): JsonResponse
+    {
+        $this->authorize('review', Payment::findOrFail($payment));
+
+        $rejected = $this->payments->reject($request->user(), $payment, $request->validated()['reason']);
+
+        return (new PaymentResource($rejected))->response();
+    }
+
+    public function evidence(Request $request, int $payment): StreamedResponse
+    {
+        $model = Payment::query()->findOrFail($payment);
+        $this->authorize('viewEvidence', $model);
+
+        $this->auditLogger->log($request->user(), AuditAction::PAYMENT_EVIDENCE_VIEWED->value, $model, [
+            'payment_id' => $model->id,
+        ]);
+
+        return $this->payments->evidenceResponse($model);
+    }
+}

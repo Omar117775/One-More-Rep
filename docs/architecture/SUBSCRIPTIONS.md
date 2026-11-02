@@ -60,6 +60,10 @@ Relationships and history are never ended or deleted by expiry (#7). Renewal res
 
 "New coach programs" (#6) is interpreted as coach assignments created after the trainee's access lapsed. Assignments that began while subscribed, or that already have logged sessions, stay visible so existing history stays interpretable. The rule lives in one place, `SubscriptionService::applyTraineeVisibility()` / `restrictToHistoricalAccess()`. A canceled subscription covers the period up to `canceled_at` (an assignment created during a paid period that was later canceled stays visible). A coach may still assign programs and generate schedules for a lapsed trainee; the entries stay hidden from the trainee (but visible to the coach) until renewal. Trainee-owned programs are never hidden.
 
+## Purchases (M5)
+
+Subscriptions are also created by `SubscriptionService::createFromPayment()` from an approved payment: a coach purchase on approval (`source = payment_approval`) or a trainee activation-code redemption (`source = activation_code`). `payment_id` is set, `granted_by` stays null, the plan snapshot comes from the payment (what was bought and priced), and the new subscription stacks after the user's latest active or scheduled one (I-5) under the same user row lock. `price_minor` on the subscription is the plan price at purchase; what was actually paid is on the payment and receipt. The purchase and renewal endpoints are not behind `subscription.active`. See `docs/architecture/PAYMENTS.md`.
+
 ## Hardening notes
 
 - Users holding both the coach and trainee roles cannot be granted subscriptions (422 `user`: multi-role accounts cannot hold subscriptions). The middleware is unchanged and checks the account type named in the route.
@@ -70,4 +74,4 @@ Relationships and history are never ended or deleted by expiry (#7). Renewal res
 ## Operations
 
 - The scheduler must run (`php artisan schedule:run` every minute) for status labels; access does not depend on it.
-- Migrations `2026_11_03_100001` / `100002` are additive; their `down()` refuses when rows exist. `subscriptions.payment_id` has no FK yet (M5).
+- Migrations `2026_11_03_100001` / `100002` are additive; their `down()` refuses when rows exist. `subscriptions.payment_id` gets its FK to `payments` (PostgreSQL only) in M5 migration `2026_11_04_100008`.

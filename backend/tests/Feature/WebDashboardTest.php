@@ -179,7 +179,7 @@ class WebDashboardTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    public function test_unavailable_admin_pages_show_honest_state_without_sample_data(): void
+    public function test_payment_pages_are_real_empty_states_without_sample_data(): void
     {
         $adminRole = Role::firstOrCreate(['name' => 'super_admin']);
         $admin = User::factory()->create(['is_active' => true]);
@@ -190,11 +190,13 @@ class WebDashboardTest extends FeatureTestCase
         $coach->roles()->attach($coachRole->id);
 
         $pages = [
-            '/admin/vouchers' => 'Activation code management is not available yet.',
-            '/admin/payments' => 'Payment management is not available yet.',
+            '/admin/activation-codes' => 'No activation codes yet.',
+            '/admin/payments' => 'No payments match.',
+            '/admin/discounts' => 'No discounts yet.',
+            '/admin/receipts' => 'No receipts yet.',
         ];
         $forbidden = ['SPARTAN50', 'ONEMOREREP2026', 'SUMMERFIT', 'VOD-8921', 'INSTA-4412', 'omar.f@gmail.com',
-            'kareem@gmail.com', 'Omar Farouk', 'Monthly Spartan', 'Yearly Titan', 'EGP', '650'];
+            'kareem@gmail.com', 'Omar Farouk', 'Monthly Spartan', 'Yearly Titan'];
 
         foreach ($pages as $url => $message) {
             $response = $this->actingAs($admin)->get($url)->assertStatus(200)->assertSee($message);
@@ -205,5 +207,7 @@ class WebDashboardTest extends FeatureTestCase
 
             $this->actingAs($coach)->get($url)->assertStatus(403);
         }
+
+        $this->actingAs($admin)->get('/admin/vouchers')->assertStatus(404);
     }
 }

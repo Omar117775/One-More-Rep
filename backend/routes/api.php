@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\ActivationCodeController as AdminActivationCodeController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\DiscountController as AdminDiscountController;
 use App\Http\Controllers\Api\V1\Admin\ExerciseController as AdminExerciseController;
 use App\Http\Controllers\Api\V1\Admin\ExerciseRequestController as AdminExerciseRequestController;
+use App\Http\Controllers\Api\V1\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Api\V1\Admin\ReceiptController as AdminReceiptController;
 use App\Http\Controllers\Api\V1\Admin\RelationshipController as AdminRelationshipController;
 use App\Http\Controllers\Api\V1\Admin\SubscriptionPlanController as AdminSubscriptionPlanController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
@@ -27,6 +31,10 @@ use App\Http\Controllers\Api\V1\Coach\WorkoutAssignmentController as CoachWorkou
 use App\Http\Controllers\Api\V1\Coach\WorkoutProgramController as CoachWorkoutProgramController;
 use App\Http\Controllers\Api\V1\Directory\CoachController as CoachDirectoryController;
 use App\Http\Controllers\Api\V1\Directory\ExerciseController as ExerciseDirectoryController;
+use App\Http\Controllers\Api\V1\Payments\ActivationCodeController;
+use App\Http\Controllers\Api\V1\Payments\DiscountController;
+use App\Http\Controllers\Api\V1\Payments\PaymentController;
+use App\Http\Controllers\Api\V1\Payments\ReceiptController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
 use App\Http\Controllers\Api\V1\Subscriptions\SubscriptionController;
 use App\Http\Controllers\Api\V1\Trainee\AnalyticsController as TraineeAnalyticsController;
@@ -75,6 +83,22 @@ Route::prefix('v1')->group(function () {
             Route::get('/subscription', [SubscriptionController::class, 'show']);
             Route::get('/subscription-plans', [SubscriptionController::class, 'plans']);
         });
+
+        // Purchases (M5), email-verified like the other coach/trainee routes.
+        Route::middleware(['verified', 'role:coach,trainee'])->group(function () {
+            // Purchases (M5). Deliberately NOT behind `subscription.active`: an expired user must be able
+            // to pay or redeem a code to renew. Rows of other users are 404.
+            Route::get('/payments', [PaymentController::class, 'index']);
+            Route::post('/payments', [PaymentController::class, 'store'])->middleware('throttle:payments');
+            Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
+            Route::get('/payments/{payment}/evidence', [PaymentController::class, 'evidence'])->whereNumber('payment');
+            Route::get('/receipts', [ReceiptController::class, 'index']);
+            Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt');
+            // Coaches pass the role gate but always get the generic 422 from the service.
+            Route::post('/activation-codes/redeem', [ActivationCodeController::class, 'redeem'])->middleware('throttle:activation-redeem');
+        });
+
+        Route::middleware(['verified', 'role:trainee'])->get('/discounts', [DiscountController::class, 'index']);
     });
 
     // Subscription-protected writes carry `subscription.active:trainee|coach` (PRODUCT_DECISIONS_R1 #6, #7);
@@ -185,5 +209,24 @@ Route::prefix('v1')->group(function () {
         Route::get('/users/{user}/subscriptions', [UserSubscriptionController::class, 'index'])->whereNumber('user');
         Route::post('/users/{user}/subscriptions', [UserSubscriptionController::class, 'grant'])->whereNumber('user');
         Route::post('/subscriptions/{subscription}/cancel', [UserSubscriptionController::class, 'cancel'])->whereNumber('subscription');
+
+        // Payments, discounts, receipts and activation codes (M5). Receipts are never edited or deleted.
+        Route::get('/payments', [AdminPaymentController::class, 'index']);
+        Route::get('/payments/{payment}', [AdminPaymentController::class, 'show'])->whereNumber('payment');
+        Route::get('/payments/{payment}/evidence', [AdminPaymentController::class, 'evidence'])->whereNumber('payment');
+        Route::post('/payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->whereNumber('payment');
+        Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->whereNumber('payment');
+
+        Route::get('/discounts', [AdminDiscountController::class, 'index']);
+        Route::post('/discounts', [AdminDiscountController::class, 'store']);
+        Route::post('/discounts/{discount}/revoke', [AdminDiscountController::class, 'revoke'])->whereNumber('discount');
+
+        Route::get('/receipts', [AdminReceiptController::class, 'index']);
+        Route::get('/receipts/{receipt}', [AdminReceiptController::class, 'show'])->whereNumber('receipt');
+        Route::post('/receipts/{receipt}/void', [AdminReceiptController::class, 'void'])->whereNumber('receipt');
+
+        Route::get('/activation-codes', [AdminActivationCodeController::class, 'index']);
+        Route::post('/activation-codes/{code}/revoke', [AdminActivationCodeController::class, 'revoke'])->whereNumber('code');
+        Route::post('/activation-codes/{code}/reissue', [AdminActivationCodeController::class, 'reissue'])->whereNumber('code');
     });
 });

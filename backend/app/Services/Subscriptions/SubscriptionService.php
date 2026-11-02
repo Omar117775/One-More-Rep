@@ -6,6 +6,7 @@ use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionSource;
 use App\Enums\Enums\SubscriptionStatus;
+use App\Models\Payment;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Subscription lifecycle (see docs/architecture/SUBSCRIPTIONS.md).
@@ -157,14 +159,7 @@ class SubscriptionService
             $this->syncUser($target->id);
 
             $now = CarbonImmutable::now();
-            $latestEnd = Subscription::query()
-                ->where('user_id', $target->id)
-                ->whereIn('status', [SubscriptionStatus::ACTIVE->value, SubscriptionStatus::SCHEDULED->value])
-                ->max('ends_at');
-
-            $startsAt = $latestEnd !== null && CarbonImmutable::parse($latestEnd, 'UTC')->greaterThan($now)
-                ? CarbonImmutable::parse($latestEnd, 'UTC')
-                : $now;
+            $startsAt = $this->stackedStart($target->id, $now);
 
             $endsAt = $this->durations->endsAt(
                 $startsAt,
@@ -205,6 +200,78 @@ class SubscriptionService
 
             return $subscription;
         });
+    }
+
+    /**
+     * Subscription created from a verified purchase: an approved payment (coach, source
+     * payment_approval) or a redeemed activation code (trainee, source activation_code). It uses the
+     * payment's plan snapshot, so later plan edits or deactivation never change what was paid for.
+     * Stacks like a grant (I-5). Call inside a transaction; the user row is locked here.
+     */
+    public function createFromPayment(Payment $payment, SubscriptionSource $source): Subscription
+    {
+        if ($source === SubscriptionSource::ADMIN_GRANT) {
+            throw new InvalidArgumentException('Use grant() for admin grants.');
+        }
+
+        return DB::transaction(function () use ($payment, $source): Subscription {
+            $this->lockUser($payment->user_id);
+            $this->syncUser($payment->user_id);
+
+            $target = User::query()->findOrFail($payment->user_id);
+            $now = CarbonImmutable::now();
+            $startsAt = $this->stackedStart($target->id, $now);
+            $endsAt = $this->durations->endsAt(
+                $startsAt,
+                $payment->duration_unit,
+                $payment->duration_value,
+                $this->timezoneFor($target),
+            );
+
+            $subscription = new Subscription;
+            $subscription->user_id = $target->id;
+            $subscription->account_type = $payment->account_type;
+            $subscription->plan_id = $payment->plan_id;
+            $subscription->plan_name = $payment->plan_name;
+            $subscription->plan_account_type = $payment->account_type;
+            $subscription->duration_unit = $payment->duration_unit;
+            $subscription->duration_value = $payment->duration_value;
+            $subscription->price_minor = $payment->price_minor;
+            $subscription->currency = $payment->currency;
+            $subscription->status = $startsAt->lessThanOrEqualTo($now) ? SubscriptionStatus::ACTIVE : SubscriptionStatus::SCHEDULED;
+            $subscription->starts_at = $startsAt;
+            $subscription->ends_at = $endsAt;
+            $subscription->source = $source;
+            $subscription->payment_id = $payment->id;
+            $subscription->save();
+
+            $this->auditLogger->log(null, AuditAction::SUBSCRIPTION_GRANTED->value, $subscription, [
+                'subscription_id' => $subscription->id,
+                'target_user_id' => $target->id,
+                'plan_id' => $payment->plan_id,
+                'payment_id' => $payment->id,
+                'account_type' => $subscription->account_type->value,
+                'source' => $source->value,
+                'status' => $subscription->status->value,
+                'starts_at' => $startsAt->utc()->toIso8601String(),
+                'ends_at' => $endsAt->toIso8601String(),
+            ]);
+
+            return $subscription;
+        });
+    }
+
+    /** Start of a new subscription: after the latest active/scheduled one (no overlap), else now. */
+    private function stackedStart(int $userId, CarbonImmutable $now): CarbonImmutable
+    {
+        $latestEnd = Subscription::query()
+            ->where('user_id', $userId)
+            ->whereIn('status', [SubscriptionStatus::ACTIVE->value, SubscriptionStatus::SCHEDULED->value])
+            ->max('ends_at');
+
+        return $latestEnd !== null && CarbonImmutable::parse($latestEnd, 'UTC')->greaterThan($now)
+            ? CarbonImmutable::parse($latestEnd, 'UTC')
+            : $now;
     }
 
     /**

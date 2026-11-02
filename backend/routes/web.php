@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\AdminActivationCodeController;
 use App\Http\Controllers\Web\Admin\AdminAuditLogController;
 use App\Http\Controllers\Web\Admin\AdminDashboardController;
+use App\Http\Controllers\Web\Admin\AdminDiscountController;
 use App\Http\Controllers\Web\Admin\AdminExerciseController;
 use App\Http\Controllers\Web\Admin\AdminExerciseRequestController;
+use App\Http\Controllers\Web\Admin\AdminPaymentController;
+use App\Http\Controllers\Web\Admin\AdminReceiptController;
 use App\Http\Controllers\Web\Admin\AdminRelationshipController;
 use App\Http\Controllers\Web\Admin\AdminSubscriptionPlanController;
 use App\Http\Controllers\Web\Admin\AdminUserController;
@@ -76,6 +80,18 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:super_admin'])->prefi
     Route::post('/subscription-plans/{id}/deactivate', [AdminSubscriptionPlanController::class, 'deactivate'])->whereNumber('id')->name('subscription-plans.deactivate');
     Route::post('/users/{id}/subscriptions', [AdminUserSubscriptionController::class, 'grant'])->whereNumber('id')->name('users.subscriptions.grant');
     Route::post('/subscriptions/{id}/cancel', [AdminUserSubscriptionController::class, 'cancel'])->whereNumber('id')->name('subscriptions.cancel');
-    Route::get('/vouchers', [AdminDashboardController::class, 'vouchers'])->name('vouchers');
-    Route::get('/payments', [AdminDashboardController::class, 'payments'])->name('payments');
+    Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments');
+    Route::get('/payments/{id}', [AdminPaymentController::class, 'show'])->whereNumber('id')->name('payments.show');
+    Route::get('/payments/{id}/evidence', [AdminPaymentController::class, 'evidence'])->whereNumber('id')->name('payments.evidence');
+    Route::post('/payments/{id}/approve', [AdminPaymentController::class, 'approve'])->whereNumber('id')->name('payments.approve');
+    Route::post('/payments/{id}/reject', [AdminPaymentController::class, 'reject'])->whereNumber('id')->name('payments.reject');
+    Route::get('/discounts', [AdminDiscountController::class, 'index'])->name('discounts');
+    Route::post('/discounts', [AdminDiscountController::class, 'store'])->name('discounts.store');
+    Route::post('/discounts/{id}/revoke', [AdminDiscountController::class, 'revoke'])->whereNumber('id')->name('discounts.revoke');
+    Route::get('/receipts', [AdminReceiptController::class, 'index'])->name('receipts');
+    Route::get('/receipts/{id}', [AdminReceiptController::class, 'show'])->whereNumber('id')->name('receipts.show');
+    Route::post('/receipts/{id}/void', [AdminReceiptController::class, 'void'])->whereNumber('id')->name('receipts.void');
+    Route::get('/activation-codes', [AdminActivationCodeController::class, 'index'])->name('activation-codes');
+    Route::post('/activation-codes/{id}/revoke', [AdminActivationCodeController::class, 'revoke'])->whereNumber('id')->name('activation-codes.revoke');
+    Route::post('/activation-codes/{id}/reissue', [AdminActivationCodeController::class, 'reissue'])->whereNumber('id')->name('activation-codes.reissue');
 });

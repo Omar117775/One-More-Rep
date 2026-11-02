@@ -78,6 +78,20 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perHour(30)->by('schedule-generate:'.($request->user()?->id ?: $request->ip()));
         });
 
+        RateLimiter::for('payments', function (Request $request) {
+            return Limit::perHour(10)->by('payments:'.($request->user()?->id ?: $request->ip()));
+        });
+
+        RateLimiter::for('activation-redeem', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            return [
+                Limit::perMinute(5)->by('activation-redeem-min:'.$key),
+                Limit::perHour(20)->by('activation-redeem-hour:'.$key),
+                Limit::perHour(60)->by('activation-redeem-ip:'.$request->ip()),
+            ];
+        });
+
         RateLimiter::for('verification', function (Request $request) {
             return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
         });

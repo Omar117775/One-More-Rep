@@ -50,6 +50,20 @@ enum AuditAction: string
     case SUBSCRIPTION_CANCELED = 'subscription.canceled';
     case SUBSCRIPTION_EXPIRED = 'subscription.expired';
     case SUBSCRIPTION_ACTIVATED = 'subscription.activated';
+    case PAYMENT_SUBMITTED = 'payment.submitted';
+    case PAYMENT_APPROVED = 'payment.approved';
+    case PAYMENT_REJECTED = 'payment.rejected';
+    case PAYMENT_EVIDENCE_VIEWED = 'payment.evidence_viewed';
+    case DISCOUNT_CREATED = 'discount.created';
+    case DISCOUNT_REVOKED = 'discount.revoked';
+    case DISCOUNT_CONSUMED = 'discount.consumed';
+    case RECEIPT_ISSUED = 'receipt.issued';
+    case RECEIPT_VOIDED = 'receipt.voided';
+    case ACTIVATION_CODE_ISSUED = 'activation_code.issued';
+    case ACTIVATION_CODE_REDEEMED = 'activation_code.redeemed';
+    case ACTIVATION_CODE_REDEEM_FAILED = 'activation_code.redeem_failed';
+    case ACTIVATION_CODE_REVOKED = 'activation_code.revoked';
+    case ACTIVATION_CODE_REISSUED = 'activation_code.reissued';
     case ADMIN_USER_VIEWED = 'admin.user_viewed';
     case ADMIN_AUDIT_LOGS_VIEWED = 'admin.audit_logs_viewed';
 }

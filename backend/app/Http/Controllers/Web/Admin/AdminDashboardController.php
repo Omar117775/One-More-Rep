@@ -165,14 +165,4 @@ class AdminDashboardController extends Controller
                 ->delete();
         }
     }
-
-    public function vouchers(): View
-    {
-        return view('admin.vouchers.index');
-    }
-
-    public function payments(): View
-    {
-        return view('admin.payments.index');
-    }
 }

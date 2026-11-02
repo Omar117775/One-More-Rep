@@ -373,8 +373,22 @@ erDiagram
 - P4 delivers the coach-trainee join-request lifecycle and dated body-measurement progress records.
 - P5 delivers the exercise library, coach programs, assignments, workout sessions/sets, cardio, and date-ranged analytics. Subscription/payment and AI tables remain planned for later phases.
 
+## 5b. M5 payments schema (implemented, migrations `2026_11_04_100001`-`100008`)
+
+| Table | Purpose and key constraints |
+|---|---|
+| `discounts` | Trainee-specific, single-use. `type` fixed (`amount_minor`, `currency`) or percent (`percent_bp` 1..10000); optional `plan_id`, `valid_from/until`; `consumed_at`; `revoked_at/by/reason`. |
+| `payments` | User, account type, plan snapshot, `price_minor`, discount snapshot, `discount_minor`, `final_minor = price - discount`, method (`vodafone_cash|bank_transfer`), payer identifier, reference + normalized reference, reported amount, transaction date, private evidence path/mime/size, status `submitted|approved|rejected`, reviewer, rejection reason. Partial uniques: normalized reference while submitted/approved; one submitted per (user, plan); discount reserved by one submitted/approved payment. PG CHECKs for amounts, evidence-required-unless-zero, review fields, no coach discounts. |
+| `receipt_counters` | `year` PK, `last_sequence`; row-locked to allocate numbers. |
+| `receipts` | Immutable. `payment_id` unique, `(year, sequence)` unique, `number` `OMR-YYYY-NNNNNN` unique (PG CHECK on format), customer/plan snapshot, `total_minor`. PG trigger blocks UPDATE/DELETE. |
+| `receipt_lines` | Immutable. `(receipt_id, position)` unique, `kind` price (>= 0) or discount (< 0). PG trigger. |
+| `receipt_voids` | Insert-only, unique per receipt, mandatory reason. PG trigger. |
+| `activation_codes` | `code_hash` (HMAC-SHA256, unique, never plaintext), `prefix`, payment, user, plan, `expires_at`, `redeemed_at`, `redeemed_subscription_id`, `revoked_*`, `replaced_by_id`. Partial unique: one non-revoked code per payment. |
+| `subscriptions.payment_id` | FK to `payments` RESTRICT (PG), CHECK admin_grant has no payment and other sources have one, unique per payment. |
+
+All financial FKs are RESTRICT. Details: `docs/architecture/PAYMENTS.md`.
+
 ## 6. Planned Schema (not implemented)
-- Payments, receipts and activation codes for subscriptions (M5); activation codes (single-use, tracked), special discounts (separate negative receipt line), payment review records.
 - Schedule statuses: Scheduled, Completed, Rest Day, Missed, Canceled (a Rest Day is never Missed).
 - Optional nutrition plans with source/ownership (coach, trainee, AI).
 - Exercise request/approval records for the global library (only super_admin publishes; `exercises.is_public` is set by super_admin only).
