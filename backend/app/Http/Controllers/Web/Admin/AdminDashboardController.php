@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\Enums\AuditAction;
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\CoachTraineeRelationship;
@@ -11,6 +12,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Services\Account\AccountDeletionService;
 use App\Services\Audit\AuditLogger;
 use App\Support\Database\LikeEscaper;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -149,6 +151,30 @@ class AdminDashboardController extends Controller
         $action = $user->is_active ? 'enabled' : 'disabled';
 
         return back()->with('success', "User account {$user->email} has been {$action}.");
+    }
+
+    /** Super-admin account deletion (origin `admin`): reason and an explicit confirmation are mandatory. */
+    public function deleteUser(Request $request, int $id): RedirectResponse
+    {
+        $input = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:1000'],
+            'confirm' => ['accepted'],
+        ]);
+
+        $user = User::query()->findOrFail($id);
+
+        try {
+            app(AccountDeletionService::class)->delete($user, AccountDeletionService::ORIGIN_ADMIN, Auth::user(), $input['reason']);
+        } catch (ApiException $e) {
+            // A super admin target (including the admin themselves) is a plain 403, like the API.
+            if ($e->getStatusCode() === 403) {
+                throw $e;
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.users')->with('success', 'The account has been deleted and its personal data erased.');
     }
 
     /**

@@ -15,10 +15,10 @@ class TraineePersonalRecordController extends Controller
 {
     public function index(Request $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         $filters = $request->validate([
-            'exercise_id' => ['sometimes', 'integer'],
+            'exercise_id' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 

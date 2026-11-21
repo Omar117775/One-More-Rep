@@ -21,6 +21,7 @@ class WorkoutDayExerciseResource extends JsonResource
             'target_duration_seconds' => $this->target_duration_seconds,
             'target_distance_km' => $this->target_distance_km,
             'rest_seconds' => $this->rest_seconds,
+            'notes' => $this->notes,
             'exercise' => $this->when(
                 $this->relationLoaded('exercise')
                     && $this->exercise !== null

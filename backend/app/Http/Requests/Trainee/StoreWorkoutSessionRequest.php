@@ -15,14 +15,15 @@ class StoreWorkoutSessionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assignment_id' => ['required', 'integer', 'exists:workout_assignments,id'],
+            'assignment_id' => ['required', 'integer', 'min:1'],
+            'client_session_id' => ['nullable', 'uuid'],
             'schedule_entry_id' => ['nullable', 'integer', 'min:1'],
-            'started_at' => ['required', 'date', 'before_or_equal:now'],
+            'started_at' => ['required', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
             'completed_at' => ['nullable', 'date', 'after_or_equal:started_at', 'before_or_equal:now'],
             'notes' => ['nullable', 'string', 'max:2000'],
 
             'sets' => ['required', 'array', 'min:1', 'max:200'],
-            'sets.*.exercise_id' => ['required', 'integer', 'exists:exercises,id'],
+            'sets.*.exercise_id' => ['required', 'integer', 'min:1'],
             'sets.*.set_number' => ['required', 'integer', 'between:1,100'],
             'sets.*.weight_kg' => ['nullable', 'numeric', 'between:0,1000'],
             'sets.*.added_load_kg' => ['nullable', 'numeric', 'between:0,1000'],
@@ -31,6 +32,8 @@ class StoreWorkoutSessionRequest extends FormRequest
             'sets.*.duration_seconds' => ['nullable', 'integer', 'between:1,86400'],
             'sets.*.distance_km' => ['nullable', 'numeric', 'between:0,1000'],
             'sets.*.is_completed' => ['sometimes', 'boolean'],
+            'sets.*.performed_at' => ['nullable', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
+            'sets.*.notes' => ['nullable', 'string', 'max:500'],
 
             'trainee_id' => ['prohibited'],
             'workout_assignment_id' => ['prohibited'],

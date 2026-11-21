@@ -21,7 +21,7 @@ class BodyMeasurementPolicy
         if ($user->isCoach()) {
             $trainee = $measurement->trainee;
 
-            return $trainee !== null && $user->isCoaching($trainee);
+            return $trainee !== null && $user->isCoachingForAnyService($trainee);
         }
 
         return false;

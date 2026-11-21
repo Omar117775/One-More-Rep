@@ -22,7 +22,7 @@ class UpdateProfileRequest extends FormRequest
             'timezone' => ['sometimes', 'string', 'max:64', Rule::in(timezone_identifiers_list())],
 
             // Trainee-only fields.
-            'date_of_birth' => ['sometimes', 'nullable', 'date', 'before:today'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:'.now()->subYears(13)->toDateString()],
             'sex' => ['sometimes', 'nullable', 'in:male,female,other,prefer_not_to_say'],
             'height_cm' => ['sometimes', 'nullable', 'numeric', 'min:50', 'max:300'],
             'initial_weight_kg' => ['sometimes', 'nullable', 'numeric', 'min:20', 'max:500'],

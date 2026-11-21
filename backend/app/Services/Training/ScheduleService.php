@@ -3,6 +3,7 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\ScheduleEntryStatus;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\ScheduleEntry;
@@ -71,11 +72,12 @@ class ScheduleService
     public function generate(User $actor, WorkoutAssignment $assignment, string $from, string $to): array
     {
         return DB::transaction(function () use ($actor, $assignment, $from, $to) {
+            // Lock order (Q-H3): trainee row first (serialises schedule writes per trainee; rest-day uniqueness
+            // spans assignments), then the assignment. trainee_id never changes, so the unlocked read is safe.
+            User::query()->lockForUpdate()->findOrFail($assignment->trainee_id);
+
             $locked = WorkoutAssignment::query()->lockForUpdate()->with('program.days')->findOrFail($assignment->id);
             $this->assertCanManage($actor, $locked);
-
-            // Serialises schedule writes per trainee (rest-day uniqueness spans assignments).
-            User::query()->lockForUpdate()->findOrFail($locked->trainee_id);
 
             if ($locked->status !== WorkoutAssignmentStatus::ACTIVE || ! $locked->program->is_active) {
                 throw ValidationException::withMessages(['assignment_id' => 'Only active assignments of active programs can be scheduled.']);
@@ -398,7 +400,7 @@ class ScheduleService
             default => $actor->isCoach()
                 && $program->coach_id === $actor->id
                 && $assignment->trainee !== null
-                && $actor->isCoaching($assignment->trainee),
+                && $actor->isCoachingFor($assignment->trainee, CoachService::WORKOUT),
         };
 
         if (! $allowed) {

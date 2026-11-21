@@ -8,6 +8,7 @@ use App\Models\CardioSession;
 use App\Models\ScheduleEntry;
 use App\Models\User;
 use App\Models\WorkoutDayCardioItem;
+use App\Models\WorkoutProgram;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -16,6 +17,15 @@ use Illuminate\Validation\ValidationException;
  */
 class PlannedCardioLinkService
 {
+    /** The program of a schedule entry's assignment (null if unknown); used for the feature check of linked cardio. */
+    public function programForEntry(int $entryId): ?WorkoutProgram
+    {
+        $programId = ScheduleEntry::query()->join('workout_assignments', 'workout_assignments.id', '=', 'schedule_entries.workout_assignment_id')
+            ->where('schedule_entries.id', $entryId)->value('workout_assignments.workout_program_id');
+
+        return $programId === null ? null : WorkoutProgram::query()->find($programId);
+    }
+
     /**
      * Call inside a transaction. Locks the schedule entry so concurrent completions serialise.
      */

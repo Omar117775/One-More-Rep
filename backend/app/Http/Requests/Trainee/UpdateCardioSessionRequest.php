@@ -21,7 +21,7 @@ class UpdateCardioSessionRequest extends FormRequest
             'duration_seconds' => ['sometimes', 'integer', 'between:1,86400'],
             'distance_km' => ['sometimes', 'nullable', 'numeric', 'between:0,1000'],
             'average_heart_rate' => ['sometimes', 'nullable', 'integer', 'between:30,250'],
-            'performed_at' => ['sometimes', 'date', 'before_or_equal:now'],
+            'performed_at' => ['sometimes', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
 
             'trainee_id' => ['prohibited'],
             'user_id' => ['prohibited'],

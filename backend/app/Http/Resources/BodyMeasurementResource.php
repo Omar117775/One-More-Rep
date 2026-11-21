@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Iso;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,8 +19,8 @@ class BodyMeasurementResource extends JsonResource
             'chest_cm' => $this->chest_cm,
             'arm_cm' => $this->arm_cm,
             'measured_on' => $this->measured_on?->toDateString(),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => Iso::at($this->created_at),
+            'updated_at' => Iso::at($this->updated_at),
         ];
     }
 }

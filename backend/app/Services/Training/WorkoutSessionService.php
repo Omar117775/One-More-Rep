@@ -3,6 +3,7 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\RelationshipStatus;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
@@ -10,10 +11,15 @@ use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
+use App\Models\WorkoutSet;
+use App\Models\WorkoutSetRevision;
 use App\Services\Achievements\AchievementService;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\WorkoutFeatureGate;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class WorkoutSessionService
@@ -24,11 +30,49 @@ class WorkoutSessionService
         private readonly SetMetricValidator $metricValidator,
         private readonly ScheduleService $schedule,
         private readonly AchievementService $achievements,
+        private readonly WorkoutFeatureGate $workoutFeature,
     ) {}
 
+    /**
+     * Idempotent when `client_session_id` is sent: a repeated request for the same trainee and key returns
+     * the existing session (wasRecentlyCreated = false) instead of logging a duplicate. The unique index is
+     * the backstop for two concurrent first attempts.
+     */
     public function create(User $trainee, array $data): WorkoutSession
     {
-        return DB::transaction(function () use ($trainee, $data) {
+        $clientId = isset($data['client_session_id']) ? strtolower((string) $data['client_session_id']) : null;
+
+        if ($clientId !== null && ($existing = $this->findByClientId($trainee, $clientId))) {
+            return $existing;
+        }
+
+        try {
+            return $this->createSession($trainee, $data, $clientId);
+        } catch (UniqueConstraintViolationException $e) {
+            if ($clientId !== null && ($existing = $this->findByClientId($trainee, $clientId))) {
+                return $existing;
+            }
+
+            throw $e;
+        }
+    }
+
+    private function findByClientId(User $trainee, string $clientId): ?WorkoutSession
+    {
+        $session = WorkoutSession::query()
+            ->where('trainee_id', $trainee->id)
+            ->where('client_session_id', $clientId)
+            ->first();
+
+        return $session ? $this->loadSession($session) : null;
+    }
+
+    private function createSession(User $trainee, array $data, ?string $clientId): WorkoutSession
+    {
+        return DB::transaction(function () use ($trainee, $data, $clientId) {
+            // Lock order (Q-H3): trainee row first, then assignment, then children.
+            User::query()->whereKey($trainee->id)->lockForUpdate()->first();
+
             $assignment = WorkoutAssignment::query()
                 ->with('program.days.exercises')
                 ->lockForUpdate()
@@ -55,6 +99,7 @@ class WorkoutSessionService
             // Trainee-owned programs need no coach (and keep working after the trainee gains one);
             // coach-owned programs require the coaching relationship to still be active.
             $program = $assignment->program;
+            $this->workoutFeature->assertForProgram($trainee, $program);
             $usable = $program->owner_type === WorkoutProgram::OWNER_TRAINEE
                 ? $program->trainee_owner_id === $trainee->id
                 : $trainee->traineeRelationships()
@@ -79,6 +124,7 @@ class WorkoutSessionService
             $session = WorkoutSession::create([
                 'workout_assignment_id' => $assignment->id,
                 'trainee_id' => $trainee->id,
+                'client_session_id' => $clientId,
                 'started_at' => $startedAt,
                 'completed_at' => isset($data['completed_at']) ? CarbonImmutable::parse($data['completed_at']) : null,
                 'notes' => $data['notes'] ?? null,
@@ -97,13 +143,17 @@ class WorkoutSessionService
                 'set_count' => count($data['sets']),
             ]);
 
-            return $this->loadSession($session);
+            // loadSession() reloads the model; keep the creation flag the controller uses for 201 vs 200.
+            return tap($this->loadSession($session), fn (WorkoutSession $loaded) => $loaded->wasRecentlyCreated = true);
         }, 3);
     }
 
     public function update(User $trainee, WorkoutSession $session, array $data): WorkoutSession
     {
         return DB::transaction(function () use ($trainee, $session, $data) {
+            // Lock order (Q-H3): trainee row first, then the session (its trainee must be the caller, checked below).
+            User::query()->whereKey($trainee->id)->lockForUpdate()->first();
+
             $locked = WorkoutSession::query()
                 ->with('assignment.program.days.exercises')
                 ->lockForUpdate()
@@ -118,6 +168,8 @@ class WorkoutSessionService
             if (! $assignment) {
                 throw ValidationException::withMessages(['session' => 'This session has no assignment.']);
             }
+
+            $this->workoutFeature->assertForProgram($trainee, $assignment->program);
 
             $startedAt = array_key_exists('started_at', $data)
                 ? CarbonImmutable::parse($data['started_at'])
@@ -137,7 +189,11 @@ class WorkoutSessionService
 
             $exercises = [];
             if (array_key_exists('sets', $data)) {
-                $allowedExerciseIds = $this->allowedExerciseIds($assignment);
+                // Exercises already logged in this session stay editable even after the plan dropped them.
+                $allowedExerciseIds = array_values(array_unique([
+                    ...$this->allowedExerciseIds($assignment),
+                    ...array_map('intval', $locked->sets()->pluck('exercise_id')->all()),
+                ]));
                 $this->assertSetsUseProgramExercises($data['sets'], $allowedExerciseIds);
                 $exercises = $this->metricValidator->validate($data['sets']);
             }
@@ -154,9 +210,9 @@ class WorkoutSessionService
                 $this->schedule->releaseForSession($locked);
             }
 
+            $diff = null;
             if (array_key_exists('sets', $data)) {
-                $locked->sets()->delete();
-                $this->replaceSets($locked, $data['sets'], $exercises);
+                $diff = $this->applySetDiff($trainee, $locked, $data['sets'], $exercises, $data['reason'] ?? null);
             }
 
             $affectedExerciseIds = array_merge($affectedExerciseIds, $locked->sets()->pluck('exercise_id')->all());
@@ -166,6 +222,10 @@ class WorkoutSessionService
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_UPDATED->value, $locked, [
                 'workout_assignment_id' => $locked->workout_assignment_id,
                 'fields' => array_keys($data),
+                'edit_batch_id' => $diff['batch'] ?? null,
+                'sets_added' => $diff['added'] ?? 0,
+                'sets_updated' => $diff['updated'] ?? 0,
+                'sets_removed' => $diff['removed'] ?? 0,
             ]);
 
             return $this->loadSession($locked);
@@ -244,18 +304,194 @@ class WorkoutSessionService
     private function replaceSets(WorkoutSession $session, array $sets, array $exercises): void
     {
         foreach ($sets as $set) {
-            $session->sets()->create([
-                'exercise_id' => $set['exercise_id'],
-                'set_number' => $set['set_number'],
-                'metric_type' => $exercises[(int) $set['exercise_id']]->metric_type,
-                'weight_kg' => $set['weight_kg'] ?? null,
-                'added_load_kg' => $set['added_load_kg'] ?? null,
-                'reps' => $set['reps'] ?? null,
-                'duration_seconds' => $set['duration_seconds'] ?? null,
-                'distance_km' => $set['distance_km'] ?? null,
-                'is_completed' => $set['is_completed'] ?? true,
-            ]);
+            $session->sets()->create($this->newSetAttributes($session, $set, $exercises));
         }
+    }
+
+    /**
+     * Attributes of a NEW set including the performance snapshots (owner decision J): the trainee, the exercise name
+     * as it is called now, and when it was performed (the payload value, else the session start).
+     *
+     * @param  array<string, mixed>  $set
+     * @param  array<int, Exercise>  $exercises
+     * @return array<string, mixed>
+     */
+    private function newSetAttributes(WorkoutSession $session, array $set, array $exercises): array
+    {
+        $exercise = $exercises[(int) $set['exercise_id']];
+
+        return [
+            'exercise_id' => $set['exercise_id'],
+            'set_number' => $set['set_number'],
+            'metric_type' => $exercise->metric_type,
+            'weight_kg' => $set['weight_kg'] ?? null,
+            'added_load_kg' => $set['added_load_kg'] ?? null,
+            'reps' => $set['reps'] ?? null,
+            'duration_seconds' => $set['duration_seconds'] ?? null,
+            'distance_km' => $set['distance_km'] ?? null,
+            'is_completed' => $set['is_completed'] ?? true,
+            'exercise_name_snapshot' => $exercise->name,
+            'performed_at' => isset($set['performed_at']) ? CarbonImmutable::parse($set['performed_at']) : $session->started_at,
+            'notes' => $set['notes'] ?? null,
+        ];
+    }
+
+    /**
+     * Diff-based set edit (fixes the hard-delete defect). Sets are identified by (exercise_id, set_number):
+     *  - a changed set is updated IN PLACE (stable id, so personal-record pointers survive; its name snapshot is kept);
+     *  - an unchanged set is not written at all;
+     *  - a new set is inserted; a set absent from the payload is deleted;
+     *  - every change writes one append-only revision row, all sharing one edit_batch_id, and bumps revision_count.
+     * Runs inside the caller's transaction with the trainee and session rows locked.
+     *
+     * @param  array<int, array<string, mixed>>  $incoming
+     * @param  array<int, Exercise>  $exercises  keyed by exercise id
+     * @return array{batch: string, added: int, updated: int, removed: int}
+     */
+    private function applySetDiff(User $trainee, WorkoutSession $session, array $incoming, array $exercises, ?string $reason): array
+    {
+        $existing = $session->sets()->lockForUpdate()->get()->keyBy(fn (WorkoutSet $set) => $set->exercise_id.':'.$set->set_number);
+        $batch = (string) Str::uuid();
+        $counts = ['batch' => $batch, 'added' => 0, 'updated' => 0, 'removed' => 0];
+        $keep = [];
+        $toInsert = [];
+
+        foreach ($incoming as $payload) {
+            $key = (int) $payload['exercise_id'].':'.(int) $payload['set_number'];
+            $keep[$key] = true;
+            $current = $existing->get($key);
+
+            if ($current === null) {
+                $toInsert[] = $payload;
+
+                continue;
+            }
+
+            $changes = $this->changedFields($current, $payload, $exercises[(int) $payload['exercise_id']]);
+
+            if ($changes === []) {
+                continue;
+            }
+
+            $before = $this->setSnapshot($current);
+            $current->fill($changes);
+            $current->forceFill(['revision_count' => $current->revision_count + 1])->save();
+            $this->recordRevision($trainee, $session, $current->id, $current->exercise_id, $batch, 'updated', $before, $this->setSnapshot($current->refresh()), $reason);
+            $counts['updated']++;
+        }
+
+        foreach ($existing as $key => $set) {
+            if (isset($keep[$key])) {
+                continue;
+            }
+
+            $before = $this->setSnapshot($set);
+            // Personal records pointing at the set go with it (FK cascade) and are rebuilt by the caller's recalculation.
+            $set->delete();
+            $this->recordRevision($trainee, $session, $set->id, $set->exercise_id, $batch, 'removed', $before, null, $reason);
+            $counts['removed']++;
+        }
+
+        foreach ($toInsert as $payload) {
+            $created = $session->sets()->create($this->newSetAttributes($session, $payload, $exercises));
+            $this->recordRevision($trainee, $session, $created->id, $created->exercise_id, $batch, 'added', null, $this->setSnapshot($created->refresh()), $reason);
+            $counts['added']++;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The attributes of `$current` that the payload really changes. Omitted optional fields mean "no change" for
+     * performed_at and notes; the measurement fields always follow the payload (null clears them).
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function changedFields(WorkoutSet $current, array $payload, Exercise $exercise): array
+    {
+        $decimal = fn ($value) => $value === null ? null : round((float) $value, 2);
+        $wanted = [
+            'metric_type' => $exercise->metric_type,
+            'weight_kg' => $payload['weight_kg'] ?? null,
+            'added_load_kg' => $payload['added_load_kg'] ?? null,
+            'reps' => isset($payload['reps']) ? (int) $payload['reps'] : null,
+            'duration_seconds' => isset($payload['duration_seconds']) ? (int) $payload['duration_seconds'] : null,
+            'distance_km' => $payload['distance_km'] ?? null,
+            'is_completed' => (bool) ($payload['is_completed'] ?? true),
+        ];
+
+        $changes = [];
+
+        if ($current->metric_type !== $wanted['metric_type']) {
+            $changes['metric_type'] = $wanted['metric_type'];
+        }
+
+        foreach (['weight_kg', 'added_load_kg', 'distance_km'] as $field) {
+            if ($decimal($current->{$field}) !== $decimal($wanted[$field])) {
+                $changes[$field] = $wanted[$field];
+            }
+        }
+
+        foreach (['reps', 'duration_seconds'] as $field) {
+            if ($current->{$field} !== $wanted[$field]) {
+                $changes[$field] = $wanted[$field];
+            }
+        }
+
+        if ($current->is_completed !== $wanted['is_completed']) {
+            $changes['is_completed'] = $wanted['is_completed'];
+        }
+
+        if (isset($payload['performed_at']) && ! CarbonImmutable::parse($payload['performed_at'])->equalTo($current->performed_at)) {
+            $changes['performed_at'] = CarbonImmutable::parse($payload['performed_at']);
+        }
+
+        if (array_key_exists('notes', $payload) && ($payload['notes'] ?? null) !== $current->notes) {
+            $changes['notes'] = $payload['notes'] ?? null;
+        }
+
+        return $changes;
+    }
+
+    /** @return array<string, mixed> */
+    private function setSnapshot(WorkoutSet $set): array
+    {
+        return [
+            'exercise_id' => $set->exercise_id,
+            'exercise_name_snapshot' => $set->exercise_name_snapshot,
+            'set_number' => $set->set_number,
+            'metric_type' => $set->metric_type instanceof ExerciseMetricType ? $set->metric_type->value : $set->metric_type,
+            'weight_kg' => $set->weight_kg,
+            'added_load_kg' => $set->added_load_kg,
+            'reps' => $set->reps,
+            'duration_seconds' => $set->duration_seconds,
+            'distance_km' => $set->distance_km,
+            'is_completed' => (bool) $set->is_completed,
+            'performed_at' => $set->performed_at?->toIso8601String(),
+            'notes' => $set->notes,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $before
+     * @param  array<string, mixed>|null  $after
+     */
+    private function recordRevision(User $trainee, WorkoutSession $session, int $setId, int $exerciseId, string $batch, string $type, ?array $before, ?array $after, ?string $reason): void
+    {
+        (new WorkoutSetRevision)->forceFill([
+            'original_set_id' => $setId,
+            'workout_session_id' => $session->id,
+            'trainee_id' => $session->trainee_id,
+            'exercise_id' => $exerciseId,
+            'edit_batch_id' => $batch,
+            'change_type' => $type,
+            'before' => $before,
+            'after' => $after,
+            'reason' => $reason,
+            'changed_by' => $trainee->id,
+            'changed_at' => CarbonImmutable::now(),
+        ])->save();
     }
 
     private function loadSession(WorkoutSession $session): WorkoutSession

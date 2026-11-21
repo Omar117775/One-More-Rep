@@ -24,7 +24,7 @@ class TraineeScheduleController extends Controller
 
     public function index(ScheduleRangeRequest $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         $entries = $this->schedule->range($trainee->id, $request->input('from'), $request->input('to'), $request->user()->id);
 
@@ -33,7 +33,7 @@ class TraineeScheduleController extends Controller
 
     public function generate(GenerateScheduleRequest $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         $assignment = WorkoutAssignment::query()
             ->where('trainee_id', $trainee->id)
@@ -47,7 +47,7 @@ class TraineeScheduleController extends Controller
 
     public function cancel(Request $request, User $trainee, ScheduleEntry $entry): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         $owned = ScheduleEntry::query()
             ->where('trainee_id', $trainee->id)

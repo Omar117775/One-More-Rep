@@ -6,7 +6,7 @@
     <x-card title="All Assigned Trainees">
         <x-slot:actions>
             <x-filter-bar :action="route('coach.trainees')" class="gap-sm">
-                <input class="field" type="text" name="search" value="{{ $search }}" placeholder="Search by name...">
+                <input aria-label="Search by name..." class="field" type="text" name="search" value="{{ $search }}" placeholder="Search by name...">
                 <button type="submit" class="btn-gold btn-compact">Filter</button>
             </x-filter-bar>
         
@@ -15,6 +15,7 @@
             <thead>
                 <tr>
                     <th>Trainee</th>
+                    <th>Services</th>
                     <th>Current Active Program</th>
                     <th>Assigned Since</th>
                     <th>Status</th>
@@ -25,6 +26,13 @@
                 @forelse($relationships as $rel)
                     <tr>
                         <td><strong>{{ $rel->trainee->name }}</strong></td>
+                        <td>
+                            @forelse($rel->services->pluck('service.value')->unique() as $svc)
+                                <span class="badge badge-gold">{{ ucfirst($svc) }}</span>
+                            @empty
+                                <span class="text-muted">No active service</span>
+                            @endforelse
+                        </td>
                         <td>
                             @php
                                 $activeAssignment = $rel->trainee->workoutAssignments->firstWhere('status.value', 'active');
@@ -38,11 +46,13 @@
                         <td>{{ $rel->started_at ? \Illuminate\Support\Carbon::parse($rel->started_at)->toFormattedDateString() : 'N/A' }}</td>
                         <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
                         <td>
-                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
+                            @if($rel->services->isNotEmpty())
+                                <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
+                            @endif
                         </td>
                     </tr>
                 @empty
-                    <x-table-empty :cols="5">No trainees matched your filter.</x-table-empty>
+                    <x-table-empty :cols="6">No trainees matched your filter.</x-table-empty>
                 @endforelse
             </tbody>
         </x-table>

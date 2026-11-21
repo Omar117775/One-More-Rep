@@ -6,8 +6,8 @@
     <x-card title="All System Accounts">
         <x-slot:actions>
             <x-filter-bar :action="route('admin.users')" class="gap-sm">
-                <input class="field" type="text" name="search" value="{{ $search }}" placeholder="Search name or email...">
-                <select class="field" name="role">
+                <input aria-label="Search name or email..." class="field" type="text" name="search" value="{{ $search }}" placeholder="Search name or email...">
+                <select aria-label="Role" class="field" name="role">
                     <option value="">All Roles</option>
                     @foreach($roles as $r)
                         <option value="{{ $r->name }}" {{ $currentRole === $r->name ? 'selected' : '' }}>{{ ucfirst($r->name) }}</option>

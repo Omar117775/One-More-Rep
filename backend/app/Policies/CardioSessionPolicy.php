@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Enums\CoachService;
 use App\Models\CardioSession;
 use App\Models\User;
 
@@ -21,7 +22,9 @@ class CardioSessionPolicy
         if ($user->isCoach()) {
             $trainee = $session->trainee;
 
-            return $trainee !== null && $user->isCoaching($trainee);
+            return $trainee !== null
+                && $user->isCoachingFor($trainee, CoachService::WORKOUT)
+                && $session->belongsToCoachProgram($user->id);
         }
 
         return false;

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionDurationUnit;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSubscriptionPlanRequest;
 use App\Http\Requests\Admin\UpdateSubscriptionPlanRequest;
 use App\Models\SubscriptionPlan;
+use App\Services\Payments\ActivationCodeBatchService;
 use App\Services\Subscriptions\SubscriptionPlanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,10 @@ use Illuminate\View\View;
 /** Plan management only. There is deliberately no delete action: deactivate a plan instead. */
 class AdminSubscriptionPlanController extends Controller
 {
-    public function __construct(private readonly SubscriptionPlanService $plans) {}
+    public function __construct(
+        private readonly SubscriptionPlanService $plans,
+        private readonly ActivationCodeBatchService $batches,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -25,12 +30,16 @@ class AdminSubscriptionPlanController extends Controller
 
         $filters = $request->validate([
             'account_type' => ['nullable', Rule::enum(SubscriptionAccountType::class)],
+            'service' => ['nullable', Rule::in(['platform', ...array_map(fn (CoachService $s) => $s->value, CoachService::cases())])],
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
         ]);
 
         $query = [];
         if (! empty($filters['account_type'])) {
             $query['account_type'] = $filters['account_type'];
+        }
+        if (! empty($filters['service'])) {
+            $query['service'] = $filters['service'];
         }
         if (! empty($filters['status'])) {
             $query['is_active'] = $filters['status'] === 'active';
@@ -40,6 +49,25 @@ class AdminSubscriptionPlanController extends Controller
             'plans' => $this->plans->adminQuery($query)->paginate(20)->withQueryString(),
             'filters' => $filters,
             'accountTypes' => SubscriptionAccountType::values(),
+            'services' => array_map(fn (CoachService $s) => $s->value, CoachService::cases()),
+        ]);
+    }
+
+    /** Plan detail: code summary, batches, redemptions and subscription history (latest 10 each; full lists on the code pages). */
+    public function show(int $id): View
+    {
+        $plan = SubscriptionPlan::query()->findOrFail($id);
+        $this->authorize('view', $plan);
+
+        $batches = $this->batches->batchQuery(['plan_id' => $plan->id])->limit(10)->get();
+        $this->batches->attachCounts($batches);
+
+        return view('admin.subscription-plans.show', [
+            'plan' => $plan,
+            'summary' => $this->batches->countsForPlan($plan->id),
+            'batches' => $batches,
+            'redemptions' => $this->plans->redemptionsQuery($plan)->limit(10)->get(),
+            'subscriptions' => $this->plans->subscriptionHistoryQuery($plan)->limit(10)->get(),
         ]);
     }
 
@@ -92,7 +120,16 @@ class AdminSubscriptionPlanController extends Controller
         $plan = SubscriptionPlan::query()->findOrFail($id);
         $this->authorize('update', $plan);
 
-        $this->plans->setActive($request->user(), $plan, $active);
+        $reason = null;
+        if (! $active) {
+            $data = $request->validate([
+                'revoke_unused_codes' => ['sometimes', 'boolean'],
+                'reason' => ['required_if_accepted:revoke_unused_codes', 'nullable', 'string', 'min:3', 'max:1000'],
+            ]);
+            $reason = $request->boolean('revoke_unused_codes') ? $data['reason'] : null;
+        }
+
+        $this->plans->setActive($request->user(), $plan, $active, $reason);
 
         return back()->with('success', 'Plan '.$plan->name.($active ? ' activated.' : ' deactivated.'));
     }
@@ -104,6 +141,7 @@ class AdminSubscriptionPlanController extends Controller
             'plan' => $plan,
             'accountTypes' => SubscriptionAccountType::values(),
             'durationUnits' => SubscriptionDurationUnit::values(),
+            'services' => array_map(fn (CoachService $s) => $s->value, CoachService::cases()),
         ];
     }
 }

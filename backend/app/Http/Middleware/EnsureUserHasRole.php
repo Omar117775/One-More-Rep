@@ -14,7 +14,7 @@ class EnsureUserHasRole
 
         if (! $user) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'Unauthenticated.'], 401);
+                return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
             }
 
             return redirect()->guest('/login');
@@ -24,7 +24,7 @@ class EnsureUserHasRole
 
         if (! $user->hasAnyRole($roles)) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'Forbidden.'], 403);
+                return response()->json(['message' => 'Forbidden.', 'code' => 'forbidden'], 403);
             }
             abort(403, 'Unauthorized role access.');
         }

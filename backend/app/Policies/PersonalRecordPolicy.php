@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Enums\CoachService;
 use App\Models\PersonalRecord;
 use App\Models\User;
 
@@ -21,7 +22,10 @@ class PersonalRecordPolicy
         if ($user->isCoach()) {
             $trainee = $record->trainee;
 
-            return $trainee !== null && $trainee->is_active && $user->isCoaching($trainee);
+            return $trainee !== null
+                && $trainee->is_active
+                && $user->isCoachingFor($trainee, CoachService::WORKOUT)
+                && $record->belongsToCoachProgram($user->id);
         }
 
         return false;

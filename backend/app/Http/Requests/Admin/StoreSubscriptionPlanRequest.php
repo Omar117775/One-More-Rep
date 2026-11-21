@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionDurationUnit;
 use App\Support\Money;
@@ -31,12 +32,16 @@ class StoreSubscriptionPlanRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
             'account_type' => ['required', Rule::enum(SubscriptionAccountType::class)],
+            'service' => ['nullable', Rule::enum(CoachService::class)],
             'duration_unit' => ['required', Rule::enum(SubscriptionDurationUnit::class)],
             'duration_value' => ['required', 'integer', 'min:1', 'max:3650'],
             'price_minor' => ['required', 'integer', 'min:0', 'max:'.config('subscriptions.max_price_minor')],
             'currency' => ['sometimes', Rule::in(config('subscriptions.currencies'))],
             'is_active' => ['sometimes', 'boolean'],
-            'price' => ['sometimes', 'string'],
+            'includes_workout' => ['sometimes', 'boolean'],
+            'includes_nutrition' => ['sometimes', 'boolean'],
+            'payment_instructions' => ['sometimes', 'nullable', 'string', 'max:4000'],
+            'price' => ['sometimes', 'string', 'max:20'],
 
             'created_by' => ['prohibited'],
             'updated_by' => ['prohibited'],
@@ -46,7 +51,13 @@ class StoreSubscriptionPlanRequest extends FormRequest
 
     public function after(): array
     {
-        return [fn (Validator $validator) => $this->validateDurationBounds($validator)];
+        return [function (Validator $validator): void {
+            $this->validateDurationBounds($validator);
+
+            if ($this->filled('service') && $this->input('account_type') !== 'trainee') {
+                $validator->errors()->add('service', 'A coaching service plan must be a trainee plan.');
+            }
+        }];
     }
 
     private function validateDurationBounds(Validator $validator): void

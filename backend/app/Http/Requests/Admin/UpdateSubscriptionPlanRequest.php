@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\SubscriptionDurationUnit;
 use App\Models\SubscriptionPlan;
 use App\Support\Money;
@@ -33,11 +34,15 @@ class UpdateSubscriptionPlanRequest extends FormRequest
         return [
             'name' => ['sometimes', 'string', 'min:2', 'max:120'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'service' => ['sometimes', 'nullable', Rule::enum(CoachService::class)],
             'duration_unit' => ['sometimes', Rule::enum(SubscriptionDurationUnit::class)],
             'duration_value' => ['sometimes', 'integer', 'min:1', 'max:3650'],
             'price_minor' => ['sometimes', 'integer', 'min:0', 'max:'.config('subscriptions.max_price_minor')],
             'currency' => ['sometimes', Rule::in(config('subscriptions.currencies'))],
-            'price' => ['sometimes', 'string'],
+            'price' => ['sometimes', 'string', 'max:20'],
+            'includes_workout' => ['sometimes', 'boolean'],
+            'includes_nutrition' => ['sometimes', 'boolean'],
+            'payment_instructions' => ['sometimes', 'nullable', 'string', 'max:4000'],
 
             'account_type' => ['prohibited'],
             'is_active' => ['prohibited'],
@@ -54,6 +59,10 @@ class UpdateSubscriptionPlanRequest extends FormRequest
             $plan = $plan instanceof SubscriptionPlan ? $plan : SubscriptionPlan::query()->find($this->route('id'));
             $unit = SubscriptionDurationUnit::tryFrom((string) $this->input('duration_unit', $plan?->duration_unit->value));
             $value = $this->input('duration_value', $plan?->duration_value);
+
+            if ($this->filled('service') && $plan?->account_type?->value !== 'trainee') {
+                $validator->errors()->add('service', 'A coaching service plan must be a trainee plan.');
+            }
 
             if ($unit !== null && is_numeric($value) && (int) $value > $unit->maxValue()) {
                 $validator->errors()->add('duration_value', "Duration must not exceed {$unit->maxValue()} {$unit->value}.");

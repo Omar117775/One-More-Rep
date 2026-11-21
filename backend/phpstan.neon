@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+        - routes/
+        - config/
+        - database/
+    # Enforced at level 0 with zero findings and NO baseline (2026-11-14). Measured counts if raised: level 1 = 620, 2 = 819, 3 = 863, 4 = 1086, 5 = 1142 (mostly missing Eloquent generics). Raise one level at a time after fixing its findings.
+    level: 0
+    tmpDir: storage/framework/cache/phpstan
+    ignoreErrors:
+        # Larastan infers DB::transaction() as void for closures whose result is returned; every flagged closure
+        # returns a value (checked 2026-11-14: WorkoutSessionService:72, FoodService:274, ScheduleService:74/173, KnowledgeIndexer:76,
+        # KnowledgeDocumentService:124/164/191 all end in `return <value>`). Tool false positive, ignored by identifier only.
+        -
+            identifier: staticMethod.void

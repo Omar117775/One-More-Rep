@@ -54,10 +54,10 @@ class WorkoutProgramPolicy
         return $user->isCoach();
     }
 
-    /** A trainee may author own programs only while they have no active coach. */
+    /** An independent trainee may author own programs with 0, 1 or 2 coaches (I-8 withdrawn). */
     public function createOwn(User $user): bool
     {
-        return $user->isTrainee() && ! $user->hasActivePrimaryCoach();
+        return $user->isTrainee();
     }
 
     public function update(User $user, WorkoutProgram $program): bool

@@ -45,6 +45,8 @@ class SubscriptionController extends Controller
             'account_type' => $type->value,
             'has_access' => $this->subscriptions->hasAccess($user, $type),
             'current' => $current ? (new SubscriptionResource($current))->resolve($request) : null,
+            // Union of the features of the subscriptions covering now (same rule as enforcement; both false without access).
+            'features' => $this->subscriptions->featuresFor($user, $type),
             'history' => SubscriptionResource::collection($history)->resolve($request),
             'available_plans' => SubscriptionPlanResource::collection($this->plans->availableFor($type)->get())->resolve($request),
         ]]);

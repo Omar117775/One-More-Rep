@@ -14,13 +14,16 @@
             <div class="kpi-label">Physical Stats</div>
             <div class="kpi-value fs-heading-large">
                 @if($trainee->traineeProfile)
-                    {{ $trainee->traineeProfile->height_cm }} cm / {{ $trainee->traineeProfile->initial_weight_kg }} kg
+                    {{-- D32: missing values show "—" instead of a bare "cm / kg". --}}
+                    {{ $trainee->traineeProfile->height_cm !== null ? $trainee->traineeProfile->height_cm.' cm' : '— cm' }} /
+                    {{ $trainee->traineeProfile->initial_weight_kg !== null ? $trainee->traineeProfile->initial_weight_kg.' kg' : '— kg' }}
                 @else
                     N/A
                 @endif
             </div>
             <div class="kpi-sub">Gender: {{ ucfirst($trainee->traineeProfile->sex ?? 'Unknown') }}</div>
         </div>
+        @if($hasWorkout)
         <div class="kpi-card">
             <div class="kpi-label">Total Workouts</div>
             <div class="kpi-value">{{ $trainee->workoutSessions->count() }}</div>
@@ -31,11 +34,13 @@
             <div class="kpi-value">{{ $trainee->cardioSessions->count() }}</div>
             <div class="kpi-sub">Logged endurance sessions</div>
         </div>
+        @endif
         <div class="kpi-card">
             <div class="kpi-label">Measurements</div>
             <div class="kpi-value">{{ $trainee->bodyMeasurements->count() }}</div>
             <div class="kpi-sub">Logged body weight/fat records</div>
         </div>
+        @if($hasWorkout)
         <div class="kpi-card">
             <div class="kpi-label">Adherence (4 weeks)</div>
             <div class="kpi-value">{{ $adherence['percent'] !== null ? $adherence['percent'].'%' : 'N/A' }}</div>
@@ -43,8 +48,10 @@
                 {{ $adherence['completed'] }} completed · {{ $adherence['missed'] }} missed · {{ $adherence['scheduled'] }} scheduled
             </div>
         </div>
+        @endif
     </div>
 
+    @if($hasWorkout)
     <!-- Program Assignments -->
     <x-card title="Assigned Workout Programs">
         <x-table>
@@ -86,6 +93,11 @@
     </x-card>
 
     @include('coach.trainees.management')
+    @endif
+
+    @if($hasNutrition)
+    @include('coach.nutrition.panel')
+    @endif
 
     <!-- Recent Body Measurements -->
     <x-card title="Recent Body Measurements">

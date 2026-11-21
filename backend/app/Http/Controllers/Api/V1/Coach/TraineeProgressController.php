@@ -15,8 +15,9 @@ class TraineeProgressController extends Controller
 {
     public function index(Request $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-any-service-access', $trainee);
 
+        $request->validate(['per_page' => ['sometimes', 'integer', 'min:1', 'max:100']]);
         $perPage = PaginationConfig::perPage($request->integer('per_page') ?: null);
 
         $measurements = BodyMeasurement::query()
@@ -30,7 +31,7 @@ class TraineeProgressController extends Controller
 
     public function show(User $trainee, BodyMeasurement $measurement): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-any-service-access', $trainee);
         abort_unless($measurement->trainee_id === $trainee->id, 404);
 
         return (new BodyMeasurementResource($measurement))->response();

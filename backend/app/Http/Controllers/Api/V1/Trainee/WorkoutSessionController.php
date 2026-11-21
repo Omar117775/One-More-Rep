@@ -19,7 +19,7 @@ class WorkoutSessionController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'workout_assignment_id' => ['sometimes', 'integer'],
+            'workout_assignment_id' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -38,7 +38,8 @@ class WorkoutSessionController extends Controller
     {
         $session = $this->sessions->create($request->user(), $request->validated());
 
-        return (new WorkoutSessionResource($session))->response()->setStatusCode(201);
+        // 200 when an idempotent retry (same client_session_id) returned the existing session.
+        return (new WorkoutSessionResource($session))->response()->setStatusCode($session->wasRecentlyCreated ? 201 : 200);
     }
 
     public function show(Request $request, WorkoutSession $session): JsonResponse

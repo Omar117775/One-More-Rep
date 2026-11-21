@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class AnalyticsService
 {
+    public function __construct(private readonly ScheduleService $schedule) {}
+
     /**
      * Build a range-limited overview from aggregate queries. Only daily rows in
      * the requested window are loaded; weekly buckets are derived in PHP so the
@@ -16,8 +18,11 @@ class AnalyticsService
      */
     public function forTrainee(User $trainee, CarbonImmutable $from, CarbonImmutable $to, ?User $coach = null): array
     {
-        $start = $from->startOfDay();
-        $end = $to->endOfDay();
+        // Q-M16: days are the trainee's local calendar days. The requested dates are converted to UTC instants
+        // for the range filter and each row is bucketed by its local date.
+        $tz = $this->schedule->timezoneFor($trainee->id);
+        $start = CarbonImmutable::parse($from->toDateString(), $tz)->startOfDay()->utc();
+        $end = CarbonImmutable::parse($to->toDateString(), $tz)->endOfDay()->utc();
 
         $workoutDays = DB::table('workout_sessions')
             ->leftJoin('workout_sets', 'workout_sets.workout_session_id', '=', 'workout_sessions.id')
@@ -33,11 +38,11 @@ class AnalyticsService
                         ->where('workout_programs.coach_id', $coach->id);
                 });
             })
-            ->groupByRaw('DATE(workout_sessions.started_at)')
-            ->orderByRaw('DATE(workout_sessions.started_at)')
-            ->selectRaw('DATE(workout_sessions.started_at) as activity_day')
-            ->selectRaw('COUNT(DISTINCT workout_sessions.id) as sessions')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN workout_sessions.completed_at IS NOT NULL THEN workout_sessions.id END) as completed_sessions')
+            ->groupBy('workout_sessions.id', 'workout_sessions.started_at', 'workout_sessions.completed_at')
+            ->orderBy('workout_sessions.started_at')
+            ->select('workout_sessions.started_at as activity_at')
+            ->selectRaw('1 as sessions')
+            ->selectRaw('CASE WHEN workout_sessions.completed_at IS NOT NULL THEN 1 ELSE 0 END as completed_sessions')
             ->selectRaw('COUNT(workout_sets.id) as sets')
             ->selectRaw('COALESCE(SUM(CASE WHEN workout_sets.is_completed THEN 1 ELSE 0 END), 0) as completed_sets')
             ->selectRaw('COALESCE(SUM(CASE WHEN workout_sets.is_completed THEN workout_sets.reps ELSE 0 END), 0) as reps')
@@ -48,16 +53,26 @@ class AnalyticsService
             ->where('trainee_id', $trainee->id)
             ->whereNull('deleted_at')
             ->whereBetween('performed_at', [$start, $end])
-            ->groupByRaw('DATE(performed_at)')
-            ->orderByRaw('DATE(performed_at)')
-            ->selectRaw('DATE(performed_at) as activity_day')
-            ->selectRaw('COUNT(*) as sessions')
-            ->selectRaw('COALESCE(SUM(duration_seconds), 0) as duration_seconds')
-            ->selectRaw('COALESCE(SUM(distance_km), 0) as distance_km')
+            // A coach sees only cardio linked to a cardio item of their own program; unlinked cardio is excluded.
+            ->when($coach !== null, function ($query) use ($coach) {
+                $query->whereIn('workout_day_cardio_item_id', function ($sub) use ($coach) {
+                    $sub->select('workout_day_cardio_items.id')
+                        ->from('workout_day_cardio_items')
+                        ->join('workout_program_days', 'workout_program_days.id', '=', 'workout_day_cardio_items.workout_program_day_id')
+                        ->join('workout_programs', 'workout_programs.id', '=', 'workout_program_days.workout_program_id')
+                        ->where('workout_programs.owner_type', 'coach')
+                        ->where('workout_programs.coach_id', $coach->id);
+                });
+            })
+            ->orderBy('performed_at')
+            ->select('performed_at as activity_at')
+            ->selectRaw('1 as sessions')
+            ->selectRaw('COALESCE(duration_seconds, 0) as duration_seconds')
+            ->selectRaw('COALESCE(distance_km, 0) as distance_km')
             ->get();
 
-        $workouts = $this->workoutSummary($workoutDays);
-        $cardio = $this->cardioSummary($cardioDays);
+        $workouts = $this->workoutSummary($this->withLocalDay($workoutDays, $tz));
+        $cardio = $this->cardioSummary($this->withLocalDay($cardioDays, $tz));
 
         $measurements = BodyMeasurement::query()
             ->where('trainee_id', $trainee->id)
@@ -86,6 +101,16 @@ class AnalyticsService
                 'series' => $bodySeries,
             ],
         ];
+    }
+
+    /** One row per session; adds the trainee-local calendar day the weekly buckets derive from. */
+    private function withLocalDay($rows, string $tz)
+    {
+        foreach ($rows as $row) {
+            $row->activity_day = CarbonImmutable::parse((string) $row->activity_at, 'UTC')->setTimezone($tz)->toDateString();
+        }
+
+        return $rows;
     }
 
     private function workoutSummary($rows): array

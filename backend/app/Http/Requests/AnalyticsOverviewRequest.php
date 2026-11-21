@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
+use App\Services\Training\ScheduleService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -17,7 +19,8 @@ class AnalyticsOverviewRequest extends FormRequest
     {
         return [
             'from' => ['sometimes', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:today'],
+            // "today" is the trainee's local calendar day: the window is bucketed in that timezone, not UTC.
+            'to' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:'.$this->localToday()->toDateString()],
         ];
     }
 
@@ -55,6 +58,18 @@ class AnalyticsOverviewRequest extends FormRequest
             return CarbonImmutable::parse($this->input('to'))->startOfDay();
         }
 
-        return CarbonImmutable::today()->startOfDay();
+        return $this->localToday();
+    }
+
+    /** Today's date in the subject trainee's timezone: the route trainee for coaches, the caller for trainees. */
+    private function localToday(): CarbonImmutable
+    {
+        $subject = $this->route('trainee');
+        $traineeId = $subject instanceof User ? $subject->id : $this->user()?->id;
+        $timezone = $traineeId !== null
+            ? app(ScheduleService::class)->timezoneFor((int) $traineeId)
+            : (string) config('app.timezone');
+
+        return CarbonImmutable::parse(CarbonImmutable::now($timezone)->toDateString())->startOfDay();
     }
 }

@@ -26,7 +26,7 @@ class RelationshipController extends Controller
         $relationships = CoachTraineeRelationship::query()
             ->where('coach_id', $request->user()->id)
             ->active()
-            ->with(['trainee'])
+            ->with(['trainee', 'services' => fn ($q) => $q->live()])
             ->orderByDesc('id')
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 

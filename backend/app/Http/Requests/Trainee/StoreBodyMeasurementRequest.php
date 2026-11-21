@@ -15,7 +15,7 @@ class StoreBodyMeasurementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'measured_on' => ['required', 'date', 'before_or_equal:today'],
+            'measured_on' => ['required', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
             'weight_kg' => ['nullable', 'numeric', 'min:20', 'max:500'],
             'body_fat_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'waist_cm' => ['nullable', 'numeric', 'min:20', 'max:300'],

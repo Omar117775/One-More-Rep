@@ -11,7 +11,7 @@ class ForgotPasswordController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        $request->validate(['email' => ['required', 'email']]);
+        $request->validate(['email' => ['required', 'email', 'max:255']]);
         $email = strtolower(trim((string) $request->input('email')));
 
         // Deferred so the response time does not reveal whether the account exists (mail is slow only for real accounts).

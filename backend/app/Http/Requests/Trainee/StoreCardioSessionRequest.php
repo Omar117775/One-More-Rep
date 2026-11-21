@@ -20,7 +20,7 @@ class StoreCardioSessionRequest extends FormRequest
             'duration_seconds' => ['required', 'integer', 'between:1,86400'],
             'distance_km' => ['nullable', 'numeric', 'between:0,1000'],
             'average_heart_rate' => ['nullable', 'integer', 'between:30,250'],
-            'performed_at' => ['required', 'date', 'before_or_equal:now'],
+            'performed_at' => ['required', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
             // Completing a planned item: both ids are required together and verified server-side.
             'workout_day_cardio_item_id' => ['nullable', 'integer', 'min:1', 'required_with:schedule_entry_id'],
             'schedule_entry_id' => ['nullable', 'integer', 'min:1', 'required_with:workout_day_cardio_item_id'],

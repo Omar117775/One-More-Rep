@@ -2,6 +2,7 @@
 
 namespace App\Services\Coaching;
 
+use App\Enums\Enums\CoachService;
 use App\Models\CoachTraineeRelationship;
 use App\Models\ScheduleEntry;
 use App\Models\User;
@@ -12,13 +13,19 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Tenant-isolation lookups for the coach web dashboard. Anything the coach may not manage is a
  * not-found (404), never a 403, so ids of other tenants are not distinguishable from missing ones.
- * Mirrors the API rules: `access-trainee` gate plus coach-owned (ownedByCoach) assignments/entries.
+ * Mirrors the API rules: per-service `coach-*-access` gates plus coach-owned (ownedByCoach) assignments/entries.
  */
 class CoachTraineeAccess
 {
-    /** An active trainee with an active relationship to this coach. */
-    public function resolveTrainee(User $coach, int $traineeId): User
+    /**
+     * An active trainee with an active relationship to this coach AND a live entitlement: the given
+     * service, or either service when `$service` is null (D-3, profile and measurements). A related
+     * trainee without the entitlement is indistinguishable from an unrelated one (404).
+     */
+    public function resolveTrainee(User $coach, int $traineeId, ?CoachService $service = null): User
     {
+        $ability = $service === null ? 'coach-any-service-access' : 'coach-'.$service->value.'-access';
+
         $relationship = CoachTraineeRelationship::forCoach($coach)
             ->active()
             ->where('trainee_id', $traineeId)
@@ -26,7 +33,7 @@ class CoachTraineeAccess
             ->with('trainee')
             ->first();
 
-        if (! $relationship || ! Gate::forUser($coach)->allows('access-trainee', $relationship->trainee)) {
+        if (! $relationship || ! Gate::forUser($coach)->allows($ability, $relationship->trainee)) {
             throw (new ModelNotFoundException)->setModel(User::class, [$traineeId]);
         }
 

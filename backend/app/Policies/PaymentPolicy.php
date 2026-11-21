@@ -32,6 +32,12 @@ class PaymentPolicy
         return $this->view($user, $payment);
     }
 
+    /** Refunds and voids move money back: super admin only. */
+    public function refund(User $user, Payment $payment): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
     public function review(User $user, Payment $payment): bool
     {
         return $user->isSuperAdmin();

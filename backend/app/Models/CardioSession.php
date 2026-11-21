@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Enums\CardioActivityType;
 use App\Models\Concerns\RecordsSoftDeleter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,5 +44,16 @@ class CardioSession extends Model
     public function trainee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'trainee_id');
+    }
+
+    /** Cardio linked to a cardio item of a program authored by this coach. Unlinked cardio never matches. */
+    public function scopeOfCoachPrograms(Builder $query, int $coachId): Builder
+    {
+        return $query->whereHas('plannedItem.day.program', fn ($program) => $program->ownedByCoach($coachId));
+    }
+
+    public function belongsToCoachProgram(int $coachId): bool
+    {
+        return static::query()->whereKey($this->getKey())->ofCoachPrograms($coachId)->exists();
     }
 }

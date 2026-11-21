@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\Auth\LoginService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,6 +12,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly LoginService $loginService) {}
+
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -28,11 +32,13 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
         $remember = $request->boolean('remember');
+
+        $this->loginService->assertNotLockedOut($credentials['email']);
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
@@ -69,6 +75,9 @@ class AuthController extends Controller
                 'email' => 'Trainee accounts access One More Rep via the mobile app.',
             ]);
         }
+
+        $account = User::query()->where('email', strtolower(trim($credentials['email'])))->first();
+        $this->loginService->recordFailure($credentials['email'], $account, 'web');
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',

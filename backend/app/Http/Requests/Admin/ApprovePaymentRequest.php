@@ -16,6 +16,9 @@ class ApprovePaymentRequest extends FormRequest
     {
         return [
             'amount' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,2})?$/'],
+            'confirm_conflict' => ['sometimes', 'boolean'],
+            'confirmed_payer_contact' => ['nullable', 'string', 'max:64'],
+            'conflict_reason' => ['nullable', 'string', 'min:3', 'max:1000'],
             'status' => ['prohibited'],
             'final_minor' => ['prohibited'],
         ];

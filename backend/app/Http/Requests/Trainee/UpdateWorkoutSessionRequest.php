@@ -11,12 +11,12 @@ class UpdateWorkoutSessionRequest extends StoreWorkoutSessionRequest
     public function rules(): array
     {
         return [
-            'started_at' => ['sometimes', 'date', 'before_or_equal:now'],
+            'started_at' => ['sometimes', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
             'completed_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:now'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
 
             'sets' => ['sometimes', 'array', 'min:1', 'max:200'],
-            'sets.*.exercise_id' => ['required', 'integer', 'exists:exercises,id'],
+            'sets.*.exercise_id' => ['required', 'integer', 'min:1'],
             'sets.*.set_number' => ['required', 'integer', 'between:1,100'],
             'sets.*.weight_kg' => ['nullable', 'numeric', 'between:0,1000'],
             'sets.*.added_load_kg' => ['nullable', 'numeric', 'between:0,1000'],
@@ -25,6 +25,10 @@ class UpdateWorkoutSessionRequest extends StoreWorkoutSessionRequest
             'sets.*.duration_seconds' => ['nullable', 'integer', 'between:1,86400'],
             'sets.*.distance_km' => ['nullable', 'numeric', 'between:0,1000'],
             'sets.*.is_completed' => ['sometimes', 'boolean'],
+            'sets.*.performed_at' => ['nullable', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
+            'sets.*.notes' => ['nullable', 'string', 'max:500'],
+            // Why the sets were corrected (stored on the revision journal rows).
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
 
             'assignment_id' => ['prohibited'],
             'trainee_id' => ['prohibited'],

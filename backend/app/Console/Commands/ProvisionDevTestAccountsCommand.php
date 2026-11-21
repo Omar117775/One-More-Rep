@@ -2,17 +2,20 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionDurationUnit;
 use App\Models\CoachProfile;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Role;
+use App\Models\ServiceEntitlement;
 use App\Models\SubscriptionPlan;
 use App\Models\TraineeProfile;
 use App\Models\User;
 use App\Services\Relationships\RelationshipService;
 use App\Services\Subscriptions\SubscriptionPlanService;
 use App\Services\Subscriptions\SubscriptionService;
+use App\Support\Dev\LocalProvisioningGuard;
 use Database\Seeders\DevTestAccountSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -46,7 +49,7 @@ class ProvisionDevTestAccountsCommand extends Command
 
     /** Tables that must exist (run migrations first). */
     private const REQUIRED_TABLES = [
-        'users', 'roles', 'user_roles', 'coach_profiles', 'trainee_profiles', 'coach_trainee_relationships',
+        'users', 'roles', 'user_roles', 'coach_profiles', 'trainee_profiles', 'coach_trainee_relationships', 'relationship_services',
         'subscription_plans', 'subscriptions', 'exercises', 'workout_programs', 'workout_assignments',
     ];
 
@@ -102,33 +105,7 @@ class ProvisionDevTestAccountsCommand extends Command
     /** Null when it is safe to write; otherwise the reason for refusing. */
     private function safetyError(): ?string
     {
-        if (! app()->environment('local')) {
-            return 'Refusing to run: APP_ENV must be "local".';
-        }
-
-        $connection = (string) config('database.default');
-        $settings = (array) config("database.connections.{$connection}", []);
-        $driver = $settings['driver'] ?? null;
-
-        if (! empty($settings['url'])) {
-            return 'Refusing to run: the database connection uses DB_URL; configure host/database explicitly.';
-        }
-
-        if ($driver === 'sqlite') {
-            return null; // Local file / in-memory database.
-        }
-
-        $host = strtolower((string) ($settings['host'] ?? ''));
-        if (! in_array($host, (array) config('dev.provisioning.allowed_hosts', []), true)) {
-            return 'Refusing to run: database host is not a local loopback host.';
-        }
-
-        $database = (string) ($settings['database'] ?? '');
-        if (! in_array($database, (array) config('dev.provisioning.allowed_databases', []), true)) {
-            return "Refusing to run: database [{$database}] is not in DEV_PROVISION_DATABASES.";
-        }
-
-        return null;
+        return LocalProvisioningGuard::refusalReason();
     }
 
     /** @param array<int, array<int, string>> $credentials */
@@ -154,6 +131,11 @@ class ProvisionDevTestAccountsCommand extends Command
                 'email_verified_at' => $user->email_verified_at ?? Carbon::now(),
             ])->save();
 
+            // The dev trainee must pass the strict activation gate; coaches and admins are exempt (stay NULL).
+            if ($roleName === 'trainee' && $user->activated_at === null) {
+                $user->forceFill(['activated_at' => Carbon::now(), 'activation_source' => 'grandfathered'])->save();
+            }
+
             // Exactly one role per test account: no coach/trainee role conflicts.
             $user->roles()->sync([$role->id]);
 
@@ -166,13 +148,22 @@ class ProvisionDevTestAccountsCommand extends Command
 
     private function ensureRelationship(RelationshipService $relationships, User $admin, User $coach, User $trainee): void
     {
-        $active = CoachTraineeRelationship::query()->forTrainee($trainee)->active()->first();
+        $relationship = CoachTraineeRelationship::query()->forCoach($coach)->forTrainee($trainee)->active()->first();
 
-        if ($active === null) {
-            $relationships->assign($admin, $coach->id, $trainee->id);
+        if ($relationship === null) {
+            $relationship = $relationships->assign($admin, $coach->id, $trainee->id);
             $this->line('Assigned the test trainee to the test coach.');
-        } elseif ($active->coach_id !== $coach->id) {
-            $this->warn('The test trainee already has another active coach; relationship left unchanged.');
+        }
+
+        // The dev coach holds both services through an audited admin grant (idempotent: only when none is live).
+        foreach (CoachService::cases() as $service) {
+            $live = ServiceEntitlement::query()->where('relationship_id', $relationship->id)
+                ->where('service', $service->value)->live()->exists();
+
+            if (! $live) {
+                $relationships->grantService($admin, $relationship, $service, null, null, self::GRANT_REASON);
+                $this->line("Granted the {$service->value} service to the test coach.");
+            }
         }
     }
 

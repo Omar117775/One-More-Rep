@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Payments;
 
 use App\Enums\Enums\PaymentMethod;
+use App\Models\CoachTraineeRelationship;
 use App\Models\Discount;
 use App\Models\SubscriptionPlan;
+use App\Services\Subscriptions\PlanPriceResolver;
 use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 use App\Support\Payments\PriceCalculator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,8 +35,9 @@ class StorePaymentRequest extends FormRequest
 
         return [
             'plan_id' => ['required', 'integer', 'min:1'],
+            'relationship_id' => ['nullable', 'integer', 'min:1'],
             'discount_id' => ['nullable', 'integer', 'min:1', Rule::prohibitedIf($this->user()?->isCoach() === true)],
-            'method' => [$required, 'nullable', Rule::enum(PaymentMethod::class)],
+            'method' => [$required, 'nullable', Rule::in([PaymentMethod::VODAFONE_CASH->value, PaymentMethod::BANK_TRANSFER->value])],
             'payer_identifier' => [$required, 'nullable', 'string', 'min:3', 'max:64'],
             'transaction_reference' => [$required, 'nullable', 'string', 'min:3', 'max:100'],
             'amount' => [$required, 'nullable', 'regex:/^\d{1,15}(\.\d{1,2})?$/'],
@@ -69,6 +72,11 @@ class StorePaymentRequest extends FormRequest
             $discount = Discount::query()->where('id', (int) $this->input('discount_id'))->where('trainee_id', $this->user()->id)->first();
         }
 
-        return PriceCalculator::quote($plan->price_minor, $discount)['final_minor'] === 0;
+        $coachId = is_numeric($this->input('relationship_id'))
+            ? CoachTraineeRelationship::query()->whereKey((int) $this->input('relationship_id'))->where('trainee_id', $this->user()?->id)->value('coach_id')
+            : null;
+        $price = app(PlanPriceResolver::class)->resolve($plan, $coachId)['price_minor'];
+
+        return PriceCalculator::quote($price, $discount)['final_minor'] === 0;
     }
 }

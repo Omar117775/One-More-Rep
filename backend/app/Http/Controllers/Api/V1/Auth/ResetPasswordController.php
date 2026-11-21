@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
 
 class ResetPasswordController extends Controller
 {
@@ -16,9 +17,9 @@ class ResetPasswordController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', PasswordRule::defaults()],
+            'token' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'password' => ['required', 'string', 'max:255', 'confirmed', PasswordRule::defaults()],
         ]);
 
         $status = $this->passwordResets->reset(
@@ -33,6 +34,6 @@ class ResetPasswordController extends Controller
             return response()->json(['message' => 'Password has been reset.']);
         }
 
-        return response()->json(['message' => 'Invalid or expired reset token.'], 422);
+        throw ValidationException::withMessages(['email' => 'Invalid or expired reset token.']);
     }
 }

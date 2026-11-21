@@ -8,7 +8,7 @@
     <x-card title="Coach exercise requests">
         <x-slot:actions>
             <x-filter-bar :action="route('admin.exercise-requests')" class="gap-compact">
-                <select class="field" name="status">
+                <select aria-label="Status" class="field" name="status">
                     @foreach ($statuses as $s)
                         <option value="{{ $s }}" {{ $status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach
@@ -44,24 +44,24 @@
                             @if ($req->status->value === 'pending')
                                 <form class="flex flex-col gap-compact maxw-sm mb-sm" action="{{ route('admin.exercise-requests.approve', $req->id) }}" method="POST">
                                     @csrf
-                                    <input class="field" type="text" name="name" value="{{ $req->name }}" required minlength="2" maxlength="120">
-                                    <select class="field" name="muscle_group">
+                                    <input aria-label="Name" class="field" type="text" name="name" value="{{ $req->name }}" required minlength="2" maxlength="120">
+                                    <select aria-label="Muscle group" class="field" name="muscle_group">
                                         @foreach ($muscleGroups as $group)
                                             <option value="{{ $group }}" {{ $req->muscle_group === $group ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $group)) }}</option>
                                         @endforeach
                                     </select>
-                                    <select class="field" name="equipment">
+                                    <select aria-label="Equipment" class="field" name="equipment">
                                         <option value="">No equipment specified</option>
                                         @foreach ($equipment as $item)
                                             <option value="{{ $item }}" {{ $req->equipment === $item ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $item)) }}</option>
                                         @endforeach
                                     </select>
-                                    <textarea class="field" name="instructions" rows="2" maxlength="5000">{{ $req->instructions }}</textarea>
+                                    <textarea aria-label="Instructions" class="field" name="instructions" rows="2" maxlength="5000">{{ $req->instructions }}</textarea>
                                     <button type="submit" class="btn-gold btn-compact">Approve</button>
                                 </form>
                                 <form class="flex flex-col gap-compact maxw-sm" action="{{ route('admin.exercise-requests.reject', $req->id) }}" method="POST">
                                     @csrf
-                                    <input class="field" type="text" name="reason" required minlength="2" maxlength="1000" placeholder="Rejection reason">
+                                    <input aria-label="Rejection reason" class="field" type="text" name="reason" required minlength="2" maxlength="1000" placeholder="Rejection reason">
                                     <button type="submit" class="btn-outline">Reject</button>
                                 </form>
                             @endif

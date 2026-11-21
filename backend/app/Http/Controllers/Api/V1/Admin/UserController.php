@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReasonRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Account\AccountDeletionService;
 use App\Services\Accounts\AccountProvisioningService;
 use App\Support\Database\LikeEscaper;
 use App\Support\Pagination\PaginationConfig;
@@ -37,6 +39,14 @@ class UserController extends Controller
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
         return UserResource::collection($users)->response();
+    }
+
+    /** Super-admin account deletion (origin `admin`): same service, mandatory reason; refused for super admins and while links/payments are open. */
+    public function deleteAccount(ReasonRequest $request, User $user, AccountDeletionService $deletion): JsonResponse
+    {
+        $deletion->delete($user, AccountDeletionService::ORIGIN_ADMIN, $request->user(), $request->validated('reason'));
+
+        return response()->json(['message' => 'The account has been deleted.', 'code' => 'account_deleted'], 200);
     }
 
     public function store(StoreUserRequest $request): JsonResponse

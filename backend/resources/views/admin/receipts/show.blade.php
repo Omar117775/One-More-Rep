@@ -18,6 +18,9 @@
                 <tr><th>Issued</th><td>{{ $receipt->issued_at->utc()->format('Y-m-d H:i') }} UTC</td></tr>
                 <tr><th>Customer</th><td>{{ $receipt->customer_name }} ({{ $receipt->customer_email }})</td></tr>
                 <tr><th>Plan</th><td>{{ $receipt->plan_name }} ({{ $receipt->duration_value }} {{ $receipt->duration_unit }})</td></tr>
+                @if ($receipt->payment?->service)
+                    <tr><th>Service / coach</th><td>{{ ucfirst($receipt->payment->service->value) }} coaching — {{ $receipt->payment->coachDisplayName() ?? '—' }}</td></tr>
+                @endif
                 <tr><th>Payment method</th><td>{{ $receipt->method ? ucwords(str_replace('_', ' ', $receipt->method)) : 'Not required' }}</td></tr>
             </tbody>
         </x-table>
@@ -50,7 +53,7 @@
             <div class="p-lg">
                 <form class="flex gap-sm flex-wrap" action="{{ route('admin.receipts.void', $receipt->id) }}" method="POST">
                     @csrf
-                    <input class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason (required)">
+                    <input aria-label="Reason (required)" class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason (required)">
                     <button type="submit" class="btn-outline">Void</button>
                 </form>
             </div>

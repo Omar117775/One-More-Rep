@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Coach;
 
+use App\Enums\Enums\CoachService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Coach\GenerateTraineeScheduleRequest;
 use App\Services\Coaching\CoachTraineeAccess;
@@ -33,7 +34,7 @@ class CoachTraineeScheduleController extends Controller
     public function cancel(Request $request, int $trainee, int $entry): RedirectResponse
     {
         $coach = $request->user();
-        $resolved = $this->access->resolveTrainee($coach, $trainee);
+        $resolved = $this->access->resolveTrainee($coach, $trainee, CoachService::WORKOUT);
         $owned = $this->access->ownedEntry($coach, $resolved, $entry);
 
         $this->schedule->cancel($coach, $owned);

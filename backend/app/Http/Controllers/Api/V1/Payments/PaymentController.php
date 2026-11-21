@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Payments\StorePaymentRequest;
 use App\Http\Resources\PaymentResource;
 use App\Models\Payment;
+use App\Services\Payments\CheckoutService;
 use App\Services\Payments\PaymentService;
 use App\Support\Pagination\PaginationConfig;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,7 @@ class PaymentController extends Controller
         $request->validate(['per_page' => ['sometimes', 'integer', 'min:1', 'max:100']]);
 
         $page = Payment::query()
-            ->with('receipt:id,payment_id,number')
+            ->with(['receipt:id,payment_id,number', 'relationship.coach.coachProfile'])
             ->where('user_id', $request->user()->id)
             ->orderByDesc('id')
             ->paginate(PaginationConfig::perPage($request->integer('per_page') ?: null));
@@ -35,10 +36,19 @@ class PaymentController extends Controller
 
     public function show(Request $request, int $payment): JsonResponse
     {
-        $model = Payment::query()->with('receipt:id,payment_id,number')->where('user_id', $request->user()->id)->findOrFail($payment);
+        $model = Payment::query()->with(['receipt:id,payment_id,number', 'relationship.coach.coachProfile', 'refunds'])->where('user_id', $request->user()->id)->findOrFail($payment);
         $this->authorize('view', $model);
 
         return (new PaymentResource($model))->response();
+    }
+
+    /** Abandon the caller's own pending online checkout (releases its voucher). Other users' payments are 404. */
+    public function cancel(Request $request, CheckoutService $checkout, int $payment): JsonResponse
+    {
+        $canceled = $checkout->cancel($request->user(), $payment);
+        $canceled->load(['receipt:id,payment_id,number', 'relationship.coach.coachProfile', 'refunds']);
+
+        return (new PaymentResource($canceled))->response();
     }
 
     public function store(StorePaymentRequest $request): JsonResponse
@@ -46,6 +56,8 @@ class PaymentController extends Controller
         $this->authorize('create', Payment::class);
 
         $payment = $this->payments->submit($request->user(), $request->validated(), $request->file('evidence'));
+
+        $payment->load(['receipt:id,payment_id,number', 'relationship.coach.coachProfile']);
 
         return (new PaymentResource($payment))->response()->setStatusCode(201);
     }

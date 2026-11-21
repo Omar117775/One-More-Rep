@@ -20,6 +20,7 @@ class Subscription extends Model
     private const IMMUTABLE = [
         'plan_name', 'plan_account_type', 'duration_unit', 'duration_value', 'price_minor', 'currency',
         'user_id', 'account_type', 'starts_at', 'ends_at', 'source', 'granted_by', 'plan_id',
+        'features_workout', 'features_nutrition',
     ];
 
     protected static function booted(): void
@@ -48,6 +49,8 @@ class Subscription extends Model
             'duration_unit' => SubscriptionDurationUnit::class,
             'duration_value' => 'integer',
             'price_minor' => 'integer',
+            'features_workout' => 'boolean',
+            'features_nutrition' => 'boolean',
             'status' => SubscriptionStatus::class,
             'source' => SubscriptionSource::class,
             'starts_at' => 'datetime',
@@ -64,11 +67,6 @@ class Subscription extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'plan_id');
-    }
-
-    public function grantedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'granted_by');
     }
 
     /**

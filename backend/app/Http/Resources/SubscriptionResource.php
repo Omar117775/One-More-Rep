@@ -29,6 +29,7 @@ class SubscriptionResource extends JsonResource
             'status' => $this->effectiveStatus()->value,
             'starts_at' => $this->starts_at?->utc()->toIso8601String(),
             'ends_at' => $this->ends_at?->utc()->toIso8601String(),
+            'features' => ['workout' => (bool) $this->features_workout, 'nutrition' => (bool) $this->features_nutrition],
             'source' => $this->source->value,
             'canceled_at' => $this->canceled_at?->utc()->toIso8601String(),
             $this->mergeWhen($admin, [

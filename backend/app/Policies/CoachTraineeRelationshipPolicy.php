@@ -33,7 +33,15 @@ class CoachTraineeRelationshipPolicy
 
     public function end(User $user, CoachTraineeRelationship $relationship): bool
     {
-        return $user->isSuperAdmin();
+        // Self-dealing guard: an admin who is also the coach cannot manage their own relationships.
+        return $user->isSuperAdmin() && $user->id !== $relationship->coach_id;
+    }
+
+    /** Grant, revoke or extend service entitlements: super admin only (audited by the service). */
+    public function manageServices(User $user, CoachTraineeRelationship $relationship): bool
+    {
+        // Self-dealing guard: no granting, revoking or extending services on one's own relationship, as coach or trainee.
+        return $user->isSuperAdmin() && $user->id !== $relationship->coach_id && $user->id !== $relationship->trainee_id;
     }
 
     public function delete(User $user, CoachTraineeRelationship $relationship): bool

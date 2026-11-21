@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\RelationshipStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GrantRelationshipServiceRequest;
+use App\Http\Requests\Admin\RevokeRelationshipServiceRequest;
 use App\Http\Requests\Admin\StoreRelationshipRequest;
 use App\Models\CoachTraineeRelationship;
+use App\Models\ServiceEntitlement;
 use App\Models\User;
 use App\Services\Relationships\RelationshipService;
 use App\Support\Database\LikeEscaper;
@@ -34,7 +38,7 @@ class AdminRelationshipController extends Controller
         $search = trim((string) ($filters['search'] ?? ''));
 
         $rows = CoachTraineeRelationship::query()
-            ->with(['coach:id,name,email', 'trainee:id,name,email'])
+            ->with(['coach:id,name,email', 'trainee:id,name,email', 'services'])
             ->when($status !== 'all', fn (Builder $q) => $q->where('status', $status))
             ->when($search !== '', function (Builder $q) use ($search) {
                 $q->where(function (Builder $group) use ($search) {
@@ -60,9 +64,40 @@ class AdminRelationshipController extends Controller
     {
         $data = $request->validated();
 
-        $this->relationships->assign($request->user(), (int) $data['coach_id'], (int) $data['trainee_id']);
+        $this->relationships->assign(
+            $request->user(),
+            (int) $data['coach_id'],
+            (int) $data['trainee_id'],
+            array_map(fn (string $service) => CoachService::from($service), $data['services'] ?? []),
+            $data['reason'] ?? null,
+        );
 
         return redirect()->route('admin.relationships')->with('success', 'Trainee assigned to coach.');
+    }
+
+    public function grantService(GrantRelationshipServiceRequest $request, int $id): RedirectResponse
+    {
+        $this->relationships->grantService(
+            $request->user(),
+            CoachTraineeRelationship::query()->findOrFail($id),
+            CoachService::from($request->validated('service')),
+            $request->startsAt(),
+            $request->endsAt(),
+            $request->validated('reason'),
+        );
+
+        return redirect()->back()->with('success', 'Service granted.');
+    }
+
+    public function revokeService(RevokeRelationshipServiceRequest $request, int $id): RedirectResponse
+    {
+        $this->relationships->revokeService(
+            $request->user(),
+            ServiceEntitlement::query()->findOrFail($id),
+            $request->validated('reason'),
+        );
+
+        return redirect()->back()->with('success', 'Service revoked. History has been kept.');
     }
 
     public function end(Request $request, int $id): RedirectResponse
@@ -83,11 +118,6 @@ class AdminRelationshipController extends Controller
             ->where('is_active', true)
             ->when($verifiedOnly, fn (Builder $q) => $q->whereNotNull('email_verified_at'))
             ->whereHas('roles', fn (Builder $q) => $q->where('name', $role))
-            // A trainee may have only one active coach: hide already-assigned trainees.
-            ->when($role === 'trainee', fn (Builder $q) => $q->whereDoesntHave(
-                'traineeRelationships',
-                fn (Builder $r) => $r->where('status', RelationshipStatus::ACTIVE->value)
-            ))
             ->orderBy('name')
             ->limit(self::PICKER_LIMIT)
             ->get(['id', 'name', 'email']);

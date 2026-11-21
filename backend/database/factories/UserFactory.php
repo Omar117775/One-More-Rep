@@ -30,7 +30,19 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Tests act as activated users unless they opt out with ->unactivated() (the strict activation gate).
+            'activated_at' => now(),
+            'activation_source' => 'grandfathered',
         ];
+    }
+
+    /** Indicate that the account has not passed the activation gate. */
+    public function unactivated(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'activated_at' => null,
+            'activation_source' => null,
+        ]);
     }
 
     /**

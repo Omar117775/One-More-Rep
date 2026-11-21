@@ -3,6 +3,7 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\ExerciseContentStatus;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
 use App\Models\ExerciseRequest;
@@ -10,17 +11,24 @@ use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Database\LikeEscaper;
+use App\Support\Media\ImageMetadataStripper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ExerciseService
 {
     public function __construct(private readonly AuditLogger $auditLogger) {}
 
-    public function visibleTo(User $user): Builder
+    /**
+     * @param  bool  $includeCustom  also list the trainee's own active custom exercises (never anyone else's)
+     */
+    public function visibleTo(User $user, bool $includeCustom = false): Builder
     {
         $query = Exercise::query();
 
@@ -32,8 +40,9 @@ class ExerciseService
         }
 
         if ($user->isTrainee()) {
-            return $query->where(function (Builder $query) use ($user) {
+            return $query->where(function (Builder $query) use ($user, $includeCustom) {
                 $query->where('is_public', true)
+                    ->when($includeCustom, fn (Builder $q) => $q->orWhere(fn (Builder $own) => $own->customOf($user->id)->whereNull('archived_at')))
                     ->orWhereHas('dayExercises.day.program', function (Builder $query) use ($user) {
                         $query->where('owner_type', 'coach')->whereHas('assignments', function (Builder $assignmentQuery) use ($user) {
                             $assignmentQuery->where('trainee_id', $user->id)
@@ -52,15 +61,18 @@ class ExerciseService
     /**
      * Super admin library listing (approved and unpublished).
      *
-     * @param  array{is_public?: bool, muscle_group?: string, category?: string, search?: string|null}  $filters
+     * @param  array{is_public?: bool, muscle_group?: string, category?: string, search?: string|null, content_status?: string, missing_image?: bool}  $filters
      */
     public function adminQuery(array $filters): Builder
     {
         return Exercise::query()
+            ->notTraineePrivate()
             ->when(array_key_exists('is_public', $filters), fn (Builder $q) => $q->where('is_public', (bool) $filters['is_public']))
             ->when(isset($filters['muscle_group']), fn (Builder $q) => $q->where('muscle_group', $filters['muscle_group']))
             ->when(isset($filters['category']), fn (Builder $q) => $q->whereHas('categories', fn (Builder $c) => $c->where('slug', $filters['category'])))
             ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $q) => LikeEscaper::whereContains($q, ['name'], (string) $filters['search']))
+            ->when(isset($filters['content_status']), fn (Builder $q) => $q->where('content_status', $filters['content_status']))
+            ->when(! empty($filters['missing_image']), fn (Builder $q) => $q->whereNull('image_path'))
             ->with('categories')
             ->orderBy('name')
             ->orderBy('id');
@@ -103,17 +115,71 @@ class ExerciseService
         return $value instanceof \BackedEnum ? $value->value : $value;
     }
 
+    /** Detail fields an admin may write (image and review state are handled separately). */
+    private const DETAIL_FIELDS = ['description', 'primary_muscles', 'secondary_muscles', 'difficulty', 'common_mistakes', 'safety_notes', 'image_credit', 'video_url'];
+
+    /** Free-text fields: audited as "changed" without copying the content. */
+    private const FREE_TEXT_FIELDS = ['instructions', 'description', 'common_mistakes', 'safety_notes'];
+
+    /** @return array<string, mixed> */
+    private function detailAttributes(array $data): array
+    {
+        $detail = Arr::only($data, self::DETAIL_FIELDS);
+        foreach (['primary_muscles', 'secondary_muscles', 'common_mistakes', 'safety_notes'] as $key) {
+            if (array_key_exists($key, $detail) && $detail[$key] === []) {
+                $detail[$key] = null;
+            }
+        }
+
+        return $detail;
+    }
+
+    private function storeImage(UploadedFile $file): string
+    {
+        // Re-write the bytes without EXIF/GPS/XMP/IPTC metadata; the extension comes from the
+        // content, never from the client file name.
+        try {
+            [$bytes, $extension] = ImageMetadataStripper::strip((string) file_get_contents($file->getRealPath()));
+        } catch (\InvalidArgumentException) {
+            throw ValidationException::withMessages(['image' => 'The image could not be processed.']);
+        }
+
+        $path = 'exercises/'.Str::random(40).'.'.$extension;
+        if (! Storage::disk(Exercise::IMAGE_DISK)->put($path, $bytes)) {
+            throw ValidationException::withMessages(['image' => 'The image could not be stored.']);
+        }
+
+        return $path;
+    }
+
     /** First key of the two-key advisory lock, reserved for public exercise names. */
     public const PUBLIC_NAME_LOCK_SPACE = 41001;
 
     public function create(User $admin, array $data): Exercise
     {
-        return DB::transaction(function () use ($admin, $data) {
+        $newImage = ($data['image'] ?? null) instanceof UploadedFile ? $this->storeImage($data['image']) : null;
+
+        try {
+            return $this->createInTransaction($admin, $data, $newImage);
+        } catch (\Throwable $e) {
+            if ($newImage !== null) {
+                Storage::disk(Exercise::IMAGE_DISK)->delete($newImage);
+            }
+
+            throw $e;
+        }
+    }
+
+    private function createInTransaction(User $admin, array $data, ?string $newImage): Exercise
+    {
+        return DB::transaction(function () use ($admin, $data, $newImage) {
             self::lockPublicName((string) ($data['name'] ?? ''));
             self::assertPublicNameAvailable((string) ($data['name'] ?? ''));
 
             $exercise = Exercise::create([
                 ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions']),
+                ...$this->detailAttributes($data),
+                'image_path' => $newImage,
                 'created_by' => $admin->id,
                 'is_public' => true,
             ]);
@@ -131,9 +197,38 @@ class ExerciseService
 
     public function update(User $admin, Exercise $exercise, array $data): Exercise
     {
-        return DB::transaction(function () use ($admin, $exercise, $data) {
+        $newImage = ($data['image'] ?? null) instanceof UploadedFile ? $this->storeImage($data['image']) : null;
+
+        try {
+            [$updated, $oldImage] = $this->updateInTransaction($admin, $exercise, $data, $newImage);
+        } catch (\Throwable $e) {
+            if ($newImage !== null) {
+                Storage::disk(Exercise::IMAGE_DISK)->delete($newImage);
+            }
+
+            throw $e;
+        }
+
+        if ($newImage !== null && $oldImage !== null && $oldImage !== $newImage) {
+            Storage::disk(Exercise::IMAGE_DISK)->delete($oldImage);
+        }
+
+        return $updated;
+    }
+
+    /** @return array{0: Exercise, 1: string|null} the updated exercise and the replaced image path */
+    private function updateInTransaction(User $admin, Exercise $exercise, array $data, ?string $newImage): array
+    {
+        return DB::transaction(function () use ($admin, $exercise, $data, $newImage) {
             $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
-            $fields = Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions', 'is_public']);
+            $oldImage = $locked->image_path;
+            $fields = [
+                ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions', 'is_public']),
+                ...$this->detailAttributes($data),
+            ];
+            if ($newImage !== null) {
+                $fields['image_path'] = $newImage;
+            }
 
             $locked->fill($fields);
 
@@ -152,13 +247,24 @@ class ExerciseService
 
             $dirty = array_keys($locked->getDirty());
             if ($dirty === []) {
-                return $locked;
+                return [$locked, null];
+            }
+
+            // Reviewed content that changes is no longer reviewed: back to draft until re-reviewed.
+            $resetReview = $locked->content_status === ExerciseContentStatus::REVIEWED
+                && array_intersect($dirty, [...self::DETAIL_FIELDS, 'instructions', 'image_path']) !== [];
+            if ($resetReview) {
+                $locked->forceFill([
+                    'content_status' => ExerciseContentStatus::DRAFT,
+                    'content_reviewed_by' => null,
+                    'content_reviewed_at' => null,
+                ]);
             }
 
             // Record old/new values for short fields; instructions only as "changed" (free text).
             $changes = [];
             foreach ($dirty as $field) {
-                $changes[$field] = $field === 'instructions'
+                $changes[$field] = in_array($field, self::FREE_TEXT_FIELDS, true)
                     ? 'changed'
                     : ['from' => self::auditValue($locked->getOriginal($field)), 'to' => self::auditValue($locked->getAttribute($field))];
             }
@@ -168,7 +274,37 @@ class ExerciseService
             $this->auditLogger->log($admin, AuditAction::EXERCISE_UPDATED->value, $locked, [
                 'fields' => $dirty,
                 'changes' => $changes,
+                'content_reset_to_draft' => $resetReview,
                 'is_public' => $locked->is_public,
+            ]);
+
+            return [$locked->fresh(), $oldImage];
+        });
+    }
+
+    /**
+     * Record that an admin has reviewed the exercise detail content. Only this admin action moves
+     * content out of draft; the importer never does.
+     */
+    public function markReviewed(User $admin, Exercise $exercise): Exercise
+    {
+        return DB::transaction(function () use ($admin, $exercise) {
+            $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
+
+            if ($locked->description === null || $locked->primary_muscles === null || $locked->difficulty === null) {
+                throw ValidationException::withMessages([
+                    'content' => 'Add a description, primary muscles and difficulty before marking the content as reviewed.',
+                ]);
+            }
+
+            $locked->forceFill([
+                'content_status' => ExerciseContentStatus::REVIEWED,
+                'content_reviewed_by' => $admin->id,
+                'content_reviewed_at' => now(),
+            ])->save();
+
+            $this->auditLogger->log($admin, AuditAction::EXERCISE_CONTENT_REVIEWED->value, $locked, [
+                'content_status' => ExerciseContentStatus::REVIEWED->value,
             ]);
 
             return $locked->fresh();
@@ -240,6 +376,8 @@ class ExerciseService
             $query->sharedLock();
         }
 
+        // Row-locked check: PostgreSQL forbids FOR SHARE with an aggregate, so the ids are fetched (locking them) and counted in PHP.
+        // @phpstan-ignore larastan.noUnnecessaryCollectionCall
         $available = $query->pluck('id')->count();
 
         if ($available !== count($uniqueIds)) {

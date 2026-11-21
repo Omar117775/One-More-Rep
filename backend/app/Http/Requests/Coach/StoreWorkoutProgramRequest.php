@@ -25,7 +25,7 @@ class StoreWorkoutProgramRequest extends FormRequest
             'days.*.day_number' => ['required', 'integer', 'between:1,7', 'distinct'],
             'days.*.name' => ['required', 'string', 'min:2', 'max:100'],
             'days.*.exercises' => ['required', 'array', 'min:1', 'max:30'],
-            'days.*.exercises.*.exercise_id' => ['required', 'integer', 'exists:exercises,id'],
+            'days.*.exercises.*.exercise_id' => ['required', 'integer', 'min:1'],
             'days.*.exercises.*.sort_order' => ['required', 'integer', 'between:0,50'],
             'days.*.exercises.*.target_sets' => ['required', 'integer', 'between:1,20'],
             'days.*.exercises.*.target_reps_min' => ['nullable', 'integer', 'between:1,100'],

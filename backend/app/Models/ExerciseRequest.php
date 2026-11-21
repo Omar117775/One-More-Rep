@@ -37,9 +37,4 @@ class ExerciseRequest extends Model
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
-
-    public function approvedExercise(): BelongsTo
-    {
-        return $this->belongsTo(Exercise::class, 'approved_exercise_id');
-    }
 }

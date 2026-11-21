@@ -29,6 +29,7 @@ class Receipt extends Model
             'duration_value' => 'integer',
             'total_minor' => 'integer',
             'issued_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
     }
 

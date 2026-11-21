@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Enums\CoachService;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
@@ -25,7 +26,7 @@ class WorkoutAssignmentPolicy
             return $assignment->program?->owner_type === WorkoutProgram::OWNER_COACH
                 && $assignment->program->coach_id === $user->id
                 && $assignment->trainee !== null
-                && $user->isCoaching($assignment->trainee);
+                && $user->isCoachingFor($assignment->trainee, CoachService::WORKOUT);
         }
 
         return false;

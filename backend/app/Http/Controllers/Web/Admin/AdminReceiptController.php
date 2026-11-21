@@ -30,7 +30,7 @@ class AdminReceiptController extends Controller
     /** Printable receipt page: price line, separate negative discount line, final total, void status. */
     public function show(int $id): View
     {
-        $receipt = Receipt::query()->with(['lines', 'void.voider:id,name'])->findOrFail($id);
+        $receipt = Receipt::query()->with(['lines', 'void.voider:id,name', 'payment.relationship.coach.coachProfile'])->findOrFail($id);
         $this->authorize('view', $receipt);
 
         return view('admin.receipts.show', ['receipt' => $receipt]);

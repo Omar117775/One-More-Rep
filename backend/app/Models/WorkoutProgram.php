@@ -16,14 +16,21 @@ class WorkoutProgram extends Model
 
     public const OWNER_TRAINEE = 'trainee';
 
+    /** How the program came to be: written by hand, or adopted from a Spartan AI plan (always trainee-owned). */
+    public const ORIGIN_MANUAL = 'manual';
+
+    public const ORIGIN_AI = 'ai';
+
     protected $attributes = [
         'owner_type' => self::OWNER_COACH,
+        'origin' => self::ORIGIN_MANUAL,
     ];
 
     protected $fillable = [
         'owner_type',
         'coach_id',
         'trainee_owner_id',
+        'origin',
         'name',
         'description',
         'is_active',
@@ -58,11 +65,6 @@ class WorkoutProgram extends Model
     public function coach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'coach_id');
-    }
-
-    public function traineeOwner(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'trainee_owner_id');
     }
 
     public function days(): HasMany

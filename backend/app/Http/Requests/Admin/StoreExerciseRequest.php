@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\Enums\ExerciseEquipment;
 use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\ExerciseMuscleGroup;
+use App\Support\Catalog\ExerciseDetailRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,9 +16,15 @@ class StoreExerciseRequest extends FormRequest
         return (bool) $this->user()?->isSuperAdmin();
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge(ExerciseDetailRules::normalise($this->all()));
+    }
+
     public function rules(): array
     {
         return [
+            ...ExerciseDetailRules::rules(),
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'muscle_group' => ['required', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['nullable', Rule::enum(ExerciseEquipment::class)],

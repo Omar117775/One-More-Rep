@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Iso;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,8 +22,8 @@ class CardioSessionResource extends JsonResource
             // could reveal a trainee-owned (private) program.
             'workout_day_cardio_item_id' => $this->when($request->user()?->id === $this->trainee_id, $this->workout_day_cardio_item_id),
             'schedule_entry_id' => $this->when($request->user()?->id === $this->trainee_id, $this->schedule_entry_id),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => Iso::at($this->created_at),
+            'updated_at' => Iso::at($this->updated_at),
         ];
     }
 }

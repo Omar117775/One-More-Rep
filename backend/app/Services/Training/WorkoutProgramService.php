@@ -3,19 +3,19 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\ExerciseMetricType;
 use App\Enums\Enums\WorkoutAssignmentStatus;
-use App\Exceptions\CoachManagedTraineeException;
 use App\Models\Exercise;
 use App\Models\ScheduleEntry;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutProgramDay;
-use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\QueryException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,6 +27,7 @@ class WorkoutProgramService
         private readonly AuditLogger $auditLogger,
         private readonly ExerciseService $exercises,
         private readonly ScheduleService $schedule,
+        private readonly CustomExerciseService $customExercises,
     ) {}
 
     public function create(User $coach, array $data): WorkoutProgram
@@ -58,16 +59,16 @@ class WorkoutProgramService
 
     /**
      * Create a private, trainee-owned program plus the self assignment that lets the existing
-     * session logging work (PRODUCT_DECISIONS_R1 #2). Only trainees without an active coach.
+     * session logging work (PRODUCT_DECISIONS_R1 #2). Allowed with 0, 1 or 2 coaches.
      */
-    public function createOwn(User $trainee, array $data): WorkoutProgram
+    public function createOwn(User $trainee, array $data, string $origin = WorkoutProgram::ORIGIN_MANUAL): WorkoutProgram
     {
-        return DB::transaction(function () use ($trainee, $data) {
-            // Lock the trainee row so a coach relationship cannot activate concurrently.
+        return DB::transaction(function () use ($trainee, $data, $origin) {
+            // Lock the trainee row so the active-program cap is race-free.
             $locked = User::query()->lockForUpdate()->findOrFail($trainee->id);
 
-            if (! $locked->isTrainee() || $locked->hasActivePrimaryCoach()) {
-                throw new CoachManagedTraineeException;
+            if (! $locked->isTrainee()) {
+                throw new AuthorizationException('Only trainees can create their own programs.');
             }
 
             $activeOwn = WorkoutProgram::query()->ownedByTrainee($locked->id)->where('is_active', true)->count();
@@ -78,11 +79,13 @@ class WorkoutProgramService
                 ]);
             }
 
-            $this->assertExerciseAvailability($locked, $data['days']);
+            $data['days'] = $this->prepareOwnDays($locked, $data['days']);
+            $this->assertOwnExerciseAvailability($locked, $data['days']);
 
             $program = WorkoutProgram::create([
                 'owner_type' => WorkoutProgram::OWNER_TRAINEE,
                 'trainee_owner_id' => $locked->id,
+                'origin' => $origin === WorkoutProgram::ORIGIN_AI ? WorkoutProgram::ORIGIN_AI : WorkoutProgram::ORIGIN_MANUAL,
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
@@ -106,6 +109,7 @@ class WorkoutProgramService
             $this->auditLogger->log($locked, AuditAction::WORKOUT_PROGRAM_CREATED->value, $program, [
                 'owner_type' => WorkoutProgram::OWNER_TRAINEE,
                 'trainee_owner_id' => $locked->id,
+                'origin' => $origin,
                 'days' => count($data['days']),
                 'exercise_count' => $this->exerciseCount($data['days']),
                 'cardio_item_count' => $this->cardioItemCount($data['days']),
@@ -140,19 +144,44 @@ class WorkoutProgramService
     private function applyUpdate(User $actor, WorkoutProgram $program, array $data, string $ownerType): WorkoutProgram
     {
         return DB::transaction(function () use ($actor, $program, $data, $ownerType) {
+            // Lock order (Q-H3): trainee row first, then the program. The owner id comes from the unlocked read.
+            if ($ownerType === WorkoutProgram::OWNER_TRAINEE && $program->trainee_owner_id !== null) {
+                User::query()->lockForUpdate()->find($program->trainee_owner_id);
+            }
+
             $locked = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
             $this->assertOwned($actor, $locked, $ownerType);
 
+            // Q-H2: reactivating an own program counts against the same cap as creating one.
+            if ($ownerType === WorkoutProgram::OWNER_TRAINEE && filter_var($data['is_active'] ?? false, FILTER_VALIDATE_BOOLEAN) && ! $locked->is_active) {
+                $activeOwn = WorkoutProgram::query()->ownedByTrainee($locked->trainee_owner_id)->where('is_active', true)->count();
+
+                if ($activeOwn >= self::MAX_ACTIVE_OWN_PROGRAMS) {
+                    throw ValidationException::withMessages([
+                        'is_active' => 'You can have at most '.self::MAX_ACTIVE_OWN_PROGRAMS.' active programs. Deactivate one first.',
+                    ]);
+                }
+            }
+
             if (array_key_exists('days', $data)) {
-                $this->assertDaysReplaceable($locked, $ownerType);
-                $this->assertExerciseAvailability($actor, $data['days']);
+                if ($ownerType === WorkoutProgram::OWNER_TRAINEE) {
+                    $data['days'] = $this->prepareOwnDays($actor, $data['days']);
+                    $this->assertOwnExerciseAvailability($actor, $data['days'], $locked);
+                } else {
+                    $this->assertDaysReplaceable($locked);
+                    $this->assertExerciseAvailability($actor, $data['days']);
+                }
             }
 
             $locked->fill(array_intersect_key($data, array_flip(['name', 'description', 'is_active'])))->save();
 
             if (array_key_exists('days', $data)) {
-                $locked->days()->delete();
-                $this->createDays($locked, $data['days']);
+                if ($ownerType === WorkoutProgram::OWNER_TRAINEE) {
+                    $this->syncOwnDays($locked, $data['days']);
+                } else {
+                    $locked->days()->delete();
+                    $this->createDays($locked, $data['days']);
+                }
             }
 
             $this->auditLogger->log($actor, AuditAction::WORKOUT_PROGRAM_UPDATED->value, $locked, [
@@ -167,29 +196,12 @@ class WorkoutProgramService
         }, 3);
     }
 
-    /**
-     * Coach programs are frozen once assigned. A trainee-owned program always has its self
-     * assignment, so it stays editable until sessions or schedule entries reference it.
-     */
-    private function assertDaysReplaceable(WorkoutProgram $program, string $ownerType): void
+    /** Coach programs are frozen once assigned: a new program version is required. */
+    private function assertDaysReplaceable(WorkoutProgram $program): void
     {
-        if ($ownerType === WorkoutProgram::OWNER_COACH) {
-            if ($program->assignments()->exists()) {
-                throw ValidationException::withMessages([
-                    'days' => 'A program with assignment history cannot have its schedule replaced. Create a new program version instead.',
-                ]);
-            }
-
-            return;
-        }
-
-        $assignmentIds = $program->assignments()->pluck('id');
-        $used = WorkoutSession::withTrashed()->whereIn('workout_assignment_id', $assignmentIds)->exists()
-            || ScheduleEntry::query()->whereIn('workout_assignment_id', $assignmentIds)->exists();
-
-        if ($used) {
+        if ($program->assignments()->exists()) {
             throw ValidationException::withMessages([
-                'days' => 'A program with logged sessions or schedule entries cannot have its days replaced. Create a new program instead.',
+                'days' => 'A program with assignment history cannot have its schedule replaced. Create a new program version instead.',
             ]);
         }
     }
@@ -218,6 +230,25 @@ class WorkoutProgramService
     {
         try {
             return DB::transaction(function () use ($coach, $program, $data) {
+                // Lock order (Q-H3): trainee row first, then the program. Ownership and the relationship are
+                // checked on unlocked reads first, so callers outside their roster never lock arbitrary rows.
+                $this->assertOwned($coach, $program, WorkoutProgram::OWNER_COACH);
+
+                $unavailable = fn () => ValidationException::withMessages([
+                    'trainee_id' => 'The selected trainee is not available.',
+                ]);
+
+                $related = fn () => $coach->activeCoachingRelationships()
+                    ->where('trainee_id', (int) $data['trainee_id'])
+                    ->holdingService(CoachService::WORKOUT)
+                    ->exists();
+
+                if (! $related()) {
+                    throw $unavailable();
+                }
+
+                $trainee = User::query()->lockForUpdate()->find($data['trainee_id']);
+
                 $lockedProgram = WorkoutProgram::query()->lockForUpdate()->findOrFail($program->id);
                 $this->assertOwned($coach, $lockedProgram, WorkoutProgram::OWNER_COACH);
 
@@ -226,22 +257,6 @@ class WorkoutProgramService
                         'program' => 'Inactive programs cannot be assigned.',
                     ]);
                 }
-
-                $unavailable = fn () => ValidationException::withMessages([
-                    'trainee_id' => 'The selected trainee is not available.',
-                ]);
-
-                // Cheap unlocked relationship check first: callers outside their roster get the
-                // generic failure without touching (or locking) arbitrary user rows.
-                $related = fn () => $coach->activeCoachingRelationships()
-                    ->where('trainee_id', (int) $data['trainee_id'])
-                    ->exists();
-
-                if (! $related()) {
-                    throw $unavailable();
-                }
-
-                $trainee = User::query()->lockForUpdate()->find($data['trainee_id']);
 
                 if (! $trainee || ! $related() || ! $trainee->isTrainee() || ! $trainee->is_active || $trainee->email_verified_at === null) {
                     throw $unavailable();
@@ -278,7 +293,7 @@ class WorkoutProgramService
 
                 return $assignment->fresh()->load(['program.days.exercises.exercise', 'program.days.cardioItems']);
             }, 3);
-        } catch (QueryException) {
+        } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'trainee_id' => 'This trainee already has an active assignment for this program.',
             ]);
@@ -354,30 +369,127 @@ class WorkoutProgramService
                 'name' => $dayData['name'],
             ]);
 
-            foreach ($dayData['exercises'] as $exerciseData) {
-                $day->exercises()->create([
-                    'exercise_id' => $exerciseData['exercise_id'],
-                    'sort_order' => $exerciseData['sort_order'],
-                    'target_sets' => $exerciseData['target_sets'],
-                    'target_reps_min' => $exerciseData['target_reps_min'] ?? null,
-                    'target_reps_max' => $exerciseData['target_reps_max'] ?? null,
-                    'target_weight_kg' => $exerciseData['target_weight_kg'] ?? null,
-                    'target_duration_seconds' => $exerciseData['target_duration_seconds'] ?? null,
-                    'target_distance_km' => $exerciseData['target_distance_km'] ?? null,
-                    'rest_seconds' => $exerciseData['rest_seconds'] ?? null,
+            $this->createDayExercises($day, $dayData['exercises']);
+            $this->createDayCardio($day, $dayData['cardio_items'] ?? []);
+        }
+    }
+
+    private function createDayExercises(WorkoutProgramDay $day, array $exercises): void
+    {
+        foreach ($exercises as $exerciseData) {
+            $day->exercises()->create([
+                'exercise_id' => $exerciseData['exercise_id'],
+                'sort_order' => $exerciseData['sort_order'],
+                'target_sets' => $exerciseData['target_sets'],
+                'target_reps_min' => $exerciseData['target_reps_min'] ?? null,
+                'target_reps_max' => $exerciseData['target_reps_max'] ?? null,
+                'target_weight_kg' => $exerciseData['target_weight_kg'] ?? null,
+                'target_duration_seconds' => $exerciseData['target_duration_seconds'] ?? null,
+                'target_distance_km' => $exerciseData['target_distance_km'] ?? null,
+                'rest_seconds' => $exerciseData['rest_seconds'] ?? null,
+                'notes' => $exerciseData['notes'] ?? null,
+            ]);
+        }
+    }
+
+    private function createDayCardio(WorkoutProgramDay $day, array $items): void
+    {
+        foreach ($items as $cardio) {
+            $day->cardioItems()->create([
+                'sort_order' => $cardio['sort_order'],
+                'activity_type' => $cardio['activity_type'],
+                'target_duration_seconds' => $cardio['target_duration_seconds'] ?? null,
+                'target_distance_km' => $cardio['target_distance_km'] ?? null,
+                'notes' => $cardio['notes'] ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * Trainee-owned programs stay editable after sessions were logged. Day rows are matched by day_number and
+     * kept (schedule entries point at them); only the day's exercises (and cardio items, when the key is
+     * sent) are replaced. Logged sets reference exercises, never plan rows, so history is untouched.
+     * A day that is still scheduled cannot be dropped.
+     */
+    private function syncOwnDays(WorkoutProgram $program, array $days): void
+    {
+        $existing = $program->days()->get()->keyBy('day_number');
+        $incoming = array_map(fn (array $day) => (int) $day['day_number'], $days);
+
+        foreach ($existing as $number => $day) {
+            if (in_array((int) $number, $incoming, true)) {
+                continue;
+            }
+
+            if (ScheduleEntry::query()->where('workout_program_day_id', $day->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'days' => "Day {$number} has scheduled workouts and cannot be removed. Cancel its schedule entries first.",
                 ]);
             }
 
-            foreach ($dayData['cardio_items'] ?? [] as $cardio) {
-                $day->cardioItems()->create([
-                    'sort_order' => $cardio['sort_order'],
-                    'activity_type' => $cardio['activity_type'],
-                    'target_duration_seconds' => $cardio['target_duration_seconds'] ?? null,
-                    'target_distance_km' => $cardio['target_distance_km'] ?? null,
-                    'notes' => $cardio['notes'] ?? null,
-                ]);
+            $day->delete();
+        }
+
+        foreach ($days as $dayData) {
+            $day = $existing[(int) $dayData['day_number']] ?? WorkoutProgramDay::create([
+                'workout_program_id' => $program->id,
+                'day_number' => $dayData['day_number'],
+                'name' => $dayData['name'],
+            ]);
+
+            if ($day->name !== $dayData['name']) {
+                $day->update(['name' => $dayData['name']]);
+            }
+
+            $day->exercises()->delete();
+            $this->createDayExercises($day, $dayData['exercises']);
+
+            if (array_key_exists('cardio_items', $dayData)) {
+                $day->cardioItems()->delete();
+                $this->createDayCardio($day, $dayData['cardio_items'] ?? []);
             }
         }
+    }
+
+    /**
+     * Own-program payload normalisation (runs under the trainee row lock, inside the transaction): an inline
+     * `custom_exercise` is created or reused and replaced by its `exercise_id`; a single `target_reps`
+     * (reps per set) becomes min = max.
+     */
+    private function prepareOwnDays(User $lockedTrainee, array $days): array
+    {
+        foreach ($days as $dayIndex => $day) {
+            foreach ($day['exercises'] as $index => $exercise) {
+                if (isset($exercise['custom_exercise']) && is_array($exercise['custom_exercise'])) {
+                    $exercise['exercise_id'] = $this->customExercises
+                        ->resolveInline($lockedTrainee, $exercise['custom_exercise'], "days.{$dayIndex}.exercises.{$index}.custom_exercise")
+                        ->id;
+                }
+
+                if (($exercise['target_reps'] ?? null) !== null) {
+                    $exercise['target_reps_min'] ??= $exercise['target_reps'];
+                    $exercise['target_reps_max'] ??= $exercise['target_reps'];
+                }
+
+                unset($exercise['custom_exercise'], $exercise['target_reps']);
+                $days[$dayIndex]['exercises'][$index] = $exercise;
+            }
+        }
+
+        return $days;
+    }
+
+    private function assertOwnExerciseAvailability(User $trainee, array $days, ?WorkoutProgram $program = null): void
+    {
+        $ids = [];
+        foreach ($days as $day) {
+            foreach ($day['exercises'] as $exercise) {
+                $ids[] = $exercise['exercise_id'];
+            }
+        }
+
+        $this->customExercises->assertAvailableForProgram($trainee, $ids, $program);
+        $this->assertTargetsMatchMetricTypes($days);
     }
 
     private function assertExerciseAvailability(User $coach, array $days): void
@@ -407,7 +519,7 @@ class WorkoutProgramService
             }
         }
 
-        $metricTypes = Exercise::query()->whereIn('id', array_unique($ids))->get()->pluck('metric_type', 'id');
+        $metricTypes = Exercise::query()->whereIn('id', array_unique($ids))->pluck('metric_type', 'id');
         $errors = [];
 
         foreach ($days as $dayIndex => $day) {

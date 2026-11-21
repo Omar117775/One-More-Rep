@@ -23,7 +23,7 @@ class TraineeProfilePolicy
                 return false;
             }
 
-            return $user->isCoaching($trainee);
+            return $user->isCoachingForAnyService($trainee);
         }
 
         return false;

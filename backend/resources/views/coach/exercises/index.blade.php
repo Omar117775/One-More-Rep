@@ -45,20 +45,20 @@
             </p>
             <form class="flex flex-col gap-sm maxw-lg" action="{{ route('coach.exercise-requests.store') }}" method="POST">
                 @csrf
-                <input class="field" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="Exercise name">
-                <select class="field" name="muscle_group" required>
+                <input aria-label="Exercise name" class="field" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="Exercise name">
+                <select aria-label="Muscle group" class="field" name="muscle_group" required>
                     @foreach ($muscleGroups as $group)
                         <option value="{{ $group }}" {{ old('muscle_group') === $group ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $group)) }}</option>
                     @endforeach
                 </select>
-                <select class="field" name="equipment">
+                <select aria-label="Equipment" class="field" name="equipment">
                     <option value="">No equipment specified</option>
                     @foreach ($equipment as $item)
                         <option value="{{ $item }}" {{ old('equipment') === $item ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $item)) }}</option>
                     @endforeach
                 </select>
-                <textarea class="field" name="instructions" rows="3" maxlength="5000" placeholder="Instructions (optional)">{{ old('instructions') }}</textarea>
-                <textarea class="field" name="justification" rows="2" maxlength="1000" placeholder="Why is it needed? (optional)">{{ old('justification') }}</textarea>
+                <textarea aria-label="Instructions (optional)" class="field" name="instructions" rows="3" maxlength="5000" placeholder="Instructions (optional)">{{ old('instructions') }}</textarea>
+                <textarea aria-label="Why is it needed? (optional)" class="field" name="justification" rows="2" maxlength="1000" placeholder="Why is it needed? (optional)">{{ old('justification') }}</textarea>
                 <button type="submit" class="btn-gold btn-compact">Submit Request</button>
             </form>
         </div>

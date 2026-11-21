@@ -6,6 +6,7 @@ use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\Subscriptions\SubscriptionService;
+use Illuminate\Auth\Access\Response;
 
 class ExercisePolicy
 {
@@ -25,6 +26,11 @@ class ExercisePolicy
         }
 
         if ($user->isTrainee()) {
+            // A trainee's own custom exercise (retired ones stay readable so history keeps its names).
+            if ($exercise->created_by === $user->id) {
+                return true;
+            }
+
             return $exercise->dayExercises()
                 ->whereHas('day.program', function ($query) use ($user) {
                     $query->where('owner_type', 'coach')->whereHas('assignments', function ($assignmentQuery) use ($user) {
@@ -51,13 +57,25 @@ class ExercisePolicy
         return $user->isSuperAdmin();
     }
 
-    public function update(User $user, Exercise $exercise): bool
+    /** Super admins manage the library, never a trainee's private custom exercises (answered as 404). */
+    public function update(User $user, Exercise $exercise): bool|Response
     {
-        return $user->isSuperAdmin();
+        return $this->adminManage($user, $exercise);
     }
 
-    public function delete(User $user, Exercise $exercise): bool
+    public function delete(User $user, Exercise $exercise): bool|Response
     {
-        return $user->isSuperAdmin();
+        return $this->adminManage($user, $exercise);
+    }
+
+    private function adminManage(User $user, Exercise $exercise): bool|Response
+    {
+        if (! $user->isSuperAdmin()) {
+            return false;
+        }
+
+        return Exercise::query()->whereKey($exercise->id)->traineePrivate()->exists()
+            ? Response::denyAsNotFound()
+            : true;
     }
 }

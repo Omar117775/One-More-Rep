@@ -21,9 +21,24 @@ class ReceiptResource extends JsonResource
             'customer_name' => $this->customer_name,
             'customer_email' => $this->customer_email,
             'plan_name' => $this->plan_name,
+            'service' => $this->whenLoaded('payment', fn () => $this->payment?->service?->value),
+            'coach' => $this->whenLoaded('payment', fn () => $this->payment?->relationship_id === null ? null : [
+                'id' => $this->payment->relationship?->coach_id,
+                'display_name' => $this->payment->coachDisplayName(),
+            ]),
             'duration_unit' => $this->duration_unit,
             'duration_value' => $this->duration_value,
-            'method' => $this->method,
+            // card | wallet | fully_discounted for online receipts; vodafone_cash | bank_transfer for legacy manual ones.
+            'method' => $this->payment_method ?? $this->method,
+            'gateway_reference' => $this->gateway_reference,
+            'payment_status' => $this->whenLoaded('payment', fn () => $this->payment?->status?->value),
+            'paid_at' => $this->paid_at?->utc()->toIso8601String(),
+            // The receipt is immutable; refunds are shown beside it as separate records (never edited into it).
+            'refund_status' => $this->whenLoaded('payment', fn () => $this->payment?->refund_status ?? 'none'),
+            'refunded_minor' => $this->whenLoaded('payment', fn () => (int) ($this->payment?->refunded_minor ?? 0)),
+            'refunds' => $this->whenLoaded('payment', fn () => $this->payment !== null && $this->payment->relationLoaded('refunds')
+                ? PaymentRefundResource::collection($this->payment->refunds)->resolve($request)
+                : []),
             'currency' => $this->currency,
             'lines' => $this->whenLoaded('lines', fn () => $this->lines->map(fn ($line) => [
                 'kind' => $line->kind->value,

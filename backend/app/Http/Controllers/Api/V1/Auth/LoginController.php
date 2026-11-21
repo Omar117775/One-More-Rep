@@ -8,6 +8,7 @@ use App\Http\Resources\AuthTokenResource;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\TokenService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
@@ -21,7 +22,7 @@ class LoginController extends Controller
         $user = $this->loginService->attempt($request->input('email'), $request->input('password'));
 
         if (! $user) {
-            return response()->json(['message' => 'These credentials do not match our records.'], 422);
+            throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
         }
 
         $user->loadMissing(['roles', 'coachProfile', 'traineeProfile']);

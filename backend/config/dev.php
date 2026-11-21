@@ -19,11 +19,15 @@ return [
     ],
 
     /*
-    | Safety allow-list for `php artisan dev:provision-test-accounts` (APP_ENV=local only).
-    | The default connection must point at a loopback host and one of these databases.
+    | Safety allow-list for `php artisan dev:provision-test-accounts` and
+    | `dev:provision-qa-accounts` (APP_ENV=local only). The default connection must
+    | point at a loopback host, an allow-listed port (a loopback SSH tunnel or port
+    | forward to a remote server usually listens on a different local port) and one
+    | of these databases.
     */
     'provisioning' => [
         'allowed_hosts' => ['127.0.0.1', 'localhost', '::1'],
+        'allowed_ports' => array_values(array_filter(array_map('trim', explode(',', (string) env('DEV_PROVISION_PORTS', '5432'))))),
         'allowed_databases' => array_values(array_filter(array_map('trim', explode(',', (string) env('DEV_PROVISION_DATABASES', 'one_more_rep'))))),
     ],
 ];

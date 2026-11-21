@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Iso;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,7 +23,7 @@ class ExerciseRequestResource extends JsonResource
             'justification' => $this->justification,
             'status' => $this->status->value,
             'reviewed_by' => $this->when($isAdmin, $this->reviewed_by),
-            'reviewed_at' => $this->reviewed_at,
+            'reviewed_at' => Iso::at($this->reviewed_at),
             'rejection_reason' => $this->rejection_reason,
             'approved_exercise_id' => $this->approved_exercise_id,
             'requester' => $this->when(
@@ -33,8 +34,8 @@ class ExerciseRequestResource extends JsonResource
                     'email' => $this->requester->email,
                 ]
             ),
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => Iso::at($this->created_at),
+            'updated_at' => Iso::at($this->updated_at),
         ];
     }
 }

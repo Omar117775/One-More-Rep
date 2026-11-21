@@ -105,8 +105,8 @@ return [
             'host' => env('DB_TEST_HOST', '127.0.0.1'),
             'port' => env('DB_TEST_PORT', '5432'),
             'database' => env('DB_TEST_DATABASE', 'one_more_rep_test'),
-            'username' => env('DB_TEST_USERNAME', 'postgres'),
-            'password' => env('DB_TEST_PASSWORD', ''),
+            'username' => env('DB_TEST_USERNAME', env('DB_USERNAME', 'postgres')),
+            'password' => env('DB_TEST_PASSWORD', env('DB_PASSWORD', '')),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
@@ -157,6 +157,12 @@ return [
     | such as Memcached. You may define your connection settings here.
     |
     */
+
+    // Local-only `dev:backup-database` settings (read through config so they survive `config:cache`).
+    'dev_backup' => [
+        'dir' => env('DEV_BACKUP_DIR', 'D:\\FitnessApp-backups'),
+        'pg_bin' => env('PG_BIN', 'C:\\Program Files\\PostgreSQL\\18\\bin'),
+    ],
 
     'redis' => [
 

@@ -34,11 +34,11 @@
                         <td>
                             @foreach($prog->days as $day)
                                 <div class="fs-label mb-hairline">
-                                    <strong>Day {{ $day->day_number }}:</strong> {{ $day->name }} ({{ $day->exercises->count() }} exercises)
+                                    <strong>Day {{ $day->day_number }}:</strong> {{ $day->name }} ({{ $day->exercises_count }} exercises)
                                 </div>
                             @endforeach
                         </td>
-                        <td>{{ $prog->assignments->where('status.value', 'active')->count() }} Active</td>
+                        <td>{{ $prog->active_assignments_count }} Active</td>
                         <td>
                             <span class="badge {{ $prog->is_active ? 'badge-active' : 'badge-inactive' }}">
                                 {{ $prog->is_active ? 'Active' : 'Archived' }}

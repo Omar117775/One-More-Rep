@@ -49,7 +49,9 @@
                         <td><span class="badge badge-gold">{{ $rel->relationship_type?->value }}</span></td>
                         <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
                         <td>
-                            <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
+                            @if($rel->services->isNotEmpty())
+                                <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -81,7 +83,7 @@
                         <td><strong>{{ $prog->name }}</strong></td>
                         <td class="maxw-sm fs-label text-muted">{{ $prog->description }}</td>
                         <td><span class="badge badge-gold">{{ $prog->days->count() }} Days</span></td>
-                        <td>{{ $prog->days->sum(fn($d) => $d->exercises->count()) }} Movements</td>
+                        <td>{{ $prog->days->sum('exercises_count') }} Movements</td>
                         <td>
                             <span class="badge {{ $prog->is_active ? 'badge-active' : 'badge-inactive' }}">
                                 {{ $prog->is_active ? 'Active' : 'Archived' }}

@@ -16,7 +16,7 @@ class TraineeAchievementController extends Controller
 
     public function show(Request $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         return (new CoachAchievementResource($this->achievements->overviewForCoach($trainee, $request->user())))->response();
     }

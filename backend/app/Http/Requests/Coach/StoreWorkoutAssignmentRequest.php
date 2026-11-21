@@ -14,9 +14,9 @@ class StoreWorkoutAssignmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'trainee_id' => ['required', 'integer'],
-            'starts_on' => ['required', 'date_format:Y-m-d'],
-            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            'trainee_id' => ['required', 'integer', 'min:1'],
+            'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.now()->addYears(2)->toDateString()],
+            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on', 'before_or_equal:'.now()->addYears(5)->toDateString()],
 
             'workout_program_id' => ['prohibited'],
             'assigned_by' => ['prohibited'],

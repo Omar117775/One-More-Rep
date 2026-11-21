@@ -12,26 +12,26 @@
             </p>
             <form class="flex gap-sm flex-wrap" action="{{ route('admin.discounts.store') }}" method="POST">
                 @csrf
-                <select class="field" name="trainee_id" required>
+                <select aria-label="Trainee" class="field" name="trainee_id" required>
                     <option value="">Select trainee</option>
                     @foreach ($trainees as $trainee)
                         <option value="{{ $trainee->id }}" {{ (string) old('trainee_id') === (string) $trainee->id ? 'selected' : '' }}>{{ $trainee->name }} ({{ $trainee->email }})</option>
                     @endforeach
                 </select>
-                <select class="field" name="type" required>
+                <select aria-label="Type" class="field" name="type" required>
                     <option value="fixed" {{ old('type') === 'fixed' ? 'selected' : '' }}>Fixed amount (EGP)</option>
                     <option value="percent" {{ old('type') === 'percent' ? 'selected' : '' }}>Percentage</option>
                 </select>
-                <input class="field" type="text" name="amount" value="{{ old('amount') }}" inputmode="decimal" placeholder="Amount, e.g. 100.00">
-                <input class="field" type="number" name="percent_bp" value="{{ old('percent_bp') }}" min="1" max="10000" placeholder="Basis points (1500 = 15%)">
-                <select class="field" name="plan_id">
+                <input aria-label="Amount, e.g. 100.00" class="field" type="text" name="amount" value="{{ old('amount') }}" inputmode="decimal" placeholder="Amount, e.g. 100.00">
+                <input aria-label="Basis points (1500 = 15%)" class="field" type="number" name="percent_bp" value="{{ old('percent_bp') }}" min="1" max="10000" placeholder="Basis points (1500 = 15%)">
+                <select aria-label="Plan" class="field" name="plan_id">
                     <option value="">Any trainee plan</option>
                     @foreach ($plans as $plan)
                         <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>{{ $plan->name }}</option>
                     @endforeach
                 </select>
-                <input class="field" type="datetime-local" name="valid_from" value="{{ old('valid_from') }}" title="Valid from (UTC)">
-                <input class="field" type="datetime-local" name="valid_until" value="{{ old('valid_until') }}" title="Valid until (UTC)">
+                <input aria-label="Valid from" class="field" type="datetime-local" name="valid_from" value="{{ old('valid_from') }}" title="Valid from (UTC)">
+                <input aria-label="Valid until" class="field" type="datetime-local" name="valid_until" value="{{ old('valid_until') }}" title="Valid until (UTC)">
                 <button type="submit" class="btn-gold btn-compact">Create</button>
             </form>
         </div>
@@ -40,7 +40,7 @@
     <x-card title="Discounts">
         <x-slot:actions>
             <x-filter-bar :action="route('admin.discounts')" class="gap-compact">
-                <select class="field" name="status">
+                <select aria-label="Status" class="field" name="status">
                     <option value="">All</option>
                     @foreach (['available', 'consumed', 'revoked'] as $s)
                         <option value="{{ $s }}" {{ ($filters['status'] ?? '') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
@@ -81,7 +81,7 @@
                             @if (! $discount->revoked_at && ! $discount->consumed_at)
                                 <form class="flex gap-xs" action="{{ route('admin.discounts.revoke', $discount->id) }}" method="POST">
                                     @csrf
-                                    <input class="field field-compact" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason">
+                                    <input aria-label="Reason" class="field field-compact" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason">
                                     <button type="submit" class="btn-outline btn-xs">Revoke</button>
                                 </form>
                             @endif

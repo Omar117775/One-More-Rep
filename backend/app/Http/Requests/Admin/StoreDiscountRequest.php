@@ -26,8 +26,8 @@ class StoreDiscountRequest extends FormRequest
             'currency' => ['nullable', Rule::in(config('subscriptions.currencies'))],
             'percent_bp' => [Rule::requiredIf($percent), Rule::prohibitedIf($fixed), 'nullable', 'integer', 'min:1', 'max:'.Money::BASIS_POINTS_FULL],
             'plan_id' => ['nullable', 'integer', 'min:1', 'exists:subscription_plans,id'],
-            'valid_from' => ['nullable', 'date'],
-            'valid_until' => ['nullable', 'date', 'after:valid_from'],
+            'valid_from' => ['nullable', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:'.now()->addYears(10)->toDateString()],
+            'valid_until' => ['nullable', 'date', 'after:valid_from', 'before_or_equal:'.now()->addYears(10)->toDateString()],
         ];
     }
 

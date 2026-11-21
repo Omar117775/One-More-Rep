@@ -40,11 +40,6 @@ class WorkoutAssignment extends Model
         return $this->belongsTo(User::class, 'trainee_id');
     }
 
-    public function assignedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assigned_by');
-    }
-
     public function sessions(): HasMany
     {
         return $this->hasMany(WorkoutSession::class);

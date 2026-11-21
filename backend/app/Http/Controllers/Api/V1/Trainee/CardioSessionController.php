@@ -9,6 +9,7 @@ use App\Http\Requests\Trainee\UpdateCardioSessionRequest;
 use App\Http\Resources\CardioSessionResource;
 use App\Models\CardioSession;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\WorkoutFeatureGate;
 use App\Services\Training\PlannedCardioLinkService;
 use App\Support\Pagination\PaginationConfig;
 use Carbon\CarbonImmutable;
@@ -23,6 +24,7 @@ class CardioSessionController extends Controller
     public function __construct(
         private readonly AuditLogger $auditLogger,
         private readonly PlannedCardioLinkService $plannedLinks,
+        private readonly WorkoutFeatureGate $workoutFeature,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -53,6 +55,9 @@ class CardioSessionController extends Controller
 
                 if (isset($data['workout_day_cardio_item_id'])) {
                     $this->plannedLinks->assertLinkable($request->user(), (int) $data['workout_day_cardio_item_id'], (int) $data['schedule_entry_id']);
+                    $this->workoutFeature->assertForProgram($request->user(), $this->plannedLinks->programForEntry((int) $data['schedule_entry_id']));
+                } else {
+                    $this->workoutFeature->assert($request->user()); // standalone cardio needs the workout feature
                 }
 
                 $session = CardioSession::create([
@@ -94,6 +99,12 @@ class CardioSessionController extends Controller
     {
         $owned = $this->findOwned($request, $cardio);
         $data = $request->validated();
+
+        if ($owned->workout_day_cardio_item_id === null || $owned->schedule_entry_id === null) {
+            $this->workoutFeature->assert($request->user());
+        } else {
+            $this->workoutFeature->assertForProgram($request->user(), $this->plannedLinks->programForEntry((int) $owned->schedule_entry_id));
+        }
 
         DB::transaction(function () use ($request, $owned, $data) {
             $owned->update($data);

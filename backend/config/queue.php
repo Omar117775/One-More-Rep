@@ -44,6 +44,17 @@ return [
             'after_commit' => false,
         ],
 
+        // Dedicated connection for long AI plan generation (job GenerateAiPlan). retry_after MUST exceed the job timeout
+        // (ai.plan_jobs.timeout, 600 s), otherwise a second worker picks up a job that is still running.
+        'database-ai' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'ai',
+            'retry_after' => (int) env('DB_AI_QUEUE_RETRY_AFTER', 660),
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

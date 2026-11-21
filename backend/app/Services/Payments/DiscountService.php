@@ -96,23 +96,25 @@ class DiscountService
     /** @param array<string, mixed> $data trainee_id, type, amount_minor|percent_bp, plan_id?, valid_from?, valid_until? */
     public function create(User $actor, array $data): Discount
     {
-        $trainee = User::query()->findOrFail($data['trainee_id']);
-
-        if ($this->resolver->accountTypeFor($trainee) !== SubscriptionAccountType::TRAINEE) {
-            throw ValidationException::withMessages(['trainee_id' => 'Discounts can only be issued to trainees.']);
-        }
-
-        $plan = null;
-        if (! empty($data['plan_id'])) {
-            $plan = SubscriptionPlan::query()->findOrFail($data['plan_id']);
-            if ($plan->account_type !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['plan_id' => 'A discount can only be restricted to a trainee plan.']);
-            }
-        }
-
         $type = DiscountType::from($data['type']);
 
-        return DB::transaction(function () use ($actor, $data, $trainee, $plan, $type): Discount {
+        return DB::transaction(function () use ($actor, $data, $type): Discount {
+            // Q-L3: every check runs under the trainee's row lock; failures are validation errors, never 404s.
+            $trainee = User::query()->whereKey((int) $data['trainee_id'])->lockForUpdate()->first();
+
+            if ($trainee === null || $this->resolver->accountTypeFor($trainee) !== SubscriptionAccountType::TRAINEE) {
+                throw ValidationException::withMessages(['trainee_id' => 'Discounts can only be issued to trainees.']);
+            }
+
+            $plan = null;
+            if (! empty($data['plan_id'])) {
+                $plan = SubscriptionPlan::query()->find((int) $data['plan_id']);
+
+                if ($plan === null || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
+                    throw ValidationException::withMessages(['plan_id' => 'A discount can only be restricted to a trainee plan.']);
+                }
+            }
+
             $discount = new Discount;
             $discount->trainee_id = $trainee->id;
             $discount->type = $type;
@@ -135,7 +137,7 @@ class DiscountService
             ]);
 
             return $discount;
-        });
+        }, attempts: 3);
     }
 
     public function revoke(User $actor, Discount $discount, string $reason): Discount

@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\PaymentMethod;
 use App\Enums\Enums\ReceiptLineKind;
 use App\Models\Payment;
 use App\Models\Receipt;
@@ -57,7 +58,11 @@ class ReceiptService
         return sprintf('OMR-%d-%06d', $year, $sequence);
     }
 
-    /** Issue the receipt for an approved payment. Call inside the approval transaction. */
+    /**
+     * Issue the receipt for an approved (manual), paid (gateway) or fully discounted payment. Call inside the
+     * approving transaction. $admin is the issuer: the approving super admin, or the payer for online payments
+     * (receipts.issued_by is NOT NULL).
+     */
     public function issue(User $admin, Payment $payment): Receipt
     {
         $now = CarbonImmutable::now();
@@ -78,15 +83,20 @@ class ReceiptService
         $receipt->plan_name = $payment->plan_name;
         $receipt->duration_unit = $payment->duration_unit;
         $receipt->duration_value = $payment->duration_value;
-        $receipt->method = $payment->method?->value;
+        $online = $payment->isGateway() || $payment->method === PaymentMethod::FULLY_DISCOUNTED;
+        // Legacy manual payments keep `method`; gateway and zero-value payments use the payment_method snapshot.
+        $receipt->method = $online ? null : $payment->method?->value;
+        $receipt->payment_method = $online ? $payment->method?->value : null;
+        $receipt->gateway_reference = $payment->gateway_transaction_id;
+        $receipt->paid_at = $online ? ($payment->paid_at ?? $now) : null;
         $receipt->currency = $payment->currency;
         $receipt->total_minor = $payment->final_minor;
         $receipt->save();
 
-        $this->addLine($receipt, 1, ReceiptLineKind::PRICE, "{$payment->plan_name} ({$payment->duration_value} {$payment->duration_unit})", $payment->price_minor);
+        $this->addLine($receipt, 1, ReceiptLineKind::PRICE, $this->priceDescription($payment), $payment->price_minor);
 
         if ($payment->discount_minor > 0) {
-            $this->addLine($receipt, 2, ReceiptLineKind::DISCOUNT, 'Discount', -$payment->discount_minor);
+            $this->addLine($receipt, 2, ReceiptLineKind::DISCOUNT, $this->discountDescription($payment), -$payment->discount_minor);
         }
 
         $this->auditLogger->log($admin, AuditAction::RECEIPT_ISSUED->value, $receipt, [
@@ -97,6 +107,36 @@ class ReceiptService
         ]);
 
         return $receipt;
+    }
+
+    /** Voucher payments name the code and percentage on the (negative) discount line. */
+    private function discountDescription(Payment $payment): string
+    {
+        if ($payment->voucher_code === null) {
+            return 'Discount';
+        }
+
+        $percent = rtrim(rtrim(number_format((int) $payment->voucher_percent_bp / 100, 2, '.', ''), '0'), '.');
+
+        return "Voucher {$payment->voucher_code} ({$percent}%)";
+    }
+
+    /** Service purchases snapshot service, coach and period: "Workout coaching — <coach> — 1 months". */
+    private function priceDescription(Payment $payment): string
+    {
+        $period = "{$payment->duration_value} {$payment->duration_unit}";
+
+        if (! $payment->isServicePayment()) {
+            return "{$payment->plan_name} ({$period})";
+        }
+
+        // Display names are user-controlled text frozen into an immutable record: strip control characters
+        // and newlines, collapse whitespace and cap the length (the line description column is 255).
+        $coach = preg_replace('/[\p{Cc}\p{Cf}]+/u', ' ', $payment->coachDisplayName() ?? '') ?? '';
+        $coach = trim((string) preg_replace('/\s+/u', ' ', $coach));
+        $coach = $coach === '' ? 'Coach' : mb_substr($coach, 0, 80);
+
+        return ucfirst($payment->service->value)." coaching — {$coach} — {$period}";
     }
 
     private function addLine(Receipt $receipt, int $position, ReceiptLineKind $kind, string $description, int $amountMinor): void
@@ -149,7 +189,7 @@ class ReceiptService
     public function query(array $filters = []): Builder
     {
         return Receipt::query()
-            ->with(['void'])
+            ->with(['void', 'payment.relationship.coach.coachProfile'])
             ->when(isset($filters['user_id']), fn (Builder $q) => $q->where('user_id', $filters['user_id']))
             ->when(isset($filters['year']), fn (Builder $q) => $q->where('year', $filters['year']))
             ->when(($filters['voided'] ?? null) === true, fn (Builder $q) => $q->whereHas('void'))

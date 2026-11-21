@@ -1,271 +1,139 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ in_array(app()->getLocale(), ['ar'], true) ? 'rtl' : 'ltr' }}">
+@php
+    $isRtl = in_array(app()->getLocale(), ['ar'], true);
+    $authUser = Auth::user();
+    $isAdminPortal = $authUser->isSuperAdmin();
+    $roleName = $authUser->roles->pluck('name')->first();
+    $initial = mb_strtoupper(mb_substr(trim((string) $authUser->name), 0, 1)) ?: '?';
+
+    // Navigation. Routes and active patterns are unchanged; grouping and icons are presentation only.
+    if ($isAdminPortal) {
+        $navGroups = [
+            ['label' => 'Overview', 'items' => [
+                ['admin.dashboard', 'admin.dashboard', 'chart', 'Global Analytics'],
+                ['admin.audit', 'admin.audit*', 'file', 'Audit Log'],
+            ]],
+            ['label' => 'People', 'items' => [
+                ['admin.users', 'admin.users*', 'users', 'Users Directory'],
+                ['admin.relationships', 'admin.relationships*', 'link', 'Coach Assignments'],
+                ['admin.coach-prices', 'admin.coach-prices*', 'tag', 'Coach Prices'],
+            ]],
+            ['label' => 'Training', 'items' => [
+                ['admin.exercises', 'admin.exercises*', 'book', 'Exercise Library'],
+                ['admin.exercise-requests', 'admin.exercise-requests*', 'dumbbell', 'Exercise Requests'],
+            ]],
+            ['label' => 'Nutrition', 'items' => [
+                ['admin.nutrition', 'admin.nutrition*', 'leaf', 'Nutrition Plans'],
+                ['admin.foods', 'admin.foods*', 'database', 'Food Database'],
+                ['admin.food-aliases', 'admin.food-aliases*', 'tag', 'Food Aliases'],
+                ['admin.knowledge', 'admin.knowledge*', 'book', 'Knowledge Base'],
+            ]],
+            ['label' => 'Billing', 'items' => [
+                ['admin.subscription-plans', 'admin.subscription-plans*', 'card', 'Subscription Plans'],
+                ['admin.payments', 'admin.payments*', 'coin', 'Payments'],
+                ['admin.vouchers', 'admin.vouchers*', 'percent', 'Vouchers'],
+                ['admin.discounts', 'admin.discounts*', 'percent', 'Legacy Discounts'],
+                ['admin.receipts', 'admin.receipts*', 'file', 'Receipts'],
+            ]],
+            ['label' => 'Activation', 'items' => [
+                ['admin.activation-codes', 'admin.activation-codes*', 'key', 'Activation Codes'],
+                ['admin.activation-batches', 'admin.activation-batches*', 'package', 'Code Batches'],
+                ['admin.activation-requests', 'admin.activation-requests*', 'inbox', 'Activation Requests'],
+            ]],
+        ];
+    } else {
+        $navGroups = [
+            ['label' => 'Coaching', 'items' => [
+                ['coach.dashboard', 'coach.dashboard', 'home', 'Coach Overview'],
+                ['coach.trainees', 'coach.trainees*', 'users', 'Trainees Assigned'],
+                ['coach.programs', 'coach.programs*', 'clipboard', 'Workout Programs'],
+                ['coach.exercises', 'coach.exercises*', 'dumbbell', 'Exercise Catalog'],
+            ]],
+            ['label' => 'Account', 'items' => [
+                ['coach.subscription', 'coach.subscription*', 'key', 'Subscription'],
+            ]],
+        ];
+    }
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — ONE MORE REP</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    {{-- Design tokens. Names and values mirror mobile/docs/design/DESIGN_TOKENS.md.
-         This is the only block where hex colors may appear; everything else uses var(--...). --}}
-    <style id="design-tokens" nonce="{{ $cspNonce ?? '' }}">
-        :root {
-            /* Color: backgrounds and surfaces */
-            --color-background: #080808;
-            --color-background-ambient: #14120E;
-            --color-surface: #111111;
-            --color-surface-light: #191919;
-            --color-border: #262420;
-            --color-barrier: #F0080808;
-            --color-transparent: #00000000;
-            /* Color: type */
-            --color-white: #F3F0E8;
-            --color-muted: #929292;
-            --color-on-accent: #080808;
-            /* Color: accent */
-            --color-gold: #C6A15B;
-            --color-gold-light: #DFC07A;
-            --color-gold-dim: #7E6430;
-            --color-bronze: #A27C40;
-            /* Color: semantic */
-            --color-success: #2ECC71;
-            --color-danger: #E74C3C;
-            --color-warning: #E5A93C;
-
-            /* Web-only additions (not in the Flutter spec; see WEB_DASHBOARD_DESIGN_AUDIT.md) */
-            --color-border-input: #666666; /* 3.3:1 on surface: non-text contrast for field boundaries */
-            --color-danger-text: #F0705F; /* 5.1:1 on the danger tint; #E74C3C is 4.3:1 there */
-            --color-gold-tint: rgba(198, 161, 91, 0.12);
-            --color-gold-line: rgba(198, 161, 91, 0.45);
-            --color-success-tint: rgba(46, 204, 113, 0.15);
-            --color-success-line: rgba(46, 204, 113, 0.4);
-            --color-danger-tint: rgba(231, 76, 60, 0.15);
-            --color-danger-line: rgba(231, 76, 60, 0.4);
-            --color-hover-tint: rgba(255, 255, 255, 0.03);
-            --color-row-line: rgba(255, 255, 255, 0.06);
-            --color-print-paper: #FFFFFF;
-            --color-print-ink: #000000;
-            --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.4);
-            --shadow-brand: 0 4px 14px rgba(198, 161, 91, 0.25);
-
-            /* Typography (Manrope) */
-            --font-size-micro: 9px;
-            --font-size-caption: 10px;
-            --font-size-small: 11px;
-            --font-size-label: 12px;
-            --font-size-secondary: 13px;
-            --font-size-body: 14px;
-            --font-size-body-large: 15px;
-            --font-size-subtitle: 16px;
-            --font-size-title: 17px;
-            --font-size-title-large: 18px;
-            --font-size-heading: 20px;
-            --font-size-heading-large: 22px;
-            --font-size-headline: 24px;
-            --font-size-display: 29px;
-            --font-weight-medium: 500;
-            --font-weight-semibold: 600;
-            --font-weight-bold: 700;
-            --font-weight-heavy: 800;
-            --tracking-caption: 1.2px;
-            --tracking-display: 2px;
-
-            /* Spacing */
-            --space-hairline: 2px;
-            --space-xxs: 4px;
-            --space-xs: 6px;
-            --space-compact: 8px;
-            --space-sm: 10px;
-            --space-md: 16px;
-            --space-lg: 24px;
-            --space-xl: 32px;
-            --touch-target: 48px;
-
-            /* Radii */
-            --radius-xs: 6px;
-            --radius-sm: 12px;
-            --radius-md: 16px;
-            --radius-lg: 24px;
-            --radius-pill: 999px;
-
-            /* Motion */
-            --duration-fast: 220ms;
-            --duration-medium: 320ms;
-            --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
-
-            /* Web layout */
-            --sidebar-width: 260px;
-            --topbar-height: 70px;
-            --focus-ring: 2px solid var(--color-gold-light);
-        }
-    </style>
+    @include('partials.ui-shared')
     <style id="dashboard-components" nonce="{{ $cspNonce ?? '' }}">
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        body { display: flex; min-height: 100vh; }
+        .icon { width: 20px; height: 20px; flex: none; }
 
-        body {
-            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--color-background);
-            color: var(--color-white);
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Focus: visible for keyboard users on every interactive element */
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
-        textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
-            outline: var(--focus-ring);
-            outline-offset: 2px;
-        }
-
-        .skip-link {
-            position: absolute;
-            inset-inline-start: var(--space-md);
-            top: -100px;
-            z-index: 200;
-            background: var(--color-gold);
-            color: var(--color-on-accent);
-            padding: var(--space-compact) var(--space-md);
-            border-radius: var(--radius-xs);
-            font-weight: var(--font-weight-bold);
-            text-decoration: none;
-        }
-        .skip-link:focus { top: var(--space-md); }
-
-        /* Sidebar */
+        /* ---------- Sidebar ---------- */
         .sidebar {
             width: var(--sidebar-width);
-            background: var(--color-surface);
-            border-inline-end: 1px solid var(--color-border);
+            background: var(--color-nav);
+            color: var(--color-nav-text);
             display: flex;
             flex-direction: column;
             position: fixed;
             top: 0;
             bottom: 0;
             inset-inline-start: 0;
-            z-index: 100;
+            z-index: var(--z-sidebar);
             overflow-y: auto;
+            overscroll-behavior: contain;
+            transition: transform var(--duration-base) var(--ease-standard);
         }
 
         .brand-header {
-            padding: var(--space-lg);
             display: flex;
             align-items: center;
-            gap: var(--space-md);
-            border-bottom: 1px solid var(--color-border);
+            gap: var(--space-3);
+            padding: var(--space-5) var(--space-5) var(--space-4);
+            min-height: var(--topbar-height);
         }
+        .brand-title { font-size: var(--text-md); font-weight: var(--weight-bold); letter-spacing: 0.08em; color: var(--color-nav-text-strong); line-height: 1.2; }
+        .brand-subtitle { font-size: var(--text-xs); color: var(--color-nav-muted); font-weight: var(--weight-medium); margin-top: 2px; }
 
-        .spartan-icon {
-            width: 38px;
-            height: 38px;
-            background: linear-gradient(135deg, var(--color-gold), var(--color-bronze));
-            border-radius: var(--radius-xs);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: var(--font-weight-heavy);
-            color: var(--color-on-accent);
-            font-size: var(--font-size-title-large);
-            box-shadow: var(--shadow-brand);
-        }
-
-        .brand-title {
-            font-size: var(--font-size-subtitle);
-            font-weight: var(--font-weight-heavy);
-            letter-spacing: var(--tracking-display);
-            color: var(--color-white);
-        }
-
-        .brand-subtitle {
-            font-size: var(--font-size-caption);
+        .nav-scroll { flex: 1; padding: var(--space-2) var(--space-3) var(--space-6); }
+        .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+        .nav-group-label {
+            margin-top: var(--space-4);
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-semibold);
+            letter-spacing: var(--tracking-label);
             text-transform: uppercase;
-            letter-spacing: var(--tracking-caption);
-            color: var(--color-gold);
-            font-weight: var(--font-weight-semibold);
+            color: var(--color-nav-muted);
         }
-
-        .nav-menu {
-            list-style: none;
-            padding: var(--space-lg) var(--space-md);
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-xs);
-        }
-
+        .nav-group-label:first-child { margin-top: 0; }
         .nav-item a {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: var(--space-md);
-            padding: var(--space-md);
+            gap: var(--space-3);
+            padding: var(--space-2) var(--space-3);
             min-height: var(--touch-target);
-            border-radius: var(--radius-xs);
-            color: var(--color-muted);
+            border-radius: var(--radius-md);
+            color: var(--color-nav-text);
             text-decoration: none;
-            font-size: var(--font-size-body);
-            font-weight: var(--font-weight-semibold);
-            border: 1px solid var(--color-transparent);
-            transition: color var(--duration-fast) var(--ease-out-cubic), background var(--duration-fast) var(--ease-out-cubic);
+            font-size: var(--text-base);
+            font-weight: var(--weight-medium);
+            transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
         }
-
-        .nav-item a:hover {
-            color: var(--color-white);
-            background: var(--color-surface-light);
+        .nav-item a:hover { color: var(--color-nav-text-strong); background: var(--color-nav-raised); }
+        .nav-item.active a { color: var(--color-nav-text-strong); background: var(--color-nav-active); font-weight: var(--weight-semibold); }
+        .nav-item.active a::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: calc(-1 * var(--space-3));
+            top: 10px;
+            bottom: 10px;
+            width: 3px;
+            border-radius: var(--radius-pill);
+            background: var(--color-accent-light);
         }
+        .sidebar a:focus-visible { outline-color: var(--color-nav-text-strong); }
+        .nav-backdrop { display: none; }
 
-        .nav-item.active a {
-            color: var(--color-gold-light);
-            background: var(--color-gold-tint);
-            border-color: var(--color-border);
-        }
-
-        .user-panel {
-            padding: var(--space-md) var(--space-lg);
-            background: var(--color-surface-light);
-            border-top: 1px solid var(--color-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .user-info { display: flex; flex-direction: column; }
-
-        .user-name {
-            font-size: var(--font-size-secondary);
-            font-weight: var(--font-weight-bold);
-            color: var(--color-white);
-        }
-
-        .user-role {
-            font-size: var(--font-size-small);
-            color: var(--color-gold);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn-logout {
-            background: none;
-            border: none;
-            color: var(--color-muted);
-            cursor: pointer;
-            font-size: var(--font-size-label);
-            font-weight: var(--font-weight-semibold);
-            padding: var(--space-xs) var(--space-sm);
-            border-radius: var(--radius-xs);
-            transition: color var(--duration-fast), background var(--duration-fast);
-        }
-
-        .btn-logout:hover {
-            color: var(--color-danger-text);
-            background: var(--color-danger-tint);
-        }
-
-        /* Main content */
+        /* ---------- Main ---------- */
         .main-wrapper {
             margin-inline-start: var(--sidebar-width);
             flex: 1;
@@ -281,325 +149,307 @@
             border-bottom: 1px solid var(--color-border);
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 var(--space-xl);
+            gap: var(--space-4);
+            padding-inline: var(--space-8);
             position: sticky;
             top: 0;
-            z-index: 90;
+            z-index: var(--z-sticky);
         }
-
+        .nav-toggle { display: none; }
         .page-title {
-            font-size: var(--font-size-heading);
-            font-weight: var(--font-weight-heavy);
-            letter-spacing: 0.5px;
-            color: var(--color-white);
+            flex: 1;
+            min-width: 0;
+            font-size: var(--text-2xl);
+            font-weight: var(--weight-bold);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-
         .portal-badge {
-            font-size: var(--font-size-small);
-            font-weight: var(--font-weight-bold);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: var(--space-xxs) var(--space-sm);
+            flex: none;
+            padding: 2px var(--space-3);
             border-radius: var(--radius-pill);
-            background: var(--color-gold-tint);
-            color: var(--color-gold);
-            border: 1px solid var(--color-border);
+            background: var(--color-primary-tint);
+            color: var(--color-primary-text);
+            border: 1px solid var(--color-primary-line);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-semibold);
+            white-space: nowrap;
+        }
+        .user-panel { flex: none; display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: var(--radius-pill);
+            background: var(--color-nav);
+            color: var(--color-nav-text-strong);
+            font-weight: var(--weight-bold);
+            font-size: var(--text-base);
+        }
+        .user-info { display: flex; flex-direction: column; min-width: 0; max-width: 220px; line-height: 1.25; }
+        .user-name { font-size: var(--text-sm); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-role { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: capitalize; }
+        .btn-logout { gap: var(--space-2); }
+        .btn-logout .icon { width: 16px; height: 16px; }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
-        .content-body { padding: var(--space-xl); flex: 1; min-width: 0; }
+        .content-body { padding: var(--space-8); flex: 1; min-width: 0; width: 100%; max-width: var(--content-max); margin-inline: auto; }
 
+        /* ---------- Page header ---------- */
         .page-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: var(--space-md);
-            margin-bottom: var(--space-lg);
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
         }
-        .page-header-title { font-size: var(--font-size-title-large); font-weight: var(--font-weight-bold); color: var(--color-white); }
-        .page-header-subtitle { font-size: var(--font-size-secondary); color: var(--color-muted); margin-top: var(--space-xxs); }
+        .page-header-title { font-size: var(--text-3xl); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+        .page-header-subtitle { font-size: var(--text-base); color: var(--color-text-muted); margin-top: var(--space-1); }
 
-        /* KPI cards */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: var(--space-lg);
-            margin-bottom: var(--space-xl);
-        }
-
+        /* ---------- Stat tiles ---------- */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
         .kpi-card {
             background: var(--color-surface);
             border: 1px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            padding: var(--space-lg);
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow-card);
-            transition: transform var(--duration-fast) var(--ease-out-cubic), border-color var(--duration-fast);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            border-block-start: 3px solid var(--color-primary);
+            min-width: 0;
         }
+        .kpi-card:nth-child(4n+2) { border-block-start-color: var(--color-accent); }
+        .kpi-card:nth-child(4n+3) { border-block-start-color: var(--color-info); }
+        .kpi-card:nth-child(4n+4) { border-block-start-color: var(--color-warning); }
+        .kpi-label { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+        .kpi-value { font-size: var(--text-4xl); font-weight: var(--weight-bold); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+        .kpi-sub { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-2); }
 
-        .kpi-card:hover { transform: translateY(-2px); border-color: var(--color-gold-line); }
-
-        .kpi-label {
-            font-size: var(--font-size-label);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--color-muted);
-            font-weight: var(--font-weight-semibold);
-            margin-bottom: var(--space-compact);
-        }
-
-        .kpi-value { font-size: var(--font-size-display); font-weight: var(--font-weight-heavy); color: var(--color-gold); }
-        .kpi-sub { font-size: var(--font-size-small); color: var(--color-muted); margin-top: var(--space-xs); }
-
-        /* Card (class name table-card kept from existing markup) */
+        /* ---------- Cards (class name table-card kept from existing markup) ---------- */
         .table-card {
             background: var(--color-surface);
             border: 1px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            overflow: hidden;
-            box-shadow: var(--shadow-card);
-            margin-bottom: var(--space-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+            min-width: 0;
         }
-
+        .table-card > :first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+        .table-card > :last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
         .table-header {
-            padding: var(--space-lg);
+            padding: var(--space-4) var(--space-6);
             border-bottom: 1px solid var(--color-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: var(--space-md);
+            gap: var(--space-3) var(--space-4);
         }
+        .table-title { font-size: var(--text-lg); font-weight: var(--weight-semibold); min-width: 0; }
+        .panel-body { padding: var(--space-6); }
 
-        .table-title { font-size: var(--font-size-subtitle); font-weight: var(--font-weight-bold); color: var(--color-white); }
-
-        .table-scroll { overflow-x: auto; }
-
+        /* ---------- Tables ---------- */
+        .table-scroll {
+            overflow-x: auto;
+            max-width: 100%;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-border-strong) var(--color-surface-sunken);
+            /* Edge shadows appear only while there is more content to scroll to */
+            background:
+                linear-gradient(to right, var(--color-surface) 30%, transparent) 0 0 / 40px 100% no-repeat local,
+                linear-gradient(to left, var(--color-surface) 30%, transparent) 100% 0 / 40px 100% no-repeat local,
+                linear-gradient(to right, var(--color-border-strong), transparent) 0 0 / 14px 100% no-repeat scroll,
+                linear-gradient(to left, var(--color-border-strong), transparent) 100% 0 / 14px 100% no-repeat scroll;
+        }
+        /* Columns keep their natural width (cells are capped at 360px and wrap inside); the card scrolls horizontally when they do not fit */
+        .table-scroll > table { width: max-content; min-width: 100%; }
         table { width: 100%; border-collapse: collapse; text-align: start; }
-
         th {
-            background: var(--color-surface-light);
-            padding: var(--space-md) var(--space-lg);
-            font-size: var(--font-size-small);
+            background: var(--color-surface-subtle);
+            padding: var(--space-3) var(--space-4);
+            font-size: var(--text-xs);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--color-muted);
-            font-weight: var(--font-weight-bold);
+            letter-spacing: var(--tracking-label);
+            color: var(--color-text-muted);
+            font-weight: var(--weight-semibold);
             border-bottom: 1px solid var(--color-border);
             text-align: start;
+            white-space: nowrap;
         }
-
         td {
-            padding: var(--space-md) var(--space-lg);
-            font-size: var(--font-size-body);
-            border-bottom: 1px solid var(--color-row-line);
-            color: var(--color-white);
+            padding: var(--space-3) var(--space-4);
+            font-size: var(--text-base);
+            border-bottom: 1px solid var(--color-border);
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: break-word;
+            max-width: 360px; /* long names and emails wrap inside the cell instead of widening the table */
         }
+        th:first-child, td:first-child { padding-inline-start: var(--space-6); }
+        th:last-child, td:last-child { padding-inline-end: var(--space-6); }
+        tbody tr:nth-child(even) td { background: var(--color-row-stripe); }
+        tbody tr:hover td { background: var(--color-row-hover); }
+        tbody tr:last-child td { border-bottom: 0; }
+        td a { font-weight: var(--weight-medium); }
+        td .badge + .badge { margin-inline-start: var(--space-1); }
+        tbody th { width: 28%; min-width: 150px; white-space: normal; }
+        .num, td.num, th.num { text-align: end; }
 
-        tr:hover td { background: var(--color-hover-tint); }
+        /* ---------- Filter bar ---------- */
+        .filter-bar { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; min-width: 0; }
+        .filter-bar > .field, .filter-bar > select, .filter-bar > input { flex: 1 1 160px; min-width: 0; }
+        /* Inline form rows: fields share the row and keep room for their placeholder text */
+        .flex > .field:not(.w-sm):not(.w-md), .row-actions > .field:not(.w-sm):not(.w-md) { flex: 1 1 200px; min-width: 0; }
 
-        /* Badges */
-        .badge {
-            display: inline-block;
-            padding: var(--space-xxs) var(--space-compact);
-            border-radius: var(--radius-xs);
-            font-size: var(--font-size-small);
-            font-weight: var(--font-weight-bold);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .badge-active, .badge-success {
-            background: var(--color-success-tint);
-            color: var(--color-success);
-            border: 1px solid var(--color-success-line);
-        }
-
-        .badge-inactive, .badge-danger {
-            background: var(--color-danger-tint);
-            color: var(--color-danger-text);
-            border: 1px solid var(--color-danger-line);
-        }
-
-        .badge-gold {
-            background: var(--color-gold-tint);
-            color: var(--color-gold);
-            border: 1px solid var(--color-border);
-        }
-
-        /* Alerts */
-        .alert {
-            padding: var(--space-md) var(--space-lg);
-            border-radius: var(--radius-xs);
-            margin-bottom: var(--space-lg);
-            font-size: var(--font-size-body);
-            font-weight: var(--font-weight-semibold);
-        }
-
-        .alert-success { background: var(--color-success-tint); color: var(--color-success); border: 1px solid var(--color-success-line); }
-        .alert-error { background: var(--color-danger-tint); color: var(--color-danger-text); border: 1px solid var(--color-danger-line); }
-        .alert-warning { background: var(--color-surface-light); color: var(--color-gold); border: 1px solid var(--color-gold-line); }
-
-        /* Buttons */
-        .btn-gold {
-            background: linear-gradient(135deg, var(--color-gold), var(--color-bronze));
-            color: var(--color-on-accent);
-            padding: var(--space-compact) var(--space-lg);
-            border-radius: var(--radius-xs);
-            font-size: var(--font-size-secondary);
-            font-weight: var(--font-weight-bold);
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            display: inline-block;
-            transition: opacity var(--duration-fast);
-        }
-        .btn-gold:hover { opacity: 0.9; }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--color-gold);
-            border: 1px solid var(--color-gold-dim);
-            padding: var(--space-compact) var(--space-md);
-            border-radius: var(--radius-xs);
-            font-size: var(--font-size-secondary);
-            font-weight: var(--font-weight-semibold);
-            text-decoration: none;
-            cursor: pointer;
-            display: inline-block;
-            transition: background var(--duration-fast), border-color var(--duration-fast);
-        }
-        .btn-outline:hover { background: var(--color-gold-tint); border-color: var(--color-gold); }
-
-        .btn-danger {
-            background: transparent;
-            color: var(--color-danger);
-            border: 1px solid var(--color-danger);
-            padding: var(--space-compact) var(--space-md);
-            border-radius: var(--radius-xs);
-            font-size: var(--font-size-secondary);
-            font-weight: var(--font-weight-semibold);
-            cursor: pointer;
-        }
-        .btn-outline.btn-outline-danger { color: var(--color-danger); border-color: var(--color-danger); }
-        .btn-outline.btn-outline-success { color: var(--color-success); border-color: var(--color-success); }
-
-        /* Forms */
-        .panel-body { padding: var(--space-lg); }
-        .muted { color: var(--color-muted); font-size: var(--font-size-label); }
-        .stack { display: flex; flex-direction: column; gap: var(--space-sm); }
-        .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-compact); align-items: center; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-sm); align-items: end; }
-        .form-label { display: block; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: 0.6px; color: var(--color-muted); margin-bottom: var(--space-xxs); }
-        .form-field, .field {
-            padding: var(--space-compact) var(--space-md);
-            background: var(--color-background);
-            border: 1px solid var(--color-border-input);
-            border-radius: var(--radius-xs);
-            color: var(--color-white);
-            font-family: inherit;
-            font-size: var(--font-size-secondary);
-        }
-        .field-compact { padding: var(--space-xxs) var(--space-compact); }
-        .form-field { width: 100%; }
-        .form-field:focus, .field:focus { border-color: var(--color-gold-light); }
-        .form-field[hidden], .field-wrap[hidden] { display: none; }
-        .filter-bar { display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center; }
-
+        /* ---------- Layout helpers used by views ---------- */
+        .muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+        .stack { display: flex; flex-direction: column; gap: var(--space-3); }
+        .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); align-items: end; }
+        details > summary { cursor: pointer; width: fit-content; }
+        details[open] > summary { margin-bottom: var(--space-2); }
         .builder-day, .builder-item {
-            background: var(--color-surface-light);
+            background: var(--color-surface-subtle);
             border: 1px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            padding: var(--space-md);
-            margin-bottom: var(--space-md);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
         }
-        .builder-item { background: var(--color-surface); padding: var(--space-sm); margin-bottom: var(--space-sm); }
-        .builder-title { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); color: var(--color-gold); margin-bottom: var(--space-sm); }
+        .builder-item { background: var(--color-surface); padding: var(--space-3); margin-bottom: var(--space-3); border-radius: var(--radius-md); }
+        .builder-title { font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--color-primary-text); margin-bottom: var(--space-3); }
 
-        /* Empty state */
-        .empty-state { text-align: center; color: var(--color-muted); padding: var(--space-xl) var(--space-lg); font-size: var(--font-size-body); }
-        .empty-state-title { color: var(--color-white); font-weight: var(--font-weight-bold); margin-bottom: var(--space-xs); }
-        .empty-state-body { font-size: var(--font-size-secondary); }
-        .empty-state-action { margin-top: var(--space-md); }
+        .empty-state { text-align: center; color: var(--color-text-muted); padding: var(--space-10) var(--space-6); font-size: var(--text-base); }
+        .empty-state-title { color: var(--color-text); font-weight: var(--weight-semibold); margin-bottom: var(--space-1); font-size: var(--text-lg); }
+        .empty-state-body { font-size: var(--text-base); }
+        .empty-state-action { margin-top: var(--space-4); }
 
-        /* Pagination (resources/views/pagination/dashboard.blade.php) */
-        .pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); }
-        .pagination-summary { font-size: var(--font-size-secondary); color: var(--color-muted); }
-        .pagination-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-xxs); }
-        .pagination-link { display: inline-block; min-width: 36px; padding: var(--space-compact) var(--space-sm); text-align: center; border: 1px solid var(--color-border); border-radius: var(--radius-xs); color: var(--color-white); font-size: var(--font-size-secondary); text-decoration: none; }
-        a.pagination-link:hover { background: var(--color-surface-light); }
-        .pagination-current { background: var(--color-gold-tint); color: var(--color-gold-light); border-color: var(--color-gold-dim); font-weight: var(--font-weight-bold); }
-        .pagination-disabled { color: var(--color-muted); opacity: 0.6; }
+        /* Error / unavailable state inside a page */
+        .error-state { text-align: center; padding: var(--space-10) var(--space-6); color: var(--color-danger-text); background: var(--color-danger-tint); border: 1px solid var(--color-danger-line); border-radius: var(--radius-lg); }
 
-        /* Utilities (token based; replace inline style attributes) */
+        /* ---------- Pagination (resources/views/pagination/dashboard.blade.php) ---------- */
+        .pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+        .pagination-summary { font-size: var(--text-sm); color: var(--color-text-muted); }
+        .pagination-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+        .pagination-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            min-height: 36px;
+            padding: var(--space-1) var(--space-3);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            color: var(--color-text-secondary);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            text-decoration: none;
+        }
+        a.pagination-link:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+        .pagination-current { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); font-weight: var(--weight-semibold); }
+        .pagination-disabled { color: var(--color-text-muted); opacity: 0.6; }
+
+        /* ---------- Utilities (token based; replace inline style attributes) ---------- */
         .flex { display: flex; }
         .inline { display: inline; }
         .flex-wrap { flex-wrap: wrap; }
         .flex-col { flex-direction: column; }
         .flex-1 { flex: 1; }
         .items-center { align-items: center; }
-        .gap-xs { gap: var(--space-xs); }
-        .gap-compact { gap: var(--space-compact); }
-        .gap-sm { gap: var(--space-sm); }
-        .gap-md { gap: var(--space-md); }
-        .mb-hairline { margin-bottom: var(--space-hairline); }
-        .mb-xs { margin-bottom: var(--space-xs); }
-        .mb-compact { margin-bottom: var(--space-compact); }
-        .mb-sm { margin-bottom: var(--space-sm); }
-        .mb-md { margin-bottom: var(--space-md); }
-        .mb-lg { margin-bottom: var(--space-lg); }
-        .mt-xs { margin-top: var(--space-xs); }
-        .mt-compact { margin-top: var(--space-compact); }
-        .mt-lg { margin-top: var(--space-lg); }
-        .m-inset { margin: var(--space-md) var(--space-lg) 0; }
-        .p-md { padding: var(--space-md); }
-        .p-lg { padding: var(--space-lg); }
-        .p-xl { padding: var(--space-xl); }
-        .p-row { padding: var(--space-md) var(--space-lg); }
-        .px-lg { padding-inline: var(--space-lg); }
-        .pb-sm { padding-bottom: var(--space-sm); }
+        .gap-xs { gap: var(--space-1); }
+        .gap-compact { gap: var(--space-2); }
+        .gap-sm { gap: var(--space-3); }
+        .gap-md { gap: var(--space-4); }
+        .mb-hairline { margin-bottom: var(--space-1); }
+        .mb-xs { margin-bottom: var(--space-1); }
+        .mb-compact { margin-bottom: var(--space-2); }
+        .mb-sm { margin-bottom: var(--space-3); }
+        .mb-md { margin-bottom: var(--space-4); }
+        .mb-lg { margin-bottom: var(--space-6); }
+        .mt-xs { margin-top: var(--space-1); }
+        .mt-compact { margin-top: var(--space-2); }
+        .mt-lg { margin-top: var(--space-6); }
+        .m-inset { margin: var(--space-4) var(--space-6) 0; }
+        .p-md { padding: var(--space-4); }
+        .p-lg { padding: var(--space-6); }
+        .p-xl { padding: var(--space-8); }
+        .p-row { padding: var(--space-4) var(--space-6); }
+        .px-lg { padding-inline: var(--space-6); }
+        .pb-sm { padding-bottom: var(--space-3); }
         .text-center { text-align: center; }
         .text-end { text-align: end; }
-        .text-muted { color: var(--color-muted); }
-        .text-gold { color: var(--color-gold); }
-        .text-primary { color: var(--color-white); }
-        .fs-small { font-size: var(--font-size-small); }
-        .fs-label { font-size: var(--font-size-label); }
-        .fs-secondary { font-size: var(--font-size-secondary); }
-        .fs-body { font-size: var(--font-size-body); }
-        .fs-heading-large { font-size: var(--font-size-heading-large); }
-        .fw-bold { font-weight: var(--font-weight-bold); }
-        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-        .code-display { font-size: var(--font-size-title-large); letter-spacing: 1px; user-select: all; }
+        .text-muted { color: var(--color-text-muted); }
+        .text-gold { color: var(--color-primary); font-weight: var(--weight-medium); }
+        .text-primary { color: var(--color-text); text-decoration: none; }
+        a.text-primary:hover { color: var(--color-primary); text-decoration: underline; }
+        .fs-small { font-size: var(--text-xs); }
+        .fs-label { font-size: var(--text-sm); }
+        .fs-secondary { font-size: var(--text-sm); }
+        .fs-body { font-size: var(--text-base); }
+        .fs-heading-large { font-size: var(--text-3xl); }
+        .fw-bold { font-weight: var(--weight-bold); }
+        .code-display { font-size: var(--text-xl); letter-spacing: 0.06em; user-select: all; }
         .w-auto { width: auto; }
         .w-sm { width: 100px; }
-        .w-md { width: 130px; }
-        .minw-sm { min-width: 240px; }
-        .minw-md { min-width: 320px; }
+        .w-md { width: 130px; max-width: 100%; }
+        .minw-sm { min-width: min(240px, 100%); }
+        .minw-md { min-width: min(320px, 100%); }
         .maxw-sm { max-width: 320px; }
         .maxw-md { max-width: 420px; }
         .maxw-lg { max-width: 520px; }
-        .btn-compact { padding: var(--space-compact) var(--space-md); }
-        .btn-small { padding: var(--space-xxs) var(--space-sm); font-size: var(--font-size-label); }
-        .btn-xs { padding: var(--space-xxs) var(--space-sm); font-size: var(--font-size-label); }
-        button:disabled, .btn-disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .exercise-thumb { width: 100%; max-width: 240px; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+        .pre-wrap { white-space: pre-wrap; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 
-        /* Reduced motion: no transforms, near-zero transition and animation durations */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-            .kpi-card:hover { transform: none; }
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); box-shadow: none; width: min(var(--sidebar-width), 86vw); }
+            [dir="rtl"] .sidebar { transform: translateX(100%); }
+            body.nav-open .sidebar { transform: none; box-shadow: var(--shadow-lg); }
+            .nav-backdrop { position: fixed; inset: 0; z-index: var(--z-overlay); background: var(--color-overlay); }
+            body.nav-open .nav-backdrop { display: block; }
+            body.nav-open { overflow: hidden; }
+            .main-wrapper { margin-inline-start: 0; }
+            .nav-toggle { display: inline-flex; flex: none; }
+            .topbar { padding-inline: var(--space-4); gap: var(--space-3); }
+            .portal-badge { display: none; }
+        }
+        @media (max-width: 640px) {
+            .content-body { padding: var(--space-4); }
+            .page-title { font-size: var(--text-lg); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+            .page-header-title { font-size: var(--text-2xl); }
+            .user-info { display: none; }
+            .btn-logout .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+            .btn-logout { padding-inline: var(--space-3); }
+            .table-header, .p-row, .panel-body { padding-inline: var(--space-4); }
+            .p-lg { padding: var(--space-4); }
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+            .kpi-card { padding: var(--space-4); }
+            .kpi-value { font-size: var(--text-3xl); }
+            .filter-bar { width: 100%; }
+            .filter-bar > .field, .filter-bar > select, .filter-bar > input { flex-basis: 100%; }
+            .table-header > form, .table-header > .row-actions { width: 100%; }
+            .m-inset { margin-inline: var(--space-4); }
+        }
+        @media (max-width: 420px) {
+            .kpi-grid { grid-template-columns: 1fr; }
         }
 
         @media print {
-            .sidebar, .topbar, .no-print, .skip-link { display: none !important; }
-            body { background: var(--color-print-paper) !important; color: var(--color-print-ink) !important; }
+            .sidebar, .topbar, .no-print, .skip-link, .nav-backdrop { display: none !important; }
+            body { background: var(--color-print-paper) !important; color: var(--color-print-ink) !important; display: block; }
             .main-wrapper { margin: 0 !important; }
             .table-card { border: 0 !important; background: var(--color-print-paper) !important; box-shadow: none !important; }
             td, th, .table-title { color: var(--color-print-ink) !important; background: transparent !important; }
@@ -608,92 +458,54 @@
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
         <div class="brand-header">
-            <div class="spartan-icon" aria-hidden="true">Ω</div>
+            <div class="brand-mark" aria-hidden="true">1R</div>
             <div>
                 <div class="brand-title">ONE MORE REP</div>
-                <div class="brand-subtitle">
-                    @if(Auth::user()->isSuperAdmin())
-                        SUPER ADMIN CONSOLE
-                    @else
-                        COACH SUITE
-                    @endif
-                </div>
+                <div class="brand-subtitle">{{ $isAdminPortal ? 'Super Admin Console' : 'Coach Suite' }}</div>
             </div>
         </div>
 
-        <nav aria-label="Main navigation"><ul class="nav-menu">
-            @if(Auth::user()->isSuperAdmin())
-                <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <a href="{{ route('admin.dashboard') }}"><span aria-hidden="true">📊</span> Global Analytics</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.users') }}"><span aria-hidden="true">👥</span> Users Directory</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.relationships*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.relationships') }}"><span aria-hidden="true">🤝</span> Coach Assignments</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.exercises*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.exercises') }}"><span aria-hidden="true">📚</span> Exercise Library</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.exercise-requests*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.exercise-requests') }}"><span aria-hidden="true">💪</span> Exercise Requests</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.audit*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.audit') }}"><span aria-hidden="true">🧾</span> Audit Log</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.subscription-plans*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.subscription-plans') }}"><span aria-hidden="true">💳</span> Subscription Plans</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.payments*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.payments') }}"><span aria-hidden="true">💰</span> Payments</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.discounts') }}"><span aria-hidden="true">🏷️</span> Discounts</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.receipts*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.receipts') }}"><span aria-hidden="true">🧾</span> Receipts</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('admin.activation-codes*') ? 'active' : '' }}">
-                    <a href="{{ route('admin.activation-codes') }}"><span aria-hidden="true">🎟️</span> Activation Codes</a>
-                </li>
-            @elseif(Auth::user()->isCoach())
-                <li class="nav-item {{ request()->routeIs('coach.dashboard') ? 'active' : '' }}">
-                    <a href="{{ route('coach.dashboard') }}"><span aria-hidden="true">⚔️</span> Coach Overview</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('coach.trainees*') ? 'active' : '' }}">
-                    <a href="{{ route('coach.trainees') }}"><span aria-hidden="true">🏋️</span> Trainees Assigned</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('coach.programs*') ? 'active' : '' }}">
-                    <a href="{{ route('coach.programs') }}"><span aria-hidden="true">📋</span> Workout Programs</a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('coach.exercises*') ? 'active' : '' }}">
-                    <a href="{{ route('coach.exercises') }}"><span aria-hidden="true">💪</span> Exercise Catalog</a>
-                </li>
-            @endif
-        </ul></nav>
-
-        <div class="user-panel">
-            <div class="user-info">
-                <span class="user-name">{{ Auth::user()->name }}</span>
-                <span class="user-role">{{ Auth::user()->roles->pluck('name')->first() }}</span>
-            </div>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn-logout" title="Sign Out">Sign Out</button>
-            </form>
-        </div>
+        <nav class="nav-scroll" aria-label="Main navigation">
+            <ul class="nav-menu">
+                @foreach($navGroups as $group)
+                    <li class="nav-group-label" role="presentation">{{ $group['label'] }}</li>
+                    @foreach($group['items'] as [$routeName, $pattern, $icon, $label])
+                        @php $active = request()->routeIs($pattern); @endphp
+                        <li class="nav-item {{ $active ? 'active' : '' }}">
+                            <a href="{{ route($routeName) }}" @if($active) aria-current="page" @endif><x-icon :name="$icon" /> <span>{{ $label }}</span></a>
+                        </li>
+                    @endforeach
+                @endforeach
+            </ul>
+        </nav>
     </aside>
+    <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
 
     <!-- Main Content -->
     <div class="main-wrapper">
         <header class="topbar">
-            <h1 class="page-title">@yield('title', 'Overview')</h1>
+            <button type="button" class="btn-outline btn-small nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+                <x-icon name="menu" />
+            </button>
+            <h1 class="page-title" title="@yield('title', 'Overview')">@yield('title', 'Overview')</h1>
             <span class="portal-badge">
-                {{ Auth::user()->isSuperAdmin() ? 'Global Administration' : 'Coach Portal' }}
+                {{ $isAdminPortal ? 'Global Administration' : 'Coach Portal' }}
             </span>
+            <div class="user-panel">
+                <span class="user-avatar" aria-hidden="true">{{ $initial }}</span>
+                <div class="user-info" title="{{ $authUser->name }}">
+                    <span class="user-name">{{ $authUser->name }}</span>
+                    <span class="user-role">{{ str_replace('_', ' ', (string) $roleName) }}</span>
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn-outline btn-small btn-logout" title="Sign Out"><x-icon name="logout" /><span class="btn-label">Sign Out</span></button>
+                </form>
+            </div>
         </header>
 
         <main class="content-body" id="main-content">
@@ -707,6 +519,7 @@
             @if(isset($coachCanManage) && $coachCanManage === false)
                 <x-alert type="warning">
                     Your coach subscription has expired. You can still view your trainees, programs and history, but creating or changing programs, assignments and schedules is disabled until you renew.
+                    <a href="{{ route('coach.subscription') }}">Renew your subscription</a>
                 </x-alert>
             @endif
 
@@ -726,6 +539,28 @@
                 window.print();
             }
         });
+        (function () {
+            var toggle = document.getElementById('nav-toggle');
+            var backdrop = document.getElementById('nav-backdrop');
+            var sidebar = document.getElementById('sidebar');
+            if (!toggle || !backdrop || !sidebar) { return; }
+            function setOpen(open) {
+                document.body.classList.toggle('nav-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+                if (open) {
+                    var first = sidebar.querySelector('a');
+                    if (first) { first.focus(); }
+                } else {
+                    toggle.focus();
+                }
+            }
+            toggle.addEventListener('click', function () { setOpen(!document.body.classList.contains('nav-open')); });
+            backdrop.addEventListener('click', function () { setOpen(false); });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && document.body.classList.contains('nav-open')) { setOpen(false); }
+            });
+        })();
     </script>
 </body>
 </html>

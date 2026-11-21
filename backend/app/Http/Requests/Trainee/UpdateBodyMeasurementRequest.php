@@ -15,7 +15,7 @@ class UpdateBodyMeasurementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'measured_on' => ['sometimes', 'date', 'before_or_equal:today'],
+            'measured_on' => ['sometimes', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:today'],
             'weight_kg' => ['sometimes', 'nullable', 'numeric', 'min:20', 'max:500'],
             'body_fat_percentage' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100'],
             'waist_cm' => ['sometimes', 'nullable', 'numeric', 'min:20', 'max:300'],

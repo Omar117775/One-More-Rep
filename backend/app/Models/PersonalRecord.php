@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Enums\PersonalRecordType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -47,5 +48,16 @@ class PersonalRecord extends Model
     public function set(): BelongsTo
     {
         return $this->belongsTo(WorkoutSet::class, 'workout_set_id');
+    }
+
+    /** Records set in a session of a program authored by this coach. */
+    public function scopeOfCoachPrograms(Builder $query, int $coachId): Builder
+    {
+        return $query->whereHas('session.assignment.program', fn ($program) => $program->ownedByCoach($coachId));
+    }
+
+    public function belongsToCoachProgram(int $coachId): bool
+    {
+        return static::query()->whereKey($this->getKey())->ofCoachPrograms($coachId)->exists();
     }
 }

@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\Enums\ActivationSource;
+use App\Enums\Enums\CoachService;
 use App\Enums\RoleName;
 use App\Exceptions\UserDeletionNotAllowedException;
+use App\Services\Coaching\CoachServiceAccess;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -36,6 +39,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'activated_at' => 'datetime',
+            'account_deleted_at' => 'datetime',
+            'activation_source' => ActivationSource::class,
         ];
     }
 
@@ -69,24 +75,9 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(BodyMeasurement::class, 'trainee_id');
     }
 
-    public function createdExercises(): HasMany
-    {
-        return $this->hasMany(Exercise::class, 'created_by');
-    }
-
-    public function workoutPrograms(): HasMany
-    {
-        return $this->hasMany(WorkoutProgram::class, 'coach_id');
-    }
-
     public function workoutAssignments(): HasMany
     {
         return $this->hasMany(WorkoutAssignment::class, 'trainee_id');
-    }
-
-    public function assignedWorkoutPrograms(): HasMany
-    {
-        return $this->hasMany(WorkoutAssignment::class, 'assigned_by');
     }
 
     public function workoutSessions(): HasMany
@@ -99,17 +90,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(CardioSession::class, 'trainee_id');
     }
 
-    public function hasActivePrimaryCoach(): bool
+    /** Relationships where this user is the trainee and the coach link is active. */
+    public function activeTraineeRelationships(): HasMany
     {
-        return $this->traineeRelationships()
-            ->where('status', 'active')
-            ->whereNull('ended_at')
-            ->exists();
-    }
-
-    public function activePrimaryCoachRelationship(): HasOne
-    {
-        return $this->hasOne(CoachTraineeRelationship::class, 'trainee_id')
+        return $this->hasMany(CoachTraineeRelationship::class, 'trainee_id')
             ->where('status', 'active')
             ->whereNull('ended_at');
     }
@@ -140,6 +124,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return false;
     }
 
+    /** Permanent first-unlock flag (never cleared). Coaches and super admins are exempt from the gate, see ActivationService. */
+    public function isActivated(): bool
+    {
+        return $this->activated_at !== null;
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(RoleName::SUPER_ADMIN);
@@ -160,5 +150,17 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->activeCoachingRelationships()
             ->where('trainee_id', $trainee->id)
             ->exists();
+    }
+
+    /** Roster/identity only: any active relationship. Never use this for data access; use isCoachingFor(). */
+    public function isCoachingFor(User $trainee, CoachService $service): bool
+    {
+        return app(CoachServiceAccess::class)->allows($this, $trainee, $service);
+    }
+
+    /** Either service (D-3: measurements and basic profile). */
+    public function isCoachingForAnyService(User $trainee): bool
+    {
+        return app(CoachServiceAccess::class)->allowsAny($this, $trainee);
     }
 }

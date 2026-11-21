@@ -7,6 +7,13 @@ enum PaymentStatus: string
     case SUBMITTED = 'submitted';
     case APPROVED = 'approved';
     case REJECTED = 'rejected';
+    // Gateway checkout lifecycle (Paymob). The three above stay for manual-payment history.
+    case PENDING = 'pending';
+    case PAID = 'paid';
+    case FAILED = 'failed';
+    case EXPIRED = 'expired';
+    case CANCELED = 'canceled';
+    case FULLY_DISCOUNTED = 'fully_discounted';
 
     /** @return list<string> */
     public static function values(): array

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web\Coach;
 
 use App\Enums\Enums\CardioActivityType;
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\ExerciseMetricType;
+use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Coach\AssignProgramRequest;
 use App\Http\Requests\Coach\StoreWorkoutProgramRequest;
@@ -37,7 +39,9 @@ class CoachProgramController extends Controller
     {
         $coach = $request->user();
 
-        $programs = WorkoutProgram::with(['days.exercises.exercise', 'assignments'])
+        // Q-M2: counts only; the listing never needs the exercise rows.
+        $programs = WorkoutProgram::with(['days' => fn ($d) => $d->withCount('exercises')])
+            ->withCount(['assignments as active_assignments_count' => fn ($a) => $a->where('status', WorkoutAssignmentStatus::ACTIVE)])
             ->ownedByCoach($coach->id)
             ->latest()
             ->paginate(10);
@@ -60,10 +64,22 @@ class CoachProgramController extends Controller
     public function show(Request $request, int $id): View
     {
         $coach = $request->user();
-        $program = $this->findOwned($request, $id)->load(['days.exercises.exercise', 'days.cardioItems', 'assignments.trainee']);
+        // S-L2: only assignments of trainees this coach still coaches with a live workout service (same constraint
+        // as the API WorkoutAssignmentController::index), so former or non-entitled trainees are not listed.
+        $program = $this->findOwned($request, $id)->load([
+            'days.exercises.exercise',
+            'days.cardioItems',
+            'assignments' => fn ($a) => $a
+                ->whereHas('trainee.traineeRelationships', fn ($r) => $r
+                    ->where('coach_id', $coach->id)
+                    ->active()
+                    ->holdingService(CoachService::WORKOUT))
+                ->with('trainee'),
+        ]);
 
         $trainees = CoachTraineeRelationship::forCoach($coach)
             ->active()
+            ->holdingService(CoachService::WORKOUT)
             ->whereHas('trainee', fn ($q) => $q->where('is_active', true))
             ->with('trainee:id,name')
             ->get()
@@ -129,7 +145,7 @@ class CoachProgramController extends Controller
             ->findOrFail($id);
 
         // Same rule as the API: the trainee must still be an active trainee of this coach.
-        $trainee = $this->access->resolveTrainee($coach, $assignment->trainee_id);
+        $trainee = $this->access->resolveTrainee($coach, $assignment->trainee_id, CoachService::WORKOUT);
         $this->programs->end($coach, $assignment);
 
         return redirect()->route('coach.trainees.show', $trainee->id)->with('success', 'Assignment ended.');

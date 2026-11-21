@@ -8,7 +8,8 @@ use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Models\WorkoutSession;
 use App\Models\WorkoutSet;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -61,19 +62,13 @@ class PersonalRecordService
             // insert nor a stale lower PR can result.
             User::query()->whereKey($traineeId)->lockForUpdate()->first(['id']);
 
-            $sets = WorkoutSet::query()
-                ->with('session:id,completed_at')
-                ->where('exercise_id', $exerciseId)
-                ->where('is_completed', true)
-                ->whereHas('session', fn ($query) => $query
-                    ->where('trainee_id', $traineeId)
-                    ->whereNotNull('completed_at'))
-                ->get();
-
+            // Q-M13: SQL MAX aggregates find the best value per record type; only the few sets within rounding
+            // distance of that maximum are loaded, and the unchanged PHP tie-break (earliest session, lowest id)
+            // picks the winner among them. Results are identical to scanning every set.
             $qualifying = [
-                PersonalRecordType::MAX_WEIGHT->value => $this->best($sets, fn (WorkoutSet $set) => $this->maxWeightValue($set)),
-                PersonalRecordType::ESTIMATED_1RM->value => $this->best($sets, fn (WorkoutSet $set) => $this->estimatedOneRepMax($set)),
-                PersonalRecordType::MAX_BODYWEIGHT_REPS->value => $this->best($sets, fn (WorkoutSet $set) => $this->bodyweightReps($set)),
+                PersonalRecordType::MAX_WEIGHT->value => $this->best($this->maxWeightCandidates($traineeId, $exerciseId), fn (WorkoutSet $set) => $this->maxWeightValue($set)),
+                PersonalRecordType::ESTIMATED_1RM->value => $this->best($this->estimatedOneRepMaxCandidates($traineeId, $exerciseId), fn (WorkoutSet $set) => $this->estimatedOneRepMax($set)),
+                PersonalRecordType::MAX_BODYWEIGHT_REPS->value => $this->best($this->bodyweightRepsCandidates($traineeId, $exerciseId), fn (WorkoutSet $set) => $this->bodyweightReps($set)),
             ];
 
             foreach ($qualifying as $type => $winner) {
@@ -103,11 +98,71 @@ class PersonalRecordService
         }, 3);
     }
 
+    /** Completed sets of completed, non-deleted sessions for one (trainee, exercise) pair. */
+    private function completedSets(int $traineeId, int $exerciseId): Builder
+    {
+        return WorkoutSet::query()
+            ->where('exercise_id', $exerciseId)
+            ->where('is_completed', true)
+            ->whereHas('session', fn ($query) => $query
+                ->where('trainee_id', $traineeId)
+                ->whereNotNull('completed_at'));
+    }
+
+    /** Raw values within this distance of the maximum can still tie after 2-decimal rounding. */
+    private const ROUNDING_WINDOW = 0.011;
+
+    /** @return Collection<int, WorkoutSet> */
+    private function maxWeightCandidates(int $traineeId, int $exerciseId): Collection
+    {
+        $base = $this->completedSets($traineeId, $exerciseId)
+            ->where('metric_type', ExerciseMetricType::WEIGHT_REPS->value)
+            ->where('weight_kg', '>', 0);
+
+        $max = (clone $base)->max('weight_kg');
+
+        return $max === null
+            ? new Collection
+            : $base->where('weight_kg', '>=', (float) $max - self::ROUNDING_WINDOW)->with('session:id,completed_at')->get();
+    }
+
+    /** @return Collection<int, WorkoutSet> */
+    private function estimatedOneRepMaxCandidates(int $traineeId, int $exerciseId): Collection
+    {
+        $expression = 'weight_kg * (30 + reps) / 30.0';
+
+        $base = $this->completedSets($traineeId, $exerciseId)
+            ->where('metric_type', ExerciseMetricType::WEIGHT_REPS->value)
+            ->where('weight_kg', '>', 0)
+            ->whereBetween('reps', [self::EPLEY_MIN_REPS, self::EPLEY_MAX_REPS]);
+
+        $max = (clone $base)->toBase()->selectRaw("MAX({$expression}) as aggregate")->value('aggregate');
+
+        return $max === null
+            ? new Collection
+            : $base->whereRaw("{$expression} >= CAST(? AS NUMERIC)", [(float) $max - self::ROUNDING_WINDOW])->with('session:id,completed_at')->get();
+    }
+
+    /** @return Collection<int, WorkoutSet> */
+    private function bodyweightRepsCandidates(int $traineeId, int $exerciseId): Collection
+    {
+        $base = $this->completedSets($traineeId, $exerciseId)
+            ->where('metric_type', ExerciseMetricType::BODYWEIGHT_REPS->value)
+            ->where('reps', '>', 0)
+            ->where(fn ($q) => $q->whereNull('added_load_kg')->orWhere('added_load_kg', '<=', 0));
+
+        $max = (clone $base)->max('reps');
+
+        return $max === null
+            ? new Collection
+            : $base->where('reps', (int) $max)->with('session:id,completed_at')->get();
+    }
+
     /**
      * Highest value wins; ties go to the earliest completed session, then the lowest set id,
      * so the result is deterministic across recalculations.
      *
-     * @param  Collection<int, WorkoutSet>  $sets
+     * @param  iterable<int, WorkoutSet>  $sets
      * @return array{0: WorkoutSet, 1: float}|null
      */
     private function best($sets, callable $valueOf): ?array

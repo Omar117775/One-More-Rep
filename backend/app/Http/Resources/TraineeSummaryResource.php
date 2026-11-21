@@ -17,6 +17,8 @@ class TraineeSummaryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => $this->is_active,
+            // Set by the coach roster only: the services this coach currently holds for the trainee.
+            'services' => $this->when($this->resource->offsetExists('coach_services'), fn () => $this->resource->getAttribute('coach_services')),
         ];
     }
 }

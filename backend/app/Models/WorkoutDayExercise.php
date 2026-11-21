@@ -21,6 +21,7 @@ class WorkoutDayExercise extends Model
         'target_duration_seconds',
         'target_distance_km',
         'rest_seconds',
+        'notes',
     ];
 
     protected function casts(): array

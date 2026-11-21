@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Enums\Enums\ExerciseContentStatus;
+use App\Enums\Enums\ExerciseDifficulty;
 use App\Enums\Enums\ExerciseEquipment;
 use App\Enums\Enums\ExerciseMetricType;
+use App\Enums\Enums\ExerciseMuscle;
 use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreExerciseRequest;
@@ -33,6 +36,8 @@ class AdminExerciseController extends Controller
             'muscle_group' => ['nullable', Rule::enum(ExerciseMuscleGroup::class)],
             'category' => ['nullable', 'string', 'max:80', Rule::exists('exercise_categories', 'slug')],
             'search' => ['nullable', 'string', 'max:80'],
+            'content_status' => ['nullable', Rule::enum(ExerciseContentStatus::class)],
+            'missing_image' => ['nullable', 'boolean'],
         ]);
 
         $query = [];
@@ -49,7 +54,15 @@ class AdminExerciseController extends Controller
             $query['search'] = $filters['search'];
         }
 
+        if (! empty($filters['content_status'])) {
+            $query['content_status'] = $filters['content_status'];
+        }
+        if ($request->boolean('missing_image')) {
+            $query['missing_image'] = true;
+        }
+
         return view('admin.exercises.index', [
+            'contentStatuses' => ExerciseContentStatus::values(),
             'exercises' => $this->exercises->adminQuery($query)->paginate(20)->withQueryString(),
             'filters' => $filters,
             'muscleGroups' => ExerciseMuscleGroup::values(),
@@ -66,6 +79,8 @@ class AdminExerciseController extends Controller
             'muscleGroups' => ExerciseMuscleGroup::values(),
             'equipment' => ExerciseEquipment::values(),
             'metricTypes' => ExerciseMetricType::values(),
+            'muscles' => ExerciseMuscle::values(),
+            'difficulties' => ExerciseDifficulty::values(),
         ]);
     }
 
@@ -88,6 +103,8 @@ class AdminExerciseController extends Controller
             'muscleGroups' => ExerciseMuscleGroup::values(),
             'equipment' => ExerciseEquipment::values(),
             'metricTypes' => ExerciseMetricType::values(),
+            'muscles' => ExerciseMuscle::values(),
+            'difficulties' => ExerciseDifficulty::values(),
         ]);
     }
 
@@ -99,5 +116,15 @@ class AdminExerciseController extends Controller
         $updated = $this->exercises->update($request->user(), $exercise, $request->validated());
 
         return redirect()->route('admin.exercises')->with('success', "Exercise {$updated->name} was updated.");
+    }
+
+    public function review(Request $request, int $id): RedirectResponse
+    {
+        $exercise = Exercise::query()->findOrFail($id);
+        $this->authorize('update', $exercise);
+
+        $this->exercises->markReviewed($request->user(), $exercise);
+
+        return redirect()->route('admin.exercises.edit', $exercise->id)->with('success', "Content for {$exercise->name} was marked as reviewed.");
     }
 }

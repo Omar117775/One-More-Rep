@@ -2,17 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
+use App\Enums\Enums\AuditAction;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class EmailVerificationController extends Controller
 {
-    public function verify(EmailVerificationRequest $request): JsonResponse
+    /**
+     * PUBLIC (no bearer): the link is opened from a mail client. Access is proven by the signed URL (route middleware
+     * `signed`) AND by the hash of the user's email, compared in constant time. Unknown ids and wrong hashes get the
+     * same 403 so the response is no account oracle.
+     */
+    public function verify(Request $request, AuditLogger $audit, int $id, string $hash): JsonResponse
     {
-        $user = $request->user();
+        $user = User::query()->find($id);
+
+        if ($user === null || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+            abort(403, 'Invalid verification link.');
+        }
 
         if ($user->hasVerifiedEmail()) {
             return response()->json(['message' => 'Email already verified.']);
@@ -20,6 +31,7 @@ class EmailVerificationController extends Controller
 
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
+            $audit->log(null, AuditAction::USER_EMAIL_VERIFIED->value, $user, ['target_user_id' => $user->id]);
         }
 
         return response()->json(['message' => 'Email verified successfully.']);
@@ -33,7 +45,8 @@ class EmailVerificationController extends Controller
             return response()->json(['message' => 'Email already verified.']);
         }
 
-        $user->sendEmailVerificationNotification();
+        // Q-L9: deferred until after the response so mail latency is not on the request path.
+        defer(fn () => $user->sendEmailVerificationNotification());
 
         return response()->json(['message' => 'Verification notification sent.']);
     }

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Support\Catalog;
+
+use App\Enums\Enums\ExerciseDifficulty;
+use App\Enums\Enums\ExerciseMuscle;
+use Illuminate\Validation\Rule;
+
+/** Validation rules and input normalisation for exercise detail metadata (admin form, API and importer). */
+class ExerciseDetailRules
+{
+    public const IMAGE_MAX_KB = 2048;
+
+    /** @return array<string, list<mixed>> */
+    public static function rules(): array
+    {
+        return [
+            'description' => ['nullable', 'string', 'max:5000'],
+            'primary_muscles' => ['nullable', 'array', 'max:8'],
+            'primary_muscles.*' => ['string', 'distinct', Rule::enum(ExerciseMuscle::class)],
+            'secondary_muscles' => ['nullable', 'array', 'max:12'],
+            'secondary_muscles.*' => ['string', 'distinct', Rule::enum(ExerciseMuscle::class)],
+            'difficulty' => ['nullable', Rule::enum(ExerciseDifficulty::class)],
+            'common_mistakes' => ['nullable', 'array', 'max:12'],
+            'common_mistakes.*' => ['string', 'min:2', 'max:300'],
+            'safety_notes' => ['nullable', 'array', 'max:12'],
+            'safety_notes.*' => ['string', 'min:2', 'max:300'],
+            'image_credit' => ['nullable', 'string', 'max:255'],
+            'video_url' => ['nullable', 'string', 'max:255', 'url:https'],
+            'image' => ['sometimes', 'file', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=4000,max_height=4000', 'max:'.self::IMAGE_MAX_KB],
+
+            'image_path' => ['prohibited'],
+            'content_status' => ['prohibited'],
+            'content_reviewed_by' => ['prohibited'],
+            'content_reviewed_at' => ['prohibited'],
+        ];
+    }
+
+    /**
+     * Turn textarea input (one item per line) into arrays and blank strings into null.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public static function normalise(array $input): array
+    {
+        $out = [];
+        foreach (['common_mistakes', 'safety_notes'] as $key) {
+            if (array_key_exists($key, $input) && is_string($input[$key])) {
+                $lines = preg_split('/\r\n|\r|\n/', $input[$key]) ?: [];
+                $out[$key] = array_values(array_filter(array_map('trim', $lines), fn ($l) => $l !== ''));
+            }
+        }
+        foreach (['primary_muscles', 'secondary_muscles'] as $key) {
+            if (array_key_exists($key, $input) && is_array($input[$key])) {
+                $out[$key] = array_values(array_filter($input[$key], fn ($v) => $v !== null && $v !== ''));
+            }
+        }
+        foreach (['description', 'difficulty', 'image_credit', 'video_url'] as $key) {
+            if (array_key_exists($key, $input) && is_string($input[$key]) && trim($input[$key]) === '') {
+                $out[$key] = null;
+            }
+        }
+
+        return $out;
+    }
+}

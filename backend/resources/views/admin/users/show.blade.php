@@ -12,7 +12,12 @@
     <x-card class="mb-lg">
         <div class="table-header">
             <div class="table-title">{{ $user->name }}</div>
-            <a href="{{ route('admin.users') }}" class="btn-outline btn-compact">Back to Users</a>
+            <div class="flex gap-sm">
+                @if ($user->isTrainee())
+                    <a href="{{ route('admin.users.activation', $user->id) }}" class="btn-outline btn-compact">Activation</a>
+                @endif
+                <a href="{{ route('admin.users') }}" class="btn-outline btn-compact">Back to Users</a>
+            </div>
         </div>
         <div class="p-lg flex flex-col gap-sm fs-body">
             <div><span class="text-muted">ID:</span> #{{ $user->id }}</div>
@@ -58,6 +63,22 @@
                         {{ $user->is_active ? 'Disable Account' : 'Enable Account' }}
                     </button>
                 </form>
+                @if ($user->account_deleted_at === null)
+                    <details class="mt-compact">
+                        <summary class="btn-outline btn-xs btn-outline-danger">Delete Account</summary>
+                        <form class="mt-compact" action="{{ route('admin.users.delete', $user->id) }}" method="POST">
+                            @csrf
+                            <p class="text-muted">Permanently de-identifies this account and erases its personal data. Payments and audit records are kept. Active relationships and pending payments must be resolved first.</p>
+                            <label for="delete-reason">Reason (required)</label>
+                            <textarea id="delete-reason" name="reason" required minlength="3" maxlength="1000" rows="2"></textarea>
+                            <label for="delete-confirm">
+                                <input type="checkbox" id="delete-confirm" name="confirm" value="1" required>
+                                I confirm this account must be deleted. This cannot be undone.
+                            </label>
+                            <button type="submit" class="btn-outline btn-xs btn-outline-danger">Delete Account Permanently</button>
+                        </form>
+                    </details>
+                @endif
             @endif
         </div>
     </x-card>
@@ -112,7 +133,7 @@
                                 @if (in_array($effective, ['active', 'scheduled'], true))
                                     <form class="flex gap-xs" action="{{ route('admin.subscriptions.cancel', $sub->id) }}" method="POST">
                                         @csrf
-                                        <input class="field" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Cancel reason">
+                                        <input aria-label="Cancel reason" class="field" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Cancel reason">
                                         <button type="submit" class="btn-outline btn-xs btn-outline-danger">Cancel</button>
                                     </form>
                                 @endif
@@ -129,13 +150,13 @@
                 @else
                     <form class="flex gap-compact flex-wrap" action="{{ route('admin.users.subscriptions.grant', $user->id) }}" method="POST">
                         @csrf
-                        <select class="field" name="plan_id" required>
+                        <select aria-label="Plan" class="field" name="plan_id" required>
                             <option value="">Select plan</option>
                             @foreach ($grantablePlans as $plan)
                                 <option value="{{ $plan->id }}">{{ $plan->name }} ({{ $plan->duration_value }} {{ $plan->duration_unit->value }}, {{ \App\Support\Money::format($plan->price_minor, $plan->currency) }})</option>
                             @endforeach
                         </select>
-                        <input class="field minw-sm" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason for grant">
+                        <input aria-label="Reason for grant" class="field minw-sm" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason for grant">
                         <button type="submit" class="btn-gold btn-compact">Grant subscription</button>
                     </form>
                     <p class="text-muted fs-label mt-compact">A grant starts now, or after the user's latest active or scheduled subscription ends. It is audited.</p>

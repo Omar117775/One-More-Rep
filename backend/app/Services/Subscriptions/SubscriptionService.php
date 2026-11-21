@@ -2,16 +2,21 @@
 
 namespace App\Services\Subscriptions;
 
+use App\Enums\Enums\ActivationItemKind;
 use App\Enums\Enums\AuditAction;
 use App\Enums\Enums\SubscriptionAccountResolution;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Enums\Enums\SubscriptionSource;
 use App\Enums\Enums\SubscriptionStatus;
+use App\Models\ActivationCode;
+use App\Models\ActivationCodeBatch;
+use App\Models\ActivationCodeItem;
 use App\Models\Payment;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Support\RequestMemo;
 use App\Support\Subscriptions\DurationCalculator;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -60,12 +65,19 @@ class SubscriptionService
      */
     public function currentAccess(User $user, ?SubscriptionAccountType $accountType = null, ?CarbonInterface $at = null): ?Subscription
     {
-        $at ??= CarbonImmutable::now();
+        $compute = function () use ($user, $accountType, $at): ?Subscription {
+            $at ??= CarbonImmutable::now();
 
-        return $this->coveringQuery($user->id, $at)
-            ->when($accountType !== null, fn (Builder $q) => $q->where('account_type', $accountType->value))
-            ->orderByDesc('ends_at')
-            ->first();
+            return $this->coveringQuery($user->id, $at)
+                ->when($accountType !== null, fn (Builder $q) => $q->where('account_type', $accountType->value))
+                ->orderByDesc('ends_at')
+                ->first();
+        };
+
+        // Q-H1: memoised per request for the "now" case; flushed by every writer in this class.
+        return $at === null
+            ? RequestMemo::remember('sub:current:'.$user->id.':'.($accountType?->value ?? 'any'), $compute)
+            : $compute();
     }
 
     /** Whether a protected action is allowed. Always true when enforcement is disabled by config. */
@@ -75,6 +87,11 @@ class SubscriptionService
             return true;
         }
 
+        return RequestMemo::remember('sub:has:'.$user->id.':'.$accountType->value, fn (): bool => $this->computeHasAccess($user, $accountType));
+    }
+
+    private function computeHasAccess(User $user, SubscriptionAccountType $accountType): bool
+    {
         // Fail closed: only an unambiguous role matching the requested type can hold access.
         return match ($this->resolver->resolve($user)) {
             SubscriptionAccountResolution::SUPER_ADMIN => true,
@@ -144,6 +161,7 @@ class SubscriptionService
      */
     public function grant(User $actor, User $target, SubscriptionPlan $plan, string $reason): Subscription
     {
+        RequestMemo::flushAfterWrite('sub:');
         if ($this->resolver->isAmbiguous($target)) {
             throw ValidationException::withMessages([
                 'user' => 'Multi-role accounts cannot hold subscriptions.',
@@ -163,6 +181,11 @@ class SubscriptionService
 
             // Re-read the plan under the transaction: it may have been deactivated or edited.
             $freshPlan = SubscriptionPlan::query()->findOrFail($plan->id);
+
+            // A coaching service plan can never become a platform subscription (D-5).
+            if ($freshPlan->isServicePlan()) {
+                throw ValidationException::withMessages(['plan_id' => 'A coaching service plan cannot be granted as a platform subscription.']);
+            }
 
             if (! $freshPlan->is_active) {
                 throw ValidationException::withMessages(['plan_id' => 'This plan is not active.']);
@@ -190,6 +213,7 @@ class SubscriptionService
             $subscription->duration_value = $freshPlan->duration_value;
             $subscription->price_minor = $freshPlan->price_minor;
             $subscription->currency = $freshPlan->currency;
+            $this->snapshotFeatures($subscription, $freshPlan);
             $subscription->status = $startsAt->lessThanOrEqualTo($now) ? SubscriptionStatus::ACTIVE : SubscriptionStatus::SCHEDULED;
             $subscription->starts_at = $startsAt;
             $subscription->ends_at = $endsAt;
@@ -222,8 +246,13 @@ class SubscriptionService
      */
     public function createFromPayment(Payment $payment, SubscriptionSource $source): Subscription
     {
+        RequestMemo::flushAfterWrite('sub:');
         if ($source === SubscriptionSource::ADMIN_GRANT) {
             throw new InvalidArgumentException('Use grant() for admin grants.');
+        }
+
+        if ($payment->relationship_id !== null || $payment->service !== null) {
+            throw new InvalidArgumentException('A coaching service payment never creates a platform subscription.');
         }
 
         return DB::transaction(function () use ($payment, $source): Subscription {
@@ -258,6 +287,7 @@ class SubscriptionService
             $subscription->duration_value = $payment->duration_value;
             $subscription->price_minor = $payment->price_minor;
             $subscription->currency = $payment->currency;
+            $this->snapshotFeatures($subscription, SubscriptionPlan::query()->find($payment->plan_id));
             $subscription->status = $startsAt->lessThanOrEqualTo($now) ? SubscriptionStatus::ACTIVE : SubscriptionStatus::SCHEDULED;
             $subscription->starts_at = $startsAt;
             $subscription->ends_at = $endsAt;
@@ -281,6 +311,176 @@ class SubscriptionService
         });
     }
 
+    /**
+     * Platform subscription delivered by one item of an admin-issued activation code. Uses the item's issue-time
+     * snapshot (plan name, duration, effective price), source admin_grant (granted_by = the issuing admin, reason
+     * names the code), stacks like a grant (I-5). Call inside the redemption transaction; the user row is locked.
+     */
+    public function createFromCodeItem(ActivationCodeItem $item, ActivationCode $code, User $user): Subscription
+    {
+        RequestMemo::flushAfterWrite('sub:');
+
+        if ($item->kind !== ActivationItemKind::PLATFORM) {
+            throw new InvalidArgumentException('Only a platform item creates a platform subscription.');
+        }
+
+        return DB::transaction(function () use ($item, $code, $user): Subscription {
+            $this->lockUser($user->id);
+            $this->syncUser($user->id);
+
+            $target = User::query()->findOrFail($user->id);
+
+            if ($this->accountTypeFor($target) !== SubscriptionAccountType::TRAINEE) {
+                throw ValidationException::withMessages(['user' => 'The account type of this purchase does not match the account role.']);
+            }
+
+            $now = CarbonImmutable::now();
+            $startsAt = $this->stackedStart($target->id, $now);
+            $endsAt = $this->durations->endsAt($startsAt, $item->duration_unit, $item->duration_value, $this->timezoneFor($target));
+
+            $subscription = new Subscription;
+            $subscription->user_id = $target->id;
+            $subscription->account_type = SubscriptionAccountType::TRAINEE;
+            $subscription->plan_id = $item->plan_id;
+            $subscription->plan_name = $item->plan_name;
+            $subscription->plan_account_type = SubscriptionAccountType::TRAINEE;
+            $subscription->duration_unit = $item->duration_unit;
+            $subscription->duration_value = $item->duration_value;
+            $subscription->price_minor = $item->price_minor;
+            $subscription->currency = $item->currency;
+            $this->snapshotFeatures($subscription, SubscriptionPlan::query()->find($item->plan_id));
+            $subscription->status = $startsAt->lessThanOrEqualTo($now) ? SubscriptionStatus::ACTIVE : SubscriptionStatus::SCHEDULED;
+            $subscription->starts_at = $startsAt;
+            $subscription->ends_at = $endsAt;
+            $subscription->source = SubscriptionSource::ADMIN_GRANT;
+            $subscription->granted_by = $code->issued_by;
+            $subscription->grant_reason = 'Activation code #'.$code->id;
+            $subscription->save();
+
+            $this->auditLogger->log(null, AuditAction::SUBSCRIPTION_GRANTED->value, $subscription, [
+                'subscription_id' => $subscription->id,
+                'target_user_id' => $target->id,
+                'plan_id' => $item->plan_id,
+                'activation_code_id' => $code->id,
+                'activation_code_item_id' => $item->id,
+                'account_type' => $subscription->account_type->value,
+                'source' => $subscription->source->value,
+                'status' => $subscription->status->value,
+                'starts_at' => $startsAt->utc()->toIso8601String(),
+                'ends_at' => $endsAt->toIso8601String(),
+            ]);
+
+            return $subscription;
+        });
+    }
+
+    /**
+     * Platform subscription delivered by a redeemed plan code (docs/architecture/PLAN_CODES.md decision 6). The
+     * snapshot (name, duration, price, features) is read from the code's own plan under the redemption transaction;
+     * nothing comes from the client. Starts at redemption, or stacks after the user's latest active/scheduled
+     * subscription (I-5). Source admin_grant (granted_by = the generating admin, reason names the code), like the
+     * items of an admin-issued code. Call inside the redemption transaction; the user row is locked here.
+     */
+    public function createFromPlanCode(ActivationCode $code, User $user): Subscription
+    {
+        RequestMemo::flushAfterWrite('sub:');
+
+        return DB::transaction(function () use ($code, $user): Subscription {
+            $this->lockUser($user->id);
+            $this->syncUser($user->id);
+
+            $target = User::query()->findOrFail($user->id);
+            $plan = SubscriptionPlan::query()->findOrFail($code->plan_id);
+            $batch = ActivationCodeBatch::query()->findOrFail($code->batch_id);
+
+            if (! $plan->isPlatformTraineePlan() || $this->accountTypeFor($target) !== SubscriptionAccountType::TRAINEE) {
+                throw ValidationException::withMessages(['plan_id' => 'This code cannot be applied to this account.']);
+            }
+
+            $now = CarbonImmutable::now();
+            $startsAt = $this->stackedStart($target->id, $now);
+            // Duration, price and features come from the BATCH snapshot (taken when the codes were generated).
+            $endsAt = $this->durations->endsAt($startsAt, (string) $batch->duration_unit, (int) $batch->duration_value, $this->timezoneFor($target));
+
+            $subscription = new Subscription;
+            $subscription->user_id = $target->id;
+            $subscription->account_type = SubscriptionAccountType::TRAINEE;
+            $subscription->plan_id = $plan->id;
+            $subscription->plan_name = $plan->name;
+            $subscription->plan_account_type = SubscriptionAccountType::TRAINEE;
+            $subscription->duration_unit = $batch->duration_unit;
+            $subscription->duration_value = $batch->duration_value;
+            $subscription->price_minor = $batch->price_minor;
+            $subscription->currency = $batch->currency;
+            $subscription->features_workout = (bool) $batch->includes_workout;
+            $subscription->features_nutrition = (bool) $batch->includes_nutrition;
+            $subscription->status = $startsAt->lessThanOrEqualTo($now) ? SubscriptionStatus::ACTIVE : SubscriptionStatus::SCHEDULED;
+            $subscription->starts_at = $startsAt;
+            $subscription->ends_at = $endsAt;
+            $subscription->source = SubscriptionSource::ADMIN_GRANT;
+            $subscription->granted_by = $code->issued_by;
+            $subscription->grant_reason = 'Plan activation code #'.$code->id;
+            $subscription->save();
+
+            $this->auditLogger->log(null, AuditAction::SUBSCRIPTION_GRANTED->value, $subscription, [
+                'subscription_id' => $subscription->id,
+                'target_user_id' => $target->id,
+                'plan_id' => $plan->id,
+                'activation_code_id' => $code->id,
+                'account_type' => $subscription->account_type->value,
+                'source' => $subscription->source->value,
+                'status' => $subscription->status->value,
+                'starts_at' => $startsAt->utc()->toIso8601String(),
+                'ends_at' => $endsAt->toIso8601String(),
+                'features_workout' => $subscription->features_workout,
+                'features_nutrition' => $subscription->features_nutrition,
+            ]);
+
+            return $subscription;
+        });
+    }
+
+    /** Copy the plan's feature flags onto a new subscription (a plan edited later never changes it). */
+    private function snapshotFeatures(Subscription $subscription, ?SubscriptionPlan $plan): void
+    {
+        $subscription->features_workout = $plan?->includes_workout ?? true;
+        $subscription->features_nutrition = $plan?->includes_nutrition ?? true;
+    }
+
+    /**
+     * Whether a feature (`workout` | `nutrition`) is included in a subscription that covers now. Pure read of the
+     * snapshot on the covering row(s); always true when enforcement is disabled. Fail closed without access.
+     */
+    public function hasFeature(User $user, string $feature, SubscriptionAccountType $accountType = SubscriptionAccountType::TRAINEE): bool
+    {
+        if (! $this->enforced()) {
+            return true;
+        }
+
+        if (! in_array($feature, ['workout', 'nutrition'], true)) {
+            return false;
+        }
+
+        return RequestMemo::remember('sub:feature:'.$user->id.':'.$accountType->value.':'.$feature, fn (): bool => $this->coveringQuery($user->id, CarbonImmutable::now())
+            ->where('account_type', $accountType->value)
+            ->where('features_'.$feature, true)
+            ->exists());
+    }
+
+    /**
+     * Features shown to the client: the SAME union rule as enforcement (a feature is on when any non-canceled
+     * subscription covering now includes it), so what /subscription displays is exactly what the middleware allows.
+     *
+     * @return array{workout: bool, nutrition: bool}
+     */
+    public function featuresFor(User $user, SubscriptionAccountType $accountType = SubscriptionAccountType::TRAINEE): array
+    {
+        return [
+            'workout' => $this->hasFeature($user, 'workout', $accountType),
+            'nutrition' => $this->hasFeature($user, 'nutrition', $accountType),
+        ];
+    }
+
     /** Start of a new subscription: after the latest active/scheduled one (no overlap), else now. */
     private function stackedStart(int $userId, CarbonImmutable $now): CarbonImmutable
     {
@@ -300,6 +500,8 @@ class SubscriptionService
      */
     public function cancel(User $actor, Subscription $subscription, string $reason): Subscription
     {
+        RequestMemo::flushAfterWrite('sub:');
+
         return DB::transaction(function () use ($actor, $subscription, $reason): Subscription {
             $this->lockUser($subscription->user_id);
             $this->syncUser($subscription->user_id);
@@ -337,6 +539,7 @@ class SubscriptionService
      */
     public function syncUser(int $userId, ?CarbonInterface $at = null): int
     {
+        RequestMemo::flushAfterWrite('sub:');
         $at ??= CarbonImmutable::now();
         $changed = 0;
 

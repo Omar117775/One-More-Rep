@@ -158,7 +158,19 @@ class AchievementService
      */
     public function overviewForCoach(User $trainee, User $coach): array
     {
-        $earned = UserAchievement::query()->where('user_id', $trainee->id)->orderBy('earned_at')->orderBy('id')->get()
+        // Only badges sourced from a session (or record set in a session) of THIS coach's own programs, and
+        // never all-training aggregates (workout counts, streaks). PR badges stay (accepted residual: a PR is
+        // current across all training).
+        // Badges without such a source (personal programs, streaks, unknown) are hidden from the coach.
+        $sessionIds = WorkoutSession::query()->ofCoachPrograms($coach->id)->where('trainee_id', $trainee->id)->pluck('id');
+        $recordIds = PersonalRecord::query()->ofCoachPrograms($coach->id)->where('trainee_id', $trainee->id)->pluck('id');
+
+        $earned = UserAchievement::query()->where('user_id', $trainee->id)
+            ->where(fn ($q) => $q
+                ->where(fn ($w) => $w->where('source_type', 'workout_session')->whereIn('source_id', $sessionIds))
+                ->orWhere(fn ($w) => $w->where('source_type', 'personal_record')->whereIn('source_id', $recordIds)))
+            ->orderBy('earned_at')->orderBy('id')->get()
+            ->reject(fn (UserAchievement $row) => $row->achievement_key->isAllTrainingAggregate())
             ->map(fn (UserAchievement $row) => [
                 'key' => $row->achievement_key->value,
                 'type' => $row->achievement_key->type(),
@@ -232,8 +244,8 @@ class AchievementService
     private function progressValue(AchievementKey $key, array $facts): int
     {
         return match ($key->type()) {
-            AchievementKey::TYPE_WORKOUTS => count($facts['sessions']),
-            AchievementKey::TYPE_PRS => count($facts['pr_exercises']),
+            AchievementKey::TYPE_WORKOUTS => $facts['sessions_count'],
+            AchievementKey::TYPE_PRS => $facts['pr_count'],
             default => $facts['streak']['best'],
         };
     }
@@ -251,13 +263,13 @@ class AchievementService
 
             switch ($key->type()) {
                 case AchievementKey::TYPE_WORKOUTS:
-                    $nth = $facts['sessions'][$target - 1] ?? null;
+                    $nth = $facts['session_milestones'][$target] ?? null;
                     if ($nth !== null) {
                         $out[$key->value] = ['earned_at' => $nth['at'], 'source_type' => 'workout_session', 'source_id' => $nth['id'], 'meta' => null];
                     }
                     break;
                 case AchievementKey::TYPE_PRS:
-                    $nth = $facts['pr_exercises'][$target - 1] ?? null;
+                    $nth = $facts['pr_milestones'][$target] ?? null;
                     if ($nth !== null) {
                         $out[$key->value] = ['earned_at' => $nth['at'], 'source_type' => 'personal_record', 'source_id' => $nth['id'], 'meta' => null];
                     }
@@ -278,12 +290,23 @@ class AchievementService
         return $out;
     }
 
+    /** @return list<int> */
+    private function targetsOf(string $type): array
+    {
+        return array_values(array_map(
+            fn (AchievementKey $key) => $key->target(),
+            array_filter(AchievementKey::cases(), fn (AchievementKey $key) => $key->type() === $type),
+        ));
+    }
+
     /**
      * @return array{
      *   timezone: string,
-     *   sessions: list<array{id: int, at: CarbonImmutable}>,
+     *   sessions_count: int,
+     *   session_milestones: array<int, array{id: int, at: CarbonImmutable}>,
      *   last_workout_date: string|null,
-     *   pr_exercises: list<array{id: int, at: CarbonImmutable}>,
+     *   pr_count: int,
+     *   pr_milestones: array<int, array{id: int, at: CarbonImmutable}>,
      *   streak: array{current: int, best: int, reached: array{at: CarbonImmutable, session_id: int, week_start: string}|null}
      * }
      */
@@ -292,10 +315,40 @@ class AchievementService
         $now ??= CarbonImmutable::now();
         $tz = $this->schedule->timezoneFor($traineeId);
 
+        // Q-M14: aggregate counts plus the nth-row lookups the milestones need; only the streak window is loaded.
         // Soft-deleted sessions are excluded by the model's global scope.
-        $sessions = WorkoutSession::query()
-            ->where('trainee_id', $traineeId)
-            ->whereNotNull('completed_at')
+        $completed = fn () => WorkoutSession::query()->where('trainee_id', $traineeId)->whereNotNull('completed_at');
+
+        $sessionsCount = $completed()->count();
+        $sessionMilestones = [];
+        foreach ($this->targetsOf(AchievementKey::TYPE_WORKOUTS) as $target) {
+            if ($sessionsCount >= $target) {
+                $nth = $completed()->orderBy('completed_at')->orderBy('id')->offset($target - 1)->limit(1)->first(['id', 'completed_at']);
+                $sessionMilestones[$target] = ['id' => $nth->id, 'at' => CarbonImmutable::instance($nth->completed_at)];
+            }
+        }
+
+        $lastCompleted = $completed()->max('completed_at');
+        $last = $lastCompleted === null ? null : CarbonImmutable::parse($lastCompleted, 'UTC')->setTimezone($tz)->toDateString();
+
+        // First (earliest) record per exercise: one exercise counts once however many record types it has.
+        $prCount = PersonalRecord::query()->where('trainee_id', $traineeId)->distinct()->count('exercise_id');
+        $prMilestones = [];
+        $prLimit = max([0, ...$this->targetsOf(AchievementKey::TYPE_PRS)]);
+        if ($prLimit > 0 && $prCount > 0) {
+            $firstPerExercise = DB::select(
+                'select id, achieved_at from (select id, achieved_at, row_number() over (partition by exercise_id order by achieved_at, id) as rn from personal_records where trainee_id = ?) t where rn = 1 order by achieved_at, id limit '.(int) $prLimit,
+                [$traineeId],
+            );
+            foreach ($firstPerExercise as $index => $row) {
+                $prMilestones[$index + 1] = ['id' => (int) $row->id, 'at' => CarbonImmutable::parse($row->achieved_at, 'UTC')];
+            }
+        }
+
+        // Only the bounded streak horizon is read; older sessions never influenced the streak.
+        $windowStart = CarbonImmutable::now($tz)->startOfWeek(CarbonInterface::MONDAY)->subWeeks(self::STREAK_HORIZON_WEEKS + 1)->utc();
+        $sessions = $sessionsCount === 0 ? [] : $completed()
+            ->where('completed_at', '>=', $windowStart)
             ->orderBy('completed_at')->orderBy('id')
             ->get(['id', 'workout_assignment_id', 'completed_at'])
             ->map(fn (WorkoutSession $s) => [
@@ -304,23 +357,13 @@ class AchievementService
                 'at' => CarbonImmutable::instance($s->completed_at),
             ])->all();
 
-        // First (earliest) record per exercise: one exercise counts once however many record types it has.
-        $prExercises = [];
-        PersonalRecord::query()
-            ->where('trainee_id', $traineeId)
-            ->orderBy('achieved_at')->orderBy('id')
-            ->get(['id', 'exercise_id', 'achieved_at'])
-            ->each(function (PersonalRecord $record) use (&$prExercises) {
-                $prExercises[$record->exercise_id] ??= ['id' => $record->id, 'at' => CarbonImmutable::instance($record->achieved_at)];
-            });
-
-        $last = $sessions === [] ? null : end($sessions)['at']->setTimezone($tz)->toDateString();
-
         return [
             'timezone' => $tz,
-            'sessions' => array_map(fn ($s) => ['id' => $s['id'], 'at' => $s['at']], $sessions),
+            'sessions_count' => $sessionsCount,
+            'session_milestones' => $sessionMilestones,
             'last_workout_date' => $last,
-            'pr_exercises' => array_values($prExercises),
+            'pr_count' => $prCount,
+            'pr_milestones' => $prMilestones,
             'streak' => $this->weeklyStreak($traineeId, $sessions, $tz, $now),
         ];
     }

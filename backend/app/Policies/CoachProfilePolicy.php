@@ -23,7 +23,7 @@ class CoachProfilePolicy
                 return false;
             }
 
-            return $user->activePrimaryCoachRelationship()->where('coach_id', $coach->id)->exists() || $coach->isCoaching($user);
+            return $user->activeTraineeRelationships()->where('coach_id', $coach->id)->exists();
         }
 
         return false;

@@ -31,6 +31,18 @@ enum AchievementKey: string
         };
     }
 
+    /**
+     * Counts or streaks computed across ALL of a trainee's training (any program, personal included).
+     * Showing them to a coach would leak the size of training outside that coach's programs.
+     */
+    public function isAllTrainingAggregate(): bool
+    {
+        return match ($this) {
+            self::WORKOUTS_10, self::WORKOUTS_50, self::WORKOUTS_100, self::STREAK_4_WEEKS => true,
+            default => false,
+        };
+    }
+
     public function target(): int
     {
         return match ($this) {

@@ -17,7 +17,7 @@ class PersonalRecordController extends Controller
         Gate::authorize('viewAny', PersonalRecord::class);
 
         $filters = $request->validate([
-            'exercise_id' => ['sometimes', 'integer'],
+            'exercise_id' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 

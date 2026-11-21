@@ -16,7 +16,7 @@ class TraineeAnalyticsController extends Controller
 
     public function show(AnalyticsOverviewRequest $request, User $trainee): JsonResponse
     {
-        Gate::authorize('access-trainee', $trainee);
+        Gate::authorize('coach-workout-access', $trainee);
 
         // Only workouts from this coach's own programs are aggregated for the coach caller.
         $data = $this->analytics->forTrainee(

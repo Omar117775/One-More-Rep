@@ -8,10 +8,12 @@ use App\Models\Role;
 use App\Models\TraineeProfile;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Support\RequestMemo;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -88,11 +90,14 @@ class AccountProvisioningService
             ])->save();
 
             $user->roles()->sync([Role::firstOrCreate(['name' => $role])->id]);
+            RequestMemo::flushAfterWrite('sub:');
+            RequestMemo::flushAfterWrite('coach-access:');
 
             if ($role === 'coach') {
                 CoachProfile::firstOrCreate(['user_id' => $user->id], ['display_name' => $user->name, 'is_active' => true]);
             } else {
-                TraineeProfile::firstOrCreate(['user_id' => $user->id]);
+                // Same zone as the account: the profile zone drives schedule day boundaries (QA D3).
+                TraineeProfile::firstOrCreate(['user_id' => $user->id], ['timezone' => $user->timezone]);
             }
 
             $this->auditLogger->log($admin, AuditAction::USER_CREATED->value, $user, [
@@ -118,8 +123,9 @@ class AccountProvisioningService
         try {
             return Password::broker()->sendResetLink(['email' => $email]) === Password::RESET_LINK_SENT;
         } catch (Throwable $exception) {
-            // The account is already committed; mail problems must not undo it.
-            report($exception);
+            // The account is already committed; mail problems must not undo it. Never report() the exception:
+            // transport errors embed the recipient address. Log the class only.
+            Log::warning('Account invitation email could not be sent.', ['exception' => $exception::class]);
 
             return false;
         }

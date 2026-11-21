@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Coach;
 
-use App\Enums\Enums\RelationshipStatus;
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkoutAssignmentResource;
@@ -21,7 +21,7 @@ class WorkoutAssignmentController extends Controller
     {
         $filters = $request->validate([
             'status' => ['sometimes', Rule::enum(WorkoutAssignmentStatus::class)],
-            'trainee_id' => ['sometimes', 'integer'],
+            'trainee_id' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -29,8 +29,8 @@ class WorkoutAssignmentController extends Controller
             ->whereHas('program', fn ($query) => $query->ownedByCoach($request->user()->id))
             ->whereHas('trainee.traineeRelationships', fn ($query) => $query
                 ->where('coach_id', $request->user()->id)
-                ->where('status', RelationshipStatus::ACTIVE)
-                ->whereNull('ended_at'))
+                ->active()
+                ->holdingService(CoachService::WORKOUT))
             ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
             ->when(isset($filters['trainee_id']), fn ($query) => $query->where('trainee_id', $filters['trainee_id']))
             ->with(['program.days.exercises.exercise', 'program.days.cardioItems'])
@@ -46,8 +46,8 @@ class WorkoutAssignmentController extends Controller
             ->whereHas('program', fn ($query) => $query->ownedByCoach($request->user()->id))
             ->whereHas('trainee.traineeRelationships', fn ($query) => $query
                 ->where('coach_id', $request->user()->id)
-                ->where('status', RelationshipStatus::ACTIVE)
-                ->whereNull('ended_at'))
+                ->active()
+                ->holdingService(CoachService::WORKOUT))
             ->findOrFail($assignment->id);
 
         $ended = $this->programs->end($request->user(), $owned);

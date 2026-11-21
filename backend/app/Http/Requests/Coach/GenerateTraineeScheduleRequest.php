@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Coach;
 
+use App\Enums\Enums\CoachService;
 use App\Http\Requests\Trainee\GenerateScheduleRequest;
 use App\Services\Coaching\CoachTraineeAccess;
 
@@ -20,7 +21,7 @@ class GenerateTraineeScheduleRequest extends GenerateScheduleRequest
             return false;
         }
 
-        $trainee = app(CoachTraineeAccess::class)->resolveTrainee($coach, (int) $this->route('trainee'));
+        $trainee = app(CoachTraineeAccess::class)->resolveTrainee($coach, (int) $this->route('trainee'), CoachService::WORKOUT);
         $this->route()->setParameter('trainee', $trainee);
 
         return true;

@@ -28,7 +28,7 @@ class ReceiptController extends Controller
 
     public function show(Request $request, int $receipt): JsonResponse
     {
-        $model = Receipt::query()->with(['lines', 'void'])->where('user_id', $request->user()->id)->findOrFail($receipt);
+        $model = Receipt::query()->with(['lines', 'void', 'payment.relationship.coach.coachProfile', 'payment.refunds'])->where('user_id', $request->user()->id)->findOrFail($receipt);
         $this->authorize('view', $model);
 
         return (new ReceiptResource($model))->response();

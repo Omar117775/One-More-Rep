@@ -8,16 +8,16 @@
     <x-card title="Audit events (read-only)">
         <x-slot:actions>
             <x-filter-bar :action="route('admin.audit')" class="gap-compact">
-                <select class="field" name="action">
+                <select aria-label="Action" class="field" name="action">
                     <option value="">All actions</option>
                     @foreach ($actions as $action)
                         <option value="{{ $action->value }}" {{ ($filters['action'] ?? '') === $action->value ? 'selected' : '' }}>{{ $action->value }}</option>
                     @endforeach
                 </select>
-                <input class="field w-md" type="number" name="actor_id" min="1" value="{{ $filters['actor_id'] ?? '' }}" placeholder="Actor user id">
-                <input class="field" type="text" name="entity_type" maxlength="120" value="{{ $filters['entity_type'] ?? '' }}" placeholder="Entity type (e.g. User)">
-                <input class="field" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
-                <input class="field" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
+                <input aria-label="Actor user id" class="field w-md" type="number" name="actor_id" min="1" value="{{ $filters['actor_id'] ?? '' }}" placeholder="Actor user id">
+                <input aria-label="Entity type (e.g. User)" class="field" type="text" name="entity_type" maxlength="120" value="{{ $filters['entity_type'] ?? '' }}" placeholder="Entity type (e.g. User)">
+                <input aria-label="From" class="field" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
+                <input aria-label="To" class="field" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
                 <button type="submit" class="btn-outline">Filter</button>
             </x-filter-bar>
         
