@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
+import 'package:mobile/core/formatters.dart';
+import 'package:mobile/features/train/train_screen.dart';
 import 'package:mobile/core/app_controller.dart';
 import 'package:mobile/core/token_store.dart';
 import 'package:mobile/data/models/analytics_summary.dart';
@@ -9,6 +11,8 @@ import 'package:mobile/data/models/progress_entry.dart';
 
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
+
+import 'package:mobile/design/app_icons.dart';
 
 /// Pumps the real root app with fake repositories and a signed-in session.
 Future<AppController> pumpSignedInApp(
@@ -103,7 +107,8 @@ void main() {
 
       expect(find.text('3 / 4'), findsOneWidget);
       expect(find.text('1h 30m'), findsOneWidget); // 5400s cardio duration
-      expect(find.text('84.2 kg'), findsOneWidget);
+      // Bidi-isolated so RTL never shows "kg 84.2" (QA D18).
+      expect(find.text(withUnit('84.2', 'kg')), findsOneWidget);
       expect(find.text('Hypertrophy Base'), findsOneWidget);
     });
 
@@ -118,17 +123,26 @@ void main() {
       );
 
       // Tap the "Log workout" quick action icon -> Train tab.
-      await tester.tap(find.byIcon(Icons.fitness_center).first);
+      await tester.tap(find.byIcon(AppIcons.workout).first);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Training Programs'), findsOneWidget);
+      expect(find.byType(TrainScreen), findsOneWidget);
 
-      // Back to the Home tab via the bottom navigation bar (animated
-      // code-drawn nav icons since M2), then "Add cardio".
+      // Back to the Home tab via the bottom navigation bar, then "Add cardio"
+      // (cardio is a pushed screen, no longer a shell tab).
       await tester.tap(find.text('Home').first);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byIcon(Icons.directions_run).first);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byIcon(Icons.add), findsWidgets);
+      // Quick actions sit below the hero, training and stats panels.
+      await tester.scrollUntilVisible(
+        find.byIcon(AppIcons.run).first,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.byIcon(AppIcons.run).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(AppIcons.run).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byIcon(AppIcons.add), findsWidgets);
     });
   });
 

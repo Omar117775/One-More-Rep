@@ -22,6 +22,7 @@ import 'package:mobile/features/subscriptions/subscription.dart';
 import 'package:mobile/features/subscriptions/subscription_status_card.dart';
 import 'package:mobile/features/subscriptions/subscriptions_screen.dart';
 import 'package:mobile/features/subscriptions/subscriptions_view_model.dart';
+import 'package:mobile/localization/app_strings.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_subscription_repository.dart';
@@ -69,6 +70,22 @@ class _ExpiredCardioRepository extends FakeCardioRepository {
     message: 'Your subscription has expired.',
     statusCode: 403,
     code: 'subscription_expired',
+  );
+}
+
+class _FeatureCardioRepository extends FakeCardioRepository {
+  @override
+  Future<CardioEntry> create({
+    required String activityType,
+    required int durationSeconds,
+    double? distanceKm,
+    int? averageHeartRate,
+    required DateTime performedAt,
+  }) async => throw const ApiException.server(
+    message: 'Plan lacks feature',
+    statusCode: 403,
+    code: 'subscription_feature_required',
+    feature: 'workout',
   );
 }
 
@@ -286,47 +303,12 @@ void main() {
             }, 201);
           }),
         );
-        final sub = await repo.redeemCode('  ABC-123 ');
+        final result = await repo.redeemCode('  ABC-123 ');
         expect(captured!.url.path, '/api/v1/activation-codes/redeem');
         expect(jsonDecode(captured!.body), {'code': 'ABC-123'});
-        expect(sub.id, 5);
+        expect((result as PlatformRedeemResult).subscription.id, 5);
       },
     );
-
-    test('submitPayment sends only reported fields, never prices', () async {
-      http.Request? captured;
-      final repo = ApiSubscriptionRepository(
-        _client((request) {
-          captured = request;
-          return _json({
-            'data': {
-              'id': 1,
-              'status': 'submitted',
-              'plan_name': 'Monthly',
-              'currency': 'EGP',
-              'price_minor': 65000,
-              'discount_minor': 0,
-              'final_minor': 65000,
-            },
-          }, 201);
-        }),
-      );
-      await repo.submitPayment(
-        planId: 7,
-        method: PaymentMethod.bankTransfer,
-        payerIdentifier: '01012345678',
-        transactionReference: 'REF-1',
-        amount: '650.50',
-        transactionDate: DateTime(2026, 10, 30),
-      );
-      final body = jsonDecode(captured!.body) as Map<String, dynamic>;
-      expect(body['plan_id'], 7);
-      expect(body['method'], 'bank_transfer');
-      expect(body['amount'], '650.50');
-      expect(body['transaction_date'], '2026-10-30');
-      expect(body.containsKey('discount_id'), isFalse);
-      expect(body.keys.any((k) => k.contains('minor')), isFalse);
-    });
   });
 
   group('ApiException codes', () {
@@ -531,9 +513,13 @@ void main() {
           ),
         );
         await tester.enterText(find.byType(TextFormField).first, '30');
-        final save = find.byType(FilledButton).first;
-        await tester.ensureVisible(save);
-        await tester.tap(save);
+        // The longer form keeps the save button below the first viewport.
+        await tester.scrollUntilVisible(
+          find.byType(FilledButton),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.byType(FilledButton).first);
         await tester.pumpAndSettle();
         expect(find.text('Subscription required'), findsOneWidget);
         expect(find.text('View subscription'), findsOneWidget);
@@ -561,8 +547,73 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('650.50 EGP'), findsOneWidget);
-    expect(find.text('Pay for this plan'), findsOneWidget);
+    // App plans are paid outside the app: no in-app payment entry point.
+    expect(find.text('Pay for this plan'), findsNothing);
+    expect(find.text('AVAILABLE PLANS'), findsNothing);
+    expect(find.text('650.50 EGP'), findsNothing);
+    expect(find.byKey(const ValueKey('renew-plans')), findsOneWidget);
     expect(find.text('Subscriptions'), findsOneWidget);
+    // Payment history and receipts stay reachable.
+    expect(find.text(AppStrings.english.paymentsTitle), findsOneWidget);
+    expect(find.text(AppStrings.english.receiptsHeader), findsOneWidget);
+  });
+
+  test('overview features come from data.features (union)', () {
+    final overview = SubscriptionOverview.fromJson({
+      'data': {
+        'account_type': 'trainee',
+        'has_access': true,
+        'current': null,
+        'history': [],
+        'available_plans': [],
+        'features': {'workout': true, 'nutrition': false},
+      },
+    });
+    expect(overview.includesWorkout, isTrue);
+    expect(overview.includesNutrition, isFalse);
+  });
+
+  test(
+    'cardio save flags subscription_feature_required with feature',
+    () async {
+      final vm = CardioViewModel(repo: _FeatureCardioRepository());
+      final ok = await vm.save(
+        isUpdate: false,
+        activityType: 'running',
+        durationSeconds: 600,
+        performedAt: DateTime(2026, 11, 1),
+      );
+      expect(ok, isFalse);
+      expect(vm.featureRequired, isTrue);
+      expect(vm.requiredFeature, 'workout');
+      expect(vm.subscriptionRequired, isFalse);
+    },
+  );
+
+  testWidgets('cardio form shows the feature-required panel', (tester) async {
+    final vm = CardioViewModel(repo: _FeatureCardioRepository());
+    await tester.pumpWidget(
+      AppScope(
+        controller: AppController(
+          tokenStore: MemoryTokenStore(),
+          auth: FakeAuthRepository(),
+          subscriptions: FakeSubscriptionRepository(),
+        ),
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: CardioFormScreen(viewModel: vm),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextFormField).first, '30');
+    await tester.scrollUntilVisible(
+      find.byType(FilledButton),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(FilledButton).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(SubscriptionFeatureRequiredPanel), findsOneWidget);
+    expect(find.text('View plans'), findsOneWidget);
   });
 }

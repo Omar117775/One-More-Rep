@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mobile/core/formatters.dart';
 import 'package:mobile/components/subscription_required.dart';
 import 'package:mobile/core/api_client.dart';
 import 'package:mobile/core/api_exception.dart';
@@ -33,6 +34,8 @@ import 'package:mobile/localization/app_strings.dart';
 import 'fake_auth_repository.dart';
 import 'fake_program_repository.dart';
 import 'fakes.dart';
+
+import 'package:mobile/design/app_icons.dart';
 
 http.Response _json(int status, Object body) => http.Response(
   jsonEncode(body),
@@ -539,22 +542,12 @@ void main() {
         expect(await vm.save(), isNotNull);
         expect(repo.createCalls, 1);
 
-        repo.writeError = const ApiException.server(
-          message: 'You are managed by a coach.',
-          statusCode: 403,
-          code: 'coach_managed_trainee',
-        );
-        expect(await vm.save(), isNull);
-        expect(vm.failure!.forbidden, isTrue);
-        expect(vm.failure!.subscriptionRequired, isFalse);
-
-        // A 403 without the I-8 code is not misreported as the coach rule.
+        // A generic 403 shows the server message, not a subscription panel.
         repo.writeError = const ApiException.server(
           message: 'This action is unauthorized.',
           statusCode: 403,
         );
         expect(await vm.save(), isNull);
-        expect(vm.failure!.forbidden, isFalse);
         expect(vm.failure!.message, 'This action is unauthorized.');
 
         repo.writeError = const ApiException.server(
@@ -564,7 +557,6 @@ void main() {
         );
         expect(await vm.save(), isNull);
         expect(vm.failure!.subscriptionRequired, isTrue);
-        expect(vm.failure!.forbidden, isFalse);
 
         repo.writeError = const ApiException.server(
           message: 'invalid',
@@ -796,9 +788,9 @@ void main() {
         ),
       );
       await _settle(tester);
-      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      expect(find.byIcon(AppIcons.edit), findsNothing);
       expect(find.text('Deactivate'), findsNothing);
-      expect(find.text('Start session'), findsOneWidget);
+      expect(find.text('Start Workout'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
@@ -808,7 +800,7 @@ void main() {
         ),
       );
       await _settle(tester);
-      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+      expect(find.byIcon(AppIcons.edit), findsOneWidget);
       expect(find.text('Deactivate'), findsOneWidget);
     });
 
@@ -833,33 +825,6 @@ void main() {
         expect(find.byType(SubscriptionRequiredPanel), findsOneWidget);
       },
     );
-
-    testWidgets('builder explains the active-coach restriction gracefully', (
-      tester,
-    ) async {
-      final repo = FakeProgramRepository()
-        ..writeError = const ApiException.server(
-          message: 'You are managed by a coach.',
-          statusCode: 403,
-          code: 'coach_managed_trainee',
-        );
-      await tester.pumpWidget(
-        _harness(
-          _controller(programs: repo),
-          ProgramBuilderScreen(repository: repo, existing: fakeProgram()),
-        ),
-      );
-      await _settle(tester);
-      await tester.tap(find.text('Save program'));
-      await _settle(tester);
-      expect(
-        find.text(
-          'You cannot create your own programs while you are working with a coach.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(SubscriptionRequiredPanel), findsNothing);
-    });
 
     testWidgets('builder maps server 422 errors onto the field', (
       tester,
@@ -924,13 +889,15 @@ void main() {
       }
       expect(find.text('Rest day'), findsWidgets);
       // Status is not color-only: each carries its own icon.
-      expect(find.byIcon(Icons.event_available_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.self_improvement_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.event_busy_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.cancel_outlined), findsOneWidget);
+      expect(find.byIcon(AppIcons.calendarAvailable), findsOneWidget);
+      expect(find.byIcon(AppIcons.checkCircleActive), findsOneWidget);
+      expect(find.byIcon(AppIcons.mindfulness), findsOneWidget);
+      expect(find.byIcon(AppIcons.calendarBusy), findsOneWidget);
+      expect(find.byIcon(AppIcons.cancelCircle), findsOneWidget);
       // Only scheduled + rest-day entries can be canceled; scheduled can start.
-      expect(find.text('Cancel workout'), findsNWidgets(2));
+      // A rest day is removed, not "canceled as a workout" (QA D17).
+      expect(find.text('Cancel workout'), findsOneWidget);
+      expect(find.text('Remove rest day'), findsOneWidget);
       expect(find.text('Start'), findsOneWidget);
 
       await tester.tap(find.text('Cancel workout').first);
@@ -972,6 +939,43 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Cancel workout'));
       await _settle(tester);
       expect(find.byType(SubscriptionRequiredPanel), findsOneWidget);
+    });
+
+    testWidgets('schedule cancel on a missing feature shows the plans panel', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final now = DateTime.now();
+      final schedule =
+          FakeScheduleRepository(
+              entries: [
+                ScheduleEntry(
+                  id: 1,
+                  date: DateTime.utc(now.year, now.month, 1),
+                  status: ScheduleStatus.scheduled,
+                  dayName: 'Push',
+                ),
+              ],
+            )
+            ..writeError = const ApiException.server(
+              message: 'no feature',
+              statusCode: 403,
+              code: 'subscription_feature_required',
+              feature: 'workout',
+            );
+      await tester.pumpWidget(
+        _harness(_controller(schedule: schedule), const ScheduleScreen()),
+      );
+      await _settle(tester);
+      await tester.tap(find.text('Cancel workout'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel workout'));
+      await _settle(tester);
+      expect(find.byType(SubscriptionFeatureRequiredPanel), findsOneWidget);
+      expect(find.byType(SubscriptionRequiredPanel), findsNothing);
+      expect(find.text('View plans'), findsOneWidget);
     });
 
     testWidgets('schedule statuses localize in Arabic under RTL', (
@@ -1036,9 +1040,9 @@ void main() {
       await _settle(tester);
       expect(find.text('Squat'), findsOneWidget);
       expect(find.text('Max weight'), findsOneWidget);
-      expect(find.text('140 kg'), findsOneWidget);
+      expect(find.text(withUnit('140', 'kg')), findsOneWidget);
       expect(find.text('Estimated 1RM'), findsOneWidget);
-      expect(find.text('150.5 kg'), findsOneWidget);
+      expect(find.text(withUnit('150.5', 'kg')), findsOneWidget);
       expect(
         find.text('Calculated estimate, not a measured lift'),
         findsOneWidget,

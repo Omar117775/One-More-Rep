@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mobile/core/formatters.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/api_client.dart';
 import 'package:mobile/core/api_exception.dart';
@@ -29,11 +30,19 @@ import 'fake_auth_repository.dart';
 import 'fake_program_repository.dart';
 import 'fakes.dart';
 
+import 'package:mobile/design/app_icons.dart';
+
 class FakeCoachRepository implements CoachRepository {
-  FakeCoachRepository({this.items = const [], this.infos = const {}});
+  FakeCoachRepository({
+    this.items = const [],
+    this.infos = const {},
+    this.workspaces = const {},
+  });
 
   List<CoachRelationship> items;
   Map<String, CoachInfo> infos;
+  Map<String, CoachWorkspace> workspaces;
+  final List<Object?> workspaceRequests = [];
 
   @override
   Future<List<CoachRelationship>> relationships() async => items;
@@ -45,6 +54,16 @@ class FakeCoachRepository implements CoachRepository {
       throw const ApiException.server(message: 'nf', statusCode: 404);
     }
     return info;
+  }
+
+  @override
+  Future<CoachWorkspace> workspace(Object? coachId) async {
+    workspaceRequests.add(coachId);
+    final workspace = workspaces['$coachId'];
+    if (workspace == null) {
+      throw const ApiException.server(message: 'nf', statusCode: 404);
+    }
+    return workspace;
   }
 }
 
@@ -143,6 +162,10 @@ Future<void> _tapSave(WidgetTester tester) async {
         )
         .first,
   );
+  // Let the page transition finish so the button is hit-testable.
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(save);
+  await tester.pump();
   await tester.tap(save);
 }
 
@@ -260,9 +283,7 @@ void main() {
   });
 
   group('coach screen', () {
-    testWidgets('shows active coach, coach programs and history', (
-      tester,
-    ) async {
+    testWidgets('shows active coach and history', (tester) async {
       final controller = _controller(
         coaches: FakeCoachRepository(
           items: const [
@@ -290,10 +311,6 @@ void main() {
             ),
           },
         ),
-        programs: FakeProgramRepository(
-          coach: [fakeProgram(id: 1, name: 'Coach Plan', ownerType: 'coach')],
-          own: [fakeProgram(id: 2, name: 'My Own Plan')],
-        ),
       );
       await tester.pumpWidget(_harness(controller, const CoachScreen()));
       await _settle(tester);
@@ -301,8 +318,7 @@ void main() {
       expect(find.text('Coach Chris'), findsOneWidget);
       expect(find.text('Strength specialist'), findsOneWidget);
       expect(find.text('Primary coach'), findsOneWidget);
-      expect(find.text('Coach Plan'), findsOneWidget);
-      expect(find.text('My Own Plan'), findsNothing);
+      expect(find.text('Coach Plan'), findsNothing);
       expect(find.text('Old Coach'), findsOneWidget);
       expect(find.text('Ended'), findsWidgets);
     });
@@ -486,7 +502,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('180 kg'), findsOneWidget);
+      expect(find.text(withUnit('180', 'kg')), findsOneWidget);
       expect(find.textContaining('Deadlift'), findsOneWidget);
     });
 
@@ -503,7 +519,7 @@ void main() {
 
   group('release gating (showMockFeatures = false)', () {
     testWidgets(
-      'no entry leads to nutrition, notifications, AI; achievements is visible',
+      'nutrition and achievements are visible; notifications and AI stay hidden',
       (tester) async {
         AppFeatures.showMockFeatures = false;
         final controller = _controller();
@@ -515,10 +531,7 @@ void main() {
         final ar = AppStrings.arabic;
         void expectGone() {
           for (final label in [
-            en.nutritionTitle,
             en.notificationsTitle,
-            en.aiTrainerTitle,
-            ar.nutritionTitle,
             ar.notificationsTitle,
             'AI Coach',
             'Spartan AI Coach',
@@ -527,34 +540,32 @@ void main() {
             expect(find.text(label), findsNothing, reason: label);
             expect(find.byTooltip(label), findsNothing, reason: label);
           }
-          expect(find.byIcon(Icons.restaurant_menu), findsNothing);
-          expect(find.byIcon(Icons.notifications_outlined), findsNothing);
-          expect(find.byIcon(Icons.psychology_outlined), findsNothing);
-          expect(find.byIcon(Icons.auto_awesome), findsNothing);
+          expect(find.byIcon(AppIcons.notifications), findsNothing);
+          expect(find.byIcon(AppIcons.ai), findsNothing);
         }
 
         expectGone();
+        // Nutrition is real-API backed and ships in release builds.
+        expect(AppFeatures.nutrition, isTrue);
+        expect(find.text(en.nutritionTitle, skipOffstage: false), findsWidgets);
+        expect(
+          find.byIcon(AppIcons.nutrition, skipOffstage: false),
+          findsWidgets,
+        );
         // Achievements is real-API backed and ships in release builds.
         expect(AppFeatures.achievements, isTrue);
         expect(
           find.byTooltip(en.achievementsTitle, skipOffstage: false),
           findsWidgets,
         );
-        expect(
-          find.byIcon(Icons.military_tech_outlined, skipOffstage: false),
-          findsWidgets,
-        );
+        expect(find.byIcon(AppIcons.medal, skipOffstage: false), findsWidgets);
         // Settings destination (account section is where mock rows used to be).
-        await tester.tap(find.text(en.navSettings));
+        await tester.tap(find.text(en.navProfile));
         await tester.pump(const Duration(milliseconds: 700));
         expect(find.text(en.coachTitle), findsOneWidget);
         expectGone();
       },
     );
-
-    test('the AI trainer flag is off', () {
-      expect(AppFeatures.aiTrainer, isFalse);
-    });
 
     test('AppController defaults construct no Mock* repository', () {
       final controller = AppController(tokenStore: MemoryTokenStore());
@@ -571,6 +582,7 @@ void main() {
         controller.schedule,
         controller.personalRecords,
         controller.coaches,
+        controller.nutrition,
       ]) {
         expect(
           repository.runtimeType.toString(),

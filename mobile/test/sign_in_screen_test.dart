@@ -6,6 +6,7 @@ import 'package:mobile/core/token_store.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/auth/sign_in_screen.dart';
+import 'package:mobile/features/onboarding/onboarding_store.dart';
 import 'package:mobile/localization/app_strings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +20,7 @@ AppController _controller() => AppController(
   analytics: FakeAnalyticsRepository(),
   cardio: FakeCardioRepository(),
   progress: FakeProgressRepository(),
+  onboardingStore: MemoryOnboardingStore(complete: true),
 );
 
 Widget _signInHarness(AppController controller) {
@@ -102,7 +104,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 800));
 
         expect(tester.takeException(), isNull);
-        expect(find.text('LAST 30 DAYS'), findsOneWidget);
+        expect(find.byKey(const ValueKey('shell-bottom-bar')), findsOneWidget);
         expect(find.text('Home'), findsOneWidget);
       },
     );

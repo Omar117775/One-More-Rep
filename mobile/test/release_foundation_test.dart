@@ -230,7 +230,21 @@ void main() {
     );
   });
 
-  testWidgets('sign-in has no registration or guest entry points', (
+  test(
+    'D7: a slow secure-storage read (3 s) still restores the session',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = AppController(
+        tokenStore: _SlowTokenStore('stored-token', const Duration(seconds: 3)),
+        auth: FakeAuthRepository(),
+      );
+      expect(await controller.tryRestoreSession(), isTrue);
+      expect(controller.isSignedIn, isTrue);
+      expect(controller.api.authToken, 'stored-token');
+    },
+  );
+
+  testWidgets('sign-in offers account creation but no guest entry point', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -253,14 +267,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sign Up'), findsNothing);
-    expect(find.textContaining('CREATE ACCOUNT'), findsNothing);
     expect(find.textContaining('GUEST'), findsNothing);
+    expect(find.text('Create account'), findsOneWidget);
     expect(
-      find.text('Accounts are created by your administrator.'),
+      find.text('Trainee accounts need activation before use.'),
       findsOneWidget,
     );
-    expect(AppFeatures.aiTrainer, isFalse);
   });
+}
+
+/// Simulates a slow first Android Keystore decrypt (QA D7).
+class _SlowTokenStore implements TokenStore {
+  _SlowTokenStore(this._token, this._delay);
+
+  final String _token;
+  final Duration _delay;
+
+  @override
+  Future<String?> read() => Future.delayed(_delay, () => _token);
+
+  @override
+  Future<void> write(String token) async {}
+
+  @override
+  Future<void> clear() async {}
 }
 
 class _FailingTokenStore implements TokenStore {

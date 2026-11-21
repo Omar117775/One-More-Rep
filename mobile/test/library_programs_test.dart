@@ -11,6 +11,8 @@ import 'package:mobile/features/library/mock_exercise_repository.dart';
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
+import 'package:mobile/design/app_icons.dart';
+
 AppController _controller() => AppController(
   tokenStore: MemoryTokenStore(),
   exercises: const MockExerciseRepository(),
@@ -47,7 +49,7 @@ void main() {
 
     // Header + search + filter chips render.
     expect(find.text('Exercise Library'), findsOneWidget);
-    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.search), findsOneWidget);
     expect(find.byType(ChoiceChip), findsWidgets);
 
     // Mock catalog cards render; entries carry difficulty badges.

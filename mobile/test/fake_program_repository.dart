@@ -1,4 +1,5 @@
 import 'package:mobile/data/models/assignment.dart';
+import 'package:mobile/features/programs/custom_exercise_repository.dart';
 import 'package:mobile/features/programs/program_draft.dart';
 import 'package:mobile/features/programs/program_repository.dart';
 import 'package:mobile/features/programs/workout_program.dart';
@@ -17,6 +18,9 @@ ProgramExercise fakeProgramExercise({
   double? weight,
   int? duration,
   double? distance,
+  bool retired = false,
+  bool custom = false,
+  String notes = '',
 }) => ProgramExercise(
   id: id,
   exerciseId: id,
@@ -26,13 +30,21 @@ ProgramExercise fakeProgramExercise({
   targetWeightKg: weight,
   targetDurationSeconds: duration,
   targetDistanceKm: distance,
-  exercise: ExerciseInfo(id: id, name: name, metricType: metric),
+  notes: notes,
+  exercise: ExerciseInfo(
+    id: id,
+    name: name,
+    metricType: metric,
+    isCustom: custom,
+    isRetired: retired,
+  ),
 );
 
 WorkoutProgram fakeProgram({
   Object? id = 10,
   String name = 'My Plan',
   String ownerType = 'trainee',
+  Object? coachId,
   bool active = true,
   Object? assignmentId = 77,
   List<ProgramExercise>? exercises,
@@ -43,6 +55,7 @@ WorkoutProgram fakeProgram({
     description: 'desc',
     isActive: active,
     ownerType: ownerType,
+    coachId: coachId,
     days: [
       ProgramDay(
         id: 1,
@@ -148,4 +161,72 @@ class FakePersonalRecordsRepository implements PersonalRecordsRepository {
 
   @override
   Future<List<PersonalRecord>> records() async => items;
+}
+
+/// In-memory [CustomExerciseRepository]. [outcomes] maps an exercise id to the
+/// outcome DELETE reports (default: deleted).
+class FakeCustomExerciseRepository implements CustomExerciseRepository {
+  FakeCustomExerciseRepository(this.items);
+
+  List<CustomExercise> items;
+  final Map<Object?, CustomExerciseOutcome> outcomes = {};
+  Object? writeError;
+  Map<String, Object?>? lastBody;
+  int _next = 100;
+
+  @override
+  Future<List<CustomExercise>> list() async => items;
+
+  @override
+  Future<CustomExercise> create({
+    required String name,
+    String? metricType,
+    String? equipment,
+    String? notes,
+  }) async {
+    if (writeError != null) throw writeError!;
+    lastBody = {
+      'name': name,
+      'metric_type': metricType,
+      'equipment': equipment,
+      'notes': notes,
+    };
+    return CustomExercise(
+      id: _next++,
+      name: name,
+      metricType: metricType ?? 'weight_reps',
+      equipment: equipment ?? '',
+      notes: notes ?? '',
+    );
+  }
+
+  @override
+  Future<CustomExercise> update(
+    Object? id, {
+    required String name,
+    String? metricType,
+    String? equipment,
+    String? notes,
+  }) async {
+    if (writeError != null) throw writeError!;
+    lastBody = {
+      'name': name,
+      'metric_type': metricType,
+      'equipment': equipment,
+      'notes': notes,
+    };
+    return CustomExercise(
+      id: id,
+      name: name,
+      metricType: metricType ?? 'weight_reps',
+      equipment: equipment ?? '',
+      notes: notes ?? '',
+    );
+  }
+
+  @override
+  Future<CustomExerciseOutcome> delete(Object? id) async {
+    if (writeError != null) throw writeError!;
+    return outcomes[id] ?? CustomExerciseOutcome.deleted;
+  }
 }

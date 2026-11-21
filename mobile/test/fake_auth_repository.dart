@@ -1,4 +1,5 @@
 import 'package:mobile/core/api_exception.dart';
+import 'package:mobile/data/contract/activation_progress_contract.dart';
 import 'package:mobile/data/models/user.dart';
 import 'package:mobile/data/repositories/auth_repository.dart';
 
@@ -35,6 +36,53 @@ class FakeAuthRepository implements AuthRepository {
     );
   }
 
+  /// Next [register] failure (e.g. a 422/429 `ApiException`), if any.
+  ApiException? registerError;
+  Map<String, Object?>? lastRegister;
+  User? meUser;
+  int resendCalls = 0;
+
+  @override
+  Future<LoginResult> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+    required String locale,
+    String? timezone,
+    required bool acceptTerms,
+    String deviceName = 'One More Rep Trainee App',
+  }) async {
+    final error = registerError;
+    if (error != null) throw error;
+    lastRegister = {
+      'name': name,
+      'email': email,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+      'locale': locale,
+      'timezone': timezone,
+      'accept_terms': acceptTerms,
+    };
+    return LoginResult(
+      token: 'register-token',
+      tokenType: 'Bearer',
+      user: User(
+        id: 8,
+        name: name,
+        email: email,
+        roles: const ['trainee'],
+        activation: ActivationInfo.none,
+        emailVerified: false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> resendVerification() async {
+    resendCalls++;
+  }
+
   String? lastForgotPasswordEmail;
 
   @override
@@ -43,8 +91,21 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<User> me() async => testUser();
+  Future<User> me() async => meUser ?? testUser();
 
   @override
   Future<void> logout() async {}
+
+  /// Next [deleteAccount] failure (e.g. a 422/409/403 `ApiException`).
+  ApiException? deleteError;
+  String? deletedWithPassword;
+  int deleteCalls = 0;
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    deleteCalls++;
+    final error = deleteError;
+    if (error != null) throw error;
+    deletedWithPassword = password;
+  }
 }

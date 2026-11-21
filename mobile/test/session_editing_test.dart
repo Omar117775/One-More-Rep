@@ -12,6 +12,8 @@ import 'package:mobile/localization/app_strings.dart';
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
+import 'package:mobile/design/app_icons.dart';
+
 AppController _controller(FakeTrainRepository train) {
   final controller = AppController(
     tokenStore: MemoryTokenStore(),
@@ -55,8 +57,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(tester.takeException(), isNull);
-      expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      expect(find.byIcon(AppIcons.edit), findsOneWidget);
+      expect(find.byIcon(AppIcons.trash), findsOneWidget);
     },
   );
 
@@ -89,6 +91,33 @@ void main() {
     expect(train.lastUpdateNotes, 'felt strong');
   });
 
+  testWidgets('correction reason and per-set note are sent on update', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final train = FakeTrainRepository(sessionsToReturn: [testSession()]);
+    await tester.pumpWidget(
+      _harness(
+        _controller(train),
+        SessionLogScreen(session: train.sessionsToReturn.single),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('set-note-1')).first, 'slip');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Why are you changing this session?'),
+      'typo',
+    );
+    await tester.tap(find.text('Save changes'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(train.lastUpdateReason, 'typo');
+    expect(train.lastUpdateSets!.first['notes'], 'slip');
+  });
+
   testWidgets('history edit action opens the edit form', (tester) async {
     final train = FakeTrainRepository(sessionsToReturn: [testSession()]);
     await tester.pumpWidget(
@@ -97,7 +126,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.tap(find.byIcon(AppIcons.edit));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

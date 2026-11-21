@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+/// Also forbids Material `Icons.*` anywhere in lib/ (icons come from AppIcons).
+///
 /// Fails when feature or component code introduces raw `Color(0x...)` or
 /// `Colors.<name>` literals. Colors must come from `lib/design/tokens.dart`.
 ///
@@ -51,6 +53,29 @@ void main() {
       reason:
           'Use AppColors tokens (lib/design/tokens.dart), or add a justified '
           'entry to test/design/token_allowlist.txt.\n${violations.join('\n')}',
+    );
+  });
+
+  test('no Material Icons.* outside tests; use AppIcons', () {
+    final materialIcon = RegExp(r'(?<![A-Za-z0-9_])Icons\.[a-z]');
+    final violations = <String>[];
+    for (final file in dartFiles('lib')) {
+      final path = file.path.replaceAll(r'\', '/');
+      final lines = file.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i];
+        if (line.trimLeft().startsWith('//')) continue;
+        if (materialIcon.hasMatch(line)) {
+          violations.add('$path:${i + 1}: ${line.trim()}');
+        }
+      }
+    }
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'Use AppIcons (lib/design/app_icons.dart).'
+          '\n${violations.join('\n')}',
     );
   });
 

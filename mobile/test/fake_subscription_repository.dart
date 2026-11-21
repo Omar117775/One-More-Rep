@@ -27,6 +27,10 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   Future<List<PaymentRecord>> payments() async => paymentsToReturn;
 
   @override
+  Future<PaymentRecord> payment(int id) async =>
+      paymentsToReturn.firstWhere((p) => p.id == id);
+
+  @override
   Future<List<Receipt>> receipts() async => receiptsToReturn;
 
   @override
@@ -37,34 +41,30 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   Future<List<AvailableDiscount>> discounts() async => discountsToReturn;
 
   @override
-  Future<UserSubscription> redeemCode(String code) async {
+  Future<RedeemResult> redeemCode(String code) async {
     redeemCalls++;
     lastRedeemedCode = code;
     final error = redeemError;
     if (error != null) throw error;
+    final service = serviceRedeemResult;
+    if (service != null) return service;
     if (overviewAfterRedeem != null) overviewToReturn = overviewAfterRedeem!;
-    return overviewToReturn.current!;
+    return PlatformRedeemResult(overviewToReturn.current!);
   }
 
+  /// When set, [redeemCode] returns this service entitlement result.
+  RedeemResult? serviceRedeemResult;
+
+  ServicePlanCatalog? catalogToReturn;
+  Object? lastServicePlansCoach;
+  int? lastRelationshipId;
+
   @override
-  Future<PaymentRecord> submitPayment({
-    required int planId,
-    int? discountId,
-    required PaymentMethod method,
-    required String payerIdentifier,
-    required String transactionReference,
-    required String amount,
-    required DateTime transactionDate,
-  }) async => PaymentRecord.fromJson({
-    'id': 1,
-    'status': 'submitted',
-    'plan_name': 'Monthly',
-    'currency': 'EGP',
-    'price_minor': 65000,
-    'discount_minor': 0,
-    'final_minor': 65000,
-    'method': method.apiValue,
-  });
+  Future<ServicePlanCatalog> servicePlans(Object? coachId) async {
+    lastServicePlansCoach = coachId;
+    return catalogToReturn ??
+        (throw StateError('no catalog configured for the fake'));
+  }
 }
 
 SubscriptionOverview sampleOverview({

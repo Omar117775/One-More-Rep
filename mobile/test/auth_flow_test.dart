@@ -45,14 +45,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('DISCIPLINE OVER MOTIVATION'), findsOneWidget);
+      expect(find.text('Welcome to One More Rep'), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
-      expect(find.text('PRECISION PERFORMANCE'), findsOneWidget);
+      expect(find.text('Train With a Coach'), findsOneWidget);
 
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
