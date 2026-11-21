@@ -34,7 +34,7 @@ class ExerciseLibraryTest extends FeatureTestCase
         $this->assertNotContains($hidden->id, $ids);
 
         $this->getJson("/api/v1/exercises/{$assigned->id}")->assertStatus(200);
-        $this->getJson("/api/v1/exercises/{$hidden->id}")->assertStatus(403);
+        $this->getJson("/api/v1/exercises/{$hidden->id}")->assertNotFound();
     }
 
     public function test_ended_assignment_revokes_private_exercise_access_for_trainee(): void
@@ -59,7 +59,7 @@ class ExerciseLibraryTest extends FeatureTestCase
             'ends_on' => now()->toDateString(),
         ]);
 
-        $this->getJson("/api/v1/exercises/{$private->id}")->assertStatus(403);
+        $this->getJson("/api/v1/exercises/{$private->id}")->assertNotFound();
         $ids = collect($this->getJson('/api/v1/exercises?per_page=50')->assertStatus(200)->json('data'))
             ->pluck('id')->all();
         $this->assertNotContains($private->id, $ids);
@@ -86,7 +86,7 @@ class ExerciseLibraryTest extends FeatureTestCase
 
         Sanctum::actingAs($trainee);
 
-        $this->getJson("/api/v1/exercises/{$private->id}")->assertStatus(403);
+        $this->getJson("/api/v1/exercises/{$private->id}")->assertNotFound();
         $ids = collect($this->getJson('/api/v1/exercises?per_page=50')->assertStatus(200)->json('data'))
             ->pluck('id')->all();
         $this->assertNotContains($private->id, $ids);

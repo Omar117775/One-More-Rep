@@ -6,8 +6,10 @@ use App\Enums\Enums\WorkoutAssignmentStatus;
 use App\Models\CardioSession;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Exercise;
+use App\Models\ServiceEntitlement;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
+use App\Models\WorkoutDayCardioItem;
 use App\Models\WorkoutDayExercise;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutProgramDay;
@@ -22,8 +24,9 @@ trait CreatesTrainingData
         User $trainee,
         string $status = 'active',
         string $type = 'primary',
+        array $services = ['workout', 'nutrition'],
     ): CoachTraineeRelationship {
-        return CoachTraineeRelationship::create([
+        $relationship = CoachTraineeRelationship::create([
             'coach_id' => $coach->id,
             'trainee_id' => $trainee->id,
             'relationship_type' => $type,
@@ -32,6 +35,28 @@ trait CreatesTrainingData
             'responded_at' => now(),
             'ended_at' => $status === 'ended' ? now() : null,
         ]);
+
+        if ($status === 'active') {
+            $this->grantServices($relationship, $services);
+        }
+
+        return $relationship;
+    }
+
+    /** Test fixture entitlements (valid for the PostgreSQL CHECKs too). Pass [] for a link without services. */
+    public function grantServices(CoachTraineeRelationship $relationship, array $services = ['workout', 'nutrition'], ?\DateTimeInterface $endsAt = null): void
+    {
+        foreach ($services as $service) {
+            (new ServiceEntitlement)->forceFill([
+                'relationship_id' => $relationship->id,
+                'service' => $service,
+                'starts_at' => now()->subMinute(),
+                'ends_at' => $endsAt,
+                'source' => 'grandfather',
+                'granted_by' => $relationship->coach_id,
+                'grant_reason' => 'test fixture',
+            ])->save();
+        }
     }
 
     public function makeExercise(array $overrides = [], ?User $creator = null): Exercise
@@ -130,6 +155,19 @@ trait CreatesTrainingData
         }
 
         return $session->fresh()->load('sets.exercise');
+    }
+
+    /** Cardio logged against a cardio item of a program (default: the program's first day). */
+    public function makeCoachCardio(User $trainee, WorkoutProgram $program, array $overrides = []): CardioSession
+    {
+        $item = WorkoutDayCardioItem::create([
+            'workout_program_day_id' => $program->days->first()->id,
+            'sort_order' => 9,
+            'activity_type' => 'running',
+            'target_duration_seconds' => 1800,
+        ]);
+
+        return $this->makeCardio($trainee, array_merge(['workout_day_cardio_item_id' => $item->id], $overrides));
     }
 
     public function makeCardio(User $trainee, array $overrides = []): CardioSession

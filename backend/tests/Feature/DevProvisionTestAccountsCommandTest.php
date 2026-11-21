@@ -3,14 +3,17 @@
 namespace Tests\Feature;
 
 use App\Console\Commands\ProvisionDevTestAccountsCommand as Cmd;
+use App\Enums\Enums\CoachService;
 use App\Enums\Enums\SubscriptionAccountType;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Role;
+use App\Models\ServiceEntitlement;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Services\Subscriptions\SubscriptionService;
+use App\Support\Dev\LocalProvisioningGuard;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -62,6 +65,7 @@ class DevProvisionTestAccountsCommandTest extends FeatureTestCase
             'exercises' => DB::table('exercises')->count(),
             'coach_profiles' => DB::table('coach_profiles')->count(),
             'trainee_profiles' => DB::table('trainee_profiles')->count(),
+            'entitlements' => DB::table('relationship_services')->count(),
         ];
     }
 
@@ -75,7 +79,7 @@ class DevProvisionTestAccountsCommandTest extends FeatureTestCase
     public function test_refuses_non_local_or_unlisted_database(): void
     {
         $default = config('database.default');
-        config(['database.connections.guard_probe' => ['driver' => 'pgsql', 'host' => 'db.example.com', 'database' => 'one_more_rep']]);
+        config(['database.connections.guard_probe' => ['driver' => 'pgsql', 'host' => 'db.example.com', 'port' => '5432', 'database' => 'one_more_rep']]);
         config(['database.default' => 'guard_probe']);
         $this->assertSame(1, $this->runProvision());
         $this->assertStringContainsString('not a local loopback host', Artisan::output());
@@ -90,6 +94,41 @@ class DevProvisionTestAccountsCommandTest extends FeatureTestCase
 
         config(['database.default' => $default]);
         $this->assertSame(0, User::count());
+    }
+
+    /** Regression QA-1117-07: a loopback tunnel on another port must not pass the guard. */
+    public function test_refuses_loopback_host_on_unlisted_or_missing_port(): void
+    {
+        $default = config('database.default');
+        config(['database.connections.guard_probe' => ['driver' => 'pgsql', 'host' => '127.0.0.1', 'port' => '15432', 'database' => 'one_more_rep']]);
+        config(['database.default' => 'guard_probe']);
+        $this->assertSame(1, $this->runProvision());
+        $this->assertStringContainsString('port [15432] is not in DEV_PROVISION_PORTS', Artisan::output());
+
+        config(['database.connections.guard_probe.port' => null]);
+        $this->assertSame(1, $this->runProvision());
+        $this->assertStringContainsString('is not in DEV_PROVISION_PORTS', Artisan::output());
+
+        // A port added to DEV_PROVISION_PORTS is accepted by the guard.
+        config(['dev.provisioning.allowed_ports' => ['5432', '15432'], 'database.connections.guard_probe.port' => '15432']);
+        $this->assertNull($this->guardReasonWithLocalEnv());
+        config(['database.connections.guard_probe.port' => 5432]); // integer port from config
+        $this->assertNull($this->guardReasonWithLocalEnv());
+
+        config(['database.default' => $default]);
+        $this->assertSame(0, User::count());
+    }
+
+    private function guardReasonWithLocalEnv(): ?string
+    {
+        $previous = $this->app['env'];
+        $this->app['env'] = 'local';
+
+        try {
+            return LocalProvisioningGuard::refusalReason();
+        } finally {
+            $this->app['env'] = $previous;
+        }
     }
 
     public function test_provisions_complete_accounts_with_working_access(): void
@@ -113,6 +152,10 @@ class DevProvisionTestAccountsCommandTest extends FeatureTestCase
         $this->assertNotNull($coach->coachProfile);
         $this->assertNotNull($trainee->traineeProfile);
         $this->assertTrue($coach->isCoaching($trainee));
+        $this->assertTrue($coach->isCoachingFor($trainee, CoachService::WORKOUT));
+        $this->assertTrue($coach->isCoachingFor($trainee, CoachService::NUTRITION));
+        $this->assertSame(2, ServiceEntitlement::count());
+        $this->assertSame(2, ServiceEntitlement::query()->where('source', 'admin_grant')->whereNotNull('grant_reason')->count());
 
         $subscriptions = app(SubscriptionService::class);
         $this->assertNotNull($subscriptions->currentAccess($coach, SubscriptionAccountType::COACH));

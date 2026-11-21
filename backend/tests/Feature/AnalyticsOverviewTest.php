@@ -6,6 +6,7 @@ use App\Models\BodyMeasurement;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
+use Carbon\CarbonImmutable;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
@@ -131,7 +132,7 @@ class AnalyticsOverviewTest extends FeatureTestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('from');
 
-        $this->getJson('/api/v1/trainee/analytics?to='.now()->addDay()->toDateString())
+        $this->getJson('/api/v1/trainee/analytics?to='.now(config('app.default_user_timezone'))->addDay()->toDateString())
             ->assertStatus(422)
             ->assertJsonValidationErrors('to');
 
@@ -156,8 +157,8 @@ class AnalyticsOverviewTest extends FeatureTestCase
 
         $response = $this->getJson('/api/v1/trainee/analytics')->assertStatus(200);
         $this->assertSame(1, $response->json('data.workouts.sessions'));
-        $this->assertSame(now()->subDays(29)->toDateString(), $response->json('data.from'));
-        $this->assertSame(now()->toDateString(), $response->json('data.to'));
+        $this->assertSame(now(config('app.default_user_timezone'))->subDays(29)->toDateString(), $response->json('data.from'));
+        $this->assertSame(now(config('app.default_user_timezone'))->toDateString(), $response->json('data.to'));
 
         $explicit = $this->getJson('/api/v1/trainee/analytics?from='.now()->subDays(60)->toDateString())->assertStatus(200);
         $this->assertSame(2, $explicit->json('data.workouts.sessions'));
@@ -189,7 +190,8 @@ class AnalyticsOverviewTest extends FeatureTestCase
     public function test_coach_reads_analytic_only_for_assigned_trainee(): void
     {
         $context = $this->context();
-        $this->makeCardio($context['trainee'], ['performed_at' => now()->subDay()]);
+        $this->makeCoachCardio($context['trainee'], $context['assignment']->program, ['performed_at' => now()->subDay()]);
+        $this->makeCardio($context['trainee'], ['performed_at' => now()->subDay()]); // unlinked: hidden from the coach
         $unassigned = $this->createTrainee();
 
         Sanctum::actingAs($context['coach']);
@@ -212,6 +214,31 @@ class AnalyticsOverviewTest extends FeatureTestCase
 
         $this->getJson("/api/v1/coach/trainees/{$trainee->id}/analytics")
             ->assertStatus(403);
+    }
+
+    // The default window ends on the trainee's local "today", not the UTC date: at 22:30 UTC it is already
+    // the next day in Cairo, and a workout from 22:00 UTC must still be counted for trainee and coach.
+    public function test_default_window_uses_the_trainee_local_day_not_the_utc_date(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-09 22:30:00', 'UTC'));
+        $context = $this->context();
+        $this->makeSession($context['trainee'], $context['assignment'], [
+            'started_at' => now()->subMinutes(30),
+            'completed_at' => now(),
+        ]);
+
+        Sanctum::actingAs($context['trainee']);
+        $this->getJson('/api/v1/trainee/analytics')
+            ->assertOk()
+            ->assertJsonPath('data.to', '2026-11-10')
+            ->assertJsonPath('data.workouts.sessions', 1);
+        $this->getJson('/api/v1/trainee/analytics?to=2026-11-10')->assertOk();
+        $this->getJson('/api/v1/trainee/analytics?to=2026-11-11')->assertStatus(422);
+
+        Sanctum::actingAs($context['coach']);
+        $this->getJson("/api/v1/coach/trainees/{$context['trainee']->id}/analytics")
+            ->assertOk()
+            ->assertJsonPath('data.workouts.sessions', 1);
     }
 
     public function test_analytics_route_requires_authentication(): void

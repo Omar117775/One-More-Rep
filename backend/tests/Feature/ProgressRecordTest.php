@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Enums\RelationshipStatus;
 use App\Models\BodyMeasurement;
 use App\Models\CoachTraineeRelationship;
+use App\Models\ServiceEntitlement;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesUsers;
 
@@ -14,7 +15,7 @@ class ProgressRecordTest extends FeatureTestCase
 
     private function assign(int $coachId, int $traineeId): void
     {
-        CoachTraineeRelationship::create([
+        $relationship = CoachTraineeRelationship::create([
             'coach_id' => $coachId,
             'trainee_id' => $traineeId,
             'relationship_type' => 'primary',
@@ -22,6 +23,15 @@ class ProgressRecordTest extends FeatureTestCase
             'started_at' => now(),
             'responded_at' => now(),
         ]);
+
+        (new ServiceEntitlement)->forceFill([
+            'relationship_id' => $relationship->id,
+            'service' => 'workout',
+            'starts_at' => now()->subMinute(),
+            'source' => 'grandfather',
+            'granted_by' => $relationship->coach_id,
+            'grant_reason' => 'test fixture',
+        ])->save();
     }
 
     private function measurement(int $traineeId, array $overrides = []): BodyMeasurement

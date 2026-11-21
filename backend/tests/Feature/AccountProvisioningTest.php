@@ -25,16 +25,38 @@ class AccountProvisioningTest extends FeatureTestCase
         return array_merge(['email_confirmation' => $data['email']], $data);
     }
 
-    public function test_public_registration_is_removed(): void
+    /** Owner decision G supersedes "public registration is disabled": trainees may register, coaches and admins may not. */
+    public function test_public_registration_never_creates_a_coach_or_admin(): void
     {
-        $this->postJson('/api/v1/auth/register', [
-            'name' => 'Test User',
-            'email' => 'public@example.com',
-            'password' => 'Password123!',
-            'password_confirmation' => 'Password123!',
-        ])->assertStatus(404);
+        foreach (['coach', 'super_admin'] as $role) {
+            $this->postJson('/api/v1/auth/register', [
+                'name' => 'Test User',
+                'email' => 'public@example.com',
+                'password' => 'Password123!',
+                'password_confirmation' => 'Password123!',
+                'accept_terms' => true,
+                'role' => $role,
+            ])->assertStatus(422)->assertJsonValidationErrors('role');
+        }
 
         $this->assertDatabaseMissing('users', ['email' => 'public@example.com']);
+    }
+
+    /** QA D3 (2026-11-11): an admin-created trainee's profile zone equals the account zone. */
+    public function test_admin_created_trainee_profile_gets_the_account_timezone(): void
+    {
+        Notification::fake();
+        Sanctum::actingAs($this->createSuperAdmin());
+
+        $this->postJson('/api/v1/admin/users', $this->payload([
+            'email' => 'zone.trainee@example.com',
+            'role' => 'trainee',
+            'timezone' => 'Asia/Dubai',
+        ]))->assertStatus(201);
+
+        $user = User::where('email', 'zone.trainee@example.com')->firstOrFail();
+        $this->assertSame('Asia/Dubai', $user->timezone);
+        $this->assertSame('Asia/Dubai', $user->traineeProfile->timezone);
     }
 
     public function test_admin_creates_coach_and_trainee_accounts(): void

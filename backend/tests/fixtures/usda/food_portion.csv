@@ -1,0 +1,5 @@
+id,fdc_id,seq_num,amount,measure_unit_id,portion_description,modifier,gram_weight,data_points,footnote,min_year_acquired
+9001,170000,1,1,1000,,,28,1,,
+9002,170000,2,1,9999,"1 cup, crumbs",,60,1,,
+9004,170000,3,1,1000,,thin,0,1,,
+9003,171705,1,1,1001,,chopped,140,1,,

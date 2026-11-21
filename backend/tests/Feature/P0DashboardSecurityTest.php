@@ -11,6 +11,7 @@ use App\Models\BodyMeasurement;
 use App\Models\CardioSession;
 use App\Models\CoachTraineeRelationship;
 use App\Models\Role;
+use App\Models\ServiceEntitlement;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
@@ -301,7 +302,7 @@ class P0DashboardSecurityTest extends FeatureTestCase
             RelationshipStatus::ENDED,
         ], true) ? now() : null;
 
-        return CoachTraineeRelationship::create([
+        $relationship = CoachTraineeRelationship::create([
             'coach_id' => $coach->id,
             'trainee_id' => $trainee->id,
             'relationship_type' => RelationshipType::PRIMARY,
@@ -310,5 +311,16 @@ class P0DashboardSecurityTest extends FeatureTestCase
             'responded_at' => $respondedAt,
             'ended_at' => $endedAt,
         ]);
+
+        (new ServiceEntitlement)->forceFill([
+            'relationship_id' => $relationship->id,
+            'service' => 'workout',
+            'starts_at' => now()->subMinute(),
+            'source' => 'grandfather',
+            'granted_by' => $relationship->coach_id,
+            'grant_reason' => 'test fixture',
+        ])->save();
+
+        return $relationship;
     }
 }

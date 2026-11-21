@@ -347,7 +347,8 @@ class SubscriptionRoleResolutionTest extends FeatureTestCase
         Sanctum::actingAs($combo);
 
         foreach (['', '/progress', '/workouts', '/cardio', '/analytics', '/personal-records', '/schedule?from=2026-11-01&to=2026-11-30'] as $suffix) {
-            $this->getJson("/api/v1/coach/trainees/{$unassigned->id}{$suffix}")->assertForbidden();
+            $response = $this->getJson("/api/v1/coach/trainees/{$unassigned->id}{$suffix}");
+            $suffix === '' ? $response->assertNotFound() : $response->assertForbidden();
         }
 
         $this->postJson("/api/v1/coach/trainees/{$unassigned->id}/schedule/generate", [])->assertForbidden();
@@ -364,7 +365,7 @@ class SubscriptionRoleResolutionTest extends FeatureTestCase
         Sanctum::actingAs($coach);
 
         $this->getJson("/api/v1/coach/trainees/{$mine->id}")->assertOk();
-        $this->getJson("/api/v1/coach/trainees/{$other->id}")->assertForbidden();
+        $this->getJson("/api/v1/coach/trainees/{$other->id}")->assertNotFound();
 
         $this->assertTrue(Gate::forUser($this->admin)->allows('access-trainee', $mine), 'pure super admin shortcut unchanged');
         $combo = $this->addRole($this->createCoach(), 'super_admin');
@@ -433,10 +434,10 @@ class SubscriptionRoleResolutionTest extends FeatureTestCase
         $plan = $this->makePlan('trainee', ['price_minor' => 65000, 'created_by' => $this->admin->id]);
         $plain = $this->submitAndApprove($this->admin, $trainee, $plan)->assertOk()->json('data.activation_code.code');
 
-        // After the code is claimed and before createFromPayment, the account gains a role.
+        // After the code row is locked (claimed) and before createFromPayment, the account gains a role.
         $fired = false;
         DB::listen(function ($query) use (&$fired, $trainee): void {
-            if (! $fired && str_starts_with(strtolower($query->sql), 'update "activation_codes"')) {
+            if (! $fired && str_starts_with(strtolower($query->sql), 'select * from "activation_codes"')) {
                 $fired = true;
                 $trainee->roles()->attach(Role::firstOrCreate(['name' => 'coach'])->id);
             }

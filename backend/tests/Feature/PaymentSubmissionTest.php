@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Enums\DiscountType;
 use App\Models\AuditLog;
 use App\Models\Payment;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesPayments;
@@ -184,7 +185,7 @@ class PaymentSubmissionTest extends FeatureTestCase
         $this->submitPayment($coach, $plan, ['discount_id' => $discount->id])->assertStatus(422)->assertJsonValidationErrors('discount_id');
     }
 
-    public function test_duplicate_reference_is_blocked_while_submitted_and_allowed_after_rejection(): void
+    public function test_duplicate_reference_is_accepted_flagged_for_both_and_released_on_rejection(): void
     {
         $admin = $this->createSuperAdmin();
         $first = $this->createTrainee();
@@ -193,27 +194,61 @@ class PaymentSubmissionTest extends FeatureTestCase
 
         $id = $this->submitPayment($first, $plan, ['transaction_reference' => 'ABC-123'])->assertCreated()->json('data.id');
 
-        // Case and punctuation variants collide.
-        $this->submitPayment($second, $plan, ['transaction_reference' => 'abc 123'])
-            ->assertStatus(422)->assertJsonValidationErrors('transaction_reference');
+        // Case and punctuation variants are accepted with the same generic response; no distinct error.
+        $id2 = $this->submitPayment($second, $plan, ['transaction_reference' => 'abc 123'])->assertCreated()->json('data.id');
 
         Sanctum::actingAs($admin);
+        $this->getJson("/api/v1/admin/payments/{$id}")->assertJsonPath('data.reference_conflict', true);
+        $this->getJson("/api/v1/admin/payments/{$id2}")->assertJsonPath('data.reference_conflict', true)
+            ->assertJsonPath('data.transaction_reference', 'abc 123');
+        $this->assertTrue(collect($this->getJson('/api/v1/admin/payments')->json('data'))->every(fn ($p) => $p['reference_conflict'] === true));
+
         $this->postJson("/api/v1/admin/payments/{$id}/reject", ['reason' => 'No matching transfer'])->assertOk();
 
-        $this->submitPayment($second, $plan, ['transaction_reference' => 'abc 123'])->assertCreated();
+        // Once the other is rejected the remaining payment is no longer in conflict.
+        $this->getJson("/api/v1/admin/payments/{$id2}")->assertJsonPath('data.reference_conflict', false);
+        $this->submitPayment($first, $plan, ['transaction_reference' => 'abc 123'])->assertCreated();
     }
 
-    public function test_duplicate_reference_is_blocked_after_approval(): void
+    public function test_conflicting_payment_needs_confirmation_and_reason_to_approve(): void
     {
         $admin = $this->createSuperAdmin();
         $first = $this->createTrainee();
         $second = $this->createTrainee();
         $plan = $this->makePlan('trainee');
 
-        $this->submitAndApprove($admin, $first, $plan, ['transaction_reference' => 'REF-APPROVED'])->assertOk();
+        $this->submitPayment($first, $plan, ['transaction_reference' => 'REF-APPROVED'])->assertCreated();
+        $id = $this->submitPayment($second, $plan, ['transaction_reference' => 'REF-APPROVED'])->assertCreated()->json('data.id');
+        $amount = number_format($plan->price_minor / 100, 2, '.', '');
 
-        $this->submitPayment($second, $plan, ['transaction_reference' => 'REF-APPROVED'])
-            ->assertStatus(422)->assertJsonValidationErrors('transaction_reference');
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/v1/admin/payments/{$id}/approve", ['amount' => $amount])
+            ->assertStatus(422)->assertJsonValidationErrors('confirm_conflict');
+        $this->postJson("/api/v1/admin/payments/{$id}/approve", ['amount' => $amount, 'confirm_conflict' => true])
+            ->assertStatus(422)->assertJsonValidationErrors('confirm_conflict');
+        $this->postJson("/api/v1/admin/payments/{$id}/approve", ['amount' => $amount, 'confirm_conflict' => true, 'conflict_reason' => 'Payer phone matches the verified profile'])
+            ->assertOk();
+
+        $log = AuditLog::query()->where('action', 'payment.approved')->where('entity_id', $id)->firstOrFail();
+        $this->assertTrue($log->metadata['reference_conflict']);
+    }
+
+    public function test_image_evidence_has_exif_stripped(): void
+    {
+        Storage::fake('local');
+        $this->createSuperAdmin();
+        $trainee = $this->createTrainee();
+        $plan = $this->makePlan('trainee');
+
+        // Minimal JPEG with an APP1 (Exif) segment carrying a marker string.
+        $jpeg = "\xFF\xD8"."\xFF\xE1\x00\x0EExif\x00\x00SECRET"."\xFF\xDA\x00\x02\x00"."\xFF\xD9";
+        $file = UploadedFile::fake()->createWithContent('proof.jpg', $jpeg);
+
+        Sanctum::actingAs($trainee);
+        $id = $this->postJson('/api/v1/payments', [...$this->paymentPayload($plan), 'evidence' => $file])->assertCreated()->json('data.id');
+
+        $stored = Storage::disk('local')->get(Payment::query()->findOrFail($id)->evidence_path);
+        $this->assertStringNotContainsString('SECRET', $stored);
     }
 
     public function test_only_one_open_payment_per_plan(): void

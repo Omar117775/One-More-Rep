@@ -71,6 +71,34 @@ class ScheduleTest extends FeatureTestCase
         return ['from' => '2026-11-04', 'to' => '2026-11-10']; // Wed..Tue, includes Monday 2026-11-09
     }
 
+    /**
+     * QA API coverage (2026-11-11): the coach API cancel route had no test (only its web twin). A coach with a live
+     * relationship cancels an entry of their trainee; another coach and the trainee themselves cannot.
+     */
+    public function test_coach_api_cancels_only_their_trainees_schedule_entries(): void
+    {
+        $ctx = $this->coachContext();
+        Sanctum::actingAs($ctx['coach']);
+        $this->postJson("/api/v1/coach/trainees/{$ctx['trainee']->id}/schedule/generate", ['assignment_id' => $ctx['assignment']->id] + $this->range())
+            ->assertCreated();
+        $entry = ScheduleEntry::query()->where('trainee_id', $ctx['trainee']->id)->where('status', 'scheduled')->firstOrFail();
+
+        // Another coach (no relationship) is refused and the entry is unchanged.
+        Sanctum::actingAs($this->createCoach());
+        $denied = $this->postJson("/api/v1/coach/trainees/{$ctx['trainee']->id}/schedule/{$entry->id}/cancel");
+        $this->assertContains($denied->status(), [403, 404]);
+        $this->assertSame('scheduled', $entry->fresh()->status->value ?? $entry->fresh()->status);
+
+        // The trainee cannot use the coach route.
+        Sanctum::actingAs($ctx['trainee']);
+        $this->postJson("/api/v1/coach/trainees/{$ctx['trainee']->id}/schedule/{$entry->id}/cancel")->assertForbidden();
+
+        // The assigned coach can.
+        Sanctum::actingAs($ctx['coach']);
+        $this->postJson("/api/v1/coach/trainees/{$ctx['trainee']->id}/schedule/{$entry->id}/cancel")->assertOk();
+        $this->assertNotSame('scheduled', $entry->fresh()->status->value ?? $entry->fresh()->status);
+    }
+
     public function test_trainee_generates_schedule_with_explicit_rest_days_and_is_idempotent(): void
     {
         $ctx = $this->ownContext();
@@ -360,7 +388,7 @@ class ScheduleTest extends FeatureTestCase
         $this->assertSame(0, CardioSession::query()->count());
     }
 
-    public function test_coach_does_not_see_planned_links_on_trainee_cardio(): void
+    public function test_coach_never_sees_cardio_planned_in_the_trainees_personal_program(): void
     {
         $own = $this->ownContext();
         $this->postJson('/api/v1/trainee/schedule/generate', ['assignment_id' => $own['assignment']->id] + $this->range())->assertCreated();
@@ -374,9 +402,10 @@ class ScheduleTest extends FeatureTestCase
         $coach = $this->createCoach();
         $this->linkCoach($coach, $own['trainee']);
         Sanctum::actingAs($coach);
-        $row = $this->getJson("/api/v1/coach/trainees/{$own['trainee']->id}/cardio")->assertOk()->json('data.0');
-        $this->assertArrayNotHasKey('workout_day_cardio_item_id', $row);
-        $this->assertArrayNotHasKey('schedule_entry_id', $row);
+        // Cardio linked to a personal program is private: not listed, not readable, not in analytics.
+        $this->getJson("/api/v1/coach/trainees/{$own['trainee']->id}/cardio")->assertOk()->assertJsonCount(0, 'data');
+        $cardioId = CardioSession::query()->firstOrFail()->id;
+        $this->getJson("/api/v1/coach/trainees/{$own['trainee']->id}/cardio/{$cardioId}")->assertNotFound();
     }
 
     public function test_ending_an_assignment_cancels_future_scheduled_entries(): void

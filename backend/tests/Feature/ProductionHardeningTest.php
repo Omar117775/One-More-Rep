@@ -118,8 +118,10 @@ class ProductionHardeningTest extends TestCase
         config([
             'app.debug' => false, 'app.key' => 'base64:'.base64_encode(str_repeat('a', 32)), 'app.url' => 'https://api.example.com',
             'activation_codes.pepper' => 'pepper', 'subscriptions.enforce' => true, 'mail.default' => 'smtp',
-            'queue.default' => 'database', 'session.secure' => true, 'session.http_only' => true,
+            'queue.default' => 'database', 'cache.default' => 'database', 'session.secure' => true, 'session.http_only' => true,
             'sanctum.expiration' => 10080, 'logging.channels.single.level' => 'warning',
+            'session.driver' => 'database', 'hashing.bcrypt.rounds' => 12,
+            'cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => [],
         ]);
         config(['security.trusted_proxies' => '10.0.0.1', 'security.trusted_hosts' => 'api.example.com', 'security.csp_mode' => 'enforce']);
 
@@ -127,6 +129,72 @@ class ProductionHardeningTest extends TestCase
 
         $this->assertSame(0, $code, Artisan::output());
         $this->assertStringNotContainsString('WARN', Artisan::output());
+    }
+
+    /** Regression P3-01 (QA-20261118-0215): a wildcard CORS origin must fail the production check. */
+    public function test_production_check_fails_on_wildcard_cors_origin(): void
+    {
+        foreach ([
+            ['cors.allowed_origins' => ['*'], 'cors.allowed_origins_patterns' => []],
+            ['cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => ['#.*#']],
+        ] as $unsafe) {
+            config($unsafe);
+            Artisan::call('app:production-check');
+            $this->assertMatchesRegularExpression('/FAIL.*CORS does not allow every origin/i', Artisan::output());
+        }
+    }
+
+    public function test_production_check_fails_when_bcrypt_rounds_differ_from_the_dummy_hash_cost(): void
+    {
+        config(['hashing.bcrypt.rounds' => 10]);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[FAIL] BCRYPT_ROUNDS matches the constant dummy hash cost', Artisan::output());
+
+        config(['hashing.bcrypt.rounds' => 12]);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] BCRYPT_ROUNDS matches the constant dummy hash cost', Artisan::output());
+    }
+
+    /** PM-12: the retired manual flows must be closed in production. */
+    public function test_production_check_fails_when_a_legacy_payment_flag_is_enabled(): void
+    {
+        foreach (['paymob.legacy_manual_payments' => 'LEGACY_MANUAL_PAYMENTS_ENABLED', 'paymob.legacy_code_issuance' => 'LEGACY_CODE_ISSUANCE_ENABLED'] as $key => $label) {
+            config([$key => false]);
+            Artisan::call('app:production-check');
+            $this->assertStringContainsString("[PASS] {$label} is false", Artisan::output());
+
+            config([$key => true]);
+            $this->assertSame(1, Artisan::call('app:production-check'));
+            $this->assertStringContainsString("[FAIL] {$label} is false", Artisan::output());
+            config([$key => false]);
+        }
+    }
+
+    public function test_production_check_requires_the_payment_scheduler_commands(): void
+    {
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] Payment scheduler commands registered', Artisan::output());
+    }
+
+    public function test_production_check_warns_when_the_session_driver_is_not_database(): void
+    {
+        config(['session.driver' => 'file']);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[WARN] Session driver is database', Artisan::output());
+    }
+
+    /** PM-10: rate limits and voucher counters need a cache every instance sees. */
+    public function test_production_check_fails_when_the_cache_store_is_not_shared(): void
+    {
+        foreach (['array', 'null', 'file'] as $store) {
+            config(['cache.default' => $store]);
+            $this->assertSame(1, Artisan::call('app:production-check'));
+            $this->assertStringContainsString('[FAIL] Cache store is shared', Artisan::output(), $store);
+        }
+
+        config(['cache.default' => 'redis']);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] Cache store is shared', Artisan::output());
     }
 
     public function test_production_check_warns_on_wildcard_proxies_empty_hosts_and_non_enforced_csp(): void
@@ -240,5 +308,39 @@ class ProductionHardeningTest extends TestCase
         }
 
         $this->assertSame([], $offenders, 'Log calls referencing sensitive request data');
+    }
+
+    /** F7: a configured Paymob gateway must be https and verifiable. */
+    public function test_production_check_validates_the_paymob_configuration_when_it_is_in_use(): void
+    {
+        config(['app.url' => 'https://api.example.com', 'paymob' => array_replace(config('paymob'), [
+            'secret_key' => 'sk', 'public_key' => 'pk', 'hmac_secret' => 'hm', 'card_integration_id' => '1',
+            'base_url' => 'https://accept.paymob.com', 'notification_url' => null, 'redirection_url' => null,
+        ])]);
+
+        Artisan::call('app:production-check');
+        $out = Artisan::output();
+        $this->assertStringContainsString('[PASS] PAYMOB_HMAC_SECRET is set', $out);
+        $this->assertStringContainsString('[PASS] PAYMOB_BASE_URL uses https', $out);
+        $this->assertStringContainsString('[PASS] Paymob notification and redirection URLs use https', $out);
+        $this->assertStringContainsString('[WARN] Monitor `php artisan payments:reconcile`', $out);
+
+        config(['paymob.hmac_secret' => '']);
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] PAYMOB_HMAC_SECRET is set', Artisan::output());
+        config(['paymob.hmac_secret' => 'hm', 'paymob.base_url' => 'http://accept.paymob.com']);
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] PAYMOB_BASE_URL uses https', Artisan::output());
+        config(['paymob.base_url' => 'https://accept.paymob.com', 'paymob.notification_url' => 'http://api.example.com/hook']);
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] Paymob notification and redirection URLs use https', Artisan::output());
+        config(['paymob.notification_url' => null, 'paymob.redirection_url' => 'http://api.example.com/return']);
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] Paymob notification and redirection URLs use https', Artisan::output());
+
+        // An unused gateway has nothing to protect.
+        config(['paymob' => array_replace(config('paymob'), ['secret_key' => null, 'public_key' => null, 'hmac_secret' => null, 'card_integration_id' => null, 'wallet_integration_id' => null, 'base_url' => 'http://x.test', 'redirection_url' => null])]);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] PAYMOB_BASE_URL uses https', Artisan::output());
     }
 }

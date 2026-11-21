@@ -139,7 +139,7 @@ class TrainingConstraintsTest extends IntegrationTestCase
     {
         $coach = $this->makeUser('coach-rep-range@example.com');
         $context = $this->makeProgram($coach);
-        $exercise = $this->makeExercise($coach);
+        $exercise = $this->makeExercise($coach, ['name' => 'Front Squat']);
 
         $this->expectException(QueryException::class);
 
@@ -249,7 +249,7 @@ class TrainingConstraintsTest extends IntegrationTestCase
         ]);
     }
 
-    public function test_cardio_constraints_and_cascade_are_enforced(): void
+    public function test_deleting_trainee_with_cardio_history_is_restricted(): void
     {
         $trainee = $this->makeUser('trainee-cardio-cascade@example.com');
 
@@ -263,8 +263,16 @@ class TrainingConstraintsTest extends IntegrationTestCase
         ]);
 
         $this->assertSame(1, DB::table('cardio_sessions')->count());
-        DB::table('users')->where('id', $trainee->id)->delete();
-        $this->assertSame(0, DB::table('cardio_sessions')->count());
+
+        try {
+            DB::transaction(fn () => DB::table('users')->where('id', $trainee->id)->delete());
+            $this->fail('Expected a RESTRICT foreign key violation.');
+        } catch (QueryException $e) {
+            // RESTRICT reports SQLSTATE 23001 (restrict_violation); NO ACTION would report 23503.
+            $this->assertSame('23001', $e->getCode());
+        }
+
+        $this->assertSame(1, DB::table('cardio_sessions')->count());
     }
 
     public function test_cardio_range_constraints_are_enforced(): void

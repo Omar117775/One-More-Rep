@@ -194,6 +194,7 @@ class WebDashboardTest extends FeatureTestCase
             '/admin/payments' => 'No payments match.',
             '/admin/discounts' => 'No discounts yet.',
             '/admin/receipts' => 'No receipts yet.',
+            '/admin/vouchers' => 'No vouchers yet.',
         ];
         $forbidden = ['SPARTAN50', 'ONEMOREREP2026', 'SUMMERFIT', 'VOD-8921', 'INSTA-4412', 'omar.f@gmail.com',
             'kareem@gmail.com', 'Omar Farouk', 'Monthly Spartan', 'Yearly Titan'];
@@ -207,7 +208,5 @@ class WebDashboardTest extends FeatureTestCase
 
             $this->actingAs($coach)->get($url)->assertStatus(403);
         }
-
-        $this->actingAs($admin)->get('/admin/vouchers')->assertStatus(404);
     }
 }

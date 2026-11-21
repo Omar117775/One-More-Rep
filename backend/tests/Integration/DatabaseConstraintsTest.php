@@ -20,6 +20,20 @@ class DatabaseConstraintsTest extends IntegrationTestCase
         ]);
     }
 
+    /** RESTRICT reports SQLSTATE 23001 (restrict_violation); NO ACTION would report 23503. */
+    private function assertRestricted(callable $callback): void
+    {
+        try {
+            DB::transaction(fn () => $callback());
+        } catch (QueryException $e) {
+            $this->assertSame('23001', $e->getCode());
+
+            return;
+        }
+
+        $this->fail('Expected a RESTRICT foreign key violation.');
+    }
+
     public function test_users_email_is_unique_case_insensitively(): void
     {
         $this->makeUser('Mixed.Case@Example.com');
@@ -53,7 +67,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
         ]);
     }
 
-    public function test_only_one_active_primary_relationship_per_trainee(): void
+    public function test_several_active_primary_relationships_per_trainee_are_allowed(): void
     {
         $coachA = $this->makeUser('coach-a@example.com');
         $coachB = $this->makeUser('coach-b@example.com');
@@ -67,8 +81,6 @@ class DatabaseConstraintsTest extends IntegrationTestCase
             'started_at' => now(),
         ]);
 
-        $this->expectException(QueryException::class);
-
         CoachTraineeRelationship::create([
             'coach_id' => $coachB->id,
             'trainee_id' => $trainee->id,
@@ -76,6 +88,8 @@ class DatabaseConstraintsTest extends IntegrationTestCase
             'status' => 'active',
             'started_at' => now(),
         ]);
+
+        $this->assertSame(2, CoachTraineeRelationship::where('trainee_id', $trainee->id)->where('status', 'active')->count());
     }
 
     public function test_ended_relationship_allows_new_active_primary(): void
@@ -104,7 +118,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
         $this->assertDatabaseHas('coach_trainee_relationships', ['id' => $relationship->id, 'status' => 'active']);
     }
 
-    public function test_deleting_coach_cascades_relationships(): void
+    public function test_deleting_coach_with_relationships_is_restricted(): void
     {
         $coach = $this->makeUser('coach-cascade@example.com');
         $trainee = $this->makeUser('trainee-cascade@example.com');
@@ -119,10 +133,11 @@ class DatabaseConstraintsTest extends IntegrationTestCase
 
         $this->assertSame(1, DB::table('coach_trainee_relationships')->count());
 
-        DB::table('users')->where('id', $coach->id)->delete();
+        $this->assertRestricted(fn () => DB::table('users')->where('id', $coach->id)->delete());
+        $this->assertRestricted(fn () => DB::table('users')->where('id', $trainee->id)->delete());
 
-        $this->assertSame(0, DB::table('coach_trainee_relationships')->count());
-        $this->assertDatabaseHas('users', ['id' => $trainee->id]);
+        $this->assertSame(1, DB::table('coach_trainee_relationships')->count());
+        $this->assertDatabaseHas('users', ['id' => $coach->id]);
     }
 
     public function test_pending_join_request_pair_is_unique(): void
@@ -147,7 +162,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
         ]);
     }
 
-    public function test_only_one_pending_primary_request_per_trainee(): void
+    public function test_multiple_pending_primary_requests_per_trainee_are_allowed(): void
     {
         $coachA = $this->makeUser('coach-pending-primary-a@example.com');
         $coachB = $this->makeUser('coach-pending-primary-b@example.com');
@@ -160,14 +175,15 @@ class DatabaseConstraintsTest extends IntegrationTestCase
             'status' => 'pending',
         ]);
 
-        $this->expectException(QueryException::class);
-
+        // The old one-pending-primary-per-trainee unique index was dropped (multi-coach, audit M8).
         CoachTraineeRelationship::create([
             'coach_id' => $coachB->id,
             'trainee_id' => $trainee->id,
             'relationship_type' => 'primary',
             'status' => 'pending',
         ]);
+
+        $this->assertSame(2, DB::table('coach_trainee_relationships')->where('trainee_id', $trainee->id)->count());
     }
 
     public function test_invalid_relationship_status_is_rejected(): void
@@ -256,7 +272,7 @@ class DatabaseConstraintsTest extends IntegrationTestCase
         ]);
     }
 
-    public function test_body_measurements_cascade_when_trainee_is_deleted(): void
+    public function test_deleting_trainee_with_body_measurements_is_restricted(): void
     {
         $trainee = $this->makeUser('trainee-measurement-cascade@example.com');
 
@@ -268,9 +284,9 @@ class DatabaseConstraintsTest extends IntegrationTestCase
 
         $this->assertSame(1, DB::table('body_measurements')->count());
 
-        DB::table('users')->where('id', $trainee->id)->delete();
+        $this->assertRestricted(fn () => DB::table('users')->where('id', $trainee->id)->delete());
 
-        $this->assertSame(0, DB::table('body_measurements')->count());
+        $this->assertSame(1, DB::table('body_measurements')->count());
     }
 
     public function test_trainee_profile_sex_values_match_api_validation(): void

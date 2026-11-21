@@ -1,0 +1,5 @@
+fdc_id,data_type,description,food_category_id,publication_date
+171705,foundation_food,"Chicken, breast, raw",5,2021-10-28
+170000,sr_legacy_food,"Bread, white",18,2019-04-01
+170001,sr_legacy_food,"Mystery food",18,2019-04-01
+170002,branded_food,"Branded cereal",18,2019-04-01

@@ -71,13 +71,13 @@ class AdminOperationsWebTest extends FeatureTestCase
         $this->assertTrue($rel->isActive());
         $this->assertSame(1, AuditLog::where('action', 'coach_relationship.assigned')->count());
 
-        $this->from('/admin/relationships')->post('/admin/relationships', ['coach_id' => $other->id, 'trainee_id' => $trainee->id])
+        $this->from('/admin/relationships')->post('/admin/relationships', ['coach_id' => $coach->id, 'trainee_id' => $trainee->id])
             ->assertRedirect('/admin/relationships')->assertSessionHasErrors('trainee_id');
         $this->assertSame(1, CoachTraineeRelationship::count());
 
         $this->get('/admin/relationships')->assertOk()->assertSee($trainee->name);
         $this->get('/admin/relationships?search='.urlencode(substr($coach->name, 0, 4)))->assertOk()->assertSee($trainee->name);
-        $this->get('/admin/relationships?status=ended')->assertOk()->assertDontSee($trainee->name);
+        $this->get('/admin/relationships?status=ended')->assertOk()->assertDontSee(route('admin.users.show', $trainee->id));
 
         $this->from('/admin/relationships')->post("/admin/relationships/{$rel->id}/end")->assertRedirect('/admin/relationships');
         $this->assertSame('ended', $rel->fresh()->status->value);

@@ -461,7 +461,7 @@ class TrainingModelV2Test extends FeatureTestCase
         $this->deleteJson("/api/v1/admin/exercises/{$legacy->id}")->assertForbidden();
 
         Sanctum::actingAs($other);
-        $this->getJson("/api/v1/exercises/{$legacy->id}")->assertForbidden();
+        $this->getJson("/api/v1/exercises/{$legacy->id}")->assertNotFound();
         $this->getJson('/api/v1/exercises?per_page=50')->assertOk()->assertJsonMissing(['id' => $legacy->id]);
         $this->patchJson("/api/v1/admin/exercises/{$legacy->id}", ['is_public' => true])->assertForbidden();
 

@@ -98,15 +98,18 @@ class TraineeOwnedProgramTest extends FeatureTestCase
         $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $trainee->id, 'action' => 'workout_program.created']);
     }
 
-    public function test_trainee_with_active_coach_cannot_create_own_program(): void
+    public function test_trainee_can_create_own_programs_with_zero_one_or_two_coaches(): void
     {
         $trainee = $this->createTrainee();
-        $this->linkCoach($this->createCoach(), $trainee);
         $exercise = $this->makeExercise();
         Sanctum::actingAs($trainee);
 
-        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertForbidden();
-        $this->assertSame(0, WorkoutProgram::query()->where('owner_type', 'trainee')->count());
+        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertCreated();
+        $this->linkCoach($this->createCoach(), $trainee);
+        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertCreated();
+        $this->linkCoach($this->createCoach(), $trainee);
+        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertCreated();
+        $this->assertSame(3, WorkoutProgram::query()->where('owner_type', 'trainee')->count());
     }
 
     public function test_trainee_with_ended_or_pending_coach_relationship_can_create(): void
@@ -242,11 +245,11 @@ class TraineeOwnedProgramTest extends FeatureTestCase
         $this->getJson("/api/v1/trainee/assignments/{$assignment->id}")->assertOk()->assertJsonPath('data.program.owner_type', 'trainee');
         $this->postJson('/api/v1/trainee/sessions', $this->sessionPayload($assignment->id, $exercise->id))->assertCreated();
         $this->patchJson("/api/v1/trainee/programs/{$programId}", ['name' => 'Renamed'])->assertOk()->assertJsonPath('data.name', 'Renamed');
-        // ...but cannot author a new one.
-        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertForbidden();
+        // ...and may still author new ones (I-8 withdrawn).
+        $this->postJson('/api/v1/trainee/programs', $this->payload($exercise->id))->assertCreated();
     }
 
-    public function test_days_cannot_be_replaced_after_logging_and_deactivation_blocks_new_sessions(): void
+    public function test_own_days_stay_editable_after_logging_and_deactivation_blocks_new_sessions(): void
     {
         $trainee = $this->createTrainee();
         $exercise = $this->makeExercise();
@@ -261,7 +264,9 @@ class TraineeOwnedProgramTest extends FeatureTestCase
             ->assertJsonPath('data.days.0.cardio_items.0.activity_type', 'cycling');
 
         $this->postJson('/api/v1/trainee/sessions', $this->sessionPayload($assignment->id, $exercise->id))->assertCreated();
-        $this->patchJson("/api/v1/trainee/programs/{$programId}", ['days' => $replacement])->assertUnprocessable();
+        // P5: an own plan stays editable after sessions exist (day rows kept, logged sets untouched).
+        $this->patchJson("/api/v1/trainee/programs/{$programId}", ['days' => $replacement])->assertOk();
+        $this->assertDatabaseCount('workout_sets', 1);
 
         $this->deleteJson("/api/v1/trainee/programs/{$programId}")->assertOk()->assertJsonPath('data.is_active', false);
         $this->postJson('/api/v1/trainee/sessions', $this->sessionPayload($assignment->id, $exercise->id))->assertUnprocessable();

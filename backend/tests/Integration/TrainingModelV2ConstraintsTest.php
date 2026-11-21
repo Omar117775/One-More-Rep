@@ -38,8 +38,8 @@ class TrainingModelV2ConstraintsTest extends IntegrationTestCase
         $coach = $this->user("m3a-coach-{$suffix}@example.com");
         $trainee = $this->user("m3a-trainee-{$suffix}@example.com");
         $exercise = $this->exercise($coach);
-        $program = WorkoutProgram::create(['coach_id' => $coach->id, 'name' => 'P', 'is_active' => true]);
-        WorkoutProgramDay::create(['workout_program_id' => $program->id, 'day_number' => 1, 'name' => 'D']);
+        $program = WorkoutProgram::create(['coach_id' => $coach->id, 'name' => 'Program', 'is_active' => true]);
+        WorkoutProgramDay::create(['workout_program_id' => $program->id, 'day_number' => 1, 'name' => 'Day 1']);
         $assignment = WorkoutAssignment::create([
             'workout_program_id' => $program->id,
             'trainee_id' => $trainee->id,
@@ -73,12 +73,17 @@ class TrainingModelV2ConstraintsTest extends IntegrationTestCase
 
     private function assertRejected(callable $callback): void
     {
+        // Run inside a savepoint: on PostgreSQL a failed statement aborts the enclosing (test) transaction,
+        // so without it every later statement in the test fails with SQLSTATE 25P02.
         try {
-            $callback();
-            $this->fail('Expected a database constraint violation.');
+            DB::transaction(fn () => $callback());
         } catch (QueryException) {
             $this->assertTrue(true);
+
+            return;
         }
+
+        $this->fail('Expected a database constraint violation.');
     }
 
     public function test_exercise_metric_type_check_and_default(): void
@@ -117,6 +122,9 @@ class TrainingModelV2ConstraintsTest extends IntegrationTestCase
         $this->assertRejected(fn () => $next(['metric_type' => 'duration', 'reps' => null, 'duration_seconds' => 86401]));
         $this->assertRejected(fn () => $next(['metric_type' => 'distance_duration', 'reps' => null, 'duration_seconds' => 600]));
         $this->assertRejected(fn () => $next(['metric_type' => 'distance_duration', 'reps' => null, 'duration_seconds' => 600, 'distance_km' => 1001]));
+        // 2026_11_07_000001: NULL measurements no longer pass the per-type checks.
+        $this->assertRejected(fn () => $next(['metric_type' => 'duration', 'reps' => null, 'duration_seconds' => null]));
+        $this->assertRejected(fn () => $next(['metric_type' => 'distance_duration', 'reps' => null, 'duration_seconds' => null, 'distance_km' => 5]));
     }
 
     public function test_day_exercise_targets_may_omit_reps_but_not_half_set(): void
@@ -137,6 +145,8 @@ class TrainingModelV2ConstraintsTest extends IntegrationTestCase
         $this->assertRejected(fn () => $row(['sort_order' => 2, 'target_reps_min' => 9, 'target_reps_max' => 5]));
         $this->assertRejected(fn () => $row(['sort_order' => 3, 'target_duration_seconds' => 0]));
         $this->assertRejected(fn () => $row(['sort_order' => 4, 'target_reps_min' => null, 'target_reps_max' => null, 'target_distance_km' => 1001]));
+        $this->assertRejected(fn () => $row(['sort_order' => 5, 'target_reps_min' => null, 'target_reps_max' => 5]));
+        $row(['sort_order' => 6, 'target_reps_min' => 5, 'target_reps_max' => 10]);
     }
 
     public function test_model_soft_delete_by_actor_satisfies_check(): void
@@ -206,5 +216,31 @@ class TrainingModelV2ConstraintsTest extends IntegrationTestCase
         // Deleting the source set cascades the record away.
         DB::table('workout_sets')->where('id', $setId)->delete();
         $this->assertSame(0, DB::table('personal_records')->count());
+    }
+
+    /** 2026_11_08_100003: one live session per (trainee, client_session_id); deleted sessions and NULL keys excluded. */
+    public function test_client_session_id_unique_per_trainee_for_live_sessions(): void
+    {
+        $context = $this->context('idem');
+        $key = '7f8b5a1e-2c3d-4e5f-8a9b-0c1d2e3f4a5b';
+        $session = fn () => DB::table('workout_sessions')->insertGetId([
+            'workout_assignment_id' => $context['session']->workout_assignment_id,
+            'trainee_id' => $context['trainee']->id,
+            'client_session_id' => $key,
+            'started_at' => now()->subHour(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $first = $session();
+        $this->assertRejected($session);
+
+        // A soft-deleted session frees the key.
+        DB::table('workout_sessions')->where('id', $first)->update(['deleted_at' => now(), 'deleted_by' => $context['trainee']->id]);
+        $this->assertIsInt($session());
+
+        // NULL keys never collide.
+        DB::table('workout_sessions')->where('id', $context['session']->id)->update(['client_session_id' => null]);
+        $this->assertSame(1, DB::table('workout_sessions')->where('trainee_id', $context['trainee']->id)->whereNull('client_session_id')->count());
     }
 }

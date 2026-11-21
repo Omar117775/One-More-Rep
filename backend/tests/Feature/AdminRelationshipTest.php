@@ -6,6 +6,7 @@ use App\Enums\Enums\RelationshipStatus;
 use App\Enums\Enums\RelationshipType;
 use App\Models\BodyMeasurement;
 use App\Models\CoachTraineeRelationship;
+use App\Models\ServiceEntitlement;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesTrainingData;
@@ -43,7 +44,7 @@ class AdminRelationshipTest extends FeatureTestCase
         $trainee = $this->createTrainee();
 
         Sanctum::actingAs($coach);
-        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertStatus(403);
+        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertNotFound();
 
         Sanctum::actingAs($admin);
         $this->assign($coach, $trainee)
@@ -80,7 +81,7 @@ class AdminRelationshipTest extends FeatureTestCase
         $this->assertDatabaseCount('coach_trainee_relationships', 0);
     }
 
-    public function test_second_active_coach_is_rejected_for_any_relationship_type(): void
+    public function test_a_trainee_may_have_several_active_coaches_but_a_pair_only_once(): void
     {
         Sanctum::actingAs($this->createSuperAdmin());
         $trainee = $this->createTrainee();
@@ -88,14 +89,12 @@ class AdminRelationshipTest extends FeatureTestCase
         $second = $this->createCoach();
 
         $this->assign($first, $trainee)->assertStatus(201);
+        $this->assign($second, $trainee)->assertStatus(201);
+        $this->assign($first, $trainee)->assertStatus(422)->assertJsonValidationErrors('trainee_id');
         $this->assign($second, $trainee)->assertStatus(422)->assertJsonValidationErrors('trainee_id');
-        $this->assign($first, $trainee)->assertStatus(422);
-
-        $legacy = $this->createTrainee();
-        $this->row($first, $legacy, RelationshipStatus::ACTIVE, RelationshipType::SECONDARY);
-        $this->assign($second, $legacy)->assertStatus(422)->assertJsonValidationErrors('trainee_id');
 
         $this->assertSame(2, CoachTraineeRelationship::where('status', 'active')->count());
+        $this->assertSame(0, ServiceEntitlement::count(), 'assign without services grants nothing');
     }
 
     public function test_invalid_targets_are_rejected(): void
@@ -117,20 +116,20 @@ class AdminRelationshipTest extends FeatureTestCase
         $this->assertDatabaseCount('coach_trainee_relationships', 0);
     }
 
-    public function test_assign_cancels_legacy_pending_rows_for_the_trainee(): void
+    public function test_assign_cancels_only_the_legacy_pending_row_of_the_same_pair(): void
     {
         $admin = $this->createSuperAdmin();
         $coach = $this->createCoach();
         $trainee = $this->createTrainee();
-        $pending = $this->row($this->createCoach(), $trainee, RelationshipStatus::PENDING);
+        $otherCoachPending = $this->row($this->createCoach(), $trainee, RelationshipStatus::PENDING);
         $samePair = $this->row($coach, $trainee, RelationshipStatus::PENDING, RelationshipType::SECONDARY);
 
         Sanctum::actingAs($admin);
         $this->assign($coach, $trainee)->assertStatus(201);
 
-        $this->assertDatabaseHas('coach_trainee_relationships', ['id' => $pending->id, 'status' => 'cancelled']);
+        $this->assertDatabaseHas('coach_trainee_relationships', ['id' => $otherCoachPending->id, 'status' => 'pending']);
         $this->assertDatabaseHas('coach_trainee_relationships', ['id' => $samePair->id, 'status' => 'cancelled']);
-        $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $admin->id, 'action' => 'coach_relationship.cancelled', 'entity_id' => $pending->id]);
+        $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $admin->id, 'action' => 'coach_relationship.cancelled', 'entity_id' => $samePair->id]);
     }
 
     public function test_admin_end_revokes_access_preserves_history_and_ends_assignments(): void
@@ -163,7 +162,7 @@ class AdminRelationshipTest extends FeatureTestCase
         $this->assertDatabaseHas('audit_logs', ['actor_user_id' => $admin->id, 'action' => 'workout_assignment.ended', 'entity_id' => $assignment->id]);
 
         Sanctum::actingAs($coach);
-        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertStatus(403);
+        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertNotFound();
         $this->getJson('/api/v1/coach/assignments')->assertStatus(200)->assertJsonCount(0, 'data');
 
         Sanctum::actingAs($admin);
@@ -248,12 +247,13 @@ class AdminRelationshipTest extends FeatureTestCase
         $this->postJson('/api/v1/admin/relationships', [])->assertStatus(401);
     }
 
-    public function test_user_helpers_treat_any_active_relationship_as_a_coach(): void
+    public function test_active_trainee_relationships_include_every_active_coach(): void
     {
         $trainee = $this->createTrainee();
         $this->row($this->createCoach(), $trainee, RelationshipStatus::ACTIVE, RelationshipType::SECONDARY);
+        $this->row($this->createCoach(), $trainee, RelationshipStatus::ACTIVE);
+        $this->row($this->createCoach(), $trainee, RelationshipStatus::ENDED);
 
-        $this->assertTrue($trainee->hasActivePrimaryCoach());
-        $this->assertNotNull($trainee->activePrimaryCoachRelationship);
+        $this->assertSame(2, $trainee->activeTraineeRelationships()->count());
     }
 }

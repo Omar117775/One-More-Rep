@@ -217,4 +217,20 @@ class PaymentsConstraintsTest extends IntegrationTestCase
         $sub(['source' => 'activation_code', 'payment_id' => $payment]);
         $this->assertRejected(fn () => $sub(['source' => 'activation_code', 'payment_id' => $payment, 'starts_at' => now()->addDays(40), 'ends_at' => now()->addDays(70)]));
     }
+
+    /** 2026_11_07_000001: NULL amount/currency/percent no longer slip through discounts_value_check. */
+    public function test_discount_value_check_rejects_nulls(): void
+    {
+        $admin = $this->user('discount-null-admin@example.com');
+        $trainee = $this->user('discount-null-trainee@example.com');
+        $discount = fn (array $attributes) => DB::table('discounts')->insertGetId($this->row(array_merge(['trainee_id' => $trainee->id, 'created_by' => $admin->id], $attributes)));
+
+        $this->assertRejected(fn () => $discount(['type' => 'fixed', 'amount_minor' => null, 'currency' => 'EGP']));
+        $this->assertRejected(fn () => $discount(['type' => 'fixed', 'amount_minor' => 1000, 'currency' => null]));
+        $this->assertRejected(fn () => $discount(['type' => 'percent', 'percent_bp' => null]));
+
+        // Positive controls.
+        $this->assertIsInt($discount(['type' => 'fixed', 'amount_minor' => 1000, 'currency' => 'EGP']));
+        $this->assertIsInt($discount(['type' => 'percent', 'percent_bp' => 500]));
+    }
 }

@@ -443,9 +443,8 @@ class AchievementsTest extends FeatureTestCase
 
     public function test_coach_projection_exposes_only_badge_ownership(): void
     {
-        // Trainee trains under coach A and in a trainee-owned program; coach B is the current coach.
+        // Trainee trains under coach A; coach B is a second active coach with both services.
         $coachB = $this->createCoach();
-        CoachTraineeRelationship::query()->where('trainee_id', $this->trainee->id)->update(['status' => 'ended', 'ended_at' => now()]);
         $this->linkCoach($coachB, $this->trainee);
         $assignment = $this->assignment(1);
         foreach (range(1, 10) as $i) {
@@ -453,12 +452,17 @@ class AchievementsTest extends FeatureTestCase
         }
         $this->service()->evaluate($this->trainee->id);
 
+        // Coach B sees none of the badges sourced from coach A's program.
         Sanctum::actingAs($coachB);
+        $this->getJson("/api/v1/coach/trainees/{$this->trainee->id}/achievements")->assertOk()->assertJsonCount(0, 'data.earned');
+
+        Sanctum::actingAs($this->coach);
         $response = $this->getJson("/api/v1/coach/trainees/{$this->trainee->id}/achievements")->assertOk();
 
         $this->assertSame(['data'], array_keys($response->json()));
         $this->assertSame(['earned'], array_keys($response->json('data')));
-        $this->assertCount(2, $response->json('data.earned'));
+        // workouts_10 is an all-training aggregate and is hidden from the coach.
+        $this->assertCount(1, $response->json('data.earned'));
         foreach ($response->json('data.earned') as $row) {
             $this->assertSame(['earned_at', 'key', 'target', 'type'], collect($row)->keys()->sort()->values()->all());
         }

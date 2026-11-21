@@ -104,10 +104,10 @@ class RelationshipApprovalTest extends FeatureTestCase
         Sanctum::actingAs($coach);
 
         $item = $this->getJson('/api/v1/coach/trainees')->assertStatus(200)->json('data.0');
-        $this->assertSame(['id', 'name', 'is_active'], array_keys($item));
+        $this->assertSame(['id', 'name', 'is_active', 'services'], array_keys($item));
 
         $detail = $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertStatus(200)->json('data');
-        $this->assertSame(['id', 'name', 'is_active'], array_keys($detail));
+        $this->assertSame(['id', 'name', 'is_active', 'services'], array_keys($detail));
     }
 
     public function test_unauthenticated_coach_routes_are_rejected(): void

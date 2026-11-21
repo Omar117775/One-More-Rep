@@ -345,6 +345,17 @@ class CoachWebManagementTest extends FeatureTestCase
             ->assertSee('Recent Workout Sessions');
     }
 
+    public function test_trainee_page_shows_dashes_for_missing_physical_stats(): void
+    {
+        // D32: a profile without height/weight rendered a bare "cm / kg".
+        $this->trainee->traineeProfile()->update(['height_cm' => null, 'initial_weight_kg' => null]);
+
+        $this->actingAs($this->coach)->get("/coach/trainees/{$this->trainee->id}")
+            ->assertOk()
+            ->assertSee('— cm')
+            ->assertSee('— kg');
+    }
+
     // ---- Roles / subscription / CSRF ----
 
     /** @return list<array{0: string, 1: string}> */

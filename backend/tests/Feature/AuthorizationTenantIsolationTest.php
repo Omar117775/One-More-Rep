@@ -55,7 +55,7 @@ class AuthorizationTenantIsolationTest extends FeatureTestCase
         Sanctum::actingAs($coach);
 
         $response = $this->getJson("/api/v1/coach/trainees/{$trainee->id}");
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     public function test_coach_cannot_access_another_coach_trainee(): void
@@ -77,7 +77,7 @@ class AuthorizationTenantIsolationTest extends FeatureTestCase
         Sanctum::actingAs($coach2);
 
         $response = $this->getJson("/api/v1/coach/trainees/{$trainee->id}");
-        $response->assertStatus(403);
+        $response->assertNotFound();
     }
 
     public function test_coach_can_access_assigned_trainee(): void
@@ -155,7 +155,7 @@ class AuthorizationTenantIsolationTest extends FeatureTestCase
 
         Sanctum::actingAs($coach);
 
-        $this->getJson("/api/v1/coach/trainees/{$otherCoach->id}")->assertStatus(403);
+        $this->getJson("/api/v1/coach/trainees/{$otherCoach->id}")->assertNotFound();
     }
 
     public function test_coach_list_excludes_non_trainee_relationships(): void
@@ -200,6 +200,6 @@ class AuthorizationTenantIsolationTest extends FeatureTestCase
 
         Sanctum::actingAs($coach);
 
-        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertStatus(403);
+        $this->getJson("/api/v1/coach/trainees/{$trainee->id}")->assertNotFound();
     }
 }

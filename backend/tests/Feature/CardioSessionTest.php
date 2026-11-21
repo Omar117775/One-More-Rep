@@ -138,7 +138,7 @@ class CardioSessionTest extends FeatureTestCase
         $coach = $this->createCoach();
         $trainee = $this->createTrainee();
         $this->linkCoach($coach, $trainee);
-        $cardio = $this->makeCardio($trainee);
+        $cardio = $this->makeCoachCardio($trainee, $this->makeProgram($coach));
         $unassigned = $this->createTrainee();
         $hidden = $this->makeCardio($unassigned);
 

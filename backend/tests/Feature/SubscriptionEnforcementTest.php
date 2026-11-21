@@ -7,6 +7,7 @@ use App\Models\ScheduleEntry;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
 use App\Models\WorkoutDayExercise;
+use App\Services\Nutrition\NutritionPlanService;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Services\Training\ExerciseService;
 use Carbon\CarbonImmutable;
@@ -33,6 +34,8 @@ class SubscriptionEnforcementTest extends FeatureTestCase
     private const TRAINEE_PROTECTED = [
         'POST api/v1/trainee/progress',
         'PATCH api/v1/trainee/progress/{measurement}',
+        'POST api/v1/trainee/exercises/custom',
+        'PATCH api/v1/trainee/exercises/custom/{id}',
         'POST api/v1/trainee/programs',
         'PATCH api/v1/trainee/programs/{program}',
         'POST api/v1/trainee/schedule/generate',
@@ -41,6 +44,17 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         'PATCH api/v1/trainee/sessions/{session}',
         'POST api/v1/trainee/cardio',
         'PATCH api/v1/trainee/cardio/{cardio}',
+        'POST api/v1/trainee/food-log',
+        'PATCH api/v1/trainee/food-log/{entry}',
+        'POST api/v1/trainee/food-log/parse',
+        'POST api/v1/trainee/food-log/confirm',
+        'POST api/v1/trainee/nutrition-plans',
+        'PATCH api/v1/trainee/nutrition-plans/{plan}',
+        'POST api/v1/ai/conversations',
+        'POST api/v1/ai/conversations/{conversation}/messages',
+        'POST api/v1/ai/plan-requests',
+        'POST api/v1/ai/messages/{message}/adopt-workout',
+        'POST api/v1/ai/messages/{message}/adopt-nutrition',
     ];
 
     /** Declared coach-protected routes (all coach management writes). */
@@ -53,11 +67,21 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         'POST api/v1/coach/trainees/{trainee}/schedule/generate',
         'POST api/v1/coach/trainees/{trainee}/schedule/{entry}/cancel',
         'POST api/v1/coach/exercise-requests',
+        'POST api/v1/coach/trainees/{trainee}/nutrition-plans',
+        'PATCH api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}',
+        'DELETE api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}',
+        'POST api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}/activate',
+        'POST api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}/deactivate',
         'POST coach/exercise-requests',
         'POST coach/programs',
         'PUT coach/programs/{id}',
         'DELETE coach/programs/{id}',
         'POST coach/programs/{id}/toggle-active',
+        'POST coach/trainees/{trainee}/nutrition',
+        'PUT coach/trainees/{trainee}/nutrition/{plan}',
+        'POST coach/trainees/{trainee}/nutrition/{plan}/activate',
+        'POST coach/trainees/{trainee}/nutrition/{plan}/deactivate',
+        'DELETE coach/trainees/{trainee}/nutrition/{plan}',
         'POST coach/assignments',
         'POST coach/assignments/{id}/end',
         'POST coach/trainees/{trainee}/schedule/generate',
@@ -114,13 +138,22 @@ class SubscriptionEnforcementTest extends FeatureTestCase
             '{trainee}' => $this->trainee->id,
             '{assignment}' => $assignment->id,
             '{entry}' => $entry->id,
+            '{id}' => 1, // custom exercise route (unbound id)
+            '{conversation}' => 1,
+            '{message}' => 1,
         ];
+
+        $tree = [['day_of_week' => null, 'meals' => [['name' => 'Meal', 'items' => [['food_name' => 'Food', 'quantity' => 1, 'unit' => 'g', 'kcal' => 10]]]]]];
+        $this->ids['{plan}'] = app(NutritionPlanService::class)->createOwn($this->trainee, ['title' => 'Own plan', 'days' => $tree])->id;
+        $this->coachPlanId = app(NutritionPlanService::class)->createForCoach($this->coach, $this->trainee, ['title' => 'Coach plan', 'days' => $tree])->id;
         $this->coachProgramId = $program->id;
         $this->assignmentId = $assignment->id;
         $this->programExerciseId = $program->days->first()->exercises->first()->exercise_id;
     }
 
     private int $coachProgramId;
+
+    private int $coachPlanId = 0;
 
     private int $assignmentId;
 
@@ -131,6 +164,7 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         $ids = $this->ids;
         if ($coach) {
             $ids['{program}'] = $this->coachProgramId;
+            $ids['{plan}'] = $this->coachPlanId;
         }
 
         return '/'.strtr($uri, $ids);
@@ -196,7 +230,7 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         Sanctum::actingAs($this->coach);
         foreach ($apiRoutes as $declared) {
             $response = $this->send($declared, true);
-            $this->assertNotSame('subscription_expired', $response->json('code'), "Active coach blocked on {$declared}");
+            $this->assertNotSame('subscription_expired', $response->status() === 204 ? null : $response->json('code'), "Active coach blocked on {$declared}");
             $this->assertNotContains($response->status(), [401, 403, 500], "Unexpected status on {$declared}");
         }
 
