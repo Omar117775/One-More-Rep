@@ -1,13 +1,13 @@
 # One More Rep - Authorization Policy
 
-All authorization is enforced server-side (middleware, gates, policies, scoped queries). Client-supplied roles/IDs are never trusted. There is **no public registration**: only `super_admin` creates `coach` and `trainee` accounts. Super admins are created through the CLI only.
+All authorization is enforced server-side (middleware, gates, policies, scoped queries). Client-supplied roles/IDs are never trusted. Public registration exists for **trainees only** (owner decision G); `coach` and `super_admin` accounts are created by a `super_admin` (or the CLI). A new trainee is blocked by the activation gate until a Super Admin issues a code or activates the account (owner decision H). Super admins are created through the CLI only.
 
 ## Endpoint / Role Matrix
 
 | Endpoint | super_admin | coach | trainee | Notes |
 |----------|-------------|-------|---------|-------|
 | `GET /api/v1/health` | public | public | public | No auth |
-| `POST /api/v1/auth/register` | removed | removed | removed | Public registration disabled (returns 404) |
+| `POST /api/v1/auth/register` | allowed | n/a | n/a | Public trainee registration; `role`, `roles`, `is_active`, `activated_at`, `email_verified_at`, `coach_id`, `user_id` are prohibited |
 | `POST /api/v1/auth/login` | public | public | public | Rate limited; inactive users rejected |
 | `POST /api/v1/auth/forgot-password` | public | public | public | Generic response (no enumeration) |
 | `POST /api/v1/auth/reset-password` | public | public | public | Revokes all tokens on success; verifies the email if not yet verified |
@@ -20,7 +20,7 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `GET /api/v1/profile` | self | self | self | Own profile only |
 | `PATCH /api/v1/profile` | self | self | self | Own profile only; privilege fields prohibited |
 | `GET /api/v1/coach/trainees` | denied | assigned only | denied | Coach routes are coach-only; paginated |
-| `GET /api/v1/coach/trainees/{trainee}` | denied | assigned active trainees only | denied | Gate `access-trainee` |
+| `GET /api/v1/coach/trainees/{trainee}` | denied | assigned active trainees only | denied | Gate `access-trainee` (roster and identity only: any active relationship; response includes the services this coach holds) |
 | `GET /api/v1/coaches` | allowed | allowed | allowed | Any authenticated active user; non-sensitive coach summary only |
 | `GET /api/v1/coaches/{coach}` | allowed | allowed | allowed | Active + verified coach accounts only |
 | `GET /api/v1/trainee/relationships` | denied | denied | own only | Paginated, filterable |
@@ -38,7 +38,7 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `GET /api/v1/trainee/progress` | denied | denied | own only | Dated body-measurement records |
 | `POST /api/v1/trainee/progress` | denied | denied | self only | `trainee_id` prohibited |
 | `GET/PATCH/DELETE /api/v1/trainee/progress/{measurement}` | denied | denied | own only | Other trainee's record returns 404; DELETE is a soft delete |
-| `GET /api/v1/coach/trainees/{trainee}/progress` | denied | assigned active only | denied | Read-only; Gate `access-trainee` |
+| `GET /api/v1/coach/trainees/{trainee}/progress` | denied | assigned active only | denied | Read-only; middleware `coach.service:any` + gate `coach-any-service-access` (either service, D-3) |
 | `GET /api/v1/coach/trainees/{trainee}/progress/{measurement}` | denied | assigned active only | denied | Measurement must belong to the path trainee |
 | `GET /api/v1/admin/users` | allowed | denied | denied | `role:super_admin` + `UserPolicy@viewAny` |
 | `POST /api/v1/admin/users` | allowed | denied | denied | Creates a coach or trainee only (`super_admin` role rejected); `UserPolicy@create` via Gate; password/is_active/email_verified_at/roles prohibited; sends set-password email |
@@ -67,12 +67,12 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `POST /api/v1/coach/assignments/{assignment}/end` | denied | own program + active relationship | denied | Cross-coach/former assignment returns 404 |
 | `GET /api/v1/coach/trainees/{trainee}/workouts...` | denied | assigned active only | denied | Nested private program/exercise data gated |
 | `GET /api/v1/coach/trainees/{trainee}/cardio...` | denied | assigned active only | denied | Record must belong to path trainee |
-| `GET /api/v1/coach/trainees/{trainee}/personal-records` | denied | assigned active only | denied | `access-trainee` gate; only records sourced from this coach's programs; derived data, read-only |
+| `GET /api/v1/coach/trainees/{trainee}/personal-records` | denied | assigned active only | denied | `coach.service:workout` / gate `coach-workout-access`; only records sourced from this coach's programs; derived data, read-only |
 | `GET /api/v1/coach/trainees/{trainee}/analytics` | denied | assigned active only | denied | Date-ranged; same range validation as trainee |
-| `GET/POST/PATCH/DELETE /api/v1/trainee/programs...` | denied | denied | own trainee-owned programs only | **M3b (#2).** `POST` is capped at **10 active** own programs per trainee (**422** beyond; deactivate to free a slot) and requires the trainee to have **no active coach** (else **403**, `WorkoutProgramPolicy::createOwn`, re-checked under a user row lock). Another trainee's or a coach's program returns **404**. `DELETE` only deactivates (`is_active = false`); creating a program also creates a self assignment (`assigned_by` = trainee). Payload, exercise availability and M3a metric-target validation are identical to the coach endpoint; `coach_id`, `trainee_owner_id`, `owner_type` are prohibited |
+| `GET/POST/PATCH/DELETE /api/v1/trainee/programs...` | denied | denied | own trainee-owned programs only | **M3b (#2).** `POST` is capped at **10 active** own programs per trainee (**422** beyond; deactivate to free a slot) and no longer depends on coaches (I-8 withdrawn 2026-11-02: allowed with 0, 1 or 2 coaches; `coach_managed_trainee` was removed). Another trainee's or a coach's program returns **404**. `DELETE` only deactivates (`is_active = false`); creating a program also creates a self assignment (`assigned_by` = trainee). Payload, exercise availability and M3a metric-target validation are identical to the coach endpoint; `coach_id`, `trainee_owner_id`, `owner_type` are prohibited |
 | `GET /api/v1/trainee/schedule?from&to` | denied | denied | own only | Range ≤ 92 days; `from`/`to` required |
 | `POST /api/v1/trainee/schedule/generate`, `POST /api/v1/trainee/schedule/{entry}/cancel` | denied | denied | own trainee-owned programs only | Coach-assigned assignments/entries return **404** (the coach manages those); no past dates, `to` at most today + 92 days (trainee timezone), span ≤ 92 days; `throttle:schedule-generate` (30/hour/user, shared by the coach route); idempotent; canceled entries are never resurrected |
-| `GET /api/v1/coach/trainees/{trainee}/schedule` | denied | assigned active only | denied | `access-trainee` gate; only entries on this coach's own coach-owned assignments (never trainee-owned programs) |
+| `GET /api/v1/coach/trainees/{trainee}/schedule` | denied | assigned active only | denied | `coach.service:workout` / gate `coach-workout-access`; only entries on this coach's own coach-owned assignments (never trainee-owned programs) |
 | `POST /api/v1/coach/trainees/{trainee}/schedule/generate`, `.../schedule/{entry}/cancel` | denied | assigned active only, own coach-owned assignment | denied | Assignment/entry on a trainee-owned program or another coach's program returns **404**; no active relationship returns **403**; same window bounds and `throttle:schedule-generate`. Generation only reads entries of the same assignment, so the result (including `skipped`) never reveals other schedule entries of the trainee |
 | `GET /api/v1/trainee/assignments...` | denied | denied | own only | Other assignment returns 404 |
 | `GET/POST/PATCH/DELETE /api/v1/trainee/sessions...` | denied | denied | own only | Requires active relationship + active assignment; set fields validated per exercise metric type; DELETE is a soft delete (`deleted_by` + audit, IDs only), soft-deleted rows return 404 and are excluded from coach views, dashboards, analytics and PRs; no restore route in R1 |
@@ -86,7 +86,7 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 
 ## Tenant Isolation Rules
 - Coach listing uses `whereHas` on active `coach_trainee_relationships` scoped to the authenticated coach.
-- Coach detail uses `Gate::authorize('access-trainee', $trainee)` which requires: active target user, trainee role, and an active coaching relationship (super admin allowed by gate as defense-in-depth, but coach routes remain coach-only).
+- The coach roster/identity (`GET /coach/trainees`, `GET /coach/trainees/{trainee}`) uses `Gate::authorize('access-trainee', $trainee)` (any active relationship) which requires: active target user, trainee role, and an active coaching relationship (super admin allowed by gate as defense-in-depth, but coach routes remain coach-only).
 - Non-trainee targets and inactive trainees are denied.
 - Profile endpoints are self-scoped; no ID parameters exist, eliminating IDOR via path traversal.
 - Relationship and progress resources are fetched through scoped queries (`trainee_id` or `coach_id`), so another user's row returns **404**, not 403, to avoid existence disclosure.
@@ -98,7 +98,7 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 - Coach reads of a shared trainee's workout sessions gate every nested program, assignment, and private exercise. A second coach cannot see another coach's private programming through the trainee's history.
 - Workout-session creation requires an active relationship, an active assignment, a session date within the assignment window, and sets limited to that program's exercises.
 - Coach-trainee relationships are created, ended, and (legacy `pending` rows) rejected **only by super_admin**. Coaches cannot approve, reject, or end relationships; trainees cannot request, cancel, or end them. Authorization is enforced in `CoachTraineeRelationshipPolicy` through Gate inside `RelationshipService`, not only by route middleware.
-- A trainee has **at most one active coach**; secondary coaches are not supported. Any active relationship (primary or secondary) counts as "has a coach". New assignments are always `primary`.
+- A trainee may have **several active coaches** (one active link per coach+trainee pair, DB-enforced). New assignments are always `primary`; `relationship_type` no longer has meaning (D-6).
 - Ending a coaching relationship transactionally ends that coach's active training assignments for the trainee and writes audit entries.
 
 ### Trainee-owned programs and schedule (M3b, PRODUCT_DECISIONS_R1 #1, #2, #4)
@@ -153,3 +153,31 @@ Super admin is deliberately excluded from P5 coach/trainee training routes by `r
 
 ## Planned (not implemented)
 - In-app request for a coach assignment: today a coach tells the super admin the trainee's account identifier out of band.
+
+## Multi-coach service entitlements (2026-11-02; docs/architecture/MULTI_COACH_ENTITLEMENTS.md)
+
+- **Access = active relationship AND a live, non-revoked entitlement** (`relationship_services`, `workout` or `nutrition`) for the service. `App\Services\Coaching\CoachServiceAccess` is the single implementation (one EXISTS query; no cached state). Ending a relationship leaves entitlement rows inert.
+- **Gates:** `coach-workout-access`, `coach-nutrition-access`, `coach-any-service-access` (D-3: measurements and basic profile need either service). Same pure-super-admin shortcut as `access-trainee`.
+- **Middleware** `coach.service:workout|nutrition|any` sits on every coach route with `{trainee}` (data routes); controllers and policies re-check with the same gates. A related trainee without the service returns the **identical** 403 as an unrelated trainee (web: 404).
+- **`access-trainee` / `User::isCoaching()` are roster and identity only.** An architecture test (`tests/Unit/CoachDataAccessArchitectureTest.php`) fails if any other file uses them.
+- **Workout data is limited to the coach's own programs:** sessions, personal records, schedule, adherence, analytics, achievements (only badges whose source session or record belongs to the coach's own program) and cardio (only cardio linked to the coach's own program cardio items). Personal-program data is never visible to a coach. Policies: `WorkoutSessionPolicy`, `CardioSessionPolicy`, `PersonalRecordPolicy`, `WorkoutAssignmentPolicy` (workout service + program ownership); `BodyMeasurementPolicy`, `TraineeProfilePolicy` (either service).
+- **Program assignment** (`WorkoutProgramService::assign`) requires the workout service; the generic failure ("trainee not available") is unchanged.
+- **Admin only** grants, revokes and extends (`CoachTraineeRelationshipPolicy::manageServices`), always with audit rows (`relationship_service.granted|revoked|extended`); reasons are required for grants and revokes. `POST /api/v1/admin/relationships/{id}/services`, `POST /api/v1/admin/relationship-services/{id}/revoke`; web `/admin/relationships`.
+- **Trainee reads:** `GET /api/v1/trainee/relationships` (live services and periods; no reasons/actors) and `GET /api/v1/trainee/coaches/{coach}/workspace` (that coach only; 404 without an active relationship).
+- **Cardio/PR/session/achievement leaks that existed before multi-coach** (all coaches of a trainee saw all cardio, analytics cardio/body, all badges) are closed.
+
+## P2-B hardening (2026-11-04)
+- **No existence oracle on `GET /api/v1/coach/trainees/{trainee}`:** the id is resolved in the controller; a missing id and an unrelated, inactive or non-trainee id return the identical 404 (previously 403 for an existing but unrelated trainee). The web page already returned 404. Other coach routes keep `coach.service:*` and run before route-model binding (priority list: auth, then `coach.service`, then `SubstituteBindings`); a test pins this order. `coach.service:any` was not added because it would also hide the profile from a related coach whose services all lapsed.
+- **Numeric route ids:** `Route::pattern` limits every id parameter to digits, so `/.../abc` is a 404 before any controller runs (no PostgreSQL cast error).
+- **Web program page:** assignments shown are limited to trainees with an active relationship holding a live workout service (same constraint as the API assignment list).
+- **Lock order for trainee-scoped writes:** trainee `users` row first, then assignment/session/program, then children (`ScheduleService::generate`, `WorkoutSessionService::create/update`, `WorkoutProgramService::assign/applyUpdate`). The unlocked parent read only supplies the trainee id.
+- **Active own-program cap** is enforced on reactivation (`PATCH is_active=true`) under the trainee lock, not only on create.
+- **Request-scoped memoisation** (`RequestMemo`, active only inside one HTTP request) of `SubscriptionService::hasAccess/currentAccess` and `CoachServiceAccess::allows/allowsAny`; writers flush it. It never outlives the request.
+- **Failed logins** are audited (`auth.login_failed`); approving a payment with a reference conflict needs an explicit confirmation and reason (see PAYMENTS.md).
+
+## Activation gate and new admin endpoints (2026-11-05)
+
+- Middleware `activated` (after `verified`, `role`): unactivated trainees get `403 activation_required` on `/trainee/*`, `/ai/*`, `/profile`, `/coaches*`, `/exercises*`, `/exercise-categories`, `/subscription*`, `/payments*`, `/receipts*`, `/discounts`. Coaches and admins are exempt. `tests/Feature/ActivationGateTest` asserts that every trainee-reachable route is gated or on the explicit open list, and hits every gated route (AI included).
+- Trainee: `GET /activation`, `POST /activation/requests` (no `activated`, no `verified`); `POST /activation-codes/redeem` needs a verified email.
+- Super admin only (policies `ActivationCodePolicy::create`, `ActivationRequestPolicy`, `CoachPlanPricePolicy`): `POST /admin/activation-codes`, `GET /admin/activation-requests`, `POST /admin/activation-requests/{id}/cancel`, `GET /admin/users/{user}/activation`, `POST /admin/users/{user}/activate`, `GET|POST /admin/coach-plan-prices`, `POST /admin/coach-plan-prices/{id}/deactivate`. All audited; plaintext codes are returned once and never logged.
+- Performance endpoints `/trainee/performance/*` are scoped by `workout_sets.trainee_id = caller`; another user's private exercise is a 404.

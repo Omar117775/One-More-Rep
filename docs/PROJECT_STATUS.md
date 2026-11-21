@@ -14,9 +14,9 @@ Implemented and tested (SQLite, `php artisan test`): admin-only account creation
 
 Written but **not yet run on the real PostgreSQL database**: migration `2026_11_01_000001_add_one_active_relationship_per_trainee_index` (partial unique index on `trainee_id WHERE status = 'active'`). Before running it, execute `php artisan relationships:resolve-active-duplicates` (dry run), review, then `--apply`. The command ends duplicate active rows (never deletes), ends the losing coach's active workout assignments, and audits each change. Index behaviour and row locking are not proven on PostgreSQL.
 
-Planned, NOT STARTED: subscriptions (independent coach/trainee), activation codes, special discounts, payments, schedule statuses, nutrition, exercise request/approval and admin exercise management, in-app coach-assignment request, AI Coach and AI Nutrition Builder (final phase).
+Status correction (2026-11-10): this paragraph and the P6/P8/P9/P10 tables below predate later milestones. Subscriptions, plan and activation codes, special discounts, payments, receipts, schedule statuses, nutrition, food log, nutrition knowledge base, exercise request/approval, Spartan AI and the coach and admin dashboards now exist (see docs/architecture/*.md and docs/EXECUTION_STATE.md). Still NOT implemented: platform settings page, admin user edit/role change, audit-log export, receipt PDF/download, online payment gateway, coach-initiated relationship requests (owner rule: only the super admin manages relationships). Coach web renewal: `/coach/subscription`.
 
-Dashboards exist but are **partial**: the admin web console has real counts, a user directory with create-account and enable/disable, and an audit view; the coach web console is read-only. Admin subscriptions/activation codes/payments pages are honest placeholders with no data. Sections of the P4 and P9 tables below that describe the request/approve flow or "NOT STARTED" dashboards are superseded by this update.
+Dashboards: the admin web console covers users, relationships, plans, codes, discounts, payments, receipts, exercises, nutrition, knowledge and audit; the coach web console manages programs, assignments, nutrition and schedules and has a subscription/renewal page. Tables below that mark these "NOT STARTED" or "placeholder" are superseded.
 
 ## Status Legend
 - COMPLETE - implementation and required verification are evidenced
@@ -178,7 +178,7 @@ Dashboards exist but are **partial**: the admin web console has real counts, a u
 - Added regression tests for the auth gate, session history/edit flow, progress update payload, and progress trends.
 
 ## P6 Subscriptions and Vouchers (rename planned: Subscriptions, Activation Codes, Special Discounts)
-**Status: NOT STARTED.** No subscription, activation-code, discount, or payment data or logic exists. The admin web pages show "not available yet".
+**Status: IMPLEMENTED (correction 2026-11-10; the rows below are historical).** See SUBSCRIPTIONS.md, PLAN_CODES.md and PAYMENTS.md. No online payment gateway exists by design (manual approval only).
 
 | Task | Status | Evidence | Notes |
 |------|--------|----------|-------|
@@ -243,8 +243,8 @@ Dashboards exist but are **partial**: the admin web console has real counts, a u
 - Auth/authz: IN PROGRESS (P3 auth/profile, P4 relationships/progress, and P5 training authorization complete and tested; future endpoints not built)
 - Coach/trainee tenant isolation: COMPLETE for current endpoints (scoped queries, gates, nested-resource redaction, relationship-termination revocation, and tests)
 - Super Admin/Coach dashboards: IN PROGRESS, partial (web consoles exist with real counts, user directory/creation, relationship and audit data; subscriptions/activation codes/payments are placeholders)
-- AI Coach/Ollama/RAG: NOT STARTED
-- Subscriptions/activation codes/discounts/manual payments: NOT STARTED
+- AI Coach/Ollama/RAG: IMPLEMENTED (Spartan AI, food parsing, knowledge base; see SPARTAN_AI.md)
+- Subscriptions/activation codes/discounts/manual payments/receipts: IMPLEMENTED (online gateway not implemented)
 - Security: IN PROGRESS (P4/P5 reviewed; PII minimization, nested-resource redaction, race guards, and training-access revocation hardened; payments/AI need review)
 - Scalability/load testing: IN PROGRESS (docs + helpers added, not implemented/enforced, not load tested)
 - Build/deploy/backups/monitoring: NOT STARTED
@@ -324,7 +324,7 @@ Environment: PHP `D:\php\php.ini` with `pdo_sqlite` and `sqlite3` enabled. Featu
 - Completed: P1 (6/6), P2 (5/5), P3 (4/4), P4 (4/4), P5 (6/6).
 - In Progress: P7 mobile hardening, P9 audit infrastructure, P11 quality/release, scalability docs/helpers.
 - Tests: 165 backend feature/unit tests passing (601 assertions) on SQLite `:memory:`; 28 PostgreSQL integration tests passing (39 assertions) against isolated `one_more_rep_test`; 48 Flutter tests pass with clean analysis and successful web build.
-- Pending/Not Started: P6 subscriptions/vouchers/payments, P8 coach dashboard, P9 admin dashboard, P10 AI, P11 release hardening.
+- Historical line (2026-11-01). Since then P6, P8, P9 and P10 were implemented; remaining: platform settings, admin user edit/role change, audit export, receipt PDF, payment gateway, P11 release hardening.
 - Unverified/remaining: load tests (cannot claim 100k users); no third-party security audit; no automated concurrency stress test; mobile auth is in-memory; no Rive character asset.
 - Git: no commits, pushes, or history changes made; all changes remain uncommitted for review.
 

@@ -2,6 +2,12 @@
 .env
 .env.*
 !.env.example
+# Android signing material, anywhere in the repo (keep it outside the repo)
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
 
 # Laravel
 /backend/vendor/
@@ -27,3 +33,7 @@
 *.log
 .DS_Store
 Thumbs.db
+
+
+/opencode.json.backup
+/o_e7820c398ffe2nZ4eLcxa1ssdZ

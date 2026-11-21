@@ -1,0 +1,264 @@
+{
+ "qwen2.5-coder:3b": {
+  "json_valid": "10/10",
+  "food_found": 0.69,
+  "qty_correct": 0.54,
+  "unit_ok": 0.69,
+  "clarifies_missing_qty": true,
+  "latency_avg_s": 12.8,
+  "latency_max_s": 17.5,
+  "rows": [
+   {
+    "input": "أكلت 3 أرغفة عيش بلدي",
+    "secs": 10.7,
+    "found": 1,
+    "qty": 1,
+    "unit": 1,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 65,
+    "out": {
+     "items": [
+      {
+       "food": "bread",
+       "quantity": 3,
+       "unit": "pieces",
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "طبق كشري كبير",
+    "secs": 10.1,
+    "found": 0,
+    "qty": 0,
+    "unit": 0,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 65,
+    "out": {
+     "items": [
+      {
+       "food": "large sandwich",
+       "quantity": null,
+       "unit": null,
+       "preparation": null,
+       "size": "large"
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "سندوتشين كبدة إسكندراني",
+    "secs": 10.1,
+    "found": 0,
+    "qty": 0,
+    "unit": 0,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 65,
+    "out": {
+     "items": [
+      {
+       "food": "sandwich",
+       "quantity": 1,
+       "unit": null,
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "200 جرام فراخ مشوية",
+    "secs": 11.4,
+    "found": 1,
+    "qty": 1,
+    "unit": 1,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 68,
+    "out": {
+     "items": [
+      {
+       "food": "chicken",
+       "quantity": 200,
+       "unit": "grams",
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "فطرت 2 بيض مسلوق ورغيف عيش",
+    "secs": 16.5,
+    "found": 2,
+    "qty": 1,
+    "unit": 2,
+    "n": 2,
+    "clarify": false,
+    "eval_tokens": 104,
+    "out": {
+     "items": [
+      {
+       "food": "eggs",
+       "quantity": 2,
+       "unit": "pieces",
+       "preparation": null,
+       "size": null
+      },
+      {
+       "food": "bread",
+       "quantity": null,
+       "unit": "loaf",
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "I had a large Big Mac and medium fries",
+    "secs": 17.5,
+    "found": 2,
+    "qty": 2,
+    "unit": 2,
+    "n": 2,
+    "clarify": false,
+    "eval_tokens": 107,
+    "out": {
+     "items": [
+      {
+       "food": "Big Mac",
+       "quantity": 1,
+       "unit": "piece",
+       "preparation": null,
+       "size": "large"
+      },
+      {
+       "food": "fries",
+       "quantity": 1,
+       "unit": "plate",
+       "preparation": null,
+       "size": "medium"
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "طبق فول بالزيت",
+    "secs": 10.8,
+    "found": 0,
+    "qty": 0,
+    "unit": 0,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 66,
+    "out": {
+     "items": [
+      {
+       "food": "Pasta",
+       "quantity": null,
+       "unit": null,
+       "preparation": "grilled",
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "كوباية لبن",
+    "secs": 11.5,
+    "found": 0,
+    "qty": 0,
+    "unit": 0,
+    "n": 1,
+    "clarify": false,
+    "eval_tokens": 66,
+    "out": {
+     "items": [
+      {
+       "food": "bread",
+       "quantity": 1,
+       "unit": "loaf",
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   },
+   {
+    "input": "أكلت فراخ",
+    "secs": 12.3,
+    "found": 1,
+    "qty": 1,
+    "unit": 1,
+    "n": 1,
+    "clarify": true,
+    "eval_tokens": 72,
+    "out": {
+     "items": [
+      {
+       "food": "chicken",
+       "quantity": null,
+       "unit": null,
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": true,
+     "clarification_question": "How many pieces of chicken did you eat?"
+    }
+   },
+   {
+    "input": "150g oats with 1 banana",
+    "secs": 16.5,
+    "found": 2,
+    "qty": 1,
+    "unit": 2,
+    "n": 2,
+    "clarify": false,
+    "eval_tokens": 104,
+    "out": {
+     "items": [
+      {
+       "food": "oats",
+       "quantity": 150,
+       "unit": "gram",
+       "preparation": null,
+       "size": null
+      },
+      {
+       "food": "banana",
+       "quantity": null,
+       "unit": null,
+       "preparation": null,
+       "size": null
+      }
+     ],
+     "needs_clarification": false,
+     "clarification_question": null
+    }
+   }
+  ]
+ }
+}

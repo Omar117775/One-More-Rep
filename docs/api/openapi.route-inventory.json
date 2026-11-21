@@ -1,0 +1,5683 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "One More Rep API (route inventory)",
+  "version": "v1",
+  "description": "GENERATED route inventory from php artisan route:list (paths, methods, auth, rate-limit middleware). Request/response schemas are NOT included; see docs/architecture/API_CONVENTIONS.md and the Form Requests/API Resources in backend/app. Regenerate after route changes."
+ },
+ "servers": [
+  {
+   "url": "https://<api-domain>"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Sanctum personal access token"
+   }
+  }
+ },
+ "paths": {
+  "/api/v1/activation": {
+   "get": {
+    "operationId": "get_api_v1_activation",
+    "tags": [
+     "activation"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ActivationController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/activation-codes/redeem": {
+   "post": {
+    "operationId": "post_api_v1_activation_codes_redeem",
+    "tags": [
+     "activation-codes"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\ActivationCodeController@redeem",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/activation/plans": {
+   "get": {
+    "operationId": "get_api_v1_activation_plans",
+    "tags": [
+     "activation"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ActivationController@plans",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/activation/requests": {
+   "post": {
+    "operationId": "post_api_v1_activation_requests",
+    "tags": [
+     "activation"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ActivationController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-batches": {
+   "get": {
+    "operationId": "get_api_v1_admin_activation_batches",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationBatchController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_activation_batches",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationBatchController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-batches/{batch}": {
+   "get": {
+    "operationId": "get_api_v1_admin_activation_batches_batch_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationBatchController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "batch",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/activation-codes": {
+   "get": {
+    "operationId": "get_api_v1_admin_activation_codes",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_activation_codes",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-codes/bulk-revoke": {
+   "post": {
+    "operationId": "post_api_v1_admin_activation_codes_bulk_revoke",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@bulkRevoke",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-codes/export": {
+   "get": {
+    "operationId": "get_api_v1_admin_activation_codes_export",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@export",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-codes/{code}/reissue": {
+   "post": {
+    "operationId": "post_api_v1_admin_activation_codes_code_reissue",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@reissue",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/activation-codes/{code}/reveal": {
+   "post": {
+    "operationId": "post_api_v1_admin_activation_codes_code_reveal",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@reveal",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/activation-codes/{code}/revoke": {
+   "post": {
+    "operationId": "post_api_v1_admin_activation_codes_code_revoke",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationCodeController@revoke",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/activation-requests": {
+   "get": {
+    "operationId": "get_api_v1_admin_activation_requests",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationRequestController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/activation-requests/{activationRequest}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_admin_activation_requests_activationRequest_cancel",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ActivationRequestController@cancel",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "activationRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/audit-logs": {
+   "get": {
+    "operationId": "get_api_v1_admin_audit_logs",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\AuditLogController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/coach-plan-prices": {
+   "get": {
+    "operationId": "get_api_v1_admin_coach_plan_prices",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\CoachPlanPriceController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_coach_plan_prices",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\CoachPlanPriceController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/coach-plan-prices/{price}/deactivate": {
+   "post": {
+    "operationId": "post_api_v1_admin_coach_plan_prices_price_deactivate",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\CoachPlanPriceController@deactivate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "price",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/discounts": {
+   "get": {
+    "operationId": "get_api_v1_admin_discounts",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\DiscountController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_discounts",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\DiscountController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/discounts/{discount}/revoke": {
+   "post": {
+    "operationId": "post_api_v1_admin_discounts_discount_revoke",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\DiscountController@revoke",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "discount",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/exercise-requests": {
+   "get": {
+    "operationId": "get_api_v1_admin_exercise_requests",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseRequestController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/exercise-requests/{exerciseRequest}": {
+   "get": {
+    "operationId": "get_api_v1_admin_exercise_requests_exerciseRequest_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseRequestController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exerciseRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/exercise-requests/{exerciseRequest}/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_exercise_requests_exerciseRequest_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseRequestController@approve",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exerciseRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/exercise-requests/{exerciseRequest}/reject": {
+   "post": {
+    "operationId": "post_api_v1_admin_exercise_requests_exerciseRequest_reject",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseRequestController@reject",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exerciseRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/exercises": {
+   "get": {
+    "operationId": "get_api_v1_admin_exercises",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_exercises",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/exercises/{exercise}": {
+   "patch": {
+    "operationId": "patch_api_v1_admin_exercises_exercise_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exercise",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_admin_exercises_exercise_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ExerciseController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exercise",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/food-aliases/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_food_aliases_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@approveAliases",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/foods": {
+   "get": {
+    "operationId": "get_api_v1_admin_foods",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_foods",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/foods/{food}": {
+   "get": {
+    "operationId": "get_api_v1_admin_foods_food_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_admin_foods_food_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_admin_foods_food_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/aliases": {
+   "post": {
+    "operationId": "post_api_v1_admin_foods_food_aliases",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@storeAlias",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/aliases/{alias}": {
+   "delete": {
+    "operationId": "delete_api_v1_admin_foods_food_aliases_alias_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@destroyAlias",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "alias",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/aliases/{alias}/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_foods_food_aliases_alias_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@approveAlias",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "alias",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/ingredients": {
+   "put": {
+    "operationId": "put_api_v1_admin_foods_food_ingredients",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@setIngredients",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/portions": {
+   "post": {
+    "operationId": "post_api_v1_admin_foods_food_portions",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@storePortion",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/portions/{portion}": {
+   "patch": {
+    "operationId": "patch_api_v1_admin_foods_food_portions_portion_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@updatePortion",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "portion",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_admin_foods_food_portions_portion_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@destroyPortion",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "portion",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/foods/{food}/review": {
+   "post": {
+    "operationId": "post_api_v1_admin_foods_food_review",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\FoodController@review",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/documents/{document}": {
+   "get": {
+    "operationId": "get_api_v1_admin_knowledge_documents_document_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@document",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "document",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/documents/{document}/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_documents_document_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@approveDocument",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "document",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/documents/{document}/chunks": {
+   "get": {
+    "operationId": "get_api_v1_admin_knowledge_documents_document_chunks",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@chunks",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "document",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/documents/{document}/reindex": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_documents_document_reindex",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@reindexDocument",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "document",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/documents/{document}/reject": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_documents_document_reject",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@rejectDocument",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "document",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/search": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_search",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@search",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/knowledge/sources": {
+   "get": {
+    "operationId": "get_api_v1_admin_knowledge_sources",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_sources",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/knowledge/sources/{source}": {
+   "get": {
+    "operationId": "get_api_v1_admin_knowledge_sources_source_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_admin_knowledge_sources_source_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_admin_knowledge_sources_source_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/sources/{source}/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_sources_source_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@approve",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/sources/{source}/documents": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_sources_source_documents",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@upload",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/knowledge/sources/{source}/retire": {
+   "post": {
+    "operationId": "post_api_v1_admin_knowledge_sources_source_retire",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\KnowledgeController@retire",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "source",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/payments": {
+   "get": {
+    "operationId": "get_api_v1_admin_payments",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\PaymentController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/payments/{payment}": {
+   "get": {
+    "operationId": "get_api_v1_admin_payments_payment_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\PaymentController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/payments/{payment}/approve": {
+   "post": {
+    "operationId": "post_api_v1_admin_payments_payment_approve",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\PaymentController@approve",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/payments/{payment}/evidence": {
+   "get": {
+    "operationId": "get_api_v1_admin_payments_payment_evidence",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\PaymentController@evidence",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/payments/{payment}/reject": {
+   "post": {
+    "operationId": "post_api_v1_admin_payments_payment_reject",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\PaymentController@reject",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/receipts": {
+   "get": {
+    "operationId": "get_api_v1_admin_receipts",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ReceiptController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/receipts/{receipt}": {
+   "get": {
+    "operationId": "get_api_v1_admin_receipts_receipt_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ReceiptController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "receipt",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/receipts/{receipt}/void": {
+   "post": {
+    "operationId": "post_api_v1_admin_receipts_receipt_void",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\ReceiptController@void",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "receipt",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/relationship-services/{entitlement}/extend": {
+   "post": {
+    "operationId": "post_api_v1_admin_relationship_services_entitlement_extend",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@extendService",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "entitlement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/relationship-services/{entitlement}/revoke": {
+   "post": {
+    "operationId": "post_api_v1_admin_relationship_services_entitlement_revoke",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@revokeService",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "entitlement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/relationships": {
+   "get": {
+    "operationId": "get_api_v1_admin_relationships",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_relationships",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/relationships/{relationship}/end": {
+   "post": {
+    "operationId": "post_api_v1_admin_relationships_relationship_end",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@end",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "relationship",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/relationships/{relationship}/reject": {
+   "post": {
+    "operationId": "post_api_v1_admin_relationships_relationship_reject",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@reject",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "relationship",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/relationships/{relationship}/services": {
+   "post": {
+    "operationId": "post_api_v1_admin_relationships_relationship_services",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\RelationshipController@grantService",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "relationship",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans": {
+   "get": {
+    "operationId": "get_api_v1_admin_subscription_plans",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_subscription_plans",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}": {
+   "get": {
+    "operationId": "get_api_v1_admin_subscription_plans_plan_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_admin_subscription_plans_plan_",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}/activate": {
+   "post": {
+    "operationId": "post_api_v1_admin_subscription_plans_plan_activate",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@activate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}/batches": {
+   "get": {
+    "operationId": "get_api_v1_admin_subscription_plans_plan_batches",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@batches",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}/deactivate": {
+   "post": {
+    "operationId": "post_api_v1_admin_subscription_plans_plan_deactivate",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@deactivate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}/redemptions": {
+   "get": {
+    "operationId": "get_api_v1_admin_subscription_plans_plan_redemptions",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@redemptions",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscription-plans/{plan}/subscriptions": {
+   "get": {
+    "operationId": "get_api_v1_admin_subscription_plans_plan_subscriptions",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\SubscriptionPlanController@subscriptions",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/subscriptions/{subscription}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_admin_subscriptions_subscription_cancel",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserSubscriptionController@cancel",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "subscription",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "operationId": "get_api_v1_admin_users",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_users",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/admin/users/{user}/activate": {
+   "post": {
+    "operationId": "post_api_v1_admin_users_user_activate",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserActivationController@activate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/users/{user}/activation": {
+   "get": {
+    "operationId": "get_api_v1_admin_users_user_activation",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserActivationController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/users/{user}/delete": {
+   "post": {
+    "operationId": "post_api_v1_admin_users_user_delete",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserController@deleteAccount",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/users/{user}/subscriptions": {
+   "get": {
+    "operationId": "get_api_v1_admin_users_user_subscriptions",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserSubscriptionController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "post_api_v1_admin_users_user_subscriptions",
+    "tags": [
+     "admin"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Admin\\UserSubscriptionController@grant",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/conversations": {
+   "get": {
+    "operationId": "get_api_v1_ai_conversations",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\ConversationController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_ai_conversations",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\ConversationController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/ai/conversations/{conversation}": {
+   "get": {
+    "operationId": "get_api_v1_ai_conversations_conversation_",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\ConversationController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "conversation",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_ai_conversations_conversation_",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\ConversationController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "conversation",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/conversations/{conversation}/messages": {
+   "post": {
+    "operationId": "post_api_v1_ai_conversations_conversation_messages",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\MessageController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "conversation",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/messages/{message}/adopt-nutrition": {
+   "post": {
+    "operationId": "post_api_v1_ai_messages_message_adopt_nutrition",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\AdoptionController@nutrition",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "message",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/messages/{message}/adopt-workout": {
+   "post": {
+    "operationId": "post_api_v1_ai_messages_message_adopt_workout",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\AdoptionController@workout",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "message",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/plan-requests": {
+   "post": {
+    "operationId": "post_api_v1_ai_plan_requests",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\PlanRequestController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/ai/plan-requests/{planRequest}": {
+   "get": {
+    "operationId": "get_api_v1_ai_plan_requests_planRequest_",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\PlanRequestController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "planRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/plan-requests/{planRequest}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_ai_plan_requests_planRequest_cancel",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\PlanRequestController@cancel",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "planRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/suggestions": {
+   "get": {
+    "operationId": "get_api_v1_ai_suggestions",
+    "tags": [
+     "ai"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Ai\\SuggestionController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/account/delete": {
+   "post": {
+    "operationId": "post_api_v1_auth_account_delete",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\AccountDeletionController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/email/verification-notification": {
+   "post": {
+    "operationId": "post_api_v1_auth_email_verification_notification",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\EmailVerificationController@send",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/email/verify/{id}/{hash}": {
+   "get": {
+    "operationId": "verification_verify",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\EmailVerificationController@verify",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "hash",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/forgot-password": {
+   "post": {
+    "operationId": "post_api_v1_auth_forgot_password",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\ForgotPasswordController@store",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "operationId": "post_api_v1_auth_login",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\LoginController@store",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "post_api_v1_auth_logout",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\LogoutController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/logout-all": {
+   "post": {
+    "operationId": "post_api_v1_auth_logout_all",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\LogoutAllController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "get_api_v1_auth_me",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\MeController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/register": {
+   "post": {
+    "operationId": "post_api_v1_auth_register",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\RegisterController@store",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/auth/reset-password": {
+   "post": {
+    "operationId": "post_api_v1_auth_reset_password",
+    "tags": [
+     "auth"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Auth\\ResetPasswordController@store",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/assignments": {
+   "get": {
+    "operationId": "get_api_v1_coach_assignments",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutAssignmentController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/assignments/{assignment}/end": {
+   "post": {
+    "operationId": "post_api_v1_coach_assignments_assignment_end",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutAssignmentController@end",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "assignment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/exercise-requests": {
+   "get": {
+    "operationId": "get_api_v1_coach_exercise_requests",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\ExerciseRequestController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_coach_exercise_requests",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\ExerciseRequestController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/exercise-requests/{exerciseRequest}": {
+   "get": {
+    "operationId": "get_api_v1_coach_exercise_requests_exerciseRequest_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\ExerciseRequestController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exerciseRequest",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/programs": {
+   "get": {
+    "operationId": "get_api_v1_coach_programs",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_coach_programs",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/programs/{program}": {
+   "get": {
+    "operationId": "get_api_v1_coach_programs_program_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_coach_programs_program_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_coach_programs_program_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/programs/{program}/assignments": {
+   "post": {
+    "operationId": "post_api_v1_coach_programs_program_assignments",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\WorkoutProgramController@assign",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/relationships": {
+   "get": {
+    "operationId": "get_api_v1_coach_relationships",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\RelationshipController@indexRelationships",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/trainees": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/achievements": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_achievements",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeAchievementController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/analytics": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_analytics",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeAnalyticsController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/cardio": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_cardio",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeCardioController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/cardio/{cardio}": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_cardio_cardio_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeCardioController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cardio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/nutrition-plans": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_nutrition_plans",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "post_api_v1_coach_trainees_trainee_nutrition_plans",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_nutrition_plans_plan_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_coach_trainees_trainee_nutrition_plans_plan_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_coach_trainees_trainee_nutrition_plans_plan_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}/activate": {
+   "post": {
+    "operationId": "post_api_v1_coach_trainees_trainee_nutrition_plans_plan_activate",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@activate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/nutrition-plans/{plan}/deactivate": {
+   "post": {
+    "operationId": "post_api_v1_coach_trainees_trainee_nutrition_plans_plan_deactivate",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeNutritionPlanController@deactivate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:nutrition",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/personal-records": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_personal_records",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineePersonalRecordController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/progress": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_progress",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeProgressController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:any",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/progress/{measurement}": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_progress_measurement_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeProgressController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "measurement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/schedule": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_schedule",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeScheduleController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/schedule/generate": {
+   "post": {
+    "operationId": "post_api_v1_coach_trainees_trainee_schedule_generate",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeScheduleController@generate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/schedule/{entry}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_coach_trainees_trainee_schedule_entry_cancel",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeScheduleController@cancel",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "entry",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/workouts": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_workouts",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeWorkoutController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coach/trainees/{trainee}/workouts/{session}": {
+   "get": {
+    "operationId": "get_api_v1_coach_trainees_trainee_workouts_session_",
+    "tags": [
+     "coach"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Coach\\TraineeWorkoutController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureCoachServiceAccess:workout",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "trainee",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "session",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/coaches": {
+   "get": {
+    "operationId": "get_api_v1_coaches",
+    "tags": [
+     "coaches"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\CoachController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/coaches/{coach}": {
+   "get": {
+    "operationId": "get_api_v1_coaches_coach_",
+    "tags": [
+     "coaches"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\CoachController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "coach",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/discounts": {
+   "get": {
+    "operationId": "get_api_v1_discounts",
+    "tags": [
+     "discounts"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\DiscountController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/exercise-categories": {
+   "get": {
+    "operationId": "get_api_v1_exercise_categories",
+    "tags": [
+     "exercise-categories"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\ExerciseCategoryController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/exercises": {
+   "get": {
+    "operationId": "get_api_v1_exercises",
+    "tags": [
+     "exercises"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\ExerciseController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/exercises/{exercise}": {
+   "get": {
+    "operationId": "get_api_v1_exercises_exercise_",
+    "tags": [
+     "exercises"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\ExerciseController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exercise",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/foods": {
+   "get": {
+    "operationId": "get_api_v1_foods",
+    "tags": [
+     "foods"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\FoodController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee,super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/foods/{food}": {
+   "get": {
+    "operationId": "get_api_v1_foods_food_",
+    "tags": [
+     "foods"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Directory\\FoodController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee,super_admin"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "food",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "operationId": "get_api_v1_health",
+    "tags": [
+     "health"
+    ],
+    "x-action": "Closure",
+    "x-middleware": [
+     "api"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/payments": {
+   "get": {
+    "operationId": "get_api_v1_payments",
+    "tags": [
+     "payments"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\PaymentController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_payments",
+    "tags": [
+     "payments"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\PaymentController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/payments/{payment}": {
+   "get": {
+    "operationId": "get_api_v1_payments_payment_",
+    "tags": [
+     "payments"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\PaymentController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/payments/{payment}/evidence": {
+   "get": {
+    "operationId": "get_api_v1_payments_payment_evidence",
+    "tags": [
+     "payments"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\PaymentController@evidence",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "payment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/profile": {
+   "get": {
+    "operationId": "get_api_v1_profile",
+    "tags": [
+     "profile"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Profile\\ProfileController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patch_api_v1_profile",
+    "tags": [
+     "profile"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Profile\\ProfileController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/receipts": {
+   "get": {
+    "operationId": "get_api_v1_receipts",
+    "tags": [
+     "receipts"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\ReceiptController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/receipts/{receipt}": {
+   "get": {
+    "operationId": "get_api_v1_receipts_receipt_",
+    "tags": [
+     "receipts"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Payments\\ReceiptController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "receipt",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/subscription": {
+   "get": {
+    "operationId": "get_api_v1_subscription",
+    "tags": [
+     "subscription"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Subscriptions\\SubscriptionController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/subscription-plans": {
+   "get": {
+    "operationId": "get_api_v1_subscription_plans",
+    "tags": [
+     "subscription-plans"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Subscriptions\\SubscriptionController@plans",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureUserHasRole:coach,trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/achievements": {
+   "get": {
+    "operationId": "get_api_v1_trainee_achievements",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\AchievementController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/analytics": {
+   "get": {
+    "operationId": "get_api_v1_trainee_analytics",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\AnalyticsController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/assignments": {
+   "get": {
+    "operationId": "get_api_v1_trainee_assignments",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutAssignmentController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/assignments/{assignment}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_assignments_assignment_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutAssignmentController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "assignment",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/cardio": {
+   "get": {
+    "operationId": "get_api_v1_trainee_cardio",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CardioSessionController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_cardio",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CardioSessionController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/cardio/{cardio}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_cardio_cardio_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CardioSessionController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "cardio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_trainee_cardio_cardio_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CardioSessionController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "cardio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_cardio_cardio_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CardioSessionController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "cardio",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/coaches/{coach}/service-plans": {
+   "get": {
+    "operationId": "get_api_v1_trainee_coaches_coach_service_plans",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CoachServicePlanController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "coach",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/coaches/{coach}/workspace": {
+   "get": {
+    "operationId": "get_api_v1_trainee_coaches_coach_workspace",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CoachWorkspaceController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "coach",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/exercises/custom": {
+   "get": {
+    "operationId": "get_api_v1_trainee_exercises_custom",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CustomExerciseController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_exercises_custom",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CustomExerciseController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/exercises/custom/{id}": {
+   "patch": {
+    "operationId": "patch_api_v1_trainee_exercises_custom_id_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CustomExerciseController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_exercises_custom_id_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\CustomExerciseController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/food-log": {
+   "get": {
+    "operationId": "get_api_v1_trainee_food_log",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodLogController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_food_log",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodLogController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/food-log/confirm": {
+   "post": {
+    "operationId": "post_api_v1_trainee_food_log_confirm",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodParseController@confirm",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\AssignRequestId",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/food-log/parse": {
+   "post": {
+    "operationId": "post_api_v1_trainee_food_log_parse",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodParseController@parse",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\AssignRequestId",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/food-log/summary": {
+   "get": {
+    "operationId": "get_api_v1_trainee_food_log_summary",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodLogController@summary",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/food-log/{entry}": {
+   "patch": {
+    "operationId": "patch_api_v1_trainee_food_log_entry_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodLogController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "entry",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_food_log_entry_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\FoodLogController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "entry",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/nutrition-plans": {
+   "get": {
+    "operationId": "get_api_v1_trainee_nutrition_plans",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\NutritionPlanController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_nutrition_plans",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\NutritionPlanController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/nutrition-plans/{plan}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_nutrition_plans_plan_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\NutritionPlanController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_trainee_nutrition_plans_plan_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\NutritionPlanController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:nutrition"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_nutrition_plans_plan_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\NutritionPlanController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "plan",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/performance/exercises/{exercise}/history": {
+   "get": {
+    "operationId": "get_api_v1_trainee_performance_exercises_exercise_history",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\PerformanceController@history",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exercise",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/performance/exercises/{exercise}/progress": {
+   "get": {
+    "operationId": "get_api_v1_trainee_performance_exercises_exercise_progress",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\PerformanceController@progress",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "exercise",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/performance/summary": {
+   "get": {
+    "operationId": "get_api_v1_trainee_performance_summary",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\PerformanceController@summary",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/personal-records": {
+   "get": {
+    "operationId": "get_api_v1_trainee_personal_records",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\PersonalRecordController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/programs": {
+   "get": {
+    "operationId": "get_api_v1_trainee_programs",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutProgramController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_programs",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutProgramController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/programs/{program}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_programs_program_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutProgramController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_trainee_programs_program_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutProgramController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_programs_program_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutProgramController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "program",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/progress": {
+   "get": {
+    "operationId": "get_api_v1_trainee_progress",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ProgressController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_progress",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ProgressController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/progress/{measurement}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_progress_measurement_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ProgressController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "measurement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_trainee_progress_measurement_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ProgressController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "measurement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_progress_measurement_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ProgressController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "measurement",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/relationships": {
+   "get": {
+    "operationId": "get_api_v1_trainee_relationships",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\RelationshipController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/relationships/{relationship}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_relationships_relationship_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\RelationshipController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "relationship",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/schedule": {
+   "get": {
+    "operationId": "get_api_v1_trainee_schedule",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ScheduleController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/schedule/generate": {
+   "post": {
+    "operationId": "post_api_v1_trainee_schedule_generate",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ScheduleController@generate",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/schedule/{entry}/cancel": {
+   "post": {
+    "operationId": "post_api_v1_trainee_schedule_entry_cancel",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\ScheduleController@cancel",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee",
+     "App\\Http\\Middleware\\EnsureSubscriptionFeature:workout"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "entry",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/v1/trainee/sessions": {
+   "get": {
+    "operationId": "get_api_v1_trainee_sessions",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutSessionController@index",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   },
+   "post": {
+    "operationId": "post_api_v1_trainee_sessions",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutSessionController@store",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    }
+   }
+  },
+  "/api/v1/trainee/sessions/{session}": {
+   "get": {
+    "operationId": "get_api_v1_trainee_sessions_session_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutSessionController@show",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "session",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "patch_api_v1_trainee_sessions_session_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutSessionController@update",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated",
+     "App\\Http\\Middleware\\EnsureSubscriptionActive:trainee"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "session",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_api_v1_trainee_sessions_session_",
+    "tags": [
+     "trainee"
+    ],
+    "x-action": "App\\Http\\Controllers\\Api\\V1\\Trainee\\WorkoutSessionController@destroy",
+    "x-middleware": [
+     "api",
+     "App\\Http\\Middleware\\EnsureUserIsActive",
+     "App\\Http\\Middleware\\EnsureApiEmailIsVerified",
+     "App\\Http\\Middleware\\EnsureUserHasRole:trainee",
+     "App\\Http\\Middleware\\EnsureTraineeActivated"
+    ],
+    "responses": {
+     "default": {
+      "description": "See docs/architecture/API_CONVENTIONS.md: JSON; errors use {message, code, errors?}."
+     }
+    },
+    "parameters": [
+     {
+      "name": "session",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -22,5 +22,14 @@ Builder notes: the catalog (visible to the coach via `ExerciseService::visibleTo
 ## Adherence definition
 Window: the last 4 weeks (28 days) ending today in the trainee timezone, schedule entries on this coach's own programs only. `completed`, `missed` and `scheduled` are counted; rest days and canceled entries are ignored. `percent = completed / (completed + missed)` rounded; `null` (shown N/A) when nothing is resolved yet. Entries still `scheduled` in the window (today, or awaiting the missed sweep) are shown separately and do not lower the percentage.
 
+## Timestamps: UTC (coach and super admin dashboards)
+
+Until a timezone decision is approved, every date and time shown in the Blade web dashboards (coach and super admin: sessions, payments, receipts, audit log, subscriptions) is rendered in `config('app.timezone')`, which is **UTC**, without a zone label. The viewer's profile timezone is not applied. Example (QA 2026-11-17): a session completed at `2026-11-17T23:56:49Z` is shown as "Tue, Nov 17, 2026 11:56 PM" to a coach whose profile timezone is Africa/Cairo (local 01:56 on Nov 18).
+
+- Stored instants are correct UTC; the mobile API returns ISO-8601 with an explicit offset (`API_CONVENTIONS.md`), and the app renders them in the device timezone.
+- Support and operators must read dashboard times as UTC.
+- Exception: adherence windows and "today" calculations use the trainee timezone (see "Adherence definition"), and receipt numbering uses `BUSINESS_TIMEZONE` (`PAYMENTS.md`).
+- Changing dashboard rendering (viewer timezone or an explicit "UTC" label) needs owner approval; tracked as QA-1117-03 in `docs/qa/RELEASE_QA_PLAN.md`.
+
 ## Not in scope / blocked
 Nutrition management (M6 second half) is blocked on M7 and the open nutrition entitlement product conflict (see `docs/EXECUTION_STATE.md`).

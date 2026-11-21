@@ -91,8 +91,23 @@ With `SUBSCRIPTIONS_ENFORCE=false` the middleware does not block anything, ambig
 - Snapshot immutability at database level is proposed in `docs/database/SUBSCRIPTION_IMMUTABILITY_TRIGGER_PROPOSAL.md` (not applied; no migration written).
 - Stacking and cancellation behaviour (immutable dates, gap after cancelling the active one, exclusive `ends_at`) is locked by `SubscriptionStackingCancellationTest`. Whether the gap should be closed is open decision D-R4.
 
+## Plan features (2026-11-06; PLAN_CODES.md)
+
+- Platform trainee plans carry `includes_workout` and `includes_nutrition` (at least one true) and `payment_instructions` (<= 4000 characters, shown verbatim as escaped text). New platform plans are created in days (1..730); month and year plans keep working. Coach and coaching-service plans are not feature-gated (their flags are ignored).
+- A subscription snapshots the flags in `features_workout` / `features_nutrition` when it is created (grant, payment approval, admin-code item, plan code). Editing a plan never changes existing subscriptions. The migration defaults both columns to TRUE, so every existing plan and subscription keeps full access (grandfathered).
+- Middleware `subscription.feature:workout|nutrition` always follows `subscription.active:trainee` and answers 403 `{message, code: 'subscription_feature_required', feature}`. Workout: own programs (create/update), custom exercises (create/update), own schedule generate/cancel, AI adopt-workout. Nutrition: own nutrition plans (create/update), AI adopt-nutrition. Measurements, sessions, cardio, AI chat, reads and deletes only need an active subscription.
+- Workout is also required to log or edit a session on a trainee-owned program and for standalone cardio (service-level check); coach-assigned programs and planned cardio on them only need an active subscription.
+- `GET /subscription` returns `data.features` (the union of the features of all non-canceled subscriptions covering now, the same rule as enforcement; both false without access) and every subscription resource carries `features`. `/auth/me` is unchanged.
+- `GET /activation/plans` (auth + trainee role, open before activation) lists the active platform trainee plans for the pre-activation screen.
+
 ## Operations
 
 - `php artisan subscriptions:rollout-report [--json]` is a read-only counts report (see SUBSCRIPTIONS_ROLLOUT.md).
 - The scheduler must run (`php artisan schedule:run` every minute) for status labels; access does not depend on it.
 - Migrations `2026_11_03_100001` / `100002` are additive; their `down()` refuses when rows exist. `subscriptions.payment_id` gets its FK to `payments` (PostgreSQL only) in M5 migration `2026_11_04_100008`.
+
+## Coach web renewal (2026-11-10)
+
+`GET /coach/subscription` (route `coach.subscription`) shows the coach's current subscription, end date, features, subscription history, own payments and the active coach plans with price, currency, duration, features and the plan's payment instructions (escaped plain text). It is inside `auth`, `web.verified`, `active` and `role:coach` but deliberately NOT behind `subscription.active`, so an expired coach can renew; the expiry banner and a "Subscription" nav item link to it. Non-coaches get 403, guests are redirected to login. The page contains no messaging or external contact links (owner decision L).
+
+Coaches renew by manual payment only. Activation codes are trainee-only (`ActivationCodeService::redeem` and plan-code generation accept trainee accounts only), so the page has no code form; changing that would be a business-rule change.

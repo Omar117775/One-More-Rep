@@ -1,7 +1,22 @@
 # FK History Protection — Proposal (M0-D)
 
-**Status:** PROPOSAL ONLY — no migration written or run. Requires owner approval
-(non-additive schema change; `CLAUDE.md` requires approval before writing).
+**Status:** IMPLEMENTED (P2-A, 2026-11-04) in migrations `2026_11_11_100001_restrict_history_user_foreign_keys`
+(11 history columns CASCADE -> RESTRICT) and `2026_11_11_100002_restrict_attribution_foreign_keys` (10 attribution
+columns SET NULL -> RESTRICT). Written and verified on the isolated PostgreSQL test database; the dev database is
+migrated by the main session after a verified backup. The tables below are the original proposal; where they
+differ, this note wins:
+- Also changed: `workout_programs.trainee_owner_id`, `personal_records.trainee_id`, `schedule_entries.trainee_id`,
+  `user_achievements.user_id` (history added after the proposal).
+- Attribution (decision M-B): `audit_logs.actor_user_id`, `exercise_requests.reviewed_by`,
+  `workout_assignments.assigned_by` and `deleted_by` on `workout_sessions`, `cardio_sessions`, `body_measurements`,
+  `nutrition_plans`, `nutrition_plan_days`, `nutrition_meals`, `nutrition_items` are now RESTRICT (the "who" is
+  never lost). `exercises.created_by` stays SET NULL. No `audit_logs` append-only trigger was added (owner decision).
+- A blocked delete reports SQLSTATE **23001** (`restrict_violation`), not 23503 (which is `NO ACTION`).
+- Constraint names are looked up in `pg_constraint` at migration time and preserved; `down()` restores CASCADE or
+  SET NULL exactly. Pre-flight queries: `docs/database/PRECHECKS_2026_11_11.md` (P0).
+- Tests: `backend/tests/Integration/SchemaHardeningP2Test.php`, plus the three former cascade tests now asserting RESTRICT.
+
+*Original proposal text follows.*
 **Source:** FK inventory taken from `backend/database/migrations/*.php` on 2026-11-01.
 
 ## Problem

@@ -7,7 +7,114 @@ Continuation record per playbook §12-E. Verify against Git before trusting.
 - **Push status (verified):** `origin/main` = `2467b19` (M9). Local commits after it are unpushed (`git rev-list --count origin/main..main`). Push from this tool is denied by permission settings; owner pushes manually.
 - **Dev DB (verified 2026-11-01, read-only `migrate:status`):** all 43 migrations Ran, including M5 `2026_11_04_*`. Owner backup after migration: `D:\FitnessApp-backups\one_more_rep_pre_provision.dump`.
 - **Test accounts (verified):** `php artisan dev:provision-test-accounts --keep-passwords` reported all three accounts already present ("Updated", passwords unchanged, relationship and subscriptions already in place). Real login with the owner's passwords is NOT verified by Claude (passwords are only known to the owner).
-- **Current phase:** owner-gated. All dependency-ready implementation through M13 prep is committed (HEAD `d45a1a2`, 21 commits ahead of `origin/main`). Remaining work needs owner input (see "Owner actions" below).
+- **Current phase:** owner-gated. All dependency-ready implementation through M13 prep is committed (HEAD `7360a85`, 22 commits ahead of `origin/main`). Remaining work needs owner input (see "Owner actions" below).
+
+## Checkpoint 2026-11-11: QA cycle 2 (UNCOMMITTED, NO PUSH)
+- D14 (Arabic numerals/plurals, Flutter) and D15 (Arabic food search, `FoodSearch::forms`) fixed with tests. Flutter 753/753, PostgreSQL integration 218/218.
+- Current status, blockers, owner decisions and commands: `docs/release/RELEASE_READINESS_REPORT.md`.
+- Owner-gated: free disk on C: (emulator), fixture run, async AI plan design + `ai_plan_requests` migration, keystore, real phones, FNDDS and exercise-content imports.
+
+## Plan-based activation codes (2026-11-06; backend implemented, UNCOMMITTED, migrations NOT run on the dev DB)
+
+- Spec: `docs/architecture/PLAN_CODES.md`. Migrations `2026_11_15_100001`-`100004` (plan features and instructions, subscription feature snapshot, batches, batch columns and CHECKs). Owner steps: backup (`dev:backup-database`), `php artisan migrate`, then confirm the scheduler runs (`activation-codes:sweep-expired` hourly).
+- Checks: SQLite suite 1267 passed; PostgreSQL integration suite 165 passed (`PlanCodesTest` and `PlanCodesFlowTest` are new). Security review still required (redemption claim, reveal/export, feature enforcement).
+- Flutter must adopt: `GET /activation/plans`, `plan_id` on redeem, `data.type = 'plan_code'`, `features` on subscriptions, 403 `subscription_feature_required`.
+
+## Checkpoint 2026-11-06: plan-based codes (verified; NO COMMITS)
+- Plan-based, unbound, single-use activation codes; plan features; activation input bug fixed; in-app payment removed for app plans. See `docs/qa/FINAL_RELEASE_REPORT_2026-11-05.md` (2026-11-06 update) and `docs/architecture/PLAN_CODES.md`.
+- Suites: SQLite 1282/1282, PostgreSQL 166/166, Flutter 614/614, analyze clean, Pint clean. Dev DB 80/80 plus the deferred migration (backup `one_more_rep_20261105_181801_pre_batch_snapshot.dump`).
+- No agents running. Remaining: owner actions only.
+
+## Checkpoint 2026-11-05: final release execution (verified; NO COMMITS, NO PUSH per the owner)
+
+- **Full report:** `docs/qa/FINAL_RELEASE_REPORT_2026-11-05.md`.
+- **Suites (2026-11-05):** SQLite **1223/1223**, PostgreSQL **157/157**, Pint clean, Flutter **573/573**, `flutter analyze` clean, debug APK builds. The release APK is blocked on signing, as designed.
+- **Dev DB:** 75/75 migrations plus deferred `2026_11_14_100008`, each applied after a verified backup in `D:\FitnessApp-backups\`. The latest backup is `one_more_rep_20261105_140713_pre_activation_gate.dump`.
+- **Done since 2026-11-03:**
+  - backend audit and P2 hardening;
+  - custom exercises and the independent builder;
+  - Obsidian Gold redesign of every screen;
+  - 7-screen onboarding;
+  - registration and the strict activation gate (existing trainees grandfathered);
+  - admin multi-item codes and the request queue;
+  - coach pricing;
+  - set snapshots, the revision journal and the progress API;
+  - strict sequential rest timer;
+  - Spartan AI backend and UI.
+  
+  Every security-sensitive phase passed an independent security review, with Critical and High findings fixed.
+- **Remaining:** owner actions only (AI key, catalog import, backfills, keystore, manifest, assets, legal URLs, device QA, commit/push). See the report.
+- No agents are running.
+
+## Checkpoint 2026-11-03 (verified; NO COMMITS — owner requires explicit authorization)
+
+- **Git:** HEAD `7360a85`, 22 commits ahead of `origin/main` (unpushed). ~206 uncommitted paths (all 2026-11-02 work below + owner files). Nothing committed, pushed, reset or discarded.
+- **Dev DB (read-only `migrate:status`, 2026-11-03):** **55/55 Ran, 0 pending.** Batch 5 (run by the owner, not by Claude) applied all 12 migrations written 2026-11-02: `2026_11_05_*` catalog categories, `2026_11_06_100001` achievements, `2026_11_07_000001` NULL-safe CHECK fix (VALIDATE passed → no violating rows), `2026_11_07_100001` exercise details, `2026_11_08_100001/2/3` multi-coach (one-active indexes dropped) + relationship_services + client_session_id, `2026_11_09_100001..4` nutrition. No new backup file in `D:\FitnessApp-backups` since 2026-11-01 (owner to confirm where the pre-migration backup is).
+- **Consequence:** multi-coach is live in the schema but **no entitlement rows exist** → existing coaches cannot read their trainees' data until `coaching:grandfather-services --before=<date> --admin=<id>` runs (dry run first; owner approval). Catalog/content/achievements data imports also not run.
+- **Suites (2026-11-03):** SQLite `php artisan test --compact` **924 passed, 1 incomplete** (known defect D-1), 8,236 assertions. PostgreSQL `phpunit -c phpunit.integration.xml` **80/80**. Pint clean. Flutter (last run 2026-11-02): **193 passed**, analyze clean.
+- **Agents:** none running. Last completed: M7 nutrition backend (924/80 green; security review NOT yet run), M14 journey tests (167 pass + D-1 incomplete).
+- **Defect D-1 (Low, authz) — FIXED 2026-11-03** (`bootstrap/app.php`: `coach.service` prepended before `SubstituteBindings` in the middleware priority list; known-defect test now passes, full suite 924 passed, 0 incomplete). Was: on service-gated coach child routes (`workouts/{session}`, `cardio/{cardio}`, `progress/{measurement}`, `schedule/{entry}/cancel`) route-model binding runs before `coach.service`, so a related coach without the service gets 403 for existing ids vs 404 for missing ids (id-existence oracle). Test: `J13AuthorizationMatrixTest::test_known_defect_d1_…` (incomplete until fixed).
+- **2026-11-03 progress:** M7 nutrition security review: no blockers; Medium (size/rate abuse) and Lows fixed (rate limiter `nutrition-writes`, 300-item and 20-plan caps, bulk inserts, `decimal:0,2`, re-link rule: a coach sees only plans of the CURRENT relationship). SQLite 936/936, PostgreSQL 80/80. Flutter nutrition on the real API (mock removed; nutrition release-visible; coach workspace tab): flutter test 218 passed. **No mock-only release features remain** (notifications and the AI trainer stay hidden). Known UI issue: a plan card shows the plan-total kcal (a weekly sum for specific-day plans); fix with a per-day label/average in the next Flutter slice. Phase 2 paid service plans: IN PROGRESS (laravel-specialist).
+- **2026-11-03 later:** Phase 2 paid per-coach service plans DONE (uncommitted): migrations `2026_11_10_100001..3` (plan.service, payments.relationship_id/service + open-payment index swap add-then-drop, activation_codes.redeemed_relationship_service_id). Flow per #13: submit → admin approve (409 if relationship ended / coach inactive / open-ended entitlement) → activation code → redeem creates `relationship_services` (source activation_code), stacked. Service plans never create platform subscriptions and vice versa. Security review: no blockers; Medium (inactive coach) + Lows fixed; `payments:unredeemable-service-codes` report + `/admin/payments?unredeemable=1`. Flutter purchase flow (Get Workout/Nutrition coaching, service redeem, per-day nutrition labels, 27 unused strings removed).
+- **Verified suites (2026-11-03, after phase 2):** SQLite **971/971**, PostgreSQL **87/87**, Pint clean, Flutter **238/238** + analyze clean.
+- **⚠ Dev DB now behind code:** `2026_11_10_100001..3` **Pending** while the code reads the new columns → plans/payments/activation-code pages error on the dev DB until the owner runs `php artisan migrate` (after backup).
+- **Next actions (in order, superseding the list below where done):** (1) security review of M7 nutrition; (2) fix D-1; (3) Flutter nutrition screens (trainee + coach-workspace) on the real API; (4) phase 2 paid service plans (D-5); (5) payment evidence upload (needs file-picker dependency approval); (6) M13 manifest/assets/signing (owner); (7) M14 device + E2E QA.
+- **Owner approvals pending (batched):** grandfather entitlements; `exercises:import-catalog --apply`, `exercises:import-content --apply --operator=<name>`, `achievements:backfill --apply`, `php artisan storage:link`; `dev:provision-test-accounts --keep-passwords` (now grants the dev coach workout+nutrition); confirm defaults D-1…D-6; file-picker dependency; commit + push authorization.
+
+## Session 2026-11-02 — in progress (NO COMMITS: owner requires explicit authorization)
+
+- **Owner decisions received (authoritative, replace playbook §2 "at most one active Coach" and I-8):** multiple active coaches per trainee with isolated workspaces; independent per-relationship WORKOUT and NUTRITION entitlements (workout only / nutrition only / both); personal programs need no coach subscription and coexist with coach programs.
+- **Verified state:** HEAD `7360a85`, 22 commits ahead of `origin/main` (not pushed). Dev DB: 43 migrations Ran; 3 Pending (`2026_11_05_000001`, `2026_11_05_000002`, `2026_11_06_100001`). Owner files modified: `.gitignore`, `AndroidManifest.xml`, `mobile/android/gradle.properties` (Kotlin in-process compiler — owner/tooling change, preserved).
+- **PostgreSQL integration suite now runs** (first time ever). `config/database.php` `pgsql_testing` falls back to `DB_USERNAME`/`DB_PASSWORD` when `DB_TEST_*` is unset (same local server; `TestDatabaseGuard` still requires a `*_test` DB name and blocks `one_more_rep`). Result after test-fixture fixes: **55/57 passed**.
+  - Fixed tests: fixture program name `'P'` violated `workout_programs_name_check`; `assertRejected` lacked a savepoint (SQLSTATE 25P02 aborted the test transaction).
+  - **Real schema defect found (applied on dev DB):** NULL-tolerant CHECKs — `col BETWEEN a AND b` evaluates to NULL and passes. Confirmed: `workout_sets_distance_duration_check` accepts NULL distance; `workout_day_exercises_reps_check` accepts min without max. Full CHECK audit + corrective additive migration (NOT VALID → VALIDATE) in progress; running it on the dev DB needs a violation check + backup + owner approval.
+- **Workbook re-verified:** 173 rows = 163 unique names + 10 extra category links (RDL in 3 categories; 8 names in 2). Second sheet grid = same 163 names. No other discrepancy. Not yet imported on the dev DB (migrations pending).
+- **Done today (uncommitted, tested):**
+  - CHECK audit: 4 NULL-tolerant constraints found (3 training plus `discounts_value_check`). Fixed by `2026_11_07_000001_fix_null_tolerant_check_constraints.php` (NOT VALID → VALIDATE; tightening only). Owner runbook: `docs/database/CHECK_CONSTRAINT_NULL_FIX.md` (4 read-only violation queries before migrating).
+  - Exercise detail fields: `2026_11_07_100001` (description, primary/secondary muscles, difficulty, mistakes, safety, image + credit, https video, `content_status` draft/reviewed with reviewer). Importer `exercises:import-content --apply --operator=`, admin edit/review/upload, API `q`/category/difficulty, `exercises:content-report`.
+    - Security review: no blockers. Fixed: EXIF/GPS stripped in pure PHP (`ImageMetadataStripper`), 4000px cap, reviewed→draft on edit, operator in audit.
+  - `database/data/exercise_content.json`: 163 AI-drafted entries (`draft`, needs coach review). Verified against the catalog; shipped catalog + content import cleanly (`ExerciseShippedDataImportTest`).
+  - Product decisions recorded: `docs/PRODUCT_DECISIONS_R1.md` "Owner decisions 2026-11-02" + defaults D-1…D-6. Design: `docs/architecture/MULTI_COACH_ENTITLEMENTS.md` (hybrid H).
+  - Flutter (183 tests, analyze clean): exercise detail screen on the new fields (muscles, mistakes, safety, draft note, icon fallback, copyable video link, no url_launcher); network resilience (timeouts, typed offline/timeout/tls errors, GET retry once, localized network panel, write-failure banners, persisted unsent-session drafts, double-submit guards, 401 once).
+- **In progress:** multi-coach + service entitlements phase 1 (laravel-specialist). The full SQLite suite is red mid-change (55 coach/relationship tests) until it lands.
+- **Queued:**
+  - Session-create idempotency key (backend + app): a lost response can duplicate a session on manual retry.
+  - Purge unsent drafts on explicit sign-out.
+  - Multi-coach Flutter workspaces.
+  - M7 nutrition.
+  - Paid service plans (phase 2).
+  - Payment evidence upload (needs a file-picker dependency approval).
+
+## Session handoff (end of 2026-11-01)
+
+- **Last completed task:** M12 app-level production hardening, committed as `d45a1a2` after its security review; the HIGH finding (proxy config read before `.env` loaded) was fixed. It was followed by the execution-state checkpoint `7360a85`. No agents are running and no task is in progress.
+- **Current phase:** owner-gated. M1–M5, M9 and M11 are implemented. M6, M8, M10, M12 and M13 are partial. M7 is blocked. M14 has not started.
+- **Latest commits** (newest first):
+  - Since the start of this session: `7360a85` docs checkpoint · `d45a1a2` M12 hardening · `00079c3` M13 Android release prep · `c296b80` M8 web tokens · `94c4da1` Flutter achievements/companion · `19453d9` M11 backend · `d4ec612` M8 Flutter tokens · `dd89bde` docs · `99e9ec0` I-8 code in app · `41e2856` M6 coach web · `2fbcb92` Flutter coach/profile · `6e6cc22` Flutter programs/schedule/PRs · `a4f9e21` M4 follow-up · `ed6f800` Flutter subscriptions · `372903d` exercise catalog · `f30e54a` docs · `04e5ccb` provisioning command · `0272eb1` M5 payments.
+  - Older, also unpushed: `0420678`, `7c1d4ba`, `f5324d7`, `4cd37ec`.
+  - All 22 are local only; push is denied for Claude.
+- **Uncommitted changes:**
+  - Owner files, never touched: `.gitignore`, `mobile/android/app/src/main/AndroidManifest.xml` (adds the INTERNET permission, needed for release), untracked `.claude/`, `CLAUDE.md`, `mobile/Complete_World_Workout_Exercises.xlsx`.
+  - This handoff edit to `docs/EXECUTION_STATE.md`, left uncommitted on purpose.
+- **Tests (latest runs):**
+  - Backend `php artisan test --compact` (SQLite :memory:): **670 passed, 0 failed** (4,212 assertions). `vendor/bin/pint --test`: pass.
+  - Flutter `flutter test`: **156 passed**. `flutter analyze`: no issues. `dart format`: clean. `flutter build apk --debug`: OK (needs `GRADLE_OPTS` incremental=false on this machine).
+  - PostgreSQL integration suite: 57/57 failed with `fe_sendauth: no password supplied`, so it has **never run**.
+  - Device testing and end-to-end testing against a running backend: **not done**.
+- **Remaining blockers** (owner):
+  1. Push 22 commits.
+  2. Dev DB: back up, `php artisan migrate` (3 new tables; until then GET /exercises and the achievements endpoints error), `exercises:import-catalog --apply`, `achievements:backfill --apply`.
+  3. `DB_TEST_PASSWORD` plus the `one_more_rep_test` DB.
+  4. Product decision: multi-coach and separate workout/nutrition entitlements, versus the approved single-coach model. This blocks M7 and the nutrition part of M6.
+  5. AndroidManifest: commit it and apply the proposed diff. Also a keystore, icon/splash assets and a privacy policy.
+  6. M8 design sign-off: silver, bronze, light theme, logo/favicon.
+  7. Hosting/CI/monitoring approvals.
+  8. Optional: approve a file-picker dependency for payment evidence uploads.
+- **Exact next task for tomorrow:**
+  - If the owner has applied the dev-DB migrations: start the local QA pass. Run the backend (`php artisan serve`), sign in with the three test accounts, and walk through the admin, coach and trainee journeys (trainee via the app with `--dart-define=API_BASE_URL=http://<host>:8000/api/v1` in debug), recording defects.
+  - If `DB_TEST_PASSWORD` is set: run `vendor/bin/phpunit -c phpunit.integration.xml` first and fix any PostgreSQL failures.
+  - If the product decision has arrived: plan M7 nutrition (database-specialist proposal, then implementation).
+  - Otherwise there is no unblocked implementation task; do not start new feature work.
 
 ## Product conflict — owner decision required (blocks M6 nutrition, M7, multi-coach)
 
@@ -202,3 +309,234 @@ Status: implemented, uncommitted. No hosting, vendor, CI or deployment changes; 
 - Owner/legal pending: upload keystore + key.properties, icon/splash assets, privacy policy, Data Safety review, Play Console setup, account-deletion flow.
 
 M12 review fixes: trusted proxies/hosts now come from config/security.php via TrustProxiesFromConfig / TrustHostsFromConfig (env was not loaded when the kernel was built); production-check reads config and warns on `*`, empty TRUSTED_HOSTS and non-enforced CSP; no-store on all API and authenticated web responses; SecurityHeaders is global; configurable HSTS includeSubDomains and CSP report-uri; nonce-aware error views.
+
+## Multi-coach entitlements, phase 1 (2026-11-02)
+
+- Design: `docs/architecture/MULTI_COACH_ENTITLEMENTS.md` (hybrid H); owner decisions and D-1..D-6 in `docs/PRODUCT_DECISIONS_R1.md`.
+- Migrations written, **NOT run on the dev DB** (owner approval needed): `2026_11_08_100001_allow_multiple_active_relationships_per_trainee` (drops the two one-active indexes, keeps the active-pair unique, adds UNIQUE(id, coach_id, trainee_id); guarded down) and `2026_11_08_100002_create_relationship_services_table` (NULL-safe pgsql CHECKs, partial uniques; down refuses when rows exist).
+- Code: `CoachServiceAccess`, gates `coach-workout-access` / `coach-nutrition-access` / `coach-any-service-access`, middleware `coach.service`, `RelationshipService::grantService|revokeService|extendService`, admin API/web grant+revoke, trainee relationship services and `GET /trainee/coaches/{coach}/workspace`. Coach workout data limited to the coach's own programs (cardio, achievements, analytics included).
+- Removed: I-8 (`CoachManagedTraineeException`, `createOwn` coach check, `coach_managed_trainee`), `DuplicateActiveRelationshipResolver`, `relationships:resolve-active-duplicates`, `hasActivePrimaryCoach`.
+- New command (not run): `php artisan coaching:grandfather-services` (dry run) then `--apply --admin=<id> [--ends-at=YYYY-MM-DD]`. **Required after migrating and before/with deploy**, otherwise coaches lose access to existing trainees (access now needs an entitlement).
+- Verification: `php artisan test --compact` 706/706 (SQLite), `vendor/bin/phpunit -c phpunit.integration.xml` 68/68 (PostgreSQL test DB), `vendor/bin/pint --test` pass.
+- Open: mobile client does not yet use `services` / workspace; nutrition (M7) and paid service plans (D-5) pending; the old doc mentions of the removed command in P4/ERD/PROJECT_STATUS are historical.
+
+
+## M7 Nutrition (backend complete, 2026-11-02; uncommitted)
+- Migrations written, NOT run on the dev DB: `2026_11_09_100001`-`100004` (nutrition_plans with composite FK + NULL-safe CHECKs, plan_days, meals, items; soft deletes; partial uniques; guarded down()). Owner approval needed to run `php artisan migrate`.
+- Code: `NutritionPlanService` (create/update header/replace tree/activate/deactivate/soft-delete, locking trainee then relationship/plan, entitlement re-checked under lock), `NutritionTotals` (one aggregated query), FormRequests, coach + trainee API, workspace nutrition section (`available|not_included`), coach web panel + builder, read-only admin audit view (`admin.nutrition_viewed` audited). Details: `docs/architecture/NUTRITION.md`.
+- Decisions to confirm: trainee reads historical coach plans after the coach entitlement lapses (D-4); trainee DELETE of own plan stays open when expired (house rule: reads and deletes open); ending a relationship does not auto-deactivate that coach's plans; plan total = sum of day rows.
+- Tests: `NutritionPlanTest`, `NutritionWebTest`, architecture test extended, `NutritionConstraintsTest` (PostgreSQL). `php artisan test --compact` 924/924; `vendor/bin/phpunit -c phpunit.integration.xml` 80/80; `vendor/bin/pint --test` pass.
+- Workspace response changed: `nutrition` is now `{status: available|not_included, plans: []}` (was `coming_soon`); mobile does not consume it yet.
+- M7 security-review fixes: `nutrition-writes` limiter on all write routes, size caps (300 items/plan, 20 live plans), re-link rule (coach sees only plans of the CURRENT live relationship), `decimal:0,2`, bulk item insert, proxy body-size note in PRODUCTION_READINESS.md. Tests: `NutritionHardeningTest`.
+
+## Multi-coach entitlements, phase 2: paid service plans D-5 (2026-11-03, uncommitted)
+
+- Migrations written, **NOT run on the dev DB** (owner approval needed): `2026_11_10_100001_add_service_to_subscription_plans`, `2026_11_10_100002_add_service_fields_to_payments` (**swaps `payments_one_open_per_user_plan` for two partial uniques; financial-table index change, add-new-then-drop-old, guarded down**), `2026_11_10_100003_add_redeemed_relationship_service_to_activation_codes`.
+- Code: `RelationshipService::createPurchasedService|assertServicePurchasable` (lock chain trainee, coach, relationship, entitlements), `PaymentService` (relationship_id, approve guard), `ActivationCodeService::redeem` (entitlement branch, generic 422 kept), `SubscriptionService` guards (service plans never become subscriptions), plan service in admin API/web, `GET /trainee/coaches/{coach}/service-plans`, resources and admin web views show service and coach.
+- Decision to confirm: delivery goes through the activation code (approve issues it, redeem creates the entitlement), following #13, rather than approval creating the entitlement directly. Per-coach pricing is NOT built (plans are global per service): open owner question.
+- Tests: `ServicePlanPurchaseTest`, `Journeys/J14ServicePurchaseJourneyTest`, `Integration/ServicePurchaseConstraintsTest`; `RelationshipServicesConstraintsTest` rollback order adjusted. Docs: MULTI_COACH_ENTITLEMENTS 4a, PAYMENTS, ERD 5c, API_CONVENTIONS.
+- Verification: `php artisan test --compact` 960/960; `vendor/bin/phpunit -c phpunit.integration.xml` 87/87; `vendor/bin/pint --test` pass.
+
+## P2-B application security, correctness and performance (2026-11-04, uncommitted; P1 audit decisions)
+
+- Security: S-M1 reference collisions accepted and flagged (computed flag, `#<hex>` suffix on the normalized copy, no schema change; approve needs `confirm_conflict` + `conflict_reason`); S-M2 per-account hourly login limiter and `auth.login_failed` audit; S-L1 web `coach-web-writes` and `schedule-generate` throttles; S-L2 web program page scope; S-L3 `GET /coach/trainees/{id}` identical 404 (instead of `coach.service:any`, see AUTHORIZATION.md); S-L4 numeric `Route::pattern`; S-L5 voided-receipt reissue needs `override_reason`; S-L6 scrubbed QueryException report, no mail recipient in logs, EXIF stripped from image evidence. Docs: PAYMENTS.md, AUTHORIZATION.md, API_CONVENTIONS.md.
+- Correctness: Q-H2 cap on reactivation; Q-H3/H5 trainee-first lock order (schedule generate, session create/update, program assign/update), `attempts: 3` on the remaining transactions, 40P01/40001 render 409 `conflict_retry`; Q-M4 only `UniqueConstraintViolationException`; Q-M5 `ProfileService`; Q-L3 `DiscountService::create` validates under a locked user. Redeem ordering for the new PostgreSQL CHECK `activation_codes_redeemed_target_check`: lock the code row, create the target, ONE update sets `redeemed_at` and the target.
+- Performance: `RequestMemo` (request scoped, `EnableRequestMemo` middleware) for `hasAccess/currentAccess` and `CoachServiceAccess`; duplicate program view check removed; eager loads; `Model::preventLazyLoading` on outside production (found and fixed `UserResource::whenLoaded` eager argument); `withCount` on coach dashboard/programs; PR recalculation uses SQL MAX plus a rounding-window candidate set; achievement facts use counts, nth-row lookups and a 260-week streak window; analytics bucket days in the trainee timezone.
+- Validation and API: `integer|min:1` replaces `exists:` on session/program exercise and assignment ids; date, DOB, length and id bounds; one error shape `{message, code, errors?}`; `AuditLogResource` + pagination + filters on `/admin/audit-logs`; ISO-8601 via `App\Support\Iso`; verification email deferred; `POST /admin/relationship-services/{id}/extend`; dead code removed (Forgot/ResetPasswordRequest, `voucher` limiter, 11 unused relations).
+- Skipped: Q-M15 summaries in lists (Flutter reads `program.days` from the workspace list for the assignment detail screen; only a cap of 50 assignments was added).
+- Tests: `P2BSecurityTest` (16), `P2BCorrectnessTest` (11); `PaymentSubmissionTest`, `J10PaymentJourneyTest`, role/tenant tests adjusted for the contract changes; the PostgreSQL suite must be run by the main session.
+
+
+## P5 independent workouts with manual exercises (2026-11-12, uncommitted, backend)
+
+- Migration written, **NOT run on the dev DB** (main session applies): `2026_11_12_100001_add_custom_exercise_support` (exercises.archived_at, workout_day_exercises.notes, NULL-safe CHECKs, owner-name index).
+- Code: `CustomExerciseService` (CRUD, inline resolve, quota 200 active / 500 total, name dedupe per trainee under the trainee row lock, retire-or-delete), `Trainee\CustomExerciseController`, `OwnProgramExerciseRules`, `WorkoutProgramService::prepareOwnDays|syncOwnDays|assertOwnExerciseAvailability`, `ExerciseService::visibleTo($user, $includeCustom)`, `ExercisePolicy::view` (owner), `ExerciseResource.is_custom|is_retired`, `custom-exercises` limiter, audit actions `custom_exercise.created|updated|deleted`.
+- Behavior change: own programs may now have their days edited after sessions were logged (day rows kept by `day_number`; a day with schedule entries cannot be removed). Session edit keeps already-logged exercises valid after the plan dropped them. Test `test_days_cannot_be_replaced_after_logging...` renamed and inverted.
+- Coach isolation: coach program writes still require `is_public` exercises; coach workout/PR/analytics views are scoped to coach-owned programs, so custom exercises never appear there.
+- Tests: `CustomExerciseTest` (14 tests), `Integration/CustomExerciseFlowTest`; `SubscriptionEnforcementTest` lists updated.
+- Docs: INDEPENDENT_WORKOUTS.md, API_CONVENTIONS, ERD.
+
+
+## P7-P9 Spartan AI (2026-11-05, uncommitted, backend)
+
+- Migrations written, **NOT run on the dev DB** (main session applies): `2026_11_13_100001_create_ai_tables`, `2026_11_13_100002_add_origin_to_workout_programs`.
+- Code: `app/Services/AI/*` (providers Groq/Gemini/Ollama/Null, `DomainGuard` two layers, `OutputGuard`, `PromptManager`, parsers, `SpartanAssistant`, `ConversationService`, `PlanAdoptionService`), `Api\V1\Ai\*` controllers, `config/ai.php`, limiters `ai-messages` and `ai-conversations`, audit actions `ai.conversation_created|plan_adopted`.
+- Edits to P5/M7 files (small): `WorkoutProgramService::createOwn(..., $origin)`, `WorkoutProgram.origin`, `NutritionPlan::scopeOwnedByTrainee` includes `ai`, `NutritionPlanService::createOwnFromAi`, trainee nutrition index/show include `ai`, admin nutrition filter.
+- Owner decision 2026-11-04 recorded in PRODUCT_DECISIONS_R1.md (supersedes #16 "ai not creatable").
+- Pending: `activated` middleware on the ai route group (TODO in routes/api.php).
+- Owner to do: Groq account, Zero Data Retention, `AI_PROVIDER=groq` + `GROQ_API_KEY` in backend/.env (see SPARTAN_AI.md).
+- Tests: `AiProviderTest`, `AiAssistantTest`, `AiAdoptionTest`, `Integration/AiConstraintsTest`.
+
+## Registration, activation gate, coach pricing, performance history (2026-11-05, uncommitted, backend)
+
+- Design: docs/architecture/ACTIVATION_AND_PROGRESS.md (implemented). Owner decisions G-K in PRODUCT_DECISIONS_R1.md.
+- Migrations written, **NOT run on the dev DB** (main session applies after `dev:backup-database`): `2026_11_14_100001`..`100007`. **M8** `database/deferred_migrations/2026_11_14_100008_enforce_performance_snapshots_not_null.php` is separate and runs only after M6 code verification: `php artisan migrate --path=database/deferred_migrations`.
+- `activated` middleware is on the `/trainee`, `/ai` groups and the gated shared routes (the AI group TODO is closed). Kill-switch `ACTIVATION_GATE_ENABLED`. (2026-11-05 update: all WhatsApp configuration and links were removed per owner decision L.)
+- Owner steps: apply migrations (backup first); run `php artisan activation:grandfather --before=<rollout date>` (dry run first) for accounts created between M1 and go-live; run M8 after the code is verified.
+- Tests: `ActivationGateTest`, `RegistrationTest`, `AdminActivationCodeTest`, `CoachPlanPricingTest`, `WorkoutSetRevisionTest`, `PerformanceProgressTest`, `Integration/ActivationProgressConstraintsTest`; `J13AuthorizationMatrixTest`, `AccountProvisioningTest`, `RelationshipServicesConstraintsTest` updated; `UserFactory` creates activated users by default.
+- Pending (mobile): Flutter registration, activation and progress screens. Web admin pages exist for activation codes/requests/user activation/coach prices.
+
+## Spartan AI nutrition: food database, engine, food log (2026-11-09, uncommitted, backend)
+
+- Design: docs/architecture/FOOD_DATABASE.md (implemented). Owner directive: the AI never invents nutrition values; numbers come from the structured food database and the deterministic `NutritionEngine`; core food logging works with no AI.
+- Migrations written, **NOT run on the dev DB** (main session applies after `dev:backup-database`): `2026_11_16_100001_create_foods_table` (also `CREATE EXTENSION IF NOT EXISTS pg_trgm` + GIN trigram indexes), `100002_create_food_aliases_table`, `100003_create_food_portions_table`, `100004_create_recipe_ingredients_table`, `100005_create_food_log_entries_table`. Additive, NULL-safe CHECKs, guarded `down()`. Nothing numeric is seeded.
+- Code: `app/Services/Nutrition/Food/*` (`NutritionEngine`, `FoodSearch`, `FoodService`, `FoodLogService`, `FoodLogSummary`, `UsdaFoodImporter`), `App\Support\Text\FoodTextNormalizer`, models `Food|FoodAlias|FoodPortion|RecipeIngredient|FoodLogEntry`, `FoodPolicy`, API controllers `Directory\FoodController`, `Trainee\FoodLogController`, `Admin\FoodController`, web `Admin\AdminFoodController` + `resources/views/admin/foods/*`, command `foods:import-usda`, limiters `food-search|food-log-writes|food-admin-writes`, audit actions `food.*`, `food_log.*`, `food_catalog.imported`.
+- Owner steps: apply migrations (backup first); download the USDA Foundation and SR Legacy CSVs (https://fdc.nal.usda.gov/download-datasets) into a local folder; dry run `php artisan foods:import-usda <path> --limit=50`, then `php artisan foods:import-usda <path> --apply`. Imported foods are unreviewed until an admin reviews them in `/admin/foods`.
+- Behavior: food log POST/PATCH need `subscription.active:trainee` + `subscription.feature:nutrition`; GET and DELETE open. Summary targets: coach plan first (live relationship + live nutrition entitlement), else own/AI plan, else null.
+- Tests: `FoodTextNormalizerTest`, `NutritionEngineTest`, `FoodImporterTest`, `FoodSearchTest`, `FoodLogTest`, `FoodAdminTest`, `Integration/FoodConstraintsTest`, `Integration/FoodLogFlowTest`.
+- Pending: Flutter food search/log screens; AI text-to-food parsing (must only emit food id + amount, never numbers); Egyptian aliases/dataset from the owner.
+
+## Autonomous completion mandate (started 2026-11-10; uncommitted)
+
+Owner mandate: complete the remaining work without phase-by-phase approval. No commit or push; no production changes; no `.env` access; Foundation Foods is the only approved USDA dataset (no SR Legacy).
+
+| # | Phase | Status |
+|---|---|---|
+| 1 | Flaky test `ServicePlanPurchaseTest::test_web_admin_pages_show_service_and_coach` | DONE. Cause: a random coach name with an apostrophe vs an unescaped HTML assertion. The dynamic name is now escaped with `e()`, and the test is pinned to "O'Keefe" so the case always runs. |
+| 2 | Food search A+B: locale as preference, word matching, plurals, typos, processed penalty, cooking-state safety | DONE (see FOOD_DATABASE.md, AI_FOOD_PARSING.md) |
+| 3 | Phase D infra: alias `status` pending/approved, provenance, importer `foods:import-aliases`, admin review (API and web); search uses pending and approved, auto-selection uses approved only | DONE; migration 2026_11_19_100001 applied to dev after backup `one_more_rep_20261110_161815_manual.dump` (SHA-256 8a0ed7ba…8d71). Security review: 1 Medium (candidate-window crowding) and 3 Low being fixed (3c). |
+| 3c | Alias security fixes: approved-first matcher window, default status pending, `rejected` tombstones, CSV formula guard, `from_status` audit on re-approval | DONE; migrations 2026_11_19_100002 and 100003 applied after backup `one_more_rep_20261110_163234_manual.dump` (SHA-256 574b8a48…d500). Re-review PASS. |
+| 4 | Phase D data: `backend/database/data/food_aliases_ar.csv` v1 (316 rows, 194 names, 197 foods; all FDC IDs verified against the catalog; every row justified; exclusions listed in the file header) | IMPORTED to dev as 316 **pending** (dry run 316 valid / 0 invalid; re-run 0 new). Owner/admin must review them at /admin/food-aliases before they drive auto-selection. |
+| 5 | Business-rule audit (Super Admin-only coach creation and relationship termination, codes vs vouchers, expired access, invoice discount line, independent entitlements, no WhatsApp) | DONE: rules 1, 2, 4, 6, 7, 9 and 11 VERIFIED. Gaps queued as phase 5b. |
+| 5b | Audit fixes: coach web renewal page (the banner links nowhere); coach workout program priority over adopted AI programs; tests for code-vs-discount cross-use and the admin receipt discount line; PostgreSQL concurrency test for discounts | DONE: coach web renewal (`/coach/subscription`: status, plans, payment submission for admin approval; coach activation codes remain trainee-only by design), coach workout priority (Flutter), code/discount separation tests, admin receipt discount-line test, PostgreSQL discount concurrency test. Security review PASS. |
+| 6 | E2E: API stack + PostgreSQL test DB + real Ollama | DONE: `tests/Live/SpartanEndToEndLiveTest.php` PASSED (23 assertions, 56 s). Found and fixed a real defect: `foods:import-usda` failed with the default 128 MB CLI memory limit on the Foundation JSON; the command now raises its own limit to 512 MB. |
+| 7 | Full QA (backend, PostgreSQL, Pint, Flutter analyze/test, debug APK) + security review of new changes | DONE: backend 1689/1689, PostgreSQL 216/216, Pint clean, `flutter analyze` clean, `flutter test` 720/720, debug APK builds; release APK stops only on the missing key.properties. |
+| 8 | Final report (FINAL_RELEASE_REPORT update) | DONE (2026-11-10 section) |
+
+**Blocked or owner-only (documented, safe behaviour in place):**
+- Egyptian dishes (baladi bread, ful medames, koshari, taameya, gibna qareesh, molokhia): there's no licensed source with verified values. The NNI "Food Composition Tables for Egypt" (1996) needs to be obtained and its rights confirmed by the owner. Meanwhile these names are NOT aliased and search returns no wrong food.
+- Cooked staples (cooked rice, boiled egg, grilled chicken): not in Foundation Foods. A second dataset (e.g. USDA FNDDS, also CC0) needs owner approval. Meanwhile the matcher refuses state substitution and asks the user.
+
+**Resume:** check the phase table, then `git status`. Pending migrations must be backed up first (`php artisan dev:backup-database`), then migrated, then aliases imported with a dry run first (`php artisan foods:import-aliases database/data/food_aliases_ar.csv`) and `--apply`.
+
+### Final release preparation round (2026-11-10, continued)
+
+Target: FINAL RELEASE PREPARATION COMPLETE, with only signing credentials and the final signed APK build remaining.
+
+| # | Task | Status |
+|---|---|---|
+| R1 | Alias review | DONE. Rule V1 decisions are in `backend/database/data/food_aliases_ar_review.csv` (165 names approved, 29 pending with reasons; generator `make_food_aliases_review.py`). The `foods:review-aliases` command was added and tested. Applied to the dev database after a verified backup (`one_more_rep_20261110_195653_manual.dump`, sha256 `b1bea0ca…e2ee`, 723 TOC entries), with reviewer = Super Admin id 3. The dry run matched expectations (275 to approve, 41 pending, 0 invalid, 0 not found). Result: **275 approved, 41 pending**, 275 `food.alias_approved` audit entries, review reasons appended to source_note. |
+| R2 | FNDDS | PREPARED; the import itself is OWNER-GATED. The importer recognises the official file (or sniffs `SurveyFoods`). `--apply` refuses to run without `--approved-dataset=fndds` and a release. Mapping: kind dish, data_quality calculated, WWEIA category. Dry run on the real file: 5432 read, 5431 would be created, 1 skipped (no energy), 16,515 portions, ~606 MB peak memory, ~5 s. Nothing was imported. Before exposing these foods, check that API/admin validation accepts `calculated` for non-recipe foods. |
+| R3 | Android release | DONE except signing. Label "One More Rep" (`@string/app_name`, kept in Latin script in both languages), allowBackup=false with data extraction rules, adaptive, monochrome and legacy icons, Android 12+ splash, `key.properties.example`, checklist updated. Debug build OK. Release APK and appbundle stop only at the missing key.properties. A release build signed with a throwaway key outside the repo (deleted afterwards) succeeded with R8, and its manifest was verified. |
+| R4 | Production deployment runbook `docs/operations/DEPLOYMENT.md` | DONE (commands verified with `php artisan list`) |
+| R5 | Physical-device test plan `docs/qa/DEVICE_TEST_PLAN.md` (no device connected) | DONE |
+| R6 | Full test and build pass + Git change report | DONE. Pint clean; backend 1700/1700; PostgreSQL 217/217; flutter analyze clean; flutter test 720/720; builds as in R3. Report: `docs/release/GIT_CHANGE_REPORT.md`. Nothing committed. |
+
+**Status: FINAL RELEASE PREPARATION COMPLETE. Only signing credentials and the final signed APK/AAB build remain.**
+
+Owner-only items (not blocking the code):
+1. Create the upload keystore and `android/key.properties`, then build the signed AAB (checklist section 14).
+2. Approve FNDDS (or not) before `--approved-dataset=fndds --apply`.
+3. Egyptian composition data (NNI) needs its data rights confirmed before any use.
+4. Knowledge-base documents need approving (until then chat reports `no_approved_source`).
+5. Run the physical-device test (`docs/qa/DEVICE_TEST_PLAN.md`).
+6. Restore the `.env` deny rules in `.claude/settings.local.json`.
+7. Review the 41 pending aliases at `/admin/food-aliases`.
+
+### Android release-ready round (2026-11-10, continued)
+
+Target: **FINAL ANDROID RELEASE READY: signed APK and AAB built, verified and ready for owner device testing.**
+
+**Status: everything is done except the owner-only signing step.** The signing and verification pipeline is proven end to end with a throwaway key, which was deleted afterwards. The real signed APK and AAB need the owner's keystore. It was not generated, because the owner has not yet confirmed a secure storage location.
+
+| # | Task | Status |
+|---|---|---|
+| S1 | Security | DONE. `.claude/settings.local.json` deny rules `Read(.env)` and `Read(.env.*)` are restored; the example exceptions are kept and the JSON is valid. `.env` was never read. The root `.gitignore` now ignores `key.properties`, `*.jks`, `*.keystore`, `*.p12` and `*.pfx` anywhere (owner file; additive lines only). `git check-ignore` confirms this, and that `*.example` files stay committable. No secret, keystore, dump or build output is tracked or untracked. |
+| S2 | Android signing | PIPELINE DONE; the real key is OWNER-ONLY. See the breakdown after this table. |
+| S3 | FNDDS `calculated` audit | DONE (no import). See the breakdown after this table. |
+| S4 | Arabic aliases | VERIFIED, unchanged: 275 approved and 41 pending. There are 275 `food.alias_approved` audits, all with actor id 3 (active Super Admin) and `from_status: pending`. Every approved row has `reviewed_by` 3 and `reviewed_at`. No pending alias has a reviewer. All 41 pending aliases carry their review reason, and no note was appended twice. A re-run dry run reports `already approved 275, would approve 0, left pending 41` (idempotent). No status was changed. |
+| S5 | Knowledge base | VERIFIED live. See the breakdown after this table. |
+| S6 | QA | DONE. See the breakdown after this table. |
+| S7 | Git review | DONE. See the breakdown after this table. |
+
+**S2 Android signing:**
+- **Gradle validation** (`build.gradle.kts`, values are never printed). A release build stops if:
+  - `key.properties` is incomplete or still has placeholders;
+  - `storeFile` does not exist;
+  - the keystore is inside the repository.
+- **Scripts** in `mobile/scripts/release/`:
+  - `new-upload-keystore.ps1`: PKCS12 RSA-4096 key; secure password prompt passed to keytool through an environment variable; the folder must be absolute, outside the repo and free of 8.3 names and junctions; `key.properties` is locked to the owner before the secret is written; it writes the public pin `android/upload-cert.sha256`.
+  - `build-release.ps1`: builds the APK and AAB (https URLs only), then verifies.
+  - `verify-release.ps1`: checks the signatures (apksigner, jarsigner); exactly one signer; the same certificate in the APK and AAB; the pinned upload certificate is mandatory; package, version, SDK levels, not debuggable, label; and the SHA-256 of each artifact.
+- **Proven on 2026-11-10 with a throwaway key** (outside the repo, deleted afterwards):
+  - the APK (61.1 MB) and AAB (58.6 MB) built with R8;
+  - the full verification passed with the correct pin;
+  - it failed as expected with a wrong pin, with no pin, and for tampered APK and AAB copies;
+  - it refused an in-repo keystore, placeholder `key.properties`, relative, 8.3 and `..` paths.
+- **Cleanup:** all throwaway artifacts and Gradle copies were deleted; `android/key.properties` does not exist.
+- **Security review** (security-reviewer, Opus): 2 Medium and 4 Low findings, all fixed and re-tested:
+  - the pin is now mandatory;
+  - jarsigner exit code and unsigned entries are checked;
+  - exactly one signer is required;
+  - path checks are hardened;
+  - the ACL is set before the secret is written and its result is checked;
+  - the password character set is restricted.
+- **Two findings adjusted after testing:**
+  - jarsigner `-strict` fails every Android upload key (self-signed by design), so non-strict is used, still requiring exit code 0 and every entry signed;
+  - JDK 25 "native access" warnings are filtered out of the apksigner warning check.
+
+**S3 FNDDS `calculated` audit** (models, resources, search, matcher, calculations, admin, Flutter). Four incompatibilities were found and fixed with tests:
+1. **Admin web form.** It listed only measured and estimate, so editing an FNDDS food would silently relabel it `measured`. The form now offers `calculated` only for a calculated food.
+2. **Admin API update.** It rejected `calculated`. It is now allowed only if the food is already calculated, and can never be newly assigned (create stays measured or estimate; recipes are still prohibited).
+3. **Confidence.** A non-recipe calculated food (a generic survey dish) now gives log confidence `medium`; recipes stay `high`.
+4. **Flutter badge.** It expected `verified`, `estimated` and `incomplete`, which the API never sends, so it showed the raw English token, even in Arabic. It now maps measured, estimate and calculated in English and Arabic, and never shows a raw token.
+
+No change was needed in the other areas:
+- Search and matcher: auto-selection needs exactly one exact or plain close match, so FNDDS dishes add candidates and caution and cannot displace a confident match.
+- Calculations: the engine works on per-100 g values whatever the quality.
+- Trainee requests: they prohibit `data_quality` and `confidence`.
+
+New FNDDS dry run on the official file: 5432 read, 5431 would be created, 1 skipped (no energy), 16,515 portions. `--apply` is refused without approval. Database counts are identical before and after: foods 374, portions 381, aliases 316 (275 approved), log entries 0.
+
+**S5 Knowledge base.** The new opt-in `tests/Live/KnowledgeWorkflowLiveTest.php` runs on the guarded PostgreSQL test database with a faked private disk and a synthetic fixture that is labelled as such. It passed with 24 assertions:
+1. A draft source is created and then approved.
+2. A document is uploaded (`pending_review`; nothing retrievable yet).
+3. The document is approved, and the real indexing job runs with bge-m3, ending `indexed` with every chunk embedded.
+4. Admin retrieval finds the chunk.
+5. A trainee chats with qwen2.5:3b and gets `knowledge.used = true`; the sources come from the database with title and licence. The model did not write an `[S1]` marker, so `cited` was honestly false.
+6. After the source is retired, the answer reports `no_approved_source` with no sources.
+
+The first run hit a cold model-load timeout on CPU and got a clean 502, not an invented answer. The fix is documented in `DEPLOYMENT.md` (`OLLAMA_KEEP_ALIVE`, `AI_CLASSIFIER_TIMEOUT`). No real document was created, approved or cited.
+
+**S6 QA.** Device cases are written in `docs/qa/DEVICE_TEST_PLAN.md` (22 cases, all marked UNTESTED: no device is connected).
+
+| Check | Result |
+|---|---|
+| Pint | clean |
+| Backend tests | 1703 / 1703 |
+| PostgreSQL integration | 217 / 217 |
+| flutter analyze | clean |
+| flutter test | 722 / 722 |
+| Debug APK | builds |
+| Release build without a key | stops only at `key.properties` |
+| Live knowledge workflow test | passed |
+
+**S7 Git review.** 801 working-tree entries; tracked diff 403 files, +29,777 / −6,449. Nothing was committed, pushed, reset, stashed or cleaned.
+- `mobile/android/gradle.properties` adds `kotlin.compiler.execution.strategy=in-process`. It is a Windows Kotlin-daemon workaround, safe on any OS, and is recommended to keep.
+- `mobile/Complete_World_Workout_Exercises.xlsx` (11.7 KB, untracked, owner file, left untouched) is the cited source of `backend/database/data/exercise_catalog.json`. Committing it is recommended for provenance, but that is the owner's call.
+
+**Owner-only actions remaining:**
+1. **Signing.** Choose a secure keystore folder outside the repo, then run:
+   - `scripts\release\new-upload-keystore.ps1 -KeystoreDir "<folder>"`
+   - `scripts\release\build-release.ps1 -ApiBaseUrl https://<api>/api/v1 -TermsUrl ... -PrivacyUrl ...`
+
+   Back up the `.jks` and its password, and commit `android/upload-cert.sha256`.
+2. **Device acceptance.** Run `docs/qa/DEVICE_TEST_PLAN.md` on an Android 13+ phone and an Android 10–12 phone.
+3. **Approvals.** FNDDS import approval, NNI data rights, real knowledge documents with confirmed rights, and the 41 pending aliases.
+4. **Publication.** Explicit publication approval before any Play upload.
+
+### Full-system QA and marketing round (2026-11-11)
+- **Emulator QA:** QA trainee user 8 was activated through the real Super Admin workflow (code 6, temporary token revoked). 18 defects found: 16 fixed with regression tests, D14 and D15 open (Low). Details in `docs/qa/full-system/DEFECT_REGISTER.md`.
+- **Tests:**
+
+  | Suite | Result |
+  |---|---|
+  | Backend | 1709/1709 |
+  | PostgreSQL integration | 217/217 |
+  | Flutter | 743/743 |
+  | Analyze, Pint | clean |
+  | API routes covered by tests | 210/210 |
+
+- **Real Ollama:** verified in English and Arabic. AI plan generation is BLOCKED by CPU throughput (7.3 tok/s); details in `docs/qa/full-system/AI_INTEGRATION_REPORT.md`.
+- **Marketing:** three videos in `docs/qa/marketing-presentation/final/`, editable FFmpeg pipeline in `source/compositing/`, QC in `reports/VIDEO_QA_REPORT.md`.
+- **Owner actions:** see `docs/qa/SESSION_CHECKPOINT.md`.

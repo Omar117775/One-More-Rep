@@ -34,13 +34,16 @@ One More Rep is a premium fitness platform for international users. It includes 
 - Calculate BMR and estimated daily energy expenditure using documented formulas and units.
 - AI recommendations must be clearly distinguished from verified measurements and calculations.
 
-## Subscriptions and Vouchers
-- Subscription plans, prices, durations, discounts, and voucher rules are controlled by the backend.
-- Voucher codes must be unique, validated server-side, and protected against repeated or concurrent redemption.
-- Record payment verification, voucher issuance, redemption, expiration, and administrative changes.
-- Manual Vodafone Cash payments require a recorded payment reference and explicit admin approval.
-- Never treat a WhatsApp message or client-side success screen as proof of payment.
-- Never store card numbers or CVV values.
+## Subscriptions, Payments and Vouchers
+- Payment provider: **Paymob** (online checkout: cards, and mobile wallets such as Vodafone Cash when enabled). Covers trainee platform plans, trainee coach-service purchases and coach subscriptions. Architecture and API contract: `docs/architecture/PAYMENTS.md`.
+- Subscription plans, prices, durations and discounts are controlled by the backend. The backend computes the price (plan or per-coach price), the voucher discount and the final amount in integer minor units; never trust an amount, percentage or payment status supplied by the client.
+- Discount vouchers are managed only by the super admin: unique codes (8-32 characters), percentage discount from 15% to 100% inclusive, optional assignment to one trainee, active/inactive, redemption limit, validity window, audited changes. Redemption is validated server-side and protected against repeated and concurrent use. Vouchers are trainee-only (coaches pay full price) and appear on receipts as a separate negative line.
+- A purchase whose final amount is exactly zero (a 100% voucher or a free plan) is activated by the backend without contacting Paymob and is recorded as `fully_discounted`; a voucher below 100% can never produce a zero amount.
+- A paid purchase is activated only by a verified Paymob webhook: HMAC-SHA512 signature checked before anything else, payment matched by the signed order id, amount, currency and integration validated, processing idempotent (one event claim, `pending` to `paid` only, never double activation). The browser redirect and client-side success screens are never proof of payment.
+- Refunds and voids are super-admin actions, tracked separately from the original payment, and recorded as succeeded only after provider confirmation; a confirmed full refund cancels the purchased access, a partial refund keeps it. Receipts and payment history are immutable.
+- Legacy records (manual Vodafone Cash / bank transfer payments, admin approval, activation codes and id-based discounts) are kept as history only; issuing codes and submitting manual payments are retired (`410`), existing unexpired codes and already-submitted payments are honoured until resolved. Legacy feature flags must stay off in production.
+- Paymob credentials live only in server environment variables; never in Flutter, Android resources, Git, logs, reports or screenshots. Use Sandbox credentials only for development; Live requires separate owner approval.
+- Never treat a WhatsApp message as proof of payment, and never store card numbers or CVV values.
 
 ## Security and Privacy
 - Validate and authorize every request.
