@@ -2,34 +2,50 @@ import 'package:flutter/material.dart';
 
 import '../../components/charts.dart';
 import '../../components/common.dart';
+import '../../components/buttons.dart';
 import '../../components/meta_chip.dart';
+import '../../components/metal_text.dart';
+import '../../components/progress_ring.dart';
 import '../../components/spartan_companion.dart';
-import '../../components/stat_tile.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../data/models/analytics_summary.dart';
 import '../../data/models/assignment.dart';
-import '../../design/brand/spartan_emblem.dart';
 import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
 import '../achievements/achievements_screen.dart';
 import '../achievements/new_badge_banner.dart';
 import '../../core/app_config.dart';
-import '../ai_trainer/ai_trainer_screen.dart';
 import '../coach/coach_screen.dart';
 import '../library/library_screen.dart';
 import '../notifications/notifications_screen.dart';
-import '../nutrition/nutrition_screen.dart';
+import '../cardio/cardio_screen.dart';
+import '../progress/progress_screen.dart';
+import '../shell/shell_tabs.dart';
 import '../programs/programs_screen.dart';
 import '../schedule/schedule_view_model.dart';
+import '../records/personal_record.dart';
 import '../records/personal_records_screen.dart';
 import '../schedule/schedule_entry.dart';
 import '../schedule/schedule_screen.dart';
 import '../train/session_log_screen.dart';
 import 'companion_state.dart';
 import 'home_view_model.dart';
+import '../../design/app_icons.dart';
+
+/// "1,200 kg · 3 Sets". Each number+unit run is wrapped in Unicode first-strong
+/// isolates (FSI … PDI) so RTL text keeps the runs intact; without them Arabic
+/// rendered "kg · 3 1,200 مجموعات" (QA D13, 2026-11-11).
+///
+/// [setsText] is the full plural-correct phrase ("3 sets", "مجموعتان"; QA D14).
+String homeVolumeCaption({
+  required String volume,
+  required String unit,
+  required String setsText,
+}) => '${withUnit(volume, unit)} · ${isolated(setsText)}';
 
 /// Home dashboard: premium hero header, companion, weekly chart, 30-day
 /// summaries, active program card, quick actions. Pull-to-refresh;
@@ -69,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final viewModel = _viewModel!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: OmrMetalText(
           'ONE MORE REP',
           style: AppText.title.copyWith(
             fontSize: AppFontSizes.bodyLarge,
@@ -77,31 +93,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         actions: [
-          if (AppFeatures.aiTrainer)
-            IconButton(
-              icon: const Icon(
-                Icons.auto_awesome,
-                color: AppColors.metallicGold,
-              ),
-              tooltip: 'Spartan AI Coach',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AiTrainerScreen(),
-                ),
-              ),
-            ),
           if (AppFeatures.achievements)
             IconButton(
-              icon: const Icon(
-                Icons.emoji_events_outlined,
-                color: AppColors.metallicGold,
-              ),
+              icon: const Icon(AppIcons.trophy, color: AppColors.silver),
               tooltip: strings.achievementsTitle,
               onPressed: () => AchievementsScreen.push(context),
             ),
           if (AppFeatures.showMockFeatures) ...[
             IconButton(
-              icon: const Icon(Icons.notifications_outlined),
+              icon: const Icon(AppIcons.notifications),
               tooltip: 'Notifications',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -117,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, _) {
           final status = viewModel.status;
           if (status == HomeStatus.loading) {
-            return const OmrSkeletonPage();
+            return const _HomeSkeleton();
           }
           if (status == HomeStatus.error) {
             return OmrErrorPanel(
@@ -171,19 +171,12 @@ class _HomeContent extends StatelessWidget {
     final latestWeight = _latestWeight(body);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _HeroHeader(greeting: _greeting(strings)),
-        const SizedBox(height: AppSpacing.sm),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: AnimatedCompanion(state: companion),
-          ),
-        ),
+        _HeroPanel(greeting: _greeting(strings), companion: companion),
         if (viewModel.celebration.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(top: AppSpacing.md),
             child: Center(
               child: NewBadgeBanner(
                 badgeKeys: viewModel.celebration,
@@ -195,9 +188,12 @@ class _HomeContent extends StatelessWidget {
               ),
             ),
           ),
+        const SizedBox(height: AppSpacing.lg),
         PressableScale(
-          onTap: data.activeAssignment != null ? () => onNavigate(1) : null,
-          child: _ActiveProgramCard(
+          onTap: data.activeAssignment != null
+              ? () => onNavigate(AppTab.workout.index)
+              : null,
+          child: _TrainingCard(
             assignment: data.activeAssignment,
             onNavigate: onNavigate,
           ),
@@ -208,153 +204,93 @@ class _HomeContent extends StatelessWidget {
           _TodaySection(viewModel: viewModel),
         ],
         const SizedBox(height: AppSpacing.lg),
+        SectionHeader(title: strings.last30Days),
+        _StatsPanel(
+          workouts: workouts,
+          cardio: cardio,
+          body: body,
+          latestWeight: latestWeight,
+          locale: locale,
+        ),
+        if (data.latestRecord != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          _RecordHighlight(
+            record: data.latestRecord!,
+            locale: locale,
+            onTap: () => PersonalRecordsScreen.push(context),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
         SectionHeader(title: strings.homeQuickActions),
-        // 4 columns on wide viewports keep the first row within the shell's
-        // visible band; 3 on narrow phones wraps the 6 tiles to two rows.
-        GridView.count(
-          crossAxisCount: MediaQuery.sizeOf(context).width > 560 ? 4 : 3,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: AppSpacing.sm,
-          crossAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 1.15,
-          children: [
-            QuickActionTile(
-              icon: Icons.fitness_center,
-              label: strings.homeQuickWorkout,
-              onTap: () => onNavigate(1),
+        _ActionGrid(
+          actions: [
+            _Action(
+              AppIcons.workout,
+              strings.homeQuickWorkout,
+              () => onNavigate(AppTab.workout.index),
             ),
-            QuickActionTile(
-              icon: Icons.directions_run,
-              label: strings.homeQuickCardio,
-              onTap: () => onNavigate(2),
-            ),
-            QuickActionTile(
-              icon: Icons.add_chart,
-              label: strings.homeQuickProgress,
-              onTap: () => onNavigate(3),
-            ),
-            QuickActionTile(
-              icon: Icons.history,
-              label: strings.sessionHistory,
-              onTap: () => onNavigate(1),
-            ),
-            QuickActionTile(
-              icon: Icons.menu_book_rounded,
-              label: strings.homeQuickLibrary,
-              onTap: () => LibraryScreen.push(context),
+            _Action(
+              AppIcons.book,
+              strings.homeQuickLibrary,
+              () => LibraryScreen.push(context),
             ),
             if (AppFeatures.programs)
-              QuickActionTile(
-                icon: Icons.assignment_outlined,
-                label: strings.homeQuickPrograms,
-                onTap: () => ProgramsScreen.push(context),
+              _Action(
+                AppIcons.assignment,
+                strings.homeQuickPrograms,
+                () => ProgramsScreen.push(context),
               ),
             if (AppFeatures.schedule)
-              QuickActionTile(
-                icon: Icons.event_note_outlined,
-                label: strings.scheduleTitle,
-                onTap: () => ScheduleScreen.push(context),
+              _Action(
+                AppIcons.calendarNote,
+                strings.scheduleTitle,
+                () => ScheduleScreen.push(context),
               ),
             if (AppFeatures.personalRecords)
-              QuickActionTile(
-                icon: Icons.emoji_events_outlined,
-                label: strings.recordsTitle,
-                onTap: () => PersonalRecordsScreen.push(context),
+              _Action(
+                AppIcons.trophy,
+                strings.recordsTitle,
+                () => PersonalRecordsScreen.push(context),
               ),
+            _Action(
+              AppIcons.run,
+              strings.homeQuickCardio,
+              () => CardioScreen.push(context),
+            ),
+            _Action(
+              AppIcons.stats,
+              strings.homeQuickProgress,
+              () => ProgressScreen.pushStandalone(context),
+            ),
+            _Action(
+              AppIcons.history,
+              strings.sessionHistory,
+              () => onNavigate(AppTab.workout.index),
+            ),
             if (AppFeatures.coach)
-              QuickActionTile(
-                icon: Icons.groups_outlined,
-                label: strings.coachTitle,
-                onTap: () => CoachScreen.push(context),
+              _Action(
+                AppIcons.groups,
+                strings.coachTitle,
+                () => CoachScreen.push(context),
               ),
             if (AppFeatures.achievements)
-              QuickActionTile(
-                icon: Icons.military_tech_outlined,
-                label: strings.achievementsTitle,
-                onTap: () => AchievementsScreen.push(context),
+              _Action(
+                AppIcons.medal,
+                strings.achievementsTitle,
+                () => AchievementsScreen.push(context),
               ),
-            if (AppFeatures.showMockFeatures) ...[
-              QuickActionTile(
-                // MOCK entry (debug only) — backend nutrition not built yet.
-                icon: Icons.restaurant_menu,
-                label: strings.nutritionTitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const NutritionScreen(),
-                  ),
-                ),
-              ),
-            ],
-            if (AppFeatures.aiTrainer)
-              QuickActionTile(
-                icon: Icons.psychology_outlined,
-                label: 'AI Coach',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AiTrainerScreen(),
-                  ),
-                ),
+            if (AppFeatures.nutrition)
+              _Action(
+                AppIcons.nutrition,
+                strings.nutritionTitle,
+                () => onNavigate(AppTab.nutrition.index),
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
-        SectionHeader(title: strings.last30Days),
-        AnimatedStatTile(
-          icon: Icons.fitness_center,
-          label: strings.homeWorkoutsSummary,
-          value: workouts.hasData
-              ? '${formatInteger(workouts.completedSessions, locale: locale)} / ${formatInteger(workouts.sessions, locale: locale)}'
-              : '—',
-          caption: workouts.hasData
-              ? '${formatDecimal(workouts.volumeKg, locale: locale)} kg · ${formatInteger(workouts.sets, locale: locale)} ${strings.targetSetsShort}'
-              : strings.homeNoWorkouts30,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AnimatedStatTile(
-          icon: Icons.directions_run,
-          accent: AppColors.success,
-          label: strings.homeCardioSummary,
-          value: cardio.hasData
-              ? formatSecondsCompact(cardio.durationSeconds, locale: locale)
-              : '—',
-          caption: cardio.hasData
-              ? '${formatInteger(cardio.sessions, locale: locale)} ${strings.navCardio}'
-              : strings.homeNoCardio30,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AnimatedStatTile(
-          icon: Icons.monitor_weight_outlined,
-          accent: AppColors.warning,
-          label: strings.homeBodySummary,
-          value: latestWeight != null
-              ? '${formatDecimal(latestWeight, locale: locale)} kg'
-              : '—',
-          caption: body.hasData
-              ? formatDate(body.series.last.measuredOn, locale: locale)
-              : strings.homeNoBody30,
-          countValue: latestWeight,
-          countFormat: (v) =>
-              '${formatDecimal(v, locale: locale, maxDigits: 2)} kg',
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        if (data.latestRecord != null) ...[
-          PressableScale(
-            onTap: () => PersonalRecordsScreen.push(context),
-            child: AnimatedStatTile(
-              icon: Icons.emoji_events_outlined,
-              label: strings.homeLatestRecord,
-              value: recordValueText(strings, locale, data.latestRecord!),
-              caption: [
-                data.latestRecord!.exerciseName,
-                formatDate(data.latestRecord!.achievedAt, locale: locale),
-              ].where((part) => part.isNotEmpty).join('  •  '),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        if (workouts.hasData)
+        if (workouts.hasData) ...[
+          const SizedBox(height: AppSpacing.lg),
           _WeeklyVolumeCard(workouts: workouts, locale: locale),
+        ],
       ],
     );
   }
@@ -373,6 +309,115 @@ class _HomeContent extends StatelessWidget {
     if (hour >= 12 && hour < 17) return strings.greetingAfternoon;
     if (hour >= 17 && hour < 22) return strings.greetingEvening;
     return strings.greetingNight;
+  }
+}
+
+/// Initial-load placeholder shaped like the dashboard (hero, training card,
+/// stats panel, action grid) so the page does not jump when data arrives.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppStrings.of(context).loadingLabel,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppBreakpoints.contentMax,
+            ),
+            child: const Column(
+              children: [
+                OmrSkeleton(height: AppSpacing.xxl * 3, radius: AppRadii.md),
+                SizedBox(height: AppSpacing.lg),
+                OmrSkeleton(height: AppSpacing.xxl * 3, radius: AppRadii.md),
+                SizedBox(height: AppSpacing.lg),
+                OmrSkeleton(height: AppSpacing.xxl * 4, radius: AppRadii.md),
+                SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OmrSkeleton(
+                        height: AppSpacing.xxl,
+                        radius: AppRadii.md,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: OmrSkeleton(
+                        height: AppSpacing.xxl,
+                        radius: AppRadii.md,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Greeting hero: metallic name, date and the Spartan companion on the end
+/// side, on a metal card with the ember wash.
+class _HeroPanel extends StatelessWidget {
+  const _HeroPanel({required this.greeting, required this.companion});
+
+  final String greeting;
+  final SpartanState companion;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = AppScope.of(context);
+    final locale = controller.strings.localeName;
+    final name = controller.user?.displayName ?? '';
+
+    return OmrCard(
+      metal: true,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.lg,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  greeting.toUpperCase(),
+                  style: AppText.microLabel.copyWith(color: AppColors.silver),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                OmrMetalText(name, style: AppText.headline, maxLines: 2),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  width: AppSpacing.xl,
+                  height: AppNav.indicatorThickness,
+                  decoration: BoxDecoration(
+                    gradient: AppGradients.silver,
+                    borderRadius: BorderRadius.circular(AppRadii.xs),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  formatDate(DateTime.now(), locale: locale),
+                  style: AppText.secondary,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          AnimatedCompanion(state: companion),
+        ],
+      ),
+    );
   }
 }
 
@@ -407,7 +452,7 @@ class _TodaySection extends StatelessWidget {
         onTap: () => ScheduleScreen.push(context),
         child: Row(
           children: [
-            const Icon(Icons.event_note_outlined, color: AppColors.goldLight),
+            const Icon(AppIcons.calendarNote, color: AppColors.silver),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(strings.homeTodayNone, style: AppText.secondary),
@@ -435,47 +480,6 @@ class _TodaySection extends StatelessWidget {
   }
 }
 
-class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({required this.greeting});
-
-  final String greeting;
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-    final name = controller.user?.displayName ?? '';
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const SpartanEmblem(size: 44, emphasis: 1.2),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(greeting, style: AppText.secondary),
-              Text(
-                name,
-                style: AppText.headline,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                formatDate(DateTime.now(), locale: locale),
-                style: AppText.microLabel.copyWith(
-                  fontSize: AppFontSizes.caption,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class AnimatedCompanion extends StatelessWidget {
   const AnimatedCompanion({required this.state, super.key});
 
@@ -483,15 +487,12 @@ class AnimatedCompanion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SpartanCompanion(state: state, size: 108);
+    return SpartanCompanion(state: state, size: 92);
   }
 }
 
-class _ActiveProgramCard extends StatelessWidget {
-  const _ActiveProgramCard({
-    required this.assignment,
-    required this.onNavigate,
-  });
+class _TrainingCard extends StatelessWidget {
+  const _TrainingCard({required this.assignment, required this.onNavigate});
 
   final Assignment? assignment;
   final ValueChanged<int> onNavigate;
@@ -502,95 +503,405 @@ class _ActiveProgramCard extends StatelessWidget {
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
 
-    // Signature card: layered black surface with a gold ambient glow.
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    // Signature card: metal surface, gold edge and the single permitted glow.
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.38)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.goldDim.withValues(alpha: 0.28),
-            blurRadius: 26,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        gradient: AppGradients.metal,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: AppColors.silverDim),
+        boxShadow: AppShadows.goldGlow,
       ),
-      child: assignment == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.workspace_premium_outlined,
-                      color: AppColors.goldLight,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(strings.homeNoProgram, style: AppText.title),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(strings.homeNoProgramSub, style: AppText.secondary),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(strings.homeActiveProgram, style: AppText.caption),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  assignment!.program.name,
-                  style: AppText.title.copyWith(
-                    fontSize: AppFontSizes.titleLarge,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: assignment == null
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    AppIcons.premium,
+                    color: AppColors.silver,
+                    size: AppIconSizes.lg,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (assignment!.program.description.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(strings.homeNoProgram, style: AppText.title),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          strings.homeNoProgramSub,
+                          style: AppText.secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.homeActiveProgram.toUpperCase(),
+                    style: AppText.microLabel.copyWith(color: AppColors.silver),
+                  ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    assignment!.program.description,
-                    style: AppText.secondary,
+                    assignment!.program.name,
+                    style: AppText.headline,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    OmrMetaChip(
-                      text:
-                          '${assignment!.program.days.length} ${strings.trainDays}',
+                  if (assignment!.program.description.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      assignment!.program.description,
+                      style: AppText.secondary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    OmrMetaChip(
-                      text: assignment!.startsOn != null
-                          ? '${strings.trainStarts}: ${formatDate(assignment!.startsOn, locale: locale)}'
-                          : strings.trainActive,
-                    ),
-                    if (assignment!.endsOn != null)
-                      OmrMetaChip(
-                        text:
-                            '${strings.trainEnds}: ${formatDate(assignment!.endsOn, locale: locale)}',
-                      ),
                   ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      OmrMetaChip(
+                        text: strings.countDays(
+                          assignment!.program.days.length,
+                        ),
+                      ),
+                      OmrMetaChip(
+                        text: assignment!.startsOn != null
+                            ? '${strings.trainStarts}: ${formatDate(assignment!.startsOn, locale: locale)}'
+                            : strings.trainActive,
+                      ),
+                      if (assignment!.endsOn != null)
+                        OmrMetaChip(
+                          text:
+                              '${strings.trainEnds}: ${formatDate(assignment!.endsOn, locale: locale)}',
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OmrButton(
+                    label: strings.homeBeginSession,
+                    icon: AppIcons.play,
+                    onPressed: () => onNavigate(AppTab.workout.index),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Last-30-days panel: completion ring beside the workouts figure, then
+/// cardio and body weight as tabular cells.
+class _StatsPanel extends StatelessWidget {
+  const _StatsPanel({
+    required this.workouts,
+    required this.cardio,
+    required this.body,
+    required this.latestWeight,
+    required this.locale,
+  });
+
+  final WorkoutAnalytics workouts;
+  final CardioAnalytics cardio;
+  final BodyAnalytics body;
+  final double? latestWeight;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final ratio = workouts.sessions > 0
+        ? (workouts.completedSessions / workouts.sessions).clamp(0.0, 1.0)
+        : 0.0;
+
+    return OmrCard(
+      metal: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              OmrProgressRing(
+                value: ratio,
+                centerLabel:
+                    '${formatInteger((ratio * 100).round(), locale: locale)}%',
+                caption: strings.homeCompletion,
+                size: 104,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _Metric(
+                  label: strings.homeWorkoutsSummary,
+                  value: workouts.hasData
+                      ? '${formatInteger(workouts.completedSessions, locale: locale)} / ${formatInteger(workouts.sessions, locale: locale)}'
+                      : '—',
+                  caption: workouts.hasData
+                      ? homeVolumeCaption(
+                          volume: formatDecimal(
+                            workouts.volumeKg,
+                            locale: locale,
+                          ),
+                          unit: strings.unitKg,
+                          setsText: strings.countSets(workouts.sets),
+                        )
+                      : strings.homeNoWorkouts30,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  height: AppSpacing.touchTarget,
-                  child: FilledButton.icon(
-                    onPressed: () => onNavigate(1),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(strings.homeBeginSession),
+              ),
+            ],
+          ),
+          const Divider(height: AppSpacing.lg),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _Metric(
+                    label: strings.homeCardioSummary,
+                    value: cardio.hasData
+                        ? formatSecondsCompact(
+                            cardio.durationSeconds,
+                            locale: locale,
+                          )
+                        : '—',
+                    caption: cardio.hasData
+                        ? strings.countCardioSessions(cardio.sessions)
+                        : strings.homeNoCardio30,
+                  ),
+                ),
+                const VerticalDivider(width: AppSpacing.lg),
+                Expanded(
+                  child: _Metric(
+                    label: strings.homeBodySummary,
+                    value: latestWeight != null
+                        ? withUnit(
+                            formatDecimal(latestWeight, locale: locale),
+                            strings.unitKg,
+                          )
+                        : '—',
+                    caption: body.hasData
+                        ? formatDate(
+                            body.series.last.measuredOn,
+                            locale: locale,
+                          )
+                        : strings.homeNoBody30,
                   ),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Label, large tabular value and a wrapping caption.
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.label,
+    required this.value,
+    required this.caption,
+  });
+
+  final String label;
+  final String value;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: AppText.caption,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(value, style: AppText.stat),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          caption,
+          style: AppText.secondary,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
+/// Latest personal record: gold-edged highlight with a metallic figure.
+class _RecordHighlight extends StatelessWidget {
+  const _RecordHighlight({
+    required this.record,
+    required this.locale,
+    required this.onTap,
+  });
+
+  final PersonalRecord record;
+  final String locale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final caption = [
+      record.exerciseName,
+      formatDate(record.achievedAt, locale: locale),
+    ].where((part) => part.isNotEmpty).join('  •  ');
+    return PressableScale(
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: AppGradients.metal,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          border: Border.all(color: AppColors.silverDim),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              const Icon(
+                AppIcons.trophy,
+                color: AppColors.silver,
+                size: AppIconSizes.xl,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.homeLatestRecord,
+                      style: AppText.microLabel.copyWith(
+                        color: AppColors.silver,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    OmrMetalText(
+                      recordValueText(strings, locale, record),
+                      style: AppText.stat,
+                      gradient: AppGradients.gold,
+                      maxLines: 1,
+                    ),
+                    Text(
+                      caption,
+                      style: AppText.secondary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                AppIcons.chevronForward,
+                color: AppColors.silverDim,
+                size: AppIconSizes.sm,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Action {
+  const _Action(this.icon, this.label, this.onTap);
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Quick actions as a grid of horizontal tiles. Row height follows the text
+/// scale so large type wraps instead of overflowing.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({required this.actions});
+
+  final List<_Action> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final columns = width >= 900 ? 4 : (width >= AppBreakpoints.shell ? 3 : 2);
+    final scale = MediaQuery.textScalerOf(context);
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: actions.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisSpacing: AppSpacing.sm,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisExtent: scale.scale(AppSpacing.xxl + AppSpacing.md),
+      ),
+      itemBuilder: (context, index) => _ActionTile(action: actions[index]),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({required this.action});
+
+  final _Action action;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadii.md);
+    return PressableScale(
+      child: Material(
+        color: AppColors.transparent,
+        borderRadius: radius,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: AppGradients.metal,
+            borderRadius: radius,
+            border: Border.all(color: AppColors.border),
+          ),
+          child: InkWell(
+            onTap: action.onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Row(
+                children: [
+                  Icon(
+                    action.icon,
+                    color: AppColors.silver,
+                    size: AppIconSizes.md,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      action.label,
+                      style: AppText.secondary.copyWith(
+                        color: AppColors.white,
+                        fontWeight: AppFontWeights.semibold,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -615,11 +926,7 @@ class _WeeklyVolumeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.bar_chart_rounded,
-                size: 18,
-                color: AppColors.goldLight,
-              ),
+              const Icon(AppIcons.barChart, size: 18, color: AppColors.silver),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(strings.chartWorkoutVolume, style: AppText.caption),
@@ -629,7 +936,7 @@ class _WeeklyVolumeCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           AnimatedBarChart(
             height: 132,
-            accent: AppColors.bronze,
+            accent: AppColors.silverMid,
             data: ChartData(
               labels: [
                 for (final week in weeks)

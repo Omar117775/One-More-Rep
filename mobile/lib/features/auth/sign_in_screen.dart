@@ -1,26 +1,37 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
-import '../../design/brand/spartan_emblem.dart';
+import '../../design/app_icons.dart';
 import '../../design/tokens.dart';
+import '../../localization/account_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/connection_strings.dart';
+import 'auth_frame.dart';
+import '../../localization/activation_strings.dart';
 import 'forgot_password_screen.dart';
+import 'register_screen.dart';
 import 'sign_in_validators.dart';
 
-/// Minimal sign-in gate. Email/password validation, error surfacing and
-/// recovery. Accounts are created by the administrator (no self-registration).
+/// Sign-in gate. Email/password validation, error surfacing and recovery.
+/// New trainees register via "Create account"; the "Account access" panel
+/// explains how coach/admin accounts are issued.
 /// API base URL is resolved automatically from the build environment.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
     this.onSwitchToForgotPassword,
     this.onSwitchToOnboarding,
+    this.onCreateAccount,
     super.key,
   });
 
   final VoidCallback? onSwitchToForgotPassword;
   final VoidCallback? onSwitchToOnboarding;
+
+  /// Opens registration. When null the screen pushes [RegisterScreen] itself.
+  final VoidCallback? onCreateAccount;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -73,13 +84,34 @@ class _SignInScreenState extends State<SignInScreen> {
     // Success: AppScope notifies the root gate and AppShell appears.
   }
 
-  String _describeError(ApiException error) {
-    final strings = AppStrings.of(context);
-    if (error.isValidation && error.fieldErrors.isNotEmpty) {
-      return error.firstFieldError;
+  String _describeError(ApiException error) =>
+      ConnectionStrings.of(context).messageFor(error, login: true);
+
+  void _openForgotPassword() {
+    if (widget.onSwitchToForgotPassword != null) {
+      widget.onSwitchToForgotPassword!();
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ForgotPasswordScreen(
+            onBackToSignIn: () => Navigator.of(context).pop(),
+          ),
+        ),
+      );
     }
-    if (error.isNetwork) return error.message;
-    return '${strings.errWrongCredentials}\n${error.message}';
+  }
+
+  void _openRegister() {
+    if (widget.onCreateAccount != null) {
+      widget.onCreateAccount!();
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              RegisterScreen(onBackToSignIn: () => Navigator.of(context).pop()),
+        ),
+      );
+    }
   }
 
   @override
@@ -90,165 +122,203 @@ class _SignInScreenState extends State<SignInScreen> {
         (AppScope.of(context).sessionExpired
             ? strings.sessionExpiredMessage
             : null);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppBreakpoints.contentMax,
-            ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: AppSpacing.xl),
-                    Container(
-                      width: 88,
-                      height: 88,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadii.lg),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.gold.withValues(alpha: 0.25),
-                            blurRadius: 30,
-                          ),
-                        ],
-                      ),
-                      child: const SpartanEmblem(size: 84, emphasis: 1.2),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      strings.signInTitle,
-                      textAlign: TextAlign.center,
-                      style: AppText.display.copyWith(
-                        fontSize: AppFontSizes.headline,
-                        letterSpacing: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      strings.signInSubtitle,
-                      textAlign: TextAlign.center,
-                      style: AppText.secondary,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    OmrTextField(
-                      label: strings.emailLabel,
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        final code = validateEmailField(value);
-                        if (code == null) return null;
-                        return strings.errInvalidEmail;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    OmrTextField(
-                      label: strings.passwordLabel,
-                      controller: _passwordController,
-                      obscure: _obscurePassword,
-                      validator: (value) => validatePasswordField(value) == null
-                          ? null
-                          : strings.errPasswordRequired,
-                      suffixIcon: IconButton(
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    if (topError != null)
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color: AppColors.danger.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(AppRadii.sm),
-                          border: Border.all(
-                            color: AppColors.danger.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.error_outline,
-                              color: AppColors.danger,
-                              size: 20,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                topError,
-                                style: AppText.secondary.copyWith(
-                                  color: AppColors.danger,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (topError != null) const SizedBox(height: AppSpacing.md),
-                    const SizedBox(height: AppSpacing.md),
-                    PrimaryButton(
-                      label: strings.signInButton,
-                      loading: _loading,
-                      onPressed: _loading ? null : _submit,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    // Auxiliary Auth Links
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            if (widget.onSwitchToForgotPassword != null) {
-                              widget.onSwitchToForgotPassword!();
-                            } else {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => ForgotPasswordScreen(
-                                    onBackToSignIn: () =>
-                                        Navigator.of(context).pop(),
-                                  ),
-                                ),
-                              );
-                            }
-                          },
-                          child: Text(
-                            strings.forgotPasswordLink,
-                            style: AppText.secondary.copyWith(
-                              color: AppColors.metallicGold,
-                              fontSize: AppFontSizes.label,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      strings.dontHaveAccount,
-                      textAlign: TextAlign.center,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.neutralGray,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
+    return AuthFrame(
+      title: strings.signInTitle,
+      subtitle: strings.signInSubtitle,
+      children: [
+        if (AppScope.of(context).accountDeleted) ...[
+          _AccountDeletedNotice(message: strings.accountDeletedNotice),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        OmrCard(
+          metal: true,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OmrTextField(
+                  label: strings.emailLabel,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    final code = validateEmailField(value);
+                    if (code == null) return null;
+                    return strings.errInvalidEmail;
+                  },
                 ),
-              ),
+                const SizedBox(height: AppSpacing.md),
+                OmrTextField(
+                  label: strings.passwordLabel,
+                  controller: _passwordController,
+                  obscure: _obscurePassword,
+                  validator: (value) => validatePasswordField(value) == null
+                      ? null
+                      : strings.errPasswordRequired,
+                  suffixIcon: PasswordVisibilityToggle(
+                    obscured: _obscurePassword,
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
+                if (topError != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _AuthError(message: topError),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                OmrButton(
+                  label: strings.signInButton,
+                  icon: AppIcons.arrowForward,
+                  loading: _loading,
+                  onPressed: _loading ? null : _submit,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                OmrButton(
+                  label: strings.forgotPasswordLink,
+                  variant: OmrButtonVariant.ghost,
+                  onPressed: _openForgotPassword,
+                ),
+                OmrButton(
+                  label: strings.registerCreateAccount,
+                  variant: OmrButtonVariant.secondary,
+                  onPressed: _loading ? null : _openRegister,
+                ),
+              ],
             ),
           ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _AccountAccessPanel(
+          title: strings.accountAccessTitle,
+          body: strings.accountAccessBody,
+          note: strings.dontHaveAccount,
+        ),
+      ],
+    );
+  }
+}
+
+/// Confirmation shown after the account was deleted from the app.
+class _AccountDeletedNotice extends StatelessWidget {
+  const _AccountDeletedNotice({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const ValueKey('account-deleted-notice'),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.success.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          border: Border.all(color: AppColors.success.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              AppIcons.checkCircle,
+              color: AppColors.success,
+              size: AppIconSizes.sm,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(message, style: AppText.secondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthError extends StatelessWidget {
+  const _AuthError({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.danger.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          border: Border.all(color: AppColors.danger.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              AppIcons.error,
+              color: AppColors.danger,
+              size: AppIconSizes.sm,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: AppText.secondary.copyWith(color: AppColors.danger),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Explains how accounts are issued and that trainees need activation.
+/// Informational only; there is no form here.
+class _AccountAccessPanel extends StatelessWidget {
+  const _AccountAccessPanel({
+    required this.title,
+    required this.body,
+    required this.note,
+  });
+
+  final String title;
+  final String body;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: AppColors.silverDim),
+        color: AppColors.surface,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              AppIcons.shield,
+              color: AppColors.silver,
+              size: AppIconSizes.md,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppText.microLabel.copyWith(color: AppColors.silver),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(body, style: AppText.secondary),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(note, style: AppText.caption),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/day_header.dart';
+import '../../components/overlays.dart';
 import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../components/subscription_required.dart';
 import '../../data/models/assignment.dart';
 import '../../design/tokens.dart';
+import '../../localization/ai_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/builder_strings.dart';
 import '../train/session_log_screen.dart';
+import '../train/workout_path.dart';
+import '../train/workout_widgets.dart';
 import 'program_builder_screen.dart';
 import 'program_repository.dart';
 import 'program_ui.dart';
 import 'programs_view_model.dart';
 import 'workout_program.dart';
+import '../../design/app_icons.dart';
 
 /// Program detail: days with prescribed exercises and cardio. Coach-assigned
 /// programs are read-only; own programs can be edited, deactivated or
@@ -64,28 +71,16 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
     final strings = AppStrings.of(context);
     final deactivate = _program.isActive;
     if (deactivate) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showOmrDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(strings.programsDeactivate, style: AppText.title),
-          content: Text(
-            strings.programsDeactivateConfirm,
-            style: AppText.secondary,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.danger,
-                minimumSize: const Size(96, AppSpacing.touchTarget),
-              ),
-              child: Text(strings.programsDeactivate),
-            ),
-          ],
+        builder: (context) => OmrDialog(
+          title: strings.programsDeactivate,
+          message: strings.programsDeactivateConfirm,
+          cancelLabel: strings.cancel,
+          onCancel: () => Navigator.of(context).pop(false),
+          confirmLabel: strings.programsDeactivate,
+          onConfirm: () => Navigator.of(context).pop(true),
+          destructive: true,
         ),
       );
       if (confirmed != true) return;
@@ -132,7 +127,7 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
           if (program.isOwn)
             IconButton(
               tooltip: strings.programsEdit,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(AppIcons.edit),
               onPressed: _busy ? null : _edit,
             ),
         ],
@@ -145,28 +140,55 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              Row(
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
                 children: [
+                  WorkoutPathBadge(
+                    path: program.isOwn
+                        ? WorkoutPath.personal
+                        : WorkoutPath.coach,
+                  ),
                   OmrStatusChip(
                     label: program.isActive
                         ? strings.trainActive
                         : strings.programsInactive,
                     color: program.isActive
-                        ? AppColors.goldLight
+                        ? (program.isOwn
+                              ? AppColors.silverHigh
+                              : AppColors.silver)
                         : AppColors.muted,
                   ),
-                  if (!program.isOwn) ...[
-                    const SizedBox(width: AppSpacing.sm),
+                  if (program.isAi)
+                    OmrStatusChip(
+                      label: strings.aiAiBadge,
+                      color: AppColors.silverMid,
+                    ),
+                  if (!program.isOwn)
                     OmrStatusChip(
                       label: strings.programsReadOnlyChip,
-                      color: AppColors.bronze,
+                      color: AppColors.silverMid,
                     ),
-                  ],
                 ],
               ),
               if (program.description.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(program.description, style: AppText.secondary),
+                const SizedBox(height: AppSpacing.md),
+                OmrCard(
+                  metal: !program.isOwn,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!program.isOwn) ...[
+                        Text(
+                          strings.workoutInstructions,
+                          style: AppText.caption,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                      Text(program.description, style: AppText.body),
+                    ],
+                  ),
+                ),
               ],
               if (!program.isOwn) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -174,7 +196,9 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
               ],
               if (failure != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                if (failure.subscriptionRequired)
+                if (failure.featureRequired)
+                  SubscriptionFeatureRequiredPanel(feature: failure.feature)
+                else if (failure.subscriptionRequired)
                   const SubscriptionRequiredPanel()
                 else
                   ProgramFailureBanner(failure: failure),
@@ -183,22 +207,15 @@ class _ProgramDetailScreenState extends State<ProgramDetailScreen> {
                 _DayCard(program: program, day: day),
               if (program.isOwn) ...[
                 const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  height: AppSpacing.touchTarget,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _toggleActive,
-                    icon: Icon(
-                      program.isActive
-                          ? Icons.pause_circle_outline_rounded
-                          : Icons.play_circle_outline_rounded,
-                      size: 20,
-                    ),
-                    label: Text(
-                      program.isActive
-                          ? strings.programsDeactivate
-                          : strings.programsReactivate,
-                    ),
-                  ),
+                OmrButton(
+                  variant: OmrButtonVariant.secondary,
+                  onPressed: _busy ? null : _toggleActive,
+                  icon: program.isActive
+                      ? AppIcons.pauseCircle
+                      : AppIcons.playCircle,
+                  label: program.isActive
+                      ? strings.programsDeactivate
+                      : strings.programsReactivate,
                 ),
               ],
               const SizedBox(height: AppSpacing.xl),
@@ -245,9 +262,9 @@ class _DayCard extends StatelessWidget {
                   child: Row(
                     children: [
                       const Icon(
-                        Icons.directions_run,
+                        AppIcons.run,
                         size: 16,
-                        color: AppColors.bronze,
+                        color: AppColors.silverMid,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
@@ -262,17 +279,14 @@ class _DayCard extends StatelessWidget {
             ],
             if (program.canStartSession && day.exercises.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: double.infinity,
-                height: AppSpacing.touchTarget,
-                child: OutlinedButton.icon(
-                  onPressed: () => SessionLogScreen.push(
-                    context,
-                    assignment: program.assignment!,
-                    day: day,
-                  ),
-                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                  label: Text(strings.startSession),
+              OmrButton(
+                variant: OmrButtonVariant.secondary,
+                icon: AppIcons.play,
+                label: strings.workoutStart,
+                onPressed: () => SessionLogScreen.push(
+                  context,
+                  assignment: program.assignment!,
+                  day: day,
                 ),
               ),
             ],
@@ -307,11 +321,7 @@ class _ExerciseRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.fitness_center,
-            size: 18,
-            color: AppColors.goldLight,
-          ),
+          const Icon(AppIcons.workout, size: 18, color: AppColors.silver),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -323,6 +333,14 @@ class _ExerciseRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (exercise.exercise.isRetired)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                    child: OmrStatusChip(
+                      label: strings.pbRetired,
+                      color: AppColors.warning,
+                    ),
+                  ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   tags.join('  •  '),

@@ -1,19 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/overlays.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../data/models/cardio_entry.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
 import 'cardio_activities.dart' show CardioActivityOption;
 import 'cardio_form_screen.dart';
 import 'cardio_view_model.dart';
+import '../../design/app_icons.dart';
 
-/// Cardio tab: history list with create/edit/delete via the form screen.
+/// Cardio screen: history list with create/edit/delete via the form screen.
 class CardioScreen extends StatefulWidget {
   const CardioScreen({super.key});
+
+  /// Opened from Home quick actions (cardio is no longer a shell tab).
+  static Future<void> push(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const CardioScreen()));
 
   @override
   State<CardioScreen> createState() => _CardioScreenState();
@@ -38,7 +46,7 @@ class _CardioScreenState extends State<CardioScreen> {
         heroTag: 'cardio-add',
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.onAccent,
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: Text(strings.addCardio),
         onPressed: () {
           CardioFormScreen.push(context).then((_) => viewModel.load());
@@ -49,7 +57,7 @@ class _CardioScreenState extends State<CardioScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case CardioStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case CardioStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
@@ -59,7 +67,7 @@ class _CardioScreenState extends State<CardioScreen> {
               final list = viewModel.entriesNewestFirst;
               if (list.isEmpty) {
                 return OmrEmptyPanel(
-                  icon: Icons.directions_run,
+                  icon: AppIcons.run,
                   title: strings.cardioEmpty,
                   subtitle: strings.cardioEmptySub,
                 );
@@ -72,7 +80,7 @@ class _CardioScreenState extends State<CardioScreen> {
                     AppSpacing.lg,
                     AppSpacing.md,
                     AppSpacing.lg,
-                    AppSpacing.xl + 64,
+                    AppSpacing.xxl + AppSpacing.xl,
                   ),
                   itemCount: list.length,
                   separatorBuilder: (_, _) =>
@@ -100,6 +108,9 @@ class _EntryCard extends StatelessWidget {
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
 
+    final distance = entry.distanceKm;
+    final heartRate = entry.averageHeartRate;
+
     return OmrCard(
       onTap: () {
         CardioFormScreen.push(
@@ -107,46 +118,80 @@ class _EntryCard extends StatelessWidget {
           entry: entry,
         ).then((_) => viewModel.load());
       },
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              color: AppColors.gold.withValues(alpha: 0.14),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-            ),
-            child: Icon(entryIcon, color: AppColors.goldLight, size: 24),
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.xl + AppSpacing.xs,
+                height: AppSpacing.xl + AppSpacing.xs,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadii.sm),
+                  color: AppColors.silver.withValues(alpha: 0.14),
+                  border: Border.all(
+                    color: AppColors.silver.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Icon(
+                  entryIcon,
+                  color: AppColors.silver,
+                  size: AppIconSizes.md,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      cardioActivityLabel(strings, entry.activityType),
+                      style: AppText.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      formatDateTime(entry.performedAt, locale: locale),
+                      style: AppText.secondary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              IconPill(
+                icon: AppIcons.trash,
+                tooltip: strings.deleteEntry,
+                onPressed: () => _confirmDelete(context, strings),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  cardioActivityLabel(strings, entry.activityType),
-                  style: AppText.title,
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _Metric(
+                value: formatSecondsCompact(
+                  entry.durationSeconds,
+                  locale: locale,
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  formatDateTime(entry.performedAt, locale: locale),
-                  style: AppText.secondary,
+                icon: AppIcons.timer,
+              ),
+              if (distance != null)
+                _Metric(
+                  value: withUnit(
+                    formatDecimal(distance, locale: locale),
+                    strings.unitKm,
+                  ),
+                  icon: AppIcons.run,
                 ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  '${formatSecondsCompact(entry.durationSeconds, locale: locale)}'
-                  '${entry.distanceKm != null ? ' • ${formatDecimal(entry.distanceKm, locale: locale)} km' : ''}'
-                  '${entry.averageHeartRate != null ? ' • ❤ ${formatInteger(entry.averageHeartRate, locale: locale)}' : ''}',
-                  style: AppText.secondary,
+              if (heartRate != null)
+                _Metric(
+                  value: formatInteger(heartRate, locale: locale),
+                  icon: AppIcons.fire,
                 ),
-              ],
-            ),
-          ),
-          IconPill(
-            icon: Icons.delete_outline,
-            tooltip: strings.deleteEntry,
-            onPressed: () => _confirmDelete(context, strings),
+            ],
           ),
         ],
       ),
@@ -160,26 +205,16 @@ class _EntryCard extends StatelessWidget {
       CardioActivityOption.resolve(type).label(strings);
 
   Future<void> _confirmDelete(BuildContext context, AppStrings strings) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showOmrDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.deleteEntry, style: AppText.title),
-        content: Text(strings.deleteEntryConfirm, style: AppText.secondary),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(context).pop(true),
-            icon: const Icon(Icons.delete_outline, size: 18),
-            label: Text(strings.delete),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              minimumSize: const Size(96, AppSpacing.touchTarget),
-            ),
-          ),
-        ],
+      builder: (context) => OmrDialog(
+        title: strings.deleteEntry,
+        message: strings.deleteEntryConfirm,
+        cancelLabel: strings.cancel,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: strings.delete,
+        onConfirm: () => Navigator.of(context).pop(true),
+        destructive: true,
       ),
     );
     if (confirmed == true) {
@@ -188,5 +223,25 @@ class _EntryCard extends StatelessWidget {
         showOmrSuccess(ScaffoldMessenger.of(context), strings.savedNote);
       }
     }
+  }
+}
+
+/// One tabular metric (duration, distance, heart rate) with a silver icon.
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.icon});
+
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: AppIconSizes.xs, color: AppColors.silver),
+        const SizedBox(width: AppSpacing.xxs),
+        Text(value, style: AppText.stat.copyWith(fontSize: AppFontSizes.title)),
+      ],
+    );
   }
 }

@@ -1,5 +1,6 @@
 import '../../core/api_client.dart';
 import '../../core/parsing.dart';
+import '../../data/contract/plan_codes_contract.dart';
 import '../../data/repositories/pagination_helper.dart';
 import 'subscription.dart';
 import 'subscription_repository.dart';
@@ -22,6 +23,10 @@ class ApiSubscriptionRepository implements SubscriptionRepository {
   );
 
   @override
+  Future<PaymentRecord> payment(int id) async =>
+      PaymentRecord.fromJson(await _client.get('/payments/$id'));
+
+  @override
   Future<List<Receipt>> receipts() async => mapList(
     await fetchAllPageEntries(_client, '/receipts'),
     Receipt.fromJson,
@@ -41,36 +46,17 @@ class ApiSubscriptionRepository implements SubscriptionRepository {
   }
 
   @override
-  Future<UserSubscription> redeemCode(String code) async {
-    final body = await _client.post(
-      '/activation-codes/redeem',
-      body: {'code': code.trim()},
-    );
-    return UserSubscription.fromJson(body);
-  }
+  Future<ServicePlanCatalog> servicePlans(Object? coachId) async =>
+      ServicePlanCatalog.fromJson(
+        await _client.get('/trainee/coaches/$coachId/service-plans'),
+      );
 
   @override
-  Future<PaymentRecord> submitPayment({
-    required int planId,
-    int? discountId,
-    required PaymentMethod method,
-    required String payerIdentifier,
-    required String transactionReference,
-    required String amount,
-    required DateTime transactionDate,
-  }) async {
+  Future<RedeemResult> redeemCode(String code) async {
     final body = await _client.post(
-      '/payments',
-      body: {
-        'plan_id': planId,
-        'discount_id': ?discountId,
-        'method': method.apiValue,
-        'payer_identifier': payerIdentifier.trim(),
-        'transaction_reference': transactionReference.trim(),
-        'amount': amount.trim(),
-        'transaction_date': formatDateYdm(transactionDate),
-      },
+      '/activation-codes/redeem',
+      body: {'code': normalizeActivationCodeInput(code)},
     );
-    return PaymentRecord.fromJson(body);
+    return RedeemResult.fromJson(body);
   }
 }

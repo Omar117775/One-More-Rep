@@ -9,10 +9,13 @@ import '../library/exercise_repository.dart';
 import '../library/exercise_ui.dart';
 import '../library/library_screen.dart';
 import '../library/library_view_model.dart';
-import 'program_ui.dart';
+import '../../components/common.dart';
+import 'builder_widgets.dart';
+import '../../design/app_icons.dart';
 
-/// Picks one exercise from the shared catalog (category chips use the
-/// backend `?category=` filter, search is applied locally). Pops with the
+/// Picks one exercise from the shared catalog plus the trainee's own custom
+/// exercises (`include_custom=1`); category chips and search use the backend
+/// `?category=` / `?q=` filters. Pops with the
 /// chosen [Exercise].
 class ExercisePickerScreen extends StatefulWidget {
   const ExercisePickerScreen({this.repository, super.key});
@@ -34,6 +37,15 @@ class ExercisePickerScreen extends StatefulWidget {
   State<ExercisePickerScreen> createState() => _ExercisePickerScreenState();
 }
 
+String? _detail(AppStrings strings, Exercise exercise) {
+  final parts = [
+    if (exercise.equipment.isNotEmpty) exercise.equipment,
+    if (exercise.primaryMuscles.isNotEmpty)
+      strings.muscle(exercise.primaryMuscles.first),
+  ];
+  return parts.isEmpty ? null : parts.join('  •  ');
+}
+
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   LibraryViewModel? _viewModel;
 
@@ -42,7 +54,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     super.didChangeDependencies();
     _viewModel ??= LibraryViewModel(
       repository: widget.repository ?? AppScope.of(context).exercises,
+      includeCustom: true,
     )..load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel?.dispose();
+    super.dispose();
   }
 
   @override
@@ -64,7 +83,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 onRetry: viewModel.load,
               );
             case LibraryStatus.ready:
-              final list = viewModel.filtered;
+              final list = [
+                for (final e in viewModel.filtered)
+                  if (!e.isRetired) e,
+              ];
               return Column(
                 children: [
                   Padding(
@@ -78,7 +100,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       onChanged: viewModel.search,
                       decoration: InputDecoration(
                         hintText: strings.librarySearchHint,
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        prefixIcon: const Icon(AppIcons.search, size: 20),
                       ),
                     ),
                   ),
@@ -88,10 +110,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       selected: viewModel.categoryFilter,
                       onSelected: viewModel.setCategory,
                     ),
+                  DifficultyChipRow(
+                    selected: viewModel.difficultyFilter,
+                    onSelected: viewModel.setDifficulty,
+                  ),
                   Expanded(
                     child: list.isEmpty
                         ? OmrEmptyPanel(
-                            icon: Icons.search_off_rounded,
+                            icon: AppIcons.searchOff,
                             title: strings.libraryEmpty,
                             subtitle: strings.librarySearchHint,
                           )
@@ -102,35 +128,58 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                                 const SizedBox(height: AppSpacing.xs),
                             itemBuilder: (context, index) {
                               final exercise = list[index];
-                              return ListTile(
-                                tileColor: AppColors.surface,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadii.sm,
-                                  ),
-                                  side: const BorderSide(
-                                    color: AppColors.border,
-                                  ),
-                                ),
-                                leading: Icon(
-                                  groupIcon(exercise.group),
-                                  color: AppColors.goldLight,
-                                ),
-                                title: Text(
-                                  exercise.name,
-                                  style: AppText.body,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                subtitle: Text(
-                                  '${metricLabel(strings, exercise.metricType)}'
-                                  '${exercise.equipment.isEmpty ? '' : '  •  ${exercise.equipment}'}',
-                                  style: AppText.secondary,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                              return OmrCard(
+                                key: ValueKey('pick-${exercise.id}'),
                                 onTap: () =>
                                     Navigator.of(context).pop(exercise),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      groupIcon(exercise.group),
+                                      color: AppColors.silver,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            exercise.name,
+                                            style: AppText.body,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(
+                                            height: AppSpacing.xxs,
+                                          ),
+                                          ExerciseBadges(
+                                            metricType: exercise.metricType,
+                                            isCustom: exercise.isCustom,
+                                          ),
+                                          if (_detail(strings, exercise)
+                                              case final detail?)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: AppSpacing.xxs,
+                                              ),
+                                              child: Text(
+                                                detail,
+                                                style: AppText.secondary,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (exercise.difficulty != null)
+                                      DifficultyPill(
+                                        strings: strings,
+                                        difficulty: exercise.difficulty!,
+                                      ),
+                                  ],
+                                ),
                               );
                             },
                           ),

@@ -1,24 +1,38 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/overlays.dart';
 import '../../components/states.dart';
+import '../../components/status_chip.dart';
 import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../data/models/workout_session.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
+import '../../localization/builder_strings.dart';
 import '../programs/program_ui.dart';
 import '../records/personal_records_screen.dart';
 import 'session_log_screen.dart';
+import 'workout_path.dart';
+import 'workout_widgets.dart';
+import '../../design/app_icons.dart';
 
 /// Session history with edit, delete and detail (slides-up sheet per session).
+/// With a [path] only that path's sessions are listed (decided by the
+/// ownership of the assignment each session was logged against).
 class SessionHistoryScreen extends StatefulWidget {
-  const SessionHistoryScreen({super.key});
+  const SessionHistoryScreen({this.path, super.key});
 
-  static Future<void> push(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const SessionHistoryScreen()));
+  final WorkoutPath? path;
+
+  static Future<void> push(BuildContext context, {WorkoutPath? path}) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => SessionHistoryScreen(path: path),
+        ),
+      );
 
   @override
   State<SessionHistoryScreen> createState() => _SessionHistoryScreenState();
@@ -47,7 +61,17 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
       _error = null;
     });
     try {
-      final sessions = await AppScope.of(context).train.sessions();
+      final controller = AppScope.of(context);
+      var sessions = await controller.train.sessions();
+      final path = widget.path;
+      if (path != null) {
+        final assignments = await controller.train.assignments();
+        final catalog = await controller.programs.programs();
+        sessions = WorkoutPathScope(
+          assignments: assignments,
+          catalog: catalog,
+        ).sessionsFor(path, sessions);
+      }
       if (!mounted) return;
       setState(() {
         _sessions = sessions;
@@ -65,26 +89,16 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
   Future<void> _delete(WorkoutSessionModel session) async {
     final strings = AppStrings.of(context);
     final controller = AppScope.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showOmrDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.deleteSession, style: AppText.title),
-        content: Text(strings.deleteSessionConfirm, style: AppText.secondary),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(context).pop(true),
-            icon: const Icon(Icons.delete_outline, size: 18),
-            label: Text(strings.delete),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              minimumSize: const Size(96, AppSpacing.touchTarget),
-            ),
-          ),
-        ],
+      builder: (context) => OmrDialog(
+        title: strings.deleteSession,
+        message: strings.deleteSessionConfirm,
+        cancelLabel: strings.cancel,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: strings.delete,
+        onConfirm: () => Navigator.of(context).pop(true),
+        destructive: true,
       ),
     );
     if (confirmed == true) {
@@ -113,10 +127,8 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
   }
 
   void _openDetail(WorkoutSessionModel session) {
-    showModalBottomSheet<void>(
+    showOmrBottomSheet<void>(
       context: context,
-      showDragHandle: true,
-      backgroundColor: AppColors.surfaceLight,
       builder: (_) => _SessionDetailSheet(session: session),
     );
   }
@@ -126,21 +138,29 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
     final strings = AppStrings.of(context);
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
+    final path = widget.path;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.sessionHistory),
+        title: Text(
+          path == null ? strings.sessionHistory : strings.workoutHistory,
+        ),
         actions: [
           if (AppFeatures.personalRecords)
             IconButton(
               tooltip: strings.recordsTitle,
-              icon: const Icon(Icons.emoji_events_outlined),
-              onPressed: () => PersonalRecordsScreen.push(context),
+              icon: const Icon(AppIcons.trophy),
+              onPressed: () => PersonalRecordsScreen.push(
+                context,
+                sessionIds: path == null
+                    ? null
+                    : {for (final s in _sessions) '${s.id}'},
+              ),
             ),
         ],
       ),
       body: switch (_status) {
-        SessionLoadStatus.loading => const OmrLoading(),
+        SessionLoadStatus.loading => const OmrSkeletonPage(),
         SessionLoadStatus.error => OmrErrorPanel(
           message: _error ?? strings.errorGeneric,
           onRetry: _load,
@@ -148,111 +168,122 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
         SessionLoadStatus.ready =>
           _sessions.isEmpty
               ? OmrEmptyPanel(
-                  icon: Icons.fact_check_outlined,
+                  icon: AppIcons.checklist,
                   title: strings.sessionsEmpty,
                   subtitle: strings.sessionsEmptySub,
                 )
               : RefreshIndicator(
                   onRefresh: _load,
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    itemCount: _sessions.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final session = _sessions[index];
-                      return OmrCard(
-                        onTap: () => _openDetail(session),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        formatDateTime(
-                                          session.startedAt,
-                                          locale: locale,
-                                        ),
-                                        style: AppText.title,
-                                      ),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      Text(
-                                        '${formatInteger(session.totalSets, locale: locale)} ${strings.targetSetsShort} • '
-                                        '${formatInteger(session.completedSets, locale: locale)} ${strings.completedBadge} • '
-                                        '${formatDecimal(session.volume, locale: locale)} kg',
-                                        style: AppText.secondary,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Status semantics: gold = finished session,
-                                // bronze = still open. No default material
-                                // success/warning colors.
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: session.isCompleted
-                                        ? AppColors.gold.withValues(alpha: 0.14)
-                                        : AppColors.bronze.withValues(
-                                            alpha: 0.14,
-                                          ),
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadii.pill,
-                                    ),
-                                    border: Border.all(
-                                      color: session.isCompleted
-                                          ? AppColors.gold.withValues(
-                                              alpha: 0.45,
-                                            )
-                                          : AppColors.bronze.withValues(
-                                              alpha: 0.45,
-                                            ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    session.isCompleted
-                                        ? strings.completedBadge
-                                        : strings.pendingBadge,
-                                    style: AppText.microLabel.copyWith(
-                                      color: session.isCompleted
-                                          ? AppColors.goldLight
-                                          : AppColors.bronze,
-                                    ),
-                                  ),
-                                ),
-                                IconPill(
-                                  icon: Icons.edit_outlined,
-                                  tooltip: strings.editSession,
-                                  onPressed: _busyDelete
-                                      ? null
-                                      : () => _edit(session),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                IconPill(
-                                  icon: Icons.delete_outline,
-                                  tooltip: strings.deleteSession,
-                                  onPressed: _busyDelete
-                                      ? null
-                                      : () => _delete(session),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppBreakpoints.contentMax,
+                      ),
+                      child: ListView.separated(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        itemCount: _sessions.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, index) {
+                          final session = _sessions[index];
+                          return _SessionCard(
+                            session: session,
+                            locale: locale,
+                            strings: strings,
+                            path: path,
+                            busy: _busyDelete,
+                            onOpen: () => _openDetail(session),
+                            onEdit: () => _edit(session),
+                            onDelete: () => _delete(session),
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
       },
+    );
+  }
+}
+
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({
+    required this.session,
+    required this.locale,
+    required this.strings,
+    required this.path,
+    required this.busy,
+    required this.onOpen,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final WorkoutSessionModel session;
+  final String locale;
+  final AppStrings strings;
+  final WorkoutPath? path;
+  final bool busy;
+  final VoidCallback onOpen;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return OmrCard(
+      onTap: onOpen,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  formatDateTime(session.startedAt, locale: locale),
+                  style: AppText.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Gold = finished session, bronze = still open.
+              OmrStatusChip(
+                label: session.isCompleted
+                    ? strings.completedBadge
+                    : strings.pendingBadge,
+                color: session.isCompleted
+                    ? AppColors.silver
+                    : AppColors.silverMid,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${strings.countSets(session.totalSets)} • '
+            '${formatInteger(session.completedSets, locale: locale)} ${strings.completedBadge} • '
+            '${withUnit(formatDecimal(session.volume, locale: locale), strings.unitKg)}',
+            style: AppText.secondary,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              if (path != null) Flexible(child: WorkoutPathBadge(path: path!)),
+              const Spacer(),
+              IconPill(
+                icon: AppIcons.edit,
+                tooltip: strings.editSession,
+                onPressed: busy ? null : onEdit,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              IconPill(
+                icon: AppIcons.trash,
+                tooltip: strings.deleteSession,
+                onPressed: busy ? null : onDelete,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -270,41 +301,33 @@ class _SessionDetailSheet extends StatelessWidget {
     final controller = AppScope.of(context);
     final locale = controller.strings.localeName;
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            formatDateTime(session.startedAt, locale: locale),
-            style: AppText.headline.copyWith(fontSize: AppFontSizes.heading),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${strings.sessionStartedAt}: ${formatDateTime(session.startedAt, locale: locale)}'
-            '${session.completedAt != null ? '\n${strings.sessionCompletedAt}: ${formatDateTime(session.completedAt, locale: locale)}' : ''}',
-            style: AppText.secondary,
-          ),
-          if (session.notes != null && session.notes!.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(session.notes!, style: AppText.body),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          for (final group in _groupedByExercise(session.sets).entries)
-            _ExerciseSetGroup(
-              name: group.key,
-              sets: group.value,
-              locale: locale,
-              strings: strings,
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          formatDateTime(session.startedAt, locale: locale),
+          style: AppText.headline.copyWith(fontSize: AppFontSizes.heading),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '${strings.sessionStartedAt}: ${formatDateTime(session.startedAt, locale: locale)}'
+          '${session.completedAt != null ? '\n${strings.sessionCompletedAt}: ${formatDateTime(session.completedAt, locale: locale)}' : ''}',
+          style: AppText.secondary,
+        ),
+        if (session.notes != null && session.notes!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(session.notes!, style: AppText.body),
         ],
-      ),
+        const SizedBox(height: AppSpacing.md),
+        for (final group in _groupedByExercise(session.sets).entries)
+          _ExerciseSetGroup(
+            name: group.key,
+            sets: group.value,
+            locale: locale,
+            strings: strings,
+          ),
+      ],
     );
   }
 }
@@ -324,40 +347,46 @@ class _ExerciseSetGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name, style: AppText.title),
-          const SizedBox(height: AppSpacing.xs),
-          for (final set in sets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 56,
-                    child: Text(
-                      '#${formatInteger(set.setNumber, locale: locale)}',
-                      style: AppText.secondary,
-                    ),
-                  ),
-                  Text(
-                    '${set.isCompleted ? '✓' : '•'} '
-                    '${setSummary(strings, locale, set)}',
-                    style: AppText.secondary,
-                  ),
-                ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: OmrCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name, style: AppText.title),
+            if (sets.any((s) => s.exercise.isRetired))
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: OmrStatusChip(
+                  label: strings.pbRetired,
+                  color: AppColors.warning,
+                ),
               ),
-            ),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            for (final set in sets)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        '#${formatInteger(set.setNumber, locale: locale)}',
+                        style: AppText.secondary,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${set.isCompleted ? '✓' : '•'} '
+                        '${setSummary(strings, locale, set)}',
+                        style: AppText.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

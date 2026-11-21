@@ -8,25 +8,20 @@ abstract class SubscriptionRepository {
 
   Future<List<PaymentRecord>> payments();
 
+  /// `GET /payments/{id}` (includes `refunds[]`).
+  Future<PaymentRecord> payment(int id);
+
   Future<List<Receipt>> receipts();
 
   Future<Receipt> receipt(int id);
 
   Future<List<AvailableDiscount>> discounts();
 
-  /// Redeems an activation code; returns the created subscription. Throws
-  /// `ApiException` (422 generic / 429 throttled) on failure.
-  Future<UserSubscription> redeemCode(String code);
+  /// `GET /trainee/coaches/{coach}/service-plans`.
+  Future<ServicePlanCatalog> servicePlans(Object? coachId);
 
-  /// Submits a manual payment for review. Prices are computed by the server;
-  /// [amount] is only what the payer reports having paid (major units).
-  Future<PaymentRecord> submitPayment({
-    required int planId,
-    int? discountId,
-    required PaymentMethod method,
-    required String payerIdentifier,
-    required String transactionReference,
-    required String amount,
-    required DateTime transactionDate,
-  });
+  /// Redeems an activation code; returns the created subscription (platform
+  /// code) or service entitlement (service code). Throws `ApiException`
+  /// (422 generic / 429 throttled) on failure.
+  Future<RedeemResult> redeemCode(String code);
 }

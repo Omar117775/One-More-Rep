@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/states.dart';
+import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -11,6 +13,7 @@ import '../programs/program_ui.dart';
 import 'profile.dart';
 import 'profile_view_model.dart';
 import 'timezones.dart';
+import '../../design/app_icons.dart';
 
 /// Edits the signed-in trainee's profile via PATCH /profile. Only changed
 /// fields are sent; every rule is enforced by the backend and its 422 field
@@ -213,172 +216,226 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               ),
               child: Form(
                 key: _formKey,
-                child: ListView(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    OmrTextField(
-                      label: strings.profileFieldName,
-                      controller: _name,
-                      enabled: !saving,
-                      validator: _validateName,
-                      onChanged: (_) => _clearError('name'),
-                    ),
-                    _FieldError(errors: _serverErrors['name']),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(strings.languageSection, style: AppText.caption),
-                    const SizedBox(height: AppSpacing.xs),
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('profile-locale'),
-                      initialValue: _locale,
-                      items: [
-                        DropdownMenuItem(
-                          value: 'en',
-                          child: Text(strings.languageEnglish),
-                        ),
-                        DropdownMenuItem(
-                          value: 'ar',
-                          child: Text(strings.languageArabic),
-                        ),
-                      ],
-                      onChanged: saving
-                          ? null
-                          : (value) {
-                              if (value == null) return;
-                              _clearError('locale');
-                              setState(() => _locale = value);
-                            },
-                    ),
-                    _FieldError(errors: _serverErrors['locale']),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(strings.profileFieldTimezone, style: AppText.caption),
-                    const SizedBox(height: AppSpacing.xs),
-                    DropdownButtonFormField<String>(
-                      key: const ValueKey('profile-timezone'),
-                      initialValue: _timezone,
-                      isExpanded: true,
-                      hint: Text(strings.profileNotSet),
-                      items: [
-                        for (final zone in timezoneOptions(_original.timezone))
-                          DropdownMenuItem(
-                            value: zone,
-                            child: Text(zone, overflow: TextOverflow.ellipsis),
-                          ),
-                      ],
-                      onChanged: saving
-                          ? null
-                          : (value) {
-                              _clearError('timezone');
-                              setState(() => _timezone = value);
-                            },
-                    ),
-                    _FieldError(errors: _serverErrors['timezone']),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(strings.profileFieldDob, style: AppText.caption),
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: AppColors.surface,
-                              foregroundColor: AppColors.white,
-                              alignment: AlignmentDirectional.centerStart,
-                              minimumSize: const Size.fromHeight(
-                                AppSpacing.touchTarget,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                              ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(title: strings.profileTitle),
+                      OmrCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            OmrTextField(
+                              label: strings.profileFieldName,
+                              controller: _name,
+                              enabled: !saving,
+                              validator: _validateName,
+                              onChanged: (_) => _clearError('name'),
                             ),
-                            onPressed: saving ? null : _pickDob,
-                            icon: const Icon(Icons.event_outlined, size: 20),
-                            label: Text(
-                              _dob == null
-                                  ? strings.profileNotSet
-                                  : formatDate(_dob, locale: locale),
-                              style: AppText.body,
+                            _FieldError(errors: _serverErrors['name']),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              strings.languageSection,
+                              style: AppText.caption,
                             ),
-                          ),
+                            const SizedBox(height: AppSpacing.xs),
+                            DropdownButtonFormField<String>(
+                              key: const ValueKey('profile-locale'),
+                              isExpanded: true,
+                              initialValue: _locale,
+                              items: [
+                                DropdownMenuItem(
+                                  value: 'en',
+                                  child: Text(strings.languageEnglish),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'ar',
+                                  child: Text(strings.languageArabic),
+                                ),
+                              ],
+                              onChanged: saving
+                                  ? null
+                                  : (value) {
+                                      if (value == null) return;
+                                      _clearError('locale');
+                                      setState(() => _locale = value);
+                                    },
+                            ),
+                            _FieldError(errors: _serverErrors['locale']),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              strings.profileFieldTimezone,
+                              style: AppText.caption,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            DropdownButtonFormField<String>(
+                              key: const ValueKey('profile-timezone'),
+                              initialValue: _timezone,
+                              isExpanded: true,
+                              hint: Text(strings.profileNotSet),
+                              items: [
+                                for (final zone in timezoneOptions(
+                                  _original.timezone,
+                                ))
+                                  DropdownMenuItem(
+                                    value: zone,
+                                    child: Text(
+                                      zone,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: saving
+                                  ? null
+                                  : (value) {
+                                      _clearError('timezone');
+                                      setState(() => _timezone = value);
+                                    },
+                            ),
+                            _FieldError(errors: _serverErrors['timezone']),
+                          ],
                         ),
-                        if (_dob != null)
-                          IconButton(
-                            tooltip: strings.cancel,
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: saving
-                                ? null
-                                : () {
-                                    _clearError('date_of_birth');
-                                    setState(() => _dob = null);
-                                  },
-                          ),
-                      ],
-                    ),
-                    _FieldError(errors: _serverErrors['date_of_birth']),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(strings.profileFieldSex, style: AppText.caption),
-                    const SizedBox(height: AppSpacing.xs),
-                    DropdownButtonFormField<String?>(
-                      key: const ValueKey('profile-sex'),
-                      initialValue: _sex,
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(_sexLabel(strings, null)),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      SectionHeader(title: strings.profileBodyHeader),
+                      OmrCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              strings.profileFieldDob,
+                              style: AppText.caption,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: AppColors.surface,
+                                      foregroundColor: AppColors.white,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      minimumSize: const Size.fromHeight(
+                                        AppSpacing.touchTarget,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                      ),
+                                    ),
+                                    onPressed: saving ? null : _pickDob,
+                                    icon: const Icon(
+                                      AppIcons.calendar,
+                                      size: 20,
+                                    ),
+                                    label: Text(
+                                      _dob == null
+                                          ? strings.profileNotSet
+                                          : formatDate(_dob, locale: locale),
+                                      style: AppText.body,
+                                    ),
+                                  ),
+                                ),
+                                if (_dob != null)
+                                  IconButton(
+                                    tooltip: strings.cancel,
+                                    icon: const Icon(AppIcons.close),
+                                    onPressed: saving
+                                        ? null
+                                        : () {
+                                            _clearError('date_of_birth');
+                                            setState(() => _dob = null);
+                                          },
+                                  ),
+                              ],
+                            ),
+                            _FieldError(errors: _serverErrors['date_of_birth']),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              strings.profileFieldSex,
+                              style: AppText.caption,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            DropdownButtonFormField<String?>(
+                              key: const ValueKey('profile-sex'),
+                              isExpanded: true,
+                              initialValue: _sex,
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(_sexLabel(strings, null)),
+                                ),
+                                for (final value in _sexValues)
+                                  DropdownMenuItem<String?>(
+                                    value: value,
+                                    child: Text(_sexLabel(strings, value)),
+                                  ),
+                              ],
+                              onChanged: saving
+                                  ? null
+                                  : (value) {
+                                      _clearError('sex');
+                                      setState(() => _sex = value);
+                                    },
+                            ),
+                            _FieldError(errors: _serverErrors['sex']),
+                            const SizedBox(height: AppSpacing.md),
+                            OmrTextField(
+                              label: strings.profileFieldHeight,
+                              controller: _height,
+                              enabled: !saving,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              validator: (value) =>
+                                  _validateRange(value, 50, 300),
+                              onChanged: (_) => _clearError('height_cm'),
+                            ),
+                            _FieldError(errors: _serverErrors['height_cm']),
+                            const SizedBox(height: AppSpacing.md),
+                            OmrTextField(
+                              label: strings.profileFieldWeight,
+                              controller: _weight,
+                              enabled: !saving,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              validator: (value) =>
+                                  _validateRange(value, 20, 500),
+                              onChanged: (_) =>
+                                  _clearError('initial_weight_kg'),
+                            ),
+                            _FieldError(
+                              errors: _serverErrors['initial_weight_kg'],
+                            ),
+                          ],
                         ),
-                        for (final value in _sexValues)
-                          DropdownMenuItem<String?>(
-                            value: value,
-                            child: Text(_sexLabel(strings, value)),
-                          ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      if (viewModel.saveFailed &&
+                          networkKindOfMessage(viewModel.saveError) !=
+                              null) ...[
+                        OmrNetworkBanner(busy: saving, onRetry: _submit),
+                      ] else if (viewModel.saveFailed) ...[
+                        ErrorBanner(
+                          text: viewModel.saveError?.isNotEmpty == true
+                              ? viewModel.saveError!
+                              : strings.profileSaveFailed,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
                       ],
-                      onChanged: saving
-                          ? null
-                          : (value) {
-                              _clearError('sex');
-                              setState(() => _sex = value);
-                            },
-                    ),
-                    _FieldError(errors: _serverErrors['sex']),
-                    const SizedBox(height: AppSpacing.md),
-                    OmrTextField(
-                      label: strings.profileFieldHeight,
-                      controller: _height,
-                      enabled: !saving,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                      OmrButton(
+                        label: strings.profileSaveCta,
+                        icon: AppIcons.checkCircle,
+                        loading: saving,
+                        onPressed: saving ? null : _submit,
                       ),
-                      validator: (value) => _validateRange(value, 50, 300),
-                      onChanged: (_) => _clearError('height_cm'),
-                    ),
-                    _FieldError(errors: _serverErrors['height_cm']),
-                    const SizedBox(height: AppSpacing.md),
-                    OmrTextField(
-                      label: strings.profileFieldWeight,
-                      controller: _weight,
-                      enabled: !saving,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: (value) => _validateRange(value, 20, 500),
-                      onChanged: (_) => _clearError('initial_weight_kg'),
-                    ),
-                    _FieldError(errors: _serverErrors['initial_weight_kg']),
-                    const SizedBox(height: AppSpacing.lg),
-                    if (viewModel.saveFailed) ...[
-                      ErrorBanner(
-                        text: viewModel.saveError?.isNotEmpty == true
-                            ? viewModel.saveError!
-                            : strings.profileSaveFailed,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.xl),
                     ],
-                    PrimaryButton(
-                      label: strings.profileSaveCta,
-                      loading: saving,
-                      onPressed: saving ? null : _submit,
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                  ],
+                  ),
                 ),
               ),
             ),

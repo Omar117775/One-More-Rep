@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import '../tokens.dart';
 
 /// Original Spartan-brand emblem drawn entirely with [Path]s — no image
-/// assets. A stylized front-facing Corinthian helmet: fanned gold crest,
-/// bronze dome with face cutouts (eye slots, nose guard, cheek guards).
+/// assets. A stylized front-facing Corinthian helmet: fanned gold crest and
+/// gold rim over a brushed-silver dome with face cutouts (eye slots, nose
+/// guard, cheek guards).
 ///
 /// [emphasis] (0..1+) scales outline weight and ambient glow so the same
 /// artwork can serve large splash moments and compact in-app marks.
@@ -189,10 +190,36 @@ class _SpartanPainter extends CustomPainter {
 
     final shellPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [AppColors.goldLight, AppColors.gold, AppColors.bronze],
-        stops: [0.0, 0.55, 1.0],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.silverHigh,
+          AppColors.silverMid,
+          AppColors.silver,
+          AppColors.silverDim,
+        ],
+        stops: [0.0, 0.35, 0.6, 1.0],
       ).createShader(const Rect.fromLTRB(10, 10, 90, 96));
     canvas.drawPath(shellWithFace, shellPaint);
+
+    // Brushed-metal sheen: a soft diagonal highlight across the dome.
+    canvas.save();
+    canvas.clipPath(shellWithFace);
+    canvas.drawRect(
+      const Rect.fromLTRB(0, 0, 100, 100),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.transparent,
+            AppColors.silverHigh.withValues(alpha: 0.28 * emphasis),
+            AppColors.transparent,
+          ],
+          stops: const [0.25, 0.42, 0.6],
+        ).createShader(const Rect.fromLTRB(0, 0, 100, 100)),
+    );
+    canvas.restore();
 
     // Inner face-plate depth line around the cutouts (kept inside the shell).
     canvas.save();
@@ -209,7 +236,7 @@ class _SpartanPainter extends CustomPainter {
     canvas.drawPath(
       shell,
       Paint()
-        ..color = AppColors.goldLight.withValues(alpha: 0.85)
+        ..color = AppColors.gold.withValues(alpha: 0.95)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.9 + emphasis
         ..strokeJoin = StrokeJoin.round,

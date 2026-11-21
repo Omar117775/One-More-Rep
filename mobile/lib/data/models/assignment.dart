@@ -9,6 +9,8 @@ class ExerciseInfo {
     this.equipment = '',
     this.instructions = '',
     this.metricType,
+    this.isCustom = false,
+    this.isRetired = false,
   });
 
   final Object? id;
@@ -22,6 +24,11 @@ class ExerciseInfo {
   /// session form; the backend validates the final payload).
   final String? metricType;
 
+  /// Trainee-created exercise (`is_custom`); retired ones were removed from
+  /// the library but stay visible in old plans and sessions (`is_retired`).
+  final bool isCustom;
+  final bool isRetired;
+
   factory ExerciseInfo.fromJson(dynamic raw) {
     if (raw is! Map) return const ExerciseInfo(id: null);
     return ExerciseInfo(
@@ -31,6 +38,8 @@ class ExerciseInfo {
       equipment: raw['equipment']?.toString() ?? '',
       instructions: raw['instructions']?.toString() ?? '',
       metricType: raw['metric_type']?.toString(),
+      isCustom: raw['is_custom'] == true,
+      isRetired: raw['is_retired'] == true,
     );
   }
 }
@@ -48,11 +57,13 @@ class ProgramExercise {
     this.targetDurationSeconds,
     this.targetDistanceKm,
     this.restSeconds,
+    this.notes = '',
     required this.exercise,
   });
 
   final Object? id;
   final Object? exerciseId;
+  final String notes;
   final int sortOrder;
   final int? targetSets;
   final int? targetRepsMin;
@@ -85,6 +96,7 @@ class ProgramExercise {
       targetDurationSeconds: parseInt(raw['target_duration_seconds']),
       targetDistanceKm: parseDecimal(raw['target_distance_km']),
       restSeconds: parseInt(raw['rest_seconds']),
+      notes: raw['notes']?.toString() ?? '',
       exercise: ExerciseInfo.fromJson(raw['exercise']),
     );
   }
@@ -157,6 +169,8 @@ class ProgramSummary {
     this.description = '',
     this.isActive = false,
     this.ownerType = 'coach',
+    this.coachId,
+    this.origin,
     required this.days,
   });
 
@@ -167,9 +181,17 @@ class ProgramSummary {
 
   /// `coach` (assigned, read-only for the trainee) or `trainee` (own).
   final String ownerType;
+
+  /// Owning coach of an assigned program (`coach_id`); null for own programs.
+  final Object? coachId;
+
+  /// How an own program was created (`ai` for Spartan AI plans); null when
+  /// the backend does not say.
+  final String? origin;
   final List<ProgramDay> days;
 
   bool get isOwn => ownerType == 'trainee';
+  bool get isAi => origin == 'ai';
 
   int get totalExercises => days.fold(0, (acc, d) => acc + d.exercises.length);
 
@@ -181,6 +203,8 @@ class ProgramSummary {
       description: raw['description']?.toString() ?? '',
       isActive: parseBool(raw['is_active']),
       ownerType: raw['owner_type']?.toString() ?? 'coach',
+      coachId: raw['coach_id'],
+      origin: raw['origin']?.toString(),
       days: mapList(raw['days'], ProgramDay.fromJson),
     );
   }

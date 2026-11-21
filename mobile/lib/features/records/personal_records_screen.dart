@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/metal_text.dart';
 import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../core/api_exception.dart';
@@ -8,19 +9,28 @@ import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
 import 'personal_record.dart';
 import 'personal_records_repository.dart';
+import '../../design/app_icons.dart';
 
 /// Personal records grouped per exercise: type, value, date and source
 /// session. Estimated 1RM values are labeled as calculated estimates.
 class PersonalRecordsScreen extends StatefulWidget {
-  const PersonalRecordsScreen({this.repository, super.key});
+  const PersonalRecordsScreen({this.repository, this.sessionIds, super.key});
 
   final PersonalRecordsRepository? repository;
 
-  static Future<void> push(BuildContext context) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const PersonalRecordsScreen()),
-  );
+  /// When set, only records set in these workout sessions are shown (used by
+  /// the Workout tab to keep coach and personal training apart).
+  final Set<String>? sessionIds;
+
+  static Future<void> push(BuildContext context, {Set<String>? sessionIds}) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PersonalRecordsScreen(sessionIds: sessionIds),
+        ),
+      );
 
   @override
   State<PersonalRecordsScreen> createState() => _PersonalRecordsScreenState();
@@ -46,7 +56,14 @@ class _PersonalRecordsScreenState extends State<PersonalRecordsScreen> {
   Future<void> _load() async {
     setState(() => _status = _Status.loading);
     try {
-      final records = await _repository!.records();
+      var records = await _repository!.records();
+      final only = widget.sessionIds;
+      if (only != null) {
+        records = [
+          for (final r in records)
+            if (r.sessionId != null && only.contains('${r.sessionId}')) r,
+        ];
+      }
       if (!mounted) return;
       setState(() {
         _groups = groupRecordsByExercise(records);
@@ -75,7 +92,7 @@ class _PersonalRecordsScreenState extends State<PersonalRecordsScreen> {
         _Status.ready =>
           _groups.isEmpty
               ? OmrEmptyPanel(
-                  icon: Icons.emoji_events_outlined,
+                  icon: AppIcons.trophy,
                   title: strings.recordsEmpty,
                   subtitle: strings.recordsEmptySub,
                 )
@@ -119,8 +136,8 @@ String recordValueText(
 ) {
   final number = formatDecimal(record.value, locale: locale, maxDigits: 2);
   return record.type.isWeight
-      ? '$number kg'
-      : '$number ${strings.recordRepsUnit}';
+      ? withUnit(number, strings.unitKg)
+      : withUnit(number, strings.recordRepsUnit);
 }
 
 class _ExerciseRecordsCard extends StatelessWidget {
@@ -133,15 +150,16 @@ class _ExerciseRecordsCard extends StatelessWidget {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
     return OmrCard(
+      metal: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               const Icon(
-                Icons.emoji_events_outlined,
+                AppIcons.trophyActive,
                 color: AppColors.goldLight,
-                size: 20,
+                size: AppIconSizes.md,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -179,9 +197,11 @@ class _ExerciseRecordsCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.hairline),
-                  Text(
+                  OmrMetalText(
                     recordValueText(strings, locale, record),
-                    style: AppText.headline,
+                    style: AppText.stat,
+                    gradient: AppGradients.gold,
+                    maxLines: 1,
                   ),
                   Text(
                     [

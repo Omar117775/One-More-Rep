@@ -14,7 +14,7 @@ class AnimatedStatTile extends StatelessWidget {
     required this.label,
     required this.value,
     this.caption,
-    this.accent = AppColors.goldLight,
+    this.accent = AppColors.silver,
     this.countValue,
     this.countFormat,
     super.key,
@@ -46,7 +46,7 @@ class AnimatedStatTile extends StatelessWidget {
 
     Widget valueWidget = Text(
       value,
-      style: AppText.headline.copyWith(fontSize: AppFontSizes.headingLarge),
+      style: AppText.stat.copyWith(fontSize: AppFontSizes.headline),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -55,7 +55,7 @@ class AnimatedStatTile extends StatelessWidget {
       valueWidget = CountUpNumber(
         value: countValue!,
         format: countFormat!,
-        style: AppText.headline.copyWith(fontSize: AppFontSizes.headingLarge),
+        style: AppText.stat.copyWith(fontSize: AppFontSizes.headline),
       );
     } else if (animated) {
       valueWidget = TweenAnimationBuilder<double>(
@@ -75,7 +75,7 @@ class AnimatedStatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        gradient: AppGradients.metal,
         borderRadius: BorderRadius.circular(AppRadii.md),
         border: Border.all(color: AppColors.border),
       ),
@@ -89,7 +89,7 @@ class AnimatedStatTile extends StatelessWidget {
               color: accent.withValues(alpha: 0.14),
               border: Border.all(color: accent.withValues(alpha: 0.4)),
             ),
-            child: Icon(icon, color: accent, size: 24),
+            child: Icon(icon, color: accent, size: AppIconSizes.md),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -110,6 +110,78 @@ class AnimatedStatTile extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Static stat tile: caption label, large tabular value with optional unit,
+/// and an optional delta/caption line. Use in grids of 2-3 across.
+class OmrStatTile extends StatelessWidget {
+  const OmrStatTile({
+    required this.label,
+    required this.value,
+    this.unit,
+    this.caption,
+    this.captionColor = AppColors.muted,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final String? unit;
+  final String? caption;
+  final Color captionColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        gradient: AppGradients.metal,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: AppText.caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(value, style: AppText.stat),
+                if (unit != null) ...[
+                  const SizedBox(width: AppSpacing.xxs),
+                  Text(
+                    unit!,
+                    style: AppText.title.copyWith(color: AppColors.silverMid),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              caption!,
+              style: AppText.secondary.copyWith(color: captionColor),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ],
       ),
     );

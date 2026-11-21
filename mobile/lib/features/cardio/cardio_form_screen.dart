@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/states.dart';
 import '../../components/subscription_required.dart';
+import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -10,6 +13,7 @@ import '../../data/models/cardio_entry.dart';
 import '../../localization/app_strings.dart';
 import 'cardio_activities.dart';
 import 'cardio_view_model.dart';
+import '../../design/app_icons.dart';
 
 class CardioFormScreen extends StatefulWidget {
   const CardioFormScreen({required this.viewModel, this.entry, super.key});
@@ -40,6 +44,8 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
   bool _saving = false;
   String? _errorText;
   bool _subscriptionRequired = false;
+  bool _featureRequired = false;
+  String? _requiredFeature;
 
   @override
   void initState() {
@@ -91,6 +97,7 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
   }
 
   Future<void> _submit() async {
+    if (_saving) return;
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid) {
       return;
@@ -106,6 +113,8 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
       _saving = true;
       _errorText = null;
       _subscriptionRequired = false;
+      _featureRequired = false;
+      _requiredFeature = null;
     });
     final ok = await widget.viewModel.save(
       isUpdate: isUpdate,
@@ -123,6 +132,8 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
       setState(() {
         _saving = false;
         _subscriptionRequired = widget.viewModel.subscriptionRequired;
+        _featureRequired = widget.viewModel.featureRequired;
+        _requiredFeature = widget.viewModel.requiredFeature;
         _errorText = widget.viewModel.errorMessage ?? strings.errorGeneric;
       });
     }
@@ -143,32 +154,29 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text(strings.activityType, style: AppText.caption),
-            const SizedBox(height: AppSpacing.xs),
-            DropdownButtonFormField<String>(
-              initialValue: _activity.value,
-              decoration: InputDecoration(
-                prefixIcon: Icon(_activity.icon, color: AppColors.goldLight),
-              ),
-              items: [
+            SectionHeader(title: strings.activityType),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
                 for (final option in CardioActivityOption.options)
-                  DropdownMenuItem(
-                    value: option.value,
-                    child: Row(
-                      children: [
-                        Icon(option.icon, size: 20, color: AppColors.goldLight),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(option.label(strings)),
-                      ],
+                  ChoiceChip(
+                    avatar: Icon(
+                      option.icon,
+                      size: AppIconSizes.xs,
+                      color: option.value == _activity.value
+                          ? AppColors.silver
+                          : AppColors.silverMid,
+                    ),
+                    label: Text(option.label(strings)),
+                    selected: option.value == _activity.value,
+                    onSelected: (_) => setState(
+                      () => _activity = CardioActivityOption(option.value),
                     ),
                   ),
               ],
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => _activity = CardioActivityOption(value));
-              },
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             OmrTextField(
               label: strings.durationMinutes,
               controller: _duration,
@@ -205,6 +213,12 @@ class _CardioFormScreenState extends State<CardioFormScreen> {
             if (_subscriptionRequired) ...[
               const SizedBox(height: AppSpacing.md),
               const SubscriptionRequiredPanel(),
+            ] else if (_featureRequired) ...[
+              const SizedBox(height: AppSpacing.md),
+              SubscriptionFeatureRequiredPanel(feature: _requiredFeature),
+            ] else if (networkKindOfMessage(_errorText) != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              OmrNetworkBanner(busy: _saving, onRetry: _submit),
             ] else if (_errorText != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -248,13 +262,10 @@ class _DateRow extends StatelessWidget {
       children: [
         Text(label, style: AppText.caption),
         const SizedBox(height: AppSpacing.xs),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.white,
-            alignment: AlignmentDirectional.centerStart,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          ),
+        OmrButton(
+          variant: OmrButtonVariant.secondary,
+          icon: AppIcons.calendar,
+          label: formatDateTime(value, locale: locale),
           onPressed: () async {
             final now = DateTime.now();
             final today = DateUtils.dateOnly(now);
@@ -277,11 +288,6 @@ class _DateRow extends StatelessWidget {
             if (picked.isAfter(now)) picked = now;
             onChanged(picked);
           },
-          icon: const Icon(Icons.event_outlined, size: 20),
-          label: Text(
-            formatDateTime(value, locale: locale),
-            style: AppText.body,
-          ),
         ),
       ],
     );

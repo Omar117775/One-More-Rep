@@ -50,6 +50,6 @@ Map<String, dynamic> buildCardioPayload({
     if (distanceKm != null && distanceKm > 0) 'distance_km': distanceKm,
     if (averageHeartRate != null && averageHeartRate > 0)
       'average_heart_rate': averageHeartRate,
-    'performed_at': performedAt.toIso8601String(),
+    'performed_at': formatApiInstant(performedAt),
   };
 }

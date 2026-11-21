@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/chip_strip.dart';
 import '../../components/common.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
@@ -10,6 +11,7 @@ import 'exercise_detail_screen.dart';
 import 'exercise_repository.dart';
 import 'exercise_ui.dart';
 import 'library_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Exercise library: search field, group/type filter chips and the catalog
 /// cards served by the backend. Detail opens via the theme page transition.
@@ -37,6 +39,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _viewModel ??= LibraryViewModel(
       repository: widget.repository ?? AppScope.of(context).exercises,
     )..load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel?.dispose();
+    super.dispose();
   }
 
   @override
@@ -72,7 +80,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       onChanged: viewModel.search,
                       decoration: InputDecoration(
                         hintText: strings.librarySearchHint,
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        prefixIcon: const Icon(
+                          AppIcons.search,
+                          size: AppIconSizes.sm,
+                        ),
                       ),
                     ),
                   ),
@@ -80,7 +91,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   Expanded(
                     child: list.isEmpty
                         ? OmrEmptyPanel(
-                            icon: Icons.search_off_rounded,
+                            icon: AppIcons.searchOff,
                             title: strings.libraryEmpty,
                             subtitle: strings.librarySearchHint,
                           )
@@ -115,8 +126,6 @@ class _FilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final groups = ExerciseGroup.values;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -126,74 +135,27 @@ class _FilterRow extends StatelessWidget {
             selected: viewModel.categoryFilter,
             onSelected: viewModel.setCategory,
           ),
-        SizedBox(
-          height: AppSpacing.touchTarget,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: ChoiceChip(
-                  label: Text(strings.libraryAll),
-                  selected: viewModel.groupFilter == null,
-                  selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                  showCheckmark: false,
-                  onSelected: (_) => viewModel.setGroup(null),
-                ),
-              ),
-              for (final group in groups)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                  child: ChoiceChip(
-                    label: Text(groupLabel(strings, group)),
-                    selected: viewModel.groupFilter == group,
-                    selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                    showCheckmark: false,
-                    onSelected: (_) => viewModel.setGroup(group),
-                  ),
-                ),
-            ],
-          ),
+        DifficultyChipRow(
+          selected: viewModel.difficultyFilter,
+          onSelected: viewModel.setDifficulty,
         ),
-        SizedBox(
-          height: AppSpacing.touchTarget,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: ChoiceChip(
-                  label: Text(strings.libraryAll),
-                  selected: viewModel.typeFilter == null,
-                  selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                  showCheckmark: false,
-                  onSelected: (_) => viewModel.setType(null),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: ChoiceChip(
-                  label: Text(strings.typeStrength),
-                  selected: viewModel.typeFilter == false,
-                  selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                  showCheckmark: false,
-                  onSelected: (_) => viewModel.setType(false),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: ChoiceChip(
-                  label: Text(strings.typeCardio),
-                  selected: viewModel.typeFilter == true,
-                  selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                  showCheckmark: false,
-                  onSelected: (_) => viewModel.setType(true),
-                ),
-              ),
-            ],
-          ),
+        OmrChipStrip<ExerciseGroup>(
+          allLabel: strings.libraryAll,
+          options: [
+            for (final group in ExerciseGroup.values)
+              OmrChipOption(value: group, label: groupLabel(strings, group)),
+          ],
+          selected: viewModel.groupFilter,
+          onSelected: viewModel.setGroup,
+        ),
+        OmrChipStrip<bool>(
+          allLabel: strings.libraryAll,
+          options: [
+            OmrChipOption(value: false, label: strings.typeStrength),
+            OmrChipOption(value: true, label: strings.typeCardio),
+          ],
+          selected: viewModel.typeFilter,
+          onSelected: viewModel.setType,
         ),
       ],
     );
@@ -216,40 +178,47 @@ class CategoryChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    return SizedBox(
-      height: AppSpacing.touchTarget,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-            child: ChoiceChip(
-              label: Text(strings.libraryAllCategories),
-              selected: selected == null,
-              selectedColor: AppColors.gold.withValues(alpha: 0.35),
-              showCheckmark: false,
-              onSelected: (_) => onSelected(null),
-            ),
-          ),
-          for (final category in categories)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-              child: ChoiceChip(
-                label: Text(category.name),
-                selected: selected == category.slug,
-                selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                showCheckmark: false,
-                onSelected: (_) => onSelected(category.slug),
-              ),
-            ),
-        ],
-      ),
+    return OmrChipStrip<String>(
+      allLabel: AppStrings.of(context).libraryAllCategories,
+      options: [
+        for (final category in categories)
+          OmrChipOption(value: category.slug, label: category.name),
+      ],
+      selected: selected,
+      onSelected: onSelected,
     );
   }
 }
 
+/// Horizontal difficulty chips; selection maps to the backend
+/// `?difficulty=` filter.
+class DifficultyChipRow extends StatelessWidget {
+  const DifficultyChipRow({
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final ExerciseDifficulty? selected;
+  final ValueChanged<ExerciseDifficulty?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return OmrChipStrip<ExerciseDifficulty>(
+      allLabel: strings.libraryAllLevels,
+      options: [
+        for (final level in ExerciseDifficulty.values)
+          OmrChipOption(value: level, label: difficultyLabel(strings, level)),
+      ],
+      selected: selected,
+      onSelected: onSelected,
+    );
+  }
+}
+
+/// Dense athletic row: icon tile, name, primary muscle and equipment, and the
+/// difficulty pill at the trailing edge.
 class _ExerciseCard extends StatelessWidget {
   const _ExerciseCard({required this.exercise});
 
@@ -259,34 +228,36 @@ class _ExerciseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final difficulty = exercise.difficulty;
-    final badge = difficulty == null
-        ? null
-        : difficultyBadge(strings, difficulty);
+    final accent = exercise.isCardio ? AppColors.silverMid : AppColors.silver;
+    final primary = exercise.primaryMuscles.isNotEmpty
+        ? strings.muscle(exercise.primaryMuscles.first)
+        : groupLabel(strings, exercise.group);
+    final detail = [
+      primary,
+      if (exercise.equipment.isNotEmpty) exercise.equipment,
+    ].join('  •  ');
 
     return OmrCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
       onTap: () => ExerciseDetailScreen.push(context, exercise),
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: AppSpacing.xl + AppSpacing.xs,
+            height: AppSpacing.xl + AppSpacing.xs,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: (exercise.isCardio ? AppColors.bronze : AppColors.gold)
-                  .withValues(alpha: 0.14),
-              border: Border.all(
-                color: (exercise.isCardio ? AppColors.bronze : AppColors.gold)
-                    .withValues(alpha: 0.4),
-              ),
+              color: accent.withValues(alpha: 0.14),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
               borderRadius: BorderRadius.circular(AppRadii.sm),
             ),
             child: Icon(
               groupIcon(exercise.group),
-              size: 22,
-              color: exercise.isCardio ? AppColors.bronze : AppColors.goldLight,
+              size: AppIconSizes.md,
+              color: exercise.isCardio ? AppColors.silverMid : AppColors.silver,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,13 +267,12 @@ class _ExerciseCard extends StatelessWidget {
                   style: AppText.title.copyWith(
                     fontSize: AppFontSizes.bodyLarge,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: AppSpacing.hairline),
                 Text(
-                  '${groupLabel(strings, exercise.group)}'
-                  '  •  ${exercise.equipment}',
+                  detail,
                   style: AppText.secondary.copyWith(
                     fontSize: AppFontSizes.label,
                   ),
@@ -312,21 +282,13 @@ class _ExerciseCard extends StatelessWidget {
               ],
             ),
           ),
-          if (badge != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 3,
-              ),
-              decoration: BoxDecoration(
-                color: badge.color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(AppRadii.pill),
-                border: Border.all(color: badge.color.withValues(alpha: 0.45)),
-              ),
-              child: Text(
-                badge.label,
-                style: AppText.microLabel.copyWith(color: badge.color),
+          if (difficulty != null) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: DifficultyPill(strings: strings, difficulty: difficulty),
               ),
             ),
           ],

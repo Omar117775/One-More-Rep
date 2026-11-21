@@ -5,23 +5,29 @@ import '../../components/meta_chip.dart';
 import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../core/app_scope.dart';
-import '../../core/formatters.dart';
 import '../../design/tokens.dart';
+import '../../localization/ai_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
+import '../coach/coach_repository.dart';
+import '../train/workout_path.dart';
+import '../train/workout_widgets.dart';
 import 'program_builder_screen.dart';
 import 'program_detail_screen.dart';
 import 'program_repository.dart';
 import 'programs_view_model.dart';
 import 'workout_program.dart';
+import '../../design/app_icons.dart';
 
 /// Programs: coach-assigned programs (read-only) and the trainee's own
 /// programs, both served by the backend.
 class ProgramsScreen extends StatefulWidget {
-  const ProgramsScreen({this.repository, super.key});
+  const ProgramsScreen({this.repository, this.coaches, super.key});
 
   /// Optional injection point so tests can supply fixtures; defaults to the
   /// controller's API-backed repository.
   final ProgramRepository? repository;
+  final CoachRepository? coaches;
 
   static Future<void> push(BuildContext context) => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const ProgramsScreen()));
@@ -39,7 +45,10 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
     super.didChangeDependencies();
     if (_viewModel == null) {
       _repository = widget.repository ?? AppScope.of(context).programs;
-      _viewModel = ProgramsViewModel(repository: _repository)..load();
+      _viewModel = ProgramsViewModel(
+        repository: _repository,
+        coaches: widget.coaches ?? AppScope.of(context).coaches,
+      )..load();
     }
   }
 
@@ -71,7 +80,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
         actions: [
           IconButton(
             tooltip: strings.programsCreate,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(AppIcons.add),
             onPressed: _create,
           ),
         ],
@@ -91,7 +100,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
               final catalog = viewModel.catalog;
               if (catalog.isEmpty) {
                 return OmrEmptyPanel(
-                  icon: Icons.assignment_outlined,
+                  icon: AppIcons.assignment,
                   title: strings.programsEmpty,
                   subtitle: strings.programsEmptySub,
                   actionLabel: strings.programsCreate,
@@ -114,9 +123,13 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                         AppSpacing.xl,
                       ),
                       children: [
-                        if (catalog.coachPrograms.isNotEmpty) ...[
-                          SectionHeader(title: strings.programsCoachSection),
-                          for (final program in catalog.coachPrograms)
+                        for (final group in catalog.coachGroups) ...[
+                          SectionHeader(
+                            title:
+                                viewModel.coachNames['${group.coachId}'] ??
+                                strings.programsCoachSection,
+                          ),
+                          for (final program in group.programs)
                             ProgramCard(
                               program: program,
                               onTap: () => _open(program),
@@ -160,7 +173,6 @@ class ProgramCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final locale = strings.localeName;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -185,7 +197,9 @@ class ProgramCard extends StatelessWidget {
                       ? strings.trainActive
                       : strings.programsInactive,
                   color: program.isActive
-                      ? AppColors.goldLight
+                      ? (program.isOwn
+                            ? AppColors.silverHigh
+                            : AppColors.silver)
                       : AppColors.muted,
                 ),
               ],
@@ -204,19 +218,24 @@ class ProgramCard extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
               children: [
-                OmrMetaChip(
-                  icon: Icons.calendar_view_week_rounded,
-                  text:
-                      '${formatInteger(program.days.length, locale: locale)} ${strings.trainDays}',
+                WorkoutPathBadge(
+                  path: program.isOwn
+                      ? WorkoutPath.personal
+                      : WorkoutPath.coach,
                 ),
                 OmrMetaChip(
-                  icon: Icons.fitness_center,
-                  text:
-                      '${formatInteger(program.totalExercises, locale: locale)} ${strings.exercisesCount}',
+                  icon: AppIcons.calendarWeek,
+                  text: strings.countDays(program.days.length),
                 ),
+                OmrMetaChip(
+                  icon: AppIcons.workout,
+                  text: strings.countExercises(program.totalExercises),
+                ),
+                if (program.isAi)
+                  OmrMetaChip(icon: AppIcons.ai, text: strings.aiAiBadge),
                 if (!program.isOwn)
                   OmrMetaChip(
-                    icon: Icons.lock_outline_rounded,
+                    icon: AppIcons.lock,
                     text: strings.programsReadOnlyChip,
                   ),
               ],

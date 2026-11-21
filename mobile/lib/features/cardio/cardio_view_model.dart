@@ -74,6 +74,8 @@ class CardioViewModel extends ChangeNotifier {
     required DateTime performedAt,
   }) async {
     subscriptionRequired = false;
+    featureRequired = false;
+    requiredFeature = null;
     try {
       if (isUpdate) {
         final updated = await repo.update(
@@ -102,6 +104,8 @@ class CardioViewModel extends ChangeNotifier {
     } on ApiException catch (error) {
       errorMessage = error.message;
       subscriptionRequired = error.isSubscriptionExpired;
+      featureRequired = error.isSubscriptionFeatureRequired;
+      requiredFeature = error.feature;
       fieldErrors = error.fieldErrors;
       notifyListeners();
       return false;
@@ -110,6 +114,10 @@ class CardioViewModel extends ChangeNotifier {
 
   /// Last save failed because the subscription expired (backend decision).
   bool subscriptionRequired = false;
+
+  /// Last save failed with 403 `subscription_feature_required`.
+  bool featureRequired = false;
+  String? requiredFeature;
 
   Map<String, List<String>> fieldErrors = const {};
 }

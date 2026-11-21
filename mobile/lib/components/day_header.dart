@@ -25,15 +25,15 @@ class OmrDayHeader extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.18),
+            color: AppColors.silver.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(AppRadii.sm),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+            border: Border.all(color: AppColors.silver.withValues(alpha: 0.4)),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: AppText.microLabel.copyWith(
-              color: AppColors.goldLight,
+              color: AppColors.silver,
               fontSize: AppFontSizes.micro,
               letterSpacing: 0,
             ),

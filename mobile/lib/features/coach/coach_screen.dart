@@ -7,15 +7,17 @@ import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
-import '../programs/program_detail_screen.dart';
 import '../programs/program_repository.dart';
-import '../programs/programs_screen.dart';
 import 'coach_models.dart';
 import 'coach_repository.dart';
+import 'coach_service_actions.dart';
+import 'coach_service_plans_screen.dart';
 import 'coach_view_model.dart';
+import 'coach_workspace_screen.dart';
+import '../../design/app_icons.dart';
 
-/// "My coach": the active coach(es) with profile, coach-assigned programs and
-/// the ended relationship history. Coaches are assigned by the administrator,
+/// "My coaches": every active coach with service badges (each opens that
+/// coach's workspace) and the ended relationship history. Coaches are assigned by the administrator,
 /// so independent trainees get an explanatory empty state, never a request
 /// flow.
 class CoachScreen extends StatefulWidget {
@@ -36,6 +38,7 @@ class CoachScreen extends StatefulWidget {
 class _CoachScreenState extends State<CoachScreen> {
   CoachViewModel? _viewModel;
   late ProgramRepository _programs;
+  late CoachRepository _coaches;
 
   @override
   void didChangeDependencies() {
@@ -43,11 +46,22 @@ class _CoachScreenState extends State<CoachScreen> {
     if (_viewModel == null) {
       final controller = AppScope.of(context);
       _programs = widget.programs ?? controller.programs;
-      _viewModel = CoachViewModel(
-        coaches: widget.coaches ?? controller.coaches,
-        programs: _programs,
-      )..load();
+      _coaches = widget.coaches ?? controller.coaches;
+      _viewModel = CoachViewModel(coaches: _coaches)..load();
+      _revision = controller.coachRevision..addListener(_reload);
     }
+  }
+
+  ValueNotifier<int>? _revision;
+
+  /// A service code was redeemed elsewhere: re-fetch the server's view.
+  void _reload() => _viewModel?.load();
+
+  @override
+  void dispose() {
+    _revision?.removeListener(_reload);
+    _viewModel?.dispose();
+    super.dispose();
   }
 
   @override
@@ -78,7 +92,7 @@ class _CoachScreenState extends State<CoachScreen> {
                       child: SizedBox(
                         height: constraints.maxHeight,
                         child: OmrEmptyPanel(
-                          icon: Icons.groups_outlined,
+                          icon: AppIcons.groups,
                           title: strings.coachEmptyTitle,
                           subtitle: strings.coachEmptySub,
                         ),
@@ -114,6 +128,22 @@ class _CoachScreenState extends State<CoachScreen> {
                                 relationship: relationship,
                                 info: viewModel
                                     .coachInfo['${relationship.coachId}'],
+                                onGetService: (service) =>
+                                    CoachServicePlansScreen.push(
+                                      context,
+                                      coachId: relationship.coachId,
+                                      coachName: viewModel.labelFor(
+                                        relationship,
+                                      ),
+                                      service: service,
+                                    ),
+                                onTap: () => CoachWorkspaceScreen.push(
+                                  context,
+                                  coachId: relationship.coachId,
+                                  title: viewModel.labelFor(relationship),
+                                  coaches: _coaches,
+                                  programs: _programs,
+                                ),
                               ),
                             )
                         else
@@ -138,30 +168,6 @@ class _CoachScreenState extends State<CoachScreen> {
                               ),
                             ),
                           ),
-                        if (viewModel.hasCoach ||
-                            viewModel.coachPrograms.isNotEmpty) ...[
-                          SectionHeader(title: strings.coachProgramsSection),
-                          if (viewModel.coachPrograms.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.md,
-                              ),
-                              child: Text(
-                                strings.coachNoPrograms,
-                                style: AppText.secondary,
-                              ),
-                            )
-                          else
-                            for (final program in viewModel.coachPrograms)
-                              ProgramCard(
-                                program: program,
-                                onTap: () => ProgramDetailScreen.push(
-                                  context,
-                                  program: program,
-                                  repository: _programs,
-                                ),
-                              ),
-                        ],
                         if (viewModel.history.isNotEmpty) ...[
                           SectionHeader(title: strings.coachHistorySection),
                           for (final relationship in viewModel.history)
@@ -191,10 +197,17 @@ String _typeLabel(AppStrings strings, RelationshipType type) => switch (type) {
 };
 
 class _CoachCard extends StatelessWidget {
-  const _CoachCard({required this.relationship, this.info});
+  const _CoachCard({
+    required this.relationship,
+    required this.onTap,
+    required this.onGetService,
+    this.info,
+  });
 
   final CoachRelationship relationship;
   final CoachInfo? info;
+  final VoidCallback onTap;
+  final void Function(CoachService service) onGetService;
 
   @override
   Widget build(BuildContext context) {
@@ -205,26 +218,28 @@ class _CoachCard extends StatelessWidget {
         : relationship.label;
     final bio = info?.bio.trim() ?? '';
 
+    final accountName = relationship.coachName.trim();
+
     return OmrCard(
+      metal: true,
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: AppIconSizes.xl + AppSpacing.xs,
+                height: AppIconSizes.xl + AppSpacing.xs,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.gold.withValues(alpha: 0.10),
-                  border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.4),
-                  ),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  gradient: AppGradients.silver,
                 ),
                 child: const Icon(
-                  Icons.sports_gymnastics_rounded,
-                  color: AppColors.goldLight,
+                  AppIcons.gymnastics,
+                  color: AppColors.onAccent,
+                  size: AppIconSizes.lg,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -237,9 +252,17 @@ class _CoachCard extends StatelessWidget {
                       style: AppText.title.copyWith(
                         fontSize: AppFontSizes.title,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (accountName.isNotEmpty && accountName != name) ...[
+                      Text(
+                        accountName,
+                        style: AppText.microLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -247,7 +270,7 @@ class _CoachCard extends StatelessWidget {
                       children: [
                         OmrStatusChip(
                           label: _typeLabel(strings, relationship.type),
-                          color: AppColors.goldLight,
+                          color: AppColors.silver,
                         ),
                         if (relationship.startedAt != null)
                           Text(
@@ -260,14 +283,60 @@ class _CoachCard extends StatelessWidget {
                   ],
                 ),
               ),
+              const Icon(
+                AppIcons.chevronForward,
+                size: AppIconSizes.sm,
+                color: AppColors.silverDim,
+              ),
             ],
           ),
+          if (relationship.services.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            CoachServiceBadges(services: relationship.services),
+          ],
+          if (purchasableServices(relationship.services).isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            CoachServiceActions(
+              services: relationship.services,
+              onGet: onGetService,
+            ),
+          ],
           if (bio.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(bio, style: AppText.secondary),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Workout / Nutrition badges, each with its active-until date. Only
+/// services the backend reports as active are shown.
+class CoachServiceBadges extends StatelessWidget {
+  const CoachServiceBadges({required this.services, super.key});
+
+  final List<ServiceEntitlement> services;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final locale = strings.localeName;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final service in CoachService.values)
+          if (activeEntitlementFor(services, service) case final active?)
+            OmrStatusChip(
+              label:
+                  '${service == CoachService.workout ? strings.coachServiceWorkout : strings.coachServiceNutrition}'
+                  ' · ${active.endsAt == null ? strings.coachServiceOpenEnded : '${strings.coachServiceUntil} ${formatDate(active.endsAt, locale: locale)}'}',
+              color: service == CoachService.workout
+                  ? AppColors.silver
+                  : AppColors.silverMid,
+            ),
+      ],
     );
   }
 }
@@ -285,7 +354,7 @@ class _HistoryCard extends StatelessWidget {
       RelationshipStatus.ended => (strings.coachStatusEnded, AppColors.muted),
       RelationshipStatus.pending => (
         strings.coachStatusPending,
-        AppColors.bronze,
+        AppColors.silverMid,
       ),
       RelationshipStatus.rejected => (
         strings.coachStatusRejected,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../components/common.dart';
+import '../../components/metal_text.dart';
+import '../../components/progress_ring.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
@@ -9,6 +11,7 @@ import '../../localization/app_strings.dart';
 import 'achievement.dart';
 import 'achievements_repository.dart';
 import 'achievements_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Real achievements: earned badges (gold accent), locked badges with
 /// progress and the weekly streak. All values come from
@@ -58,7 +61,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             onRetry: viewModel.load,
           ),
           AchievementsStatus.empty => OmrEmptyPanel(
-            icon: Icons.military_tech_outlined,
+            icon: AppIcons.medal,
             title: strings.achievementsEmptyTitle,
             subtitle: strings.achievementsEmptySubtitle,
           ),
@@ -130,9 +133,9 @@ class _StreakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
-    String weeks(int n) =>
-        '${formatInteger(n, locale: locale)} ${strings.achievementsWeeks}';
+    final target = streak.targetWeeks <= 0 ? 1 : streak.targetWeeks;
     return OmrCard(
+      metal: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -140,16 +143,31 @@ class _StreakCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              Expanded(
-                child: _StreakFigure(
-                  label: strings.achievementsStreakCurrent,
-                  value: weeks(streak.currentWeeks),
-                ),
+              OmrProgressRing(
+                value: (streak.currentWeeks / target).clamp(0.0, 1.0),
+                centerLabel: formatInteger(streak.currentWeeks, locale: locale),
+                caption: strings.achievementsWeeks,
+                size: 88,
               ),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: _StreakFigure(
-                  label: strings.achievementsStreakBest,
-                  value: weeks(streak.bestWeeks),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _StreakFigure(
+                      label: strings.achievementsStreakCurrent,
+                      value:
+                          '${formatInteger(streak.currentWeeks, locale: locale)} '
+                          '${strings.achievementsWeeks}',
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _StreakFigure(
+                      label: strings.achievementsStreakBest,
+                      value:
+                          '${formatInteger(streak.bestWeeks, locale: locale)} '
+                          '${strings.achievementsWeeks}',
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -172,16 +190,19 @@ class _StreakFigure extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: AppText.caption),
-        const SizedBox(height: AppSpacing.hairline),
-        Text(
+        OmrMetalText(
           value,
-          style: AppText.headline.copyWith(color: AppColors.metallicGold),
+          style: AppText.stat.copyWith(fontSize: AppFontSizes.heading),
+          gradient: AppGradients.gold,
+          maxLines: 1,
         ),
       ],
     );
   }
 }
 
+/// Earned badges use gold metal (gold medallion, metal card, gold edge);
+/// locked badges are muted graphite with a lock and a gold progress bar.
 class _BadgeTile extends StatelessWidget {
   const _BadgeTile({required this.badge});
 
@@ -193,53 +214,74 @@ class _BadgeTile extends StatelessWidget {
     final locale = strings.localeName;
     final earned = badge.isEarned;
     final description = strings.achievementDescription(badge.key);
-    return Semantics(
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          border: Border.all(
-            color: earned ? AppColors.metallicGold : AppColors.border,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+    final body = Row(
+      children: [
+        _Medallion(earned: earned),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                earned ? Icons.military_tech : Icons.lock_outline,
-                color: earned ? AppColors.metallicGold : AppColors.neutralGray,
-                size: 32,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.achievementTitle(badge.key),
-                      style: AppText.title,
-                    ),
-                    if (description != null)
-                      Text(description, style: AppText.secondary),
-                    const SizedBox(height: AppSpacing.xs),
-                    if (earned)
-                      Text(
-                        '${strings.achievementsEarnedOn} '
-                        '${formatDate(badge.earnedAt?.toLocal(), locale: locale)}',
-                        style: AppText.caption.copyWith(
-                          color: AppColors.metallicGold,
-                        ),
-                      )
-                    else
-                      _ProgressRow(badge: badge, locale: locale),
-                  ],
+              Text(
+                strings.achievementTitle(badge.key),
+                style: AppText.title.copyWith(
+                  color: earned ? AppColors.white : AppColors.silverMid,
                 ),
               ),
+              if (description != null)
+                Text(description, style: AppText.secondary),
+              const SizedBox(height: AppSpacing.xs),
+              if (earned)
+                Text(
+                  '${strings.achievementsEarnedOn} '
+                  '${formatDate(badge.earnedAt?.toLocal(), locale: locale)}',
+                  style: AppText.caption.copyWith(color: AppColors.goldLight),
+                )
+              else
+                _ProgressRow(badge: badge, locale: locale),
             ],
           ),
         ),
+      ],
+    );
+    return Semantics(
+      container: true,
+      child: earned
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                border: Border.all(color: AppColors.gold),
+              ),
+              child: OmrCard(metal: true, child: body),
+            )
+          : OmrCard(child: body),
+    );
+  }
+}
+
+class _Medallion extends StatelessWidget {
+  const _Medallion({required this.earned});
+
+  final bool earned;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppIconSizes.xl,
+      height: AppIconSizes.xl,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: earned ? AppGradients.gold : null,
+        color: earned ? null : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(
+          color: earned ? AppColors.goldLight : AppColors.border,
+        ),
+      ),
+      child: Icon(
+        earned ? AppIcons.medalActive : AppIcons.lock,
+        color: earned ? AppColors.onAccent : AppColors.silverDim,
+        size: AppIconSizes.lg,
       ),
     );
   }
@@ -257,12 +299,12 @@ class _ProgressRow extends StatelessWidget {
       children: [
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
+            borderRadius: BorderRadius.circular(AppRadii.xs),
             child: LinearProgressIndicator(
               value: badge.fraction,
-              minHeight: AppSpacing.compact,
-              backgroundColor: AppColors.surfaceLight,
-              valueColor: const AlwaysStoppedAnimation(AppColors.metallicGold),
+              minHeight: AppSpacing.xs,
+              backgroundColor: AppColors.surfaceHigh,
+              valueColor: const AlwaysStoppedAnimation(AppColors.gold),
             ),
           ),
         ),
@@ -270,7 +312,7 @@ class _ProgressRow extends StatelessWidget {
         Text(
           '${formatInteger(badge.current, locale: locale)} / '
           '${formatInteger(badge.target, locale: locale)}',
-          style: AppText.caption,
+          style: AppText.stat.copyWith(fontSize: AppFontSizes.subtitle),
         ),
       ],
     );

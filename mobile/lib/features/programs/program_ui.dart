@@ -7,6 +7,8 @@ import '../../data/models/assignment.dart';
 import '../../data/models/workout_session.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
+import '../../localization/builder_strings.dart';
 import 'program_draft.dart';
 import 'programs_view_model.dart';
 
@@ -37,6 +39,8 @@ String issueText(AppStrings strings, DraftIssue issue) => switch (issue) {
   DraftIssue.restRange => strings.issueRest,
   DraftIssue.needsTarget => strings.issueNeedsTarget,
   DraftIssue.dayNumberTaken => strings.issueDayTaken,
+  DraftIssue.exerciseNameLength => strings.pbIssueExerciseName,
+  DraftIssue.notesLength => strings.pbIssueNotes,
 };
 
 String cardioActivityLabel(AppStrings strings, String value) => switch (value) {
@@ -73,14 +77,18 @@ List<String> exerciseTargetTags(
 ) {
   final metric = e.exercise.metricType ?? 'weight_reps';
   final tags = <String>[
-    if (e.targetSets != null)
-      '${formatInteger(e.targetSets, locale: locale)} ${strings.targetSetsShort}',
+    if (e.targetSets != null) strings.countSets(e.targetSets!),
   ];
   if (metricUsesReps(metric) && e.repsLabel != '—') {
-    tags.add('${e.repsLabel} ${strings.targetRepsShort}');
+    tags.add(
+      '${applyArabicDigitPolicy(e.repsLabel, locale: locale)} '
+      '${strings.targetRepsShort}',
+    );
   }
   if (e.targetWeightKg != null && e.targetWeightKg! > 0) {
-    tags.add('${formatDecimal(e.targetWeightKg, locale: locale)} kg');
+    tags.add(
+      withUnit(formatDecimal(e.targetWeightKg, locale: locale), strings.unitKg),
+    );
   }
   if (e.targetDurationSeconds != null) {
     tags.add(formatSecondsCompact(e.targetDurationSeconds, locale: locale));
@@ -124,13 +132,12 @@ class ProgramFailureBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final text = failure.forbidden
-        ? strings.programsCoachBlocked
-        : failure.message ??
-              (failure.fieldErrors.isNotEmpty
-                  ? failure.fieldErrors.values.expand((e) => e).join(' ')
-                  : strings.programsWriteFailed);
-    return ErrorBanner(text: text);
+    final text =
+        failure.message ??
+        (failure.fieldErrors.isNotEmpty
+            ? failure.fieldErrors.values.expand((e) => e).join(' ')
+            : strings.programsWriteFailed);
+    return ErrorBanner(text: strings.localizedError(text));
   }
 }
 
@@ -171,7 +178,9 @@ String setSummary(AppStrings strings, String locale, SessionSet set) {
   switch (set.effectiveMetricType) {
     case 'bodyweight_reps':
       final load = set.addedLoadKg;
-      return load != null && load > 0 ? '$reps · +${dec(load)} kg' : reps;
+      return load != null && load > 0
+          ? '$reps · ${withUnit('+${dec(load)}', strings.unitKg)}'
+          : reps;
     case 'duration':
       return formatSecondsCompact(set.durationSeconds, locale: locale);
     case 'distance_duration':

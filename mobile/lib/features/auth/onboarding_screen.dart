@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../components/common.dart';
+import '../../components/buttons.dart';
+import '../../components/ember_backdrop.dart';
+import '../../core/formatters.dart';
+import '../../design/app_icons.dart';
 import '../../design/brand/spartan_emblem.dart';
 import '../../design/motion/app_motion.dart';
-import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/onboarding_strings.dart';
+import '../onboarding/onboarding_painters.dart';
 
-/// Onboarding walkthrough introducing Spartan discipline, warrior mindset,
-/// precision workouts, and progress tracking.
+/// Seven-screen onboarding: Welcome, Train With a Coach, Independent Workout
+/// Plans, Exercise Tracking & Performance Progress, Nutrition Planning, Chat
+/// with Spartan AI and Your Personal Fitness Journey.
+///
+/// Each screen has an original code-drawn illustration, a heading, a short
+/// description and a progress indicator, with Previous (from screen 2), Next,
+/// Skip and, on the last screen, Get Started. [onFinish] runs for both Skip
+/// and Get Started: the caller records completion and decides what follows
+/// (see `AuthGate`). Finishing onboarding is NOT account activation.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({required this.onFinish, super.key});
 
@@ -22,152 +33,183 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
   int _currentPage = 0;
 
+  static const int _slideCount = OnboardingIllustrationPainter.sceneCount;
+
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
 
-  void _nextPage() {
-    if (_currentPage < 2) {
-      _pageController.nextPage(
-        duration: AppMotion.resolve(context, AppDurations.medium),
+  void _goTo(int page) {
+    final duration = AppMotion.resolve(context, AppDurations.medium);
+    if (duration == Duration.zero) {
+      _pageController.jumpToPage(page);
+    } else {
+      _pageController.animateToPage(
+        page,
+        duration: duration,
         curve: AppMotion.easeOutCubic,
       );
+    }
+  }
+
+  void _next() {
+    if (_currentPage < _slideCount - 1) {
+      _goTo(_currentPage + 1);
     } else {
       widget.onFinish();
     }
   }
 
+  void _previous() {
+    if (_currentPage > 0) _goTo(_currentPage - 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-
-    final slides = [
-      _OnboardingSlide(
-        icon: Icons.shield_outlined,
-        title: strings.onboardingTitle1,
-        description: strings.onboardingDesc1,
-      ),
-      _OnboardingSlide(
-        icon: Icons.timer_outlined,
-        title: strings.onboardingTitle2,
-        description: strings.onboardingDesc2,
-      ),
-      _OnboardingSlide(
-        icon: Icons.fitness_center_outlined,
-        title: strings.onboardingTitle3,
-        description: strings.onboardingDesc3,
-      ),
-    ];
+    final locale = strings.localeName;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final isFirst = _currentPage == 0;
+    final isLast = _currentPage == _slideCount - 1;
+    String stepText(int n) => strings.onbStepOf
+        .replaceAll('{n}', formatInteger(n, locale: locale))
+        .replaceAll('{total}', formatInteger(_slideCount, locale: locale));
 
     return Scaffold(
-      backgroundColor: AppColors.deepBlack,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppBreakpoints.contentMax,
-            ),
-            child: Column(
-              children: [
-                // Top Bar with Skip
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const SpartanEmblem(size: 38, emphasis: 1.0),
-                      TextButton(
-                        onPressed: widget.onFinish,
-                        child: Text(
-                          strings.onboardingSkip,
-                          style: AppText.secondary.copyWith(
-                            color: AppColors.neutralGray,
-                            fontWeight: AppFontWeights.semibold,
+      body: OmrEmberBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: AppBreakpoints.contentMax * 1.5,
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: AppSpacing.lg,
+                      end: AppSpacing.sm,
+                      top: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const ExcludeSemantics(
+                          child: SpartanEmblem(size: 40, emphasis: 1.0),
+                        ),
+                        Visibility(
+                          visible: !isLast,
+                          maintainSize: true,
+                          maintainAnimation: true,
+                          maintainState: true,
+                          child: OmrButton(
+                            key: const Key('onboarding-skip'),
+                            label: strings.onboardingSkip,
+                            variant: OmrButtonVariant.ghost,
+                            expand: false,
+                            onPressed: widget.onFinish,
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: _slideCount,
+                      onPageChanged: (page) =>
+                          setState(() => _currentPage = page),
+                      itemBuilder: (context, index) => _OnboardingSlide(
+                        index: index,
+                        title: strings.onbTitle(index),
+                        description: strings.onbDescription(index),
+                        illustrationLabel: strings.onbIllustration(index),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-
-                // Slide Carousel
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: slides.length,
-                    onPageChanged: (page) =>
-                        setState(() => _currentPage = page),
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xl,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          container: true,
+                          label: stepText(_currentPage + 1),
+                          excludeSemantics: true,
+                          child: Row(
+                            key: const Key('onboarding-progress'),
+                            children: [
+                              for (var i = 0; i < _slideCount; i++) ...[
+                                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                                Expanded(
+                                  child: _ProgressSegment(
+                                    state: i < _currentPage
+                                        ? _SegmentState.done
+                                        : i == _currentPage
+                                        ? _SegmentState.current
+                                        : _SegmentState.pending,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                        child: slides[index],
-                      );
-                    },
-                  ),
-                ),
-
-                // Bottom Indicator and Actions
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Page Dots
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          slides.length,
-                          (i) => AnimatedContainer(
-                            duration: AppMotion.resolve(
-                              context,
-                              AppDurations.fast,
-                            ),
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xxs,
-                            ),
-                            width: _currentPage == i
-                                ? AppSpacing.lg
-                                : AppSpacing.compact,
-                            height: AppSpacing.compact,
-                            decoration: BoxDecoration(
-                              color: _currentPage == i
-                                  ? AppColors.metallicGold
-                                  : AppColors.neutralGray.withValues(
-                                      alpha: 0.35,
-                                    ),
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.pill,
+                        const SizedBox(height: AppSpacing.xs),
+                        ExcludeSemantics(
+                          child: Text(
+                            stepText(_currentPage + 1),
+                            textAlign: TextAlign.center,
+                            style: AppText.caption,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            if (!isFirst) ...[
+                              Expanded(
+                                child: OmrButton(
+                                  key: const Key('onboarding-previous'),
+                                  label: strings.onbPrevious,
+                                  variant: OmrButtonVariant.secondary,
+                                  icon: rtl
+                                      ? AppIcons.arrowForward
+                                      : AppIcons.arrowBack,
+                                  onPressed: _previous,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.md),
+                            ],
+                            // Equal widths: at 2:1 the "Previous" label was
+                            // truncated on a 411 dp phone (QA D1, 2026-11-11).
+                            Expanded(
+                              child: OmrButton(
+                                key: const Key('onboarding-next'),
+                                label: isLast
+                                    ? strings.onbGetStarted
+                                    : strings.onboardingNext,
+                                icon: isLast
+                                    ? null
+                                    : rtl
+                                    ? AppIcons.arrowBack
+                                    : AppIcons.arrowForward,
+                                onPressed: _next,
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
-
-                      // CTA Button
-                      PressableScale(
-                        onTap: _nextPage,
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: PrimaryButton(
-                            label: _currentPage == 2
-                                ? strings.onboardingStart
-                                : strings.onboardingNext,
-                            onPressed: _nextPage,
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -176,62 +218,175 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _OnboardingSlide extends StatelessWidget {
-  const _OnboardingSlide({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
+enum _SegmentState { done, current, pending }
 
-  final IconData icon;
-  final String title;
-  final String description;
+class _ProgressSegment extends StatelessWidget {
+  const _ProgressSegment({required this.state});
+
+  final _SegmentState state;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return AnimatedContainer(
+      duration: AppMotion.resolve(context, AppDurations.fast),
+      height: AppNav.indicatorThickness,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadii.xs),
+        color: switch (state) {
+          _SegmentState.current => AppColors.gold,
+          _SegmentState.done => AppColors.silverMid,
+          _SegmentState.pending => AppColors.border,
+        },
+      ),
+    );
+  }
+}
+
+/// One onboarding page. Stacks illustration over text on narrow/portrait
+/// screens and places them side by side on wide landscape ones; scrolls when
+/// the content (large text, small screens) does not fit.
+class _OnboardingSlide extends StatelessWidget {
+  const _OnboardingSlide({
+    required this.index,
+    required this.title,
+    required this.description,
+    required this.illustrationLabel,
+  });
+
+  final int index;
+  final String title;
+  final String description;
+  final String illustrationLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            color: AppColors.secondaryBlack,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.metallicGold.withValues(alpha: 0.4),
-              width: 1.8,
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppText.display.copyWith(
+              fontSize: AppFontSizes.headline,
+              height: 1.1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.metallicGold.withValues(alpha: 0.18),
-                blurRadius: 36,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Icon(icon, size: 56, color: AppColors.metallicGold),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: AppText.display.copyWith(
-            fontSize: AppFontSizes.headingLarge,
-            letterSpacing: 1.6,
-            color: AppColors.warmWhite,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
           description,
           textAlign: TextAlign.center,
-          style: AppText.body.copyWith(
-            color: AppColors.neutralGray,
-            height: 1.5,
-          ),
+          style: AppText.body.copyWith(color: AppColors.silverMid, height: 1.5),
         ),
       ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide =
+            constraints.maxWidth >= AppBreakpoints.shell &&
+            constraints.maxWidth > constraints.maxHeight * 1.2;
+        final illustration = Semantics(
+          label: illustrationLabel,
+          image: true,
+          excludeSemantics: true,
+          child: _Illustration(index: index),
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: wide
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: AspectRatio(
+                            aspectRatio: 4 / 3,
+                            child: illustration,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xl),
+                        Expanded(child: text),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: (constraints.maxHeight * 0.44).clamp(
+                            120.0,
+                            constraints.maxWidth * 0.75,
+                          ),
+                          width: double.infinity,
+                          child: illustration,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        text,
+                      ],
+                    ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The scene drawn in code; plays a short entrance unless reduced motion is
+/// requested, in which case the final frame is shown immediately.
+class _Illustration extends StatefulWidget {
+  const _Illustration({required this.index});
+
+  final int index;
+
+  @override
+  State<_Illustration> createState() => _IllustrationState();
+}
+
+class _IllustrationState extends State<_Illustration>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: AppMotion.slow);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (AppMotion.reduced(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => CustomPaint(
+        painter: OnboardingIllustrationPainter(
+          widget.index,
+          progress: _controller.value,
+        ),
+        child: const SizedBox.expand(),
+      ),
     );
   }
 }

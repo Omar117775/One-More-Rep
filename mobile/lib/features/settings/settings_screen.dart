@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/list_row.dart';
+import '../../components/metal_text.dart';
+import '../../components/overlays.dart';
+import '../../components/segmented_control.dart';
 import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
+import '../../design/app_icons.dart';
 import '../../design/brand/spartan_emblem.dart';
-import '../../design/motion/pressable_scale.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/onboarding_strings.dart';
+import '../auth/onboarding_screen.dart';
 import '../coach/coach_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
+import 'legal_section.dart';
 
-/// Settings: language toggle (rebuilds all screens), account navigation,
-/// about info, and sign out.
-/// Grouped layered-black sections with gold section markers.
+/// Settings: identity header, grouped account rows, language switch (rebuilds
+/// all screens), about info and sign out.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -23,10 +30,24 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  void _push(Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  /// Shows the onboarding again; completion is already stored, so closing it
+  /// just returns here.
+  void _replayOnboarding() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (routeContext) =>
+          OnboardingScreen(onFinish: () => Navigator.of(routeContext).pop()),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final controller = AppScope.of(context);
+    final user = controller.user;
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.settingsTitle)),
@@ -38,79 +59,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              _SectionLabel(text: strings.settingsAccountSection),
-              const SizedBox(height: AppSpacing.sm),
-              OmrCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _SettingsNavRow(
-                      icon: Icons.person_outline,
-                      title: strings.profileTitle,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const ProfileScreen(),
-                        ),
-                      ),
-                    ),
-                    if (AppFeatures.coach) ...[
-                      const Divider(height: 1),
-                      _SettingsNavRow(
-                        icon: Icons.groups_outlined,
-                        title: strings.coachTitle,
-                        onTap: () => CoachScreen.push(context),
-                      ),
-                    ],
-                    if (AppFeatures.subscriptions) ...[
-                      const Divider(height: 1),
-                      _SettingsNavRow(
-                        icon: Icons.card_membership_outlined,
-                        title: strings.settingsSubscriptionsRow,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SubscriptionsScreen(),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (AppFeatures.showMockFeatures) ...[
-                      const Divider(height: 1),
-                      _SettingsNavRow(
-                        icon: Icons.notifications_outlined,
-                        title: strings.notificationsTitle,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const NotificationsScreen(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+              if (user != null) ...[
+                _IdentityCard(
+                  name: user.displayName,
+                  email: user.email,
+                  onTap: () => _push(const ProfileScreen()),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              OmrListGroup(
+                title: strings.settingsAccountSection,
+                children: [
+                  OmrListRow(
+                    leadingIcon: AppIcons.profile,
+                    title: strings.profileTitle,
+                    onTap: () => _push(const ProfileScreen()),
+                  ),
+                  if (AppFeatures.coach)
+                    OmrListRow(
+                      leadingIcon: AppIcons.groups,
+                      title: strings.coachTitle,
+                      onTap: () => CoachScreen.push(context),
+                    ),
+                  if (AppFeatures.subscriptions)
+                    OmrListRow(
+                      leadingIcon: AppIcons.membership,
+                      title: strings.settingsSubscriptionsRow,
+                      onTap: () => _push(const SubscriptionsScreen()),
+                    ),
+                  if (AppFeatures.showMockFeatures)
+                    OmrListRow(
+                      leadingIcon: AppIcons.notifications,
+                      title: strings.notificationsTitle,
+                      onTap: () => _push(const NotificationsScreen()),
+                    ),
+                  OmrListRow(
+                    leadingIcon: AppIcons.play,
+                    title: strings.onbReplay,
+                    subtitle: strings.onbReplaySub,
+                    onTap: _replayOnboarding,
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(text: strings.languageSection),
-              const SizedBox(height: AppSpacing.sm),
-              OmrCard(
-                child: Column(
-                  children: [
-                    _LanguageTile(
-                      title: strings.languageEnglish,
-                      selected: !controller.isArabic,
-                      onTap: () => controller.setLocale(const Locale('en')),
-                    ),
-                    const Divider(),
-                    _LanguageTile(
-                      title: strings.languageArabic,
-                      selected: controller.isArabic,
-                      onTap: () => controller.setLocale(const Locale('ar')),
-                    ),
-                  ],
-                ),
+              SectionHeader(title: strings.languageSection),
+              OmrSegmentedControl<bool>(
+                selected: controller.isArabic,
+                onChanged: (arabic) =>
+                    controller.setLocale(Locale(arabic ? 'ar' : 'en')),
+                segments: [
+                  OmrSegment(
+                    value: false,
+                    label: strings.languageEnglish,
+                    icon: AppIcons.translate,
+                  ),
+                  OmrSegment(
+                    value: true,
+                    label: strings.languageArabic,
+                    icon: AppIcons.translate,
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              _SectionLabel(text: strings.aboutSection),
-              const SizedBox(height: AppSpacing.sm),
+              const LegalSection(),
+              const SizedBox(height: AppSpacing.lg),
+              SectionHeader(title: strings.aboutSection),
               OmrCard(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,17 +144,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                height: AppSpacing.touchTarget + 4,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.danger,
-                  ),
-                  icon: const Icon(Icons.logout),
-                  label: Text(strings.signOut),
-                  onPressed: _confirmSignOut,
-                ),
+              OmrButton(
+                label: strings.signOut,
+                icon: AppIcons.logout,
+                variant: OmrButtonVariant.destructive,
+                onPressed: _confirmSignOut,
               ),
+              const SizedBox(height: AppSpacing.lg),
             ],
           ),
         ),
@@ -151,21 +160,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _confirmSignOut() async {
     final strings = AppStrings.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showOmrDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.signOut, style: AppText.title),
-        content: Text(strings.signOutConfirm, style: AppText.secondary),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.signOut),
-          ),
-        ],
+      builder: (dialogContext) => OmrDialog(
+        title: strings.signOut,
+        message: strings.signOutConfirm,
+        cancelLabel: strings.cancel,
+        onCancel: () => Navigator.of(dialogContext).pop(false),
+        confirmLabel: strings.signOut,
+        destructive: true,
+        onConfirm: () => Navigator.of(dialogContext).pop(true),
       ),
     );
     if (confirmed == true) {
@@ -175,129 +179,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-/// Cap-style section label with a gold marker — the settings equivalent of
-/// the Home section headers, kept lighter than full SectionHeader titles.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 14,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            color: AppColors.goldLight,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          text.toUpperCase(),
-          style: AppText.microLabel.copyWith(letterSpacing: 1.1),
-        ),
-      ],
-    );
-  }
-}
-
-class _LanguageTile extends StatelessWidget {
-  const _LanguageTile({
-    required this.title,
-    required this.selected,
+/// Account identity on a metal card: emblem, metallic name and e-mail.
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({
+    required this.name,
+    required this.email,
     required this.onTap,
   });
 
-  final String title;
-  final bool selected;
+  final String name;
+  final String email;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.goldLight : AppColors.muted;
-    return PressableScale(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: AppSpacing.touchTarget),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(
-                selected ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: color,
-                size: 22,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  title,
-                  style: selected
-                      ? AppText.body.copyWith(color: AppColors.goldLight)
-                      : AppText.body,
+    return OmrCard(
+      metal: true,
+      onTap: onTap,
+      child: Row(
+        children: [
+          const SpartanEmblem(size: 56, emphasis: 1.2),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                OmrMetalText(name, style: AppText.headline, maxLines: 1),
+                Text(
+                  email,
+                  style: AppText.secondary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Icon(
-                Icons.translate,
-                size: 20,
-                color: selected ? AppColors.goldLight : AppColors.muted,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsNavRow extends StatelessWidget {
-  const _SettingsNavRow({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm + 2,
+          const Icon(
+            AppIcons.chevronForward,
+            size: AppIconSizes.sm,
+            color: AppColors.silverDim,
           ),
-          child: Row(
-            children: [
-              Icon(icon, color: AppColors.metallicGold, size: 20),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppText.title.copyWith(fontSize: AppFontSizes.body),
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.neutralGray,
-                size: 18,
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../design/app_icons.dart';
 
 /// One subtle celebration for badges earned since the last view. Always a
 /// single banner (first badge plus a count), never a stack. Fades in unless
@@ -36,16 +37,17 @@ class NewBadgeBanner extends StatelessWidget {
         liveRegion: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: AppColors.metallicGold),
+            gradient: AppGradients.metal,
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            border: Border.all(color: AppColors.gold),
+            boxShadow: AppShadows.goldGlow,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                   onTap: onOpen,
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(
@@ -57,16 +59,17 @@ class NewBadgeBanner extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.military_tech,
-                          color: AppColors.metallicGold,
-                          size: 20,
+                          AppIcons.medalActive,
+                          color: AppColors.goldLight,
+                          size: AppIconSizes.sm,
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
                             label,
-                            style: AppText.secondary.copyWith(
-                              color: AppColors.metallicGold,
+                            style: AppText.title.copyWith(
+                              fontSize: AppFontSizes.body,
+                              color: AppColors.goldLight,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -80,7 +83,7 @@ class NewBadgeBanner extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: strings.achievementsDismiss,
-                icon: const Icon(Icons.close, size: 18),
+                icon: const Icon(AppIcons.close, size: AppIconSizes.xs + 2),
                 onPressed: onDismiss,
               ),
             ],

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../components/common.dart';
+import '../../components/metal_text.dart';
+import '../../components/progress_ring.dart';
 import '../../components/status_chip.dart';
 import '../../core/formatters.dart';
-import '../../design/motion/progress_ring_bar.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
 import 'subscription.dart';
+import '../../design/app_icons.dart';
 
 /// Shows whether the backend currently grants access: active until a date,
 /// expired, or never subscribed. Purely presentational: the state comes from
@@ -39,8 +41,8 @@ class SubscriptionStatusCard extends StatelessWidget {
               formatDate(current!.endsAt!.toLocal(), locale: locale),
             );
       chip = strings.subStatusActive;
-      color = AppColors.goldLight;
-      icon = Icons.verified_outlined;
+      color = AppColors.silver;
+      icon = AppIcons.verified;
     } else if (overview.hasLapsed) {
       title = strings.subExpiredTitle;
       body = strings.subExpiredBody.replaceAll(
@@ -49,62 +51,111 @@ class SubscriptionStatusCard extends StatelessWidget {
       );
       chip = strings.subStatusExpired;
       color = AppColors.danger;
-      icon = Icons.lock_clock_outlined;
+      icon = AppIcons.lockTimed;
     } else {
       title = strings.subNoneTitle;
       body = strings.subNoneBody;
       chip = strings.subStatusExpired;
       color = AppColors.muted;
-      icon = Icons.card_membership_outlined;
+      icon = AppIcons.membership;
     }
 
-    return OmrCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (overview.hasAccess && current != null) ...[
-                _CycleRing(subscription: current, strings: strings),
-                const SizedBox(width: AppSpacing.md),
-              ] else ...[
-                Icon(icon, color: color, size: 32),
-                const SizedBox(width: AppSpacing.md),
+    final active = overview.hasAccess;
+    final remaining = active && current != null
+        ? _cycle(current)
+        : (days: 0, progress: 0.0);
+
+    // Premium status panel: metal surface, edge tinted by state (gold when
+    // access is granted, danger when lapsed), metallic title.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: AppGradients.metal,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(
+          color: active
+              ? AppColors.silverDim
+              : (overview.hasLapsed ? AppColors.danger : AppColors.border),
+        ),
+        boxShadow: active ? AppShadows.goldGlow : AppShadows.none,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color, size: AppIconSizes.md),
+                const SizedBox(width: AppSpacing.xs),
+                if (active || overview.hasLapsed)
+                  OmrStatusChip(label: chip, color: color),
               ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.headline.copyWith(
-                        fontSize: AppFontSizes.heading,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OmrMetalText(
+                        title,
+                        style: AppText.headline,
+                        gradient: active
+                            ? AppGradients.silver
+                            : AppGradients.silver,
+                        maxLines: 2,
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs / 2),
-                    Text(body, style: AppText.secondary),
-                  ],
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(body, style: AppText.secondary),
+                    ],
+                  ),
                 ),
+                if (active && current != null) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  OmrProgressRing(
+                    value: remaining.progress,
+                    centerLabel: formatInteger(
+                      remaining.days,
+                      locale: strings.localeName,
+                    ),
+                    caption: strings.daysRemainingFor(remaining.days),
+                    size: 96,
+                  ),
+                ],
+              ],
+            ),
+            if (next?.startsAt != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                strings.subNextStarts.replaceAll(
+                  '{date}',
+                  formatDate(next!.startsAt!.toLocal(), locale: locale),
+                ),
+                style: AppText.caption,
               ),
             ],
-          ),
-          if (overview.hasAccess || overview.hasLapsed) ...[
-            const SizedBox(height: AppSpacing.sm),
-            OmrStatusChip(label: chip, color: color),
           ],
-          if (next?.startsAt != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              strings.subNextStarts.replaceAll(
-                '{date}',
-                formatDate(next!.startsAt!.toLocal(), locale: locale),
-              ),
-              style: AppText.caption,
-            ),
-          ],
-        ],
+        ),
       ),
     );
+  }
+
+  /// Remaining-time figures derived from the subscription's own start/end
+  /// dates (display only; the backend decides when access actually ends).
+  static ({int days, double progress}) _cycle(UserSubscription subscription) {
+    final start = subscription.startsAt;
+    final end = subscription.endsAt;
+    var days = 0;
+    var progress = 0.0;
+    if (start != null && end != null && end.isAfter(start)) {
+      final now = DateTime.now().toUtc();
+      final total = end.difference(start).inHours;
+      final left = end.difference(now).inHours;
+      days = left <= 0 ? 0 : (left / 24).ceil();
+      progress = total > 0 ? (left / total).clamp(0.0, 1.0) : 0.0;
+    }
+    return (days: days, progress: progress);
   }
 
   static DateTime? _lastEnd(List<UserSubscription> history) {
@@ -114,41 +165,5 @@ class SubscriptionStatusCard extends StatelessWidget {
       if (end != null && (best == null || end.isAfter(best))) best = end;
     }
     return best;
-  }
-}
-
-/// Remaining-time ring derived from the subscription's own start/end dates
-/// (display only; the backend decides when access actually ends).
-class _CycleRing extends StatelessWidget {
-  const _CycleRing({required this.subscription, required this.strings});
-
-  final UserSubscription subscription;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final start = subscription.startsAt;
-    final end = subscription.endsAt;
-    var remaining = 0;
-    var progress = 0.0;
-    if (start != null && end != null && end.isAfter(start)) {
-      final now = DateTime.now().toUtc();
-      final total = end.difference(start).inHours;
-      final left = end.difference(now).inHours;
-      remaining = left <= 0 ? 0 : (left / 24).ceil();
-      progress = total > 0 ? (left / total).clamp(0.0, 1.0) : 0.0;
-    }
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        ProgressRingBar(value: progress, size: 84, strokeWidth: 9),
-        Text(
-          '${formatInteger(remaining, locale: strings.localeName)}\n'
-          '${strings.subscriptionsDaysRemaining}',
-          textAlign: TextAlign.center,
-          style: AppText.microLabel.copyWith(height: 1.2),
-        ),
-      ],
-    );
   }
 }

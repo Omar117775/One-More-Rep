@@ -101,9 +101,9 @@ class _AnimatedSpartanMarkState extends State<AnimatedSpartanMark>
             blendMode: BlendMode.srcATop,
             shaderCallback: (bounds) => LinearGradient(
               colors: [
-                Colors.transparent,
-                AppColors.goldLight.withValues(alpha: 0.65),
-                Colors.transparent,
+                AppColors.transparent,
+                AppColors.silverHigh.withValues(alpha: 0.55),
+                AppColors.transparent,
               ],
               stops: stops,
             ).createShader(bounds),

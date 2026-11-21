@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../design/brand/shell_icons.dart';
+import '../../design/app_icons.dart';
+import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
-import '../cardio/cardio_screen.dart';
 import '../home/home_screen.dart';
-import '../progress/progress_screen.dart';
+import '../nutrition/nutrition_screen.dart';
 import '../settings/settings_screen.dart';
 import '../train/train_screen.dart';
+import 'shell_tabs.dart';
+import 'spartan_ai_screen.dart';
 
-/// Responsive app shell: bottom navigation bar on phones, navigation rail
-/// on wide screens. IndexedStack keeps tab state alive. Destination icons
-/// are original code-drawn animated slots (see lib/design/brand).
+/// Root shell with exactly five destinations (see [AppTab]). Bottom bar on
+/// phones, side rail from [AppBreakpoints.shell]. An IndexedStack keeps every
+/// tab's state alive while switching. Active destination: gold indicator,
+/// filled icon and silver label; inactive: silver-gray regular icon.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -19,124 +22,239 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
-  int _index = 0;
+class _Destination {
+  const _Destination(this.icon, this.activeIcon);
+  final IconData icon;
+  final IconData activeIcon;
+}
 
-  static const List<ShellIconKind> _kinds = [
-    ShellIconKind.home,
-    ShellIconKind.train,
-    ShellIconKind.cardio,
-    ShellIconKind.progress,
-    ShellIconKind.settings,
+class _AppShellState extends State<AppShell> {
+  int _index = AppTab.home.index;
+
+  static const List<_Destination> _destinations = [
+    _Destination(AppIcons.home, AppIcons.homeActive),
+    _Destination(AppIcons.workout, AppIcons.workoutActive),
+    _Destination(AppIcons.nutrition, AppIcons.nutritionActive),
+    _Destination(AppIcons.spartanAi, AppIcons.spartanAiActive),
+    _Destination(AppIcons.profile, AppIcons.profileActive),
   ];
+
+  void _goTo(int index) {
+    if (index != _index) setState(() => _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.shell;
 
-    final destinations = [
+    final labels = [
       strings.navHome,
-      strings.navTrain,
-      strings.navCardio,
-      strings.navProgress,
-      strings.navSettings,
+      strings.navWorkout,
+      strings.navNutrition,
+      strings.navSpartanAi,
+      strings.navProfile,
+    ];
+    // Spoken label for the AI tab is the longer call-to-action.
+    final semanticLabels = [
+      strings.navHome,
+      strings.navWorkout,
+      strings.navNutrition,
+      strings.navSpartanAiFull,
+      strings.navProfile,
     ];
 
-    void goTo(int index) => setState(() => _index = index);
-
-    final screens = <Widget>[
-      HomeScreen(onNavigate: goTo),
-      const TrainScreen(),
-      const CardioScreen(),
-      const ProgressScreen(),
-      const SettingsScreen(),
+    final items = [
+      for (var i = 0; i < _destinations.length; i++)
+        _NavItem(
+          key: ValueKey('nav-${AppTab.values[i].name}'),
+          destination: _destinations[i],
+          label: labels[i],
+          semanticLabel: semanticLabels[i],
+          selected: i == _index,
+          vertical: wide,
+          onTap: () => _goTo(i),
+        ),
     ];
+
+    final body = IndexedStack(
+      index: _index,
+      children: [
+        HomeScreen(onNavigate: _goTo),
+        const TrainScreen(),
+        const NutritionScreen(),
+        SpartanAiScreen(
+          active: _index == AppTab.spartanAi.index,
+          onNavigate: _goTo,
+        ),
+        const SettingsScreen(),
+      ],
+    );
 
     if (wide) {
       return Scaffold(
         body: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NavigationRail(
-              selectedIndex: _index,
-              onDestinationSelected: goTo,
-              extended: false,
-              minExtendedWidth: 140,
-              destinations: [
-                for (var i = 0; i < destinations.length; i++)
-                  NavigationRailDestination(
-                    icon: AnimatedIconSlot(kind: _kinds[i], selected: false),
-                    selectedIcon: AnimatedIconSlot(
-                      kind: _kinds[i],
-                      selected: true,
-                    ),
-                    label: Text(destinations[i]),
+            Container(
+              key: const ValueKey('shell-rail'),
+              width: AppNav.railWidth,
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: BorderDirectional(
+                  end: BorderSide(color: AppColors.border),
+                ),
+              ),
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Column(
+                    children: [
+                      for (final item in items) ...[
+                        item,
+                        const SizedBox(height: AppSpacing.xxs),
+                      ],
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-            const VerticalDivider(width: 1),
-            Expanded(
-              child: IndexedStack(index: _index, children: screens),
-            ),
+            Expanded(child: body),
           ],
         ),
       );
     }
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: screens),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.sm,
+      body: body,
+      bottomNavigationBar: DecoratedBox(
+        key: const ValueKey('shell-bottom-bar'),
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final item in items) Expanded(child: item)],
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.darkGraphite.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              border: Border.all(
-                color: AppColors.metallicGold.withValues(alpha: 0.28),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.deepBlack.withValues(alpha: 0.45),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.metallicGold.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              child: NavigationBar(
-                backgroundColor: AppColors.transparent,
-                elevation: 0,
-                height: 68,
-                selectedIndex: _index,
-                onDestinationSelected: goTo,
-                destinations: [
-                  for (var i = 0; i < destinations.length; i++)
-                    NavigationDestination(
-                      icon: AnimatedIconSlot(kind: _kinds[i], selected: false),
-                      selectedIcon: AnimatedIconSlot(
-                        kind: _kinds[i],
-                        selected: true,
-                      ),
-                      label: destinations[i],
-                    ),
-                ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One destination: icon over label, with a gold indicator line on the top
+/// edge (bar) or the start edge (rail) when selected.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.destination,
+    required this.label,
+    required this.semanticLabel,
+    required this.selected,
+    required this.vertical,
+    required this.onTap,
+    super.key,
+  });
+
+  final _Destination destination;
+  final String label;
+  final String semanticLabel;
+  final bool selected;
+
+  /// True in the rail layout.
+  final bool vertical;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.silver : AppColors.silverDim;
+    final labelColor = selected ? AppColors.silver : AppColors.muted;
+    final duration = AppMotion.resolve(context, AppDurations.fast);
+
+    final indicator = AnimatedContainer(
+      duration: duration,
+      curve: AppMotion.easeOutCubic,
+      width: vertical
+          ? AppNav.indicatorThickness
+          : (selected ? AppNav.indicatorWidth : 0),
+      height: vertical
+          ? (selected ? AppNav.indicatorWidth : 0)
+          : AppNav.indicatorThickness,
+      decoration: BoxDecoration(
+        gradient: AppGradients.gold,
+        borderRadius: BorderRadius.circular(AppRadii.xs),
+      ),
+    );
+
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxs,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            selected ? destination.activeIcon : destination.icon,
+            size: AppIconSizes.md,
+            color: color,
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppText.microLabel.copyWith(
+                fontSize: AppFontSizes.caption,
+                letterSpacing: 0.3,
+                color: labelColor,
               ),
             ),
           ),
+        ],
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticLabel,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Tooltip(
+        message: semanticLabel,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          child: vertical
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.touchTarget + AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      indicator,
+                      Expanded(child: content),
+                    ],
+                  ),
+                )
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppNav.barHeight,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      indicator,
+                      const SizedBox(height: AppSpacing.xxs),
+                      content,
+                    ],
+                  ),
+                ),
         ),
       ),
     );

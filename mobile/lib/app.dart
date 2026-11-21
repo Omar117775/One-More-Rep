@@ -6,6 +6,7 @@ import '../core/app_scope.dart';
 import '../localization/app_strings.dart';
 import '../design/app_theme.dart';
 import 'features/auth/auth_gate.dart';
+import 'features/connection/connection_gate.dart';
 
 /// Root widget: builds theme, localization plumbing and the auth gate.
 /// [AuthGate] swaps splash / sign-in / shell without pushing routes over the
@@ -38,7 +39,7 @@ class OneMoreRepApp extends StatelessWidget {
             builder: (context, child) {
               return AppStringsScope(
                 strings: strings,
-                child: child ?? const SizedBox.shrink(),
+                child: ConnectionGate(child: child ?? const SizedBox.shrink()),
               );
             },
             home: const AuthGate(),

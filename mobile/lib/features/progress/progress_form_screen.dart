@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/states.dart';
 import '../../components/subscription_required.dart';
+import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
@@ -9,6 +12,7 @@ import '../../design/tokens.dart';
 import '../../data/models/progress_entry.dart';
 import '../../localization/app_strings.dart';
 import 'progress_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Create/edit body measurement. Backend requires measured_on + at least one
 /// measurement; the form enforces the same contract client-side.
@@ -99,6 +103,7 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
   }
 
   Future<void> _submit() async {
+    if (_saving) return;
     final strings = AppStrings.of(context);
     if (_formKey.currentState?.validate() != true) return;
 
@@ -173,15 +178,11 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            Text(strings.measuredOn, style: AppText.caption),
-            const SizedBox(height: AppSpacing.xs),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.white,
-                alignment: AlignmentDirectional.centerStart,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              ),
+            SectionHeader(title: strings.measuredOn),
+            OmrButton(
+              variant: OmrButtonVariant.secondary,
+              icon: AppIcons.calendar,
+              label: formatDate(_measuredOn, locale: locale),
               onPressed: () async {
                 final today = DateUtils.dateOnly(DateTime.now());
                 final selected = DateUtils.dateOnly(_measuredOn);
@@ -193,13 +194,8 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
                 );
                 if (picked != null) setState(() => _measuredOn = picked);
               },
-              icon: const Icon(Icons.event_outlined, size: 20),
-              label: Text(
-                formatDate(_measuredOn, locale: locale),
-                style: AppText.body,
-              ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             for (final spec in _measurementFields)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -214,6 +210,8 @@ class _ProgressFormScreenState extends State<ProgressFormScreen> {
               ),
             if (_subscriptionRequired)
               const SubscriptionRequiredPanel()
+            else if (networkKindOfMessage(_errorText) != null)
+              OmrNetworkBanner(busy: _saving, onRetry: _submit)
             else if (_errorText != null)
               Text(
                 _errorText!,

@@ -16,6 +16,7 @@ abstract class TrainRepository {
     DateTime? completedAt,
     String? notes,
     Object? scheduleEntryId,
+    String? clientSessionId,
     required List<Map<String, dynamic>> sets,
   });
 
@@ -24,6 +25,7 @@ abstract class TrainRepository {
     DateTime? startedAt,
     DateTime? completedAt,
     String? notes,
+    String? reason,
     List<Map<String, dynamic>>? sets,
   });
 
@@ -79,9 +81,11 @@ class ApiTrainRepository implements TrainRepository {
     DateTime? completedAt,
     String? notes,
     Object? scheduleEntryId,
+    String? clientSessionId,
     required List<Map<String, dynamic>> sets,
   }) async {
     final payload = buildSessionPayload(
+      clientSessionId: clientSessionId,
       assignmentId: assignmentId,
       startedAt: startedAt,
       completedAt: completedAt,
@@ -99,12 +103,14 @@ class ApiTrainRepository implements TrainRepository {
     DateTime? startedAt,
     DateTime? completedAt,
     String? notes,
+    String? reason,
     List<Map<String, dynamic>>? sets,
   }) async {
     final payload = <String, dynamic>{
-      if (startedAt != null) 'started_at': startedAt.toIso8601String(),
-      if (completedAt != null) 'completed_at': completedAt.toIso8601String(),
+      if (startedAt != null) 'started_at': formatApiInstant(startedAt),
+      if (completedAt != null) 'completed_at': formatApiInstant(completedAt),
       'notes': ?notes,
+      if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       'sets': ?sets,
     };
     final body = await _client.patch(

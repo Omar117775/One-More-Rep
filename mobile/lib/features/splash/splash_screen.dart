@@ -2,13 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
+import '../../components/metal_text.dart';
 import '../../design/brand/animated_spartan_mark.dart';
-import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 
-/// Premium splash: animated spartan emblem over a black-black ambient scene
-/// with rising ember particles, glow, title, tagline and CTA into sign-in.
+/// Premium splash: metallic Spartan emblem over a black ember wash, the
+/// "ONE MORE REP" wordmark in the display face, tagline and CTA into sign-in.
+/// Motion is a single restrained staged entrance; reduced motion shows the
+/// final state immediately. Hand-off to auth/home is the gate's fade.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({required this.onEnterArena, super.key});
 
@@ -22,7 +25,6 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceController;
-  late final AnimationController _emberController;
 
   late final Animation<double> _titleOpacity;
   late final Animation<Offset> _titleSlide;
@@ -38,10 +40,6 @@ class _SplashScreenState extends State<SplashScreen>
     _entranceController = AnimationController(
       vsync: this,
       duration: AppDurations.entrance,
-    );
-    _emberController = AnimationController(
-      vsync: this,
-      duration: AppMotion.ambientLoop,
     );
 
     _titleOpacity = CurvedAnimation(
@@ -68,7 +66,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _entranceController.dispose();
-    _emberController.dispose();
     super.dispose();
   }
 
@@ -79,10 +76,8 @@ class _SplashScreenState extends State<SplashScreen>
     if (animate && !_motionStarted) {
       _motionStarted = true;
       _entranceController.forward();
-      _emberController.repeat();
     }
     if (!animate) {
-      _emberController.stop();
       _entranceController.value = 1;
     }
 
@@ -90,7 +85,6 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         children: [
           const Positioned.fill(child: _AmbientBackground()),
-          Positioned.fill(child: _EmberCanvas(controller: _emberController)),
           SafeArea(
             child: AnimatedBuilder(
               animation: _entranceController,
@@ -131,10 +125,13 @@ class _SplashScreenState extends State<SplashScreen>
                                     position: _titleSlide,
                                     child: Opacity(
                                       opacity: _titleOpacity.value,
-                                      child: Text(
-                                        'ONE MORE REP',
-                                        textAlign: TextAlign.center,
-                                        style: AppText.display,
+                                      child: const FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: OmrMetalText(
+                                          'ONE MORE REP',
+                                          textAlign: TextAlign.center,
+                                          style: AppText.display,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -156,13 +153,9 @@ class _SplashScreenState extends State<SplashScreen>
                                 children: [
                                   Opacity(
                                     opacity: _ctaOpacity.value,
-                                    child: SizedBox(
-                                      width: double.infinity,
-                                      height: 56,
-                                      child: FilledButton(
-                                        onPressed: widget.onEnterArena,
-                                        child: Text(strings.splashCta),
-                                      ),
+                                    child: OmrButton(
+                                      label: strings.splashCta,
+                                      onPressed: widget.onEnterArena,
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.md),
@@ -190,125 +183,39 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
+/// Black ember wash with a single hairline of gold glow at the top edge.
 class _AmbientBackground extends StatelessWidget {
   const _AmbientBackground();
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return const Stack(
       children: [
-        const Positioned.fill(
+        Positioned.fill(
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.backgroundAmbient,
-                  AppColors.background,
-                  AppColors.background,
-                ],
+            decoration: BoxDecoration(gradient: AppGradients.ember),
+          ),
+        ),
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: SizedBox(
+            height: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.transparent,
+                    AppColors.silverDim,
+                    AppColors.transparent,
+                  ],
+                ),
               ),
-            ),
-          ),
-        ),
-        PositionedDirectional(
-          top: -120,
-          end: -100,
-          child: Container(
-            width: 280,
-            height: 280,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.goldDim.withValues(alpha: 0.12),
-            ),
-          ),
-        ),
-        PositionedDirectional(
-          bottom: -170,
-          start: -100,
-          child: Container(
-            width: 300,
-            height: 300,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.bronze.withValues(alpha: 0.05),
             ),
           ),
         ),
       ],
     );
   }
-}
-
-/// Slow rising embers drawn entirely in code; deterministic seed so widget
-/// tests are stable. Frozen at frame zero under reduced motion.
-class _EmberCanvas extends StatelessWidget {
-  const _EmberCanvas({required this.controller});
-
-  final AnimationController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(painter: _EmberPainter(controller: controller));
-  }
-}
-
-class _EmberPainter extends CustomPainter {
-  _EmberPainter({required this.controller}) : super(repaint: controller);
-
-  final AnimationController controller;
-
-  static final List<_Ember> _embers = List<_Ember>.generate(26, (i) {
-    final random = math.Random(7 + i);
-    return _Ember(
-      x: random.nextDouble(),
-      y: random.nextDouble(),
-      drift: random.nextDouble() * 2 * math.pi,
-      radius: 0.8 + random.nextDouble() * 1.4,
-      alpha: 0.04 + random.nextDouble() * 0.18,
-      speed: 0.03 + random.nextDouble() * 0.09,
-    );
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final t = controller.value;
-    for (final ember in _embers) {
-      final y = (ember.y - t * ember.speed) % 1.0;
-      final x = ember.x + math.sin(t * 2 * math.pi + ember.drift) * 0.012;
-      final brightness = (math.sin(t * 4 * math.pi + ember.drift) + 1) / 2;
-      final paint = Paint()
-        ..color = AppColors.gold.withValues(
-          alpha: ember.alpha * (0.55 + 0.45 * brightness),
-        );
-      canvas.drawCircle(
-        Offset(x * size.width, y * size.height),
-        ember.radius,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_EmberPainter oldDelegate) => false;
-}
-
-class _Ember {
-  const _Ember({
-    required this.x,
-    required this.y,
-    required this.drift,
-    required this.radius,
-    required this.alpha,
-    required this.speed,
-  });
-
-  /// Normalized start positions (0..1 of the viewport).
-  final double x;
-  final double y;
-  final double drift;
-  final double radius;
-  final double alpha;
-  final double speed;
 }

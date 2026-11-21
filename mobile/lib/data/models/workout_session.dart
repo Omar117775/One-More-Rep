@@ -14,6 +14,7 @@ class SessionSet {
     this.distanceKm,
     this.metricType,
     this.isCompleted = false,
+    this.notes,
     required this.exercise,
   });
 
@@ -30,6 +31,9 @@ class SessionSet {
   /// exercise's current type).
   final String? metricType;
   final bool isCompleted;
+
+  /// Optional per-set note (max 500 chars on the server).
+  final String? notes;
   final ExerciseInfo exercise;
 
   /// Effective metric type for editing/rendering.
@@ -51,6 +55,7 @@ class SessionSet {
       distanceKm: parseDecimal(raw['distance_km']),
       metricType: raw['metric_type']?.toString(),
       isCompleted: parseBool(raw['is_completed']),
+      notes: raw['notes']?.toString(),
       exercise: ExerciseInfo.fromJson(raw['exercise']),
     );
   }
@@ -103,13 +108,15 @@ Map<String, dynamic> buildSessionPayload({
   DateTime? completedAt,
   String? notes,
   Object? scheduleEntryId,
+  String? clientSessionId,
   required List<Map<String, dynamic>> sets,
 }) {
   return {
     'assignment_id': assignmentId,
+    'client_session_id': ?clientSessionId,
     'schedule_entry_id': ?scheduleEntryId,
-    'started_at': startedAt.toIso8601String(),
-    if (completedAt != null) 'completed_at': completedAt.toIso8601String(),
+    'started_at': formatApiInstant(startedAt),
+    if (completedAt != null) 'completed_at': formatApiInstant(completedAt),
     if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     'sets': sets,
   };
@@ -154,6 +161,7 @@ Map<String, dynamic> buildSetPayload({
   int? durationSeconds,
   double? distanceKm,
   bool isCompleted = false,
+  String? notes,
 }) {
   final allowed =
       setFieldsByMetric[metricType] ?? setFieldsByMetric['weight_reps']!;
@@ -170,5 +178,6 @@ Map<String, dynamic> buildSetPayload({
     for (final field in allowed)
       if (values[field] != null && values[field]! > 0) field: values[field],
     'is_completed': isCompleted,
+    if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
   };
 }

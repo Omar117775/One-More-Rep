@@ -1,498 +1,260 @@
 import 'package:flutter/material.dart';
 
-import '../../components/charts.dart';
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
-import '../../core/formatters.dart';
-import '../../design/motion/progress_ring_bar.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../coach/coach_repository.dart';
+import '../food_log/food_log_screen.dart';
+import '../../localization/food_log_strings.dart';
 import 'nutrition.dart';
+import 'nutrition_builder_screen.dart';
+import 'nutrition_detail_screen.dart';
 import 'nutrition_repository.dart';
+import 'nutrition_ui.dart';
 import 'nutrition_view_model.dart';
+import '../../design/app_icons.dart';
 
-/// Mock nutrition overview (P4), laid out after ProgressScreen: range chips,
-/// energy-estimate card (clearly labeled ESTIMATE with the Mifflin-St Jeor
-/// disclaimer), dated history charts, today's rings/stat tiles and the meal
-/// log. Add-meal is explicitly mock — toast only.
+/// Nutrition plans: "From my coaches" (grouped by coach, read-only) and
+/// "My plans" (own, editable). Served by the real trainee API.
 class NutritionScreen extends StatefulWidget {
-  const NutritionScreen({this.repository, super.key});
+  const NutritionScreen({this.repository, this.coaches, super.key});
 
-  /// Optional injection point for tests; defaults to the mock catalog.
+  /// Injection points for tests; default to the controller's repositories.
   final NutritionRepository? repository;
+  final CoachRepository? coaches;
+
+  static Future<void> push(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const NutritionScreen()));
 
   @override
   State<NutritionScreen> createState() => _NutritionScreenState();
 }
 
-class _NutritionScreenState extends State<NutritionScreen> {
+class _NutritionScreenState extends State<NutritionScreen>
+    with SingleTickerProviderStateMixin {
   NutritionViewModel? _viewModel;
+  late NutritionRepository _repository;
+  late final TabController _tabs = TabController(length: 2, vsync: this);
+  ValueNotifier<int>? _revision;
+
+  /// A Spartan AI plan was saved: reload and show "My plans".
+  void _onPlanSaved() {
+    _viewModel?.load();
+    _tabs.index = 1;
+  }
+
+  @override
+  void dispose() {
+    _revision?.removeListener(_onPlanSaved);
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= NutritionViewModel(repository: widget.repository)..load();
+    if (_viewModel == null) {
+      final controller = AppScope.of(context);
+      _revision = controller.nutritionRevision..addListener(_onPlanSaved);
+      _repository = widget.repository ?? controller.nutrition;
+      _viewModel = NutritionViewModel(
+        repository: _repository,
+        coaches: widget.coaches ?? controller.coaches,
+      )..load();
+    }
+  }
+
+  Future<void> _create() async {
+    final saved = await NutritionBuilderScreen.push(
+      context,
+      repository: _repository,
+    );
+    if (saved == true) await _viewModel!.load();
+  }
+
+  Future<void> _open(
+    NutritionPlan plan, {
+    String? coachName,
+    bool lapsed = false,
+  }) async {
+    await NutritionPlanDetailScreen.push(
+      context,
+      plan: plan,
+      repository: _repository,
+      coachName: coachName,
+      readOnlyHistory: lapsed,
+    );
+    if (mounted) await _viewModel!.load();
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final viewModel = _viewModel!;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings.nutritionTitle)),
-      body: ListenableBuilder(
-        listenable: viewModel,
-        builder: (context, _) {
-          switch (viewModel.status) {
-            case NutritionStatus.loading:
-              return const OmrLoading();
-            case NutritionStatus.error:
-              return OmrErrorPanel(
-                message: viewModel.errorMessage ?? strings.errorGeneric,
-                onRetry: viewModel.load,
-              );
-            case NutritionStatus.ready:
-              return RefreshIndicator(
-                onRefresh: viewModel.load,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    _RangeChips(viewModel: viewModel),
-                    const SizedBox(height: AppSpacing.md),
-                    _EnergyCard(viewModel: viewModel),
-                    const SizedBox(height: AppSpacing.md),
-                    _TodayTargets(viewModel: viewModel),
-                    const SizedBox(height: AppSpacing.md),
-                    SectionHeader(title: strings.nutritionHistoryHeader),
-                    _HistoryCharts(viewModel: viewModel),
-                    const SizedBox(height: AppSpacing.lg),
-                    SectionHeader(title: strings.nutritionMealsHeader),
-                    ...viewModel.data!.todaysMeals.map(
-                      (meal) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _MealCard(meal: meal),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    SizedBox(
-                      height: AppSpacing.touchTarget,
-                      child: OutlinedButton.icon(
-                        // Explicitly mock: no fake logging flow.
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(strings.nutritionAddMealToast),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.add_circle_outline, size: 20),
-                        label: Text(strings.nutritionAddMeal),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                  ],
-                ),
-              );
-          }
-        },
-      ),
-    );
-  }
-}
-
-class _RangeChips extends StatelessWidget {
-  const _RangeChips({required this.viewModel});
-
-  final NutritionViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final choices = {
-      NutritionRange.seven: strings.range7,
-      NutritionRange.thirty: strings.range30,
-    };
-    return SizedBox(
-      height: AppSpacing.touchTarget,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        shrinkWrap: true,
-        children: [
-          for (final entry in choices.entries)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-              child: ChoiceChip(
-                label: Text(entry.value),
-                selected: viewModel.range == entry.key,
-                selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                showCheckmark: false,
-                onSelected: (_) => viewModel.setRange(entry.key),
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        final ready = viewModel.status == NutritionStatus.ready;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(strings.nutritionTitle),
+            actions: [
+              IconButton(
+                tooltip: strings.foodLogOpen,
+                icon: const Icon(AppIcons.checklist),
+                onPressed: () => FoodLogScreen.push(context),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Energy estimate — ALWAYS paired with the ESTIMATE chip + disclaimer so it
-/// can never be confused with a recorded measurement.
-class _EnergyCard extends StatelessWidget {
-  const _EnergyCard({required this.viewModel});
-
-  final NutritionViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-
-    return OmrCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.14),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-            ),
-            child: Icon(
-              Icons.local_fire_department_rounded,
-              color: AppColors.goldLight,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(strings.nutritionEnergyHeader, style: AppText.caption),
-                    const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.bronze.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: Border.all(
-                          color: AppColors.bronze.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Text(
-                        strings.nutritionEstimateChip,
-                        style: AppText.microLabel.copyWith(
-                          color: AppColors.bronze,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.hairline),
-                Text(
-                  viewModel.energyEstimateKcal != null
-                      ? '${formatInteger(viewModel.energyEstimateKcal!, locale: locale)} '
-                            '${strings.unitKcal}'
-                      : '—',
-                  style: AppText.headline.copyWith(
-                    fontSize: AppFontSizes.headingLarge,
-                  ),
-                ),
-                Text(
-                  '${strings.nutritionTargetLabel} '
-                  '${formatInteger(viewModel.data!.targets.calories, locale: locale)} '
-                  '${strings.unitKcal} '
-                  '• ${strings.nutritionDisclaimer}',
-                  style: AppText.secondary.copyWith(
-                    fontSize: AppFontSizes.small,
-                    height: 1.25,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Today vs targets: calorie ring + macro value tiles.
-class _TodayTargets extends StatelessWidget {
-  const _TodayTargets({required this.viewModel});
-
-  final NutritionViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-    final targets = viewModel.data!.targets;
-    final latest = viewModel.data!.latestDay!;
-    final protein = latest.proteinG;
-
-    final calorieProgress = viewModel.caloriesTarget > 0
-        ? viewModel.caloriesConsumedToday / viewModel.caloriesTarget
-        : 0.0;
-
-    return OmrCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              ProgressRingBar(value: calorieProgress, size: 88, strokeWidth: 9),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    formatInteger(
-                      viewModel.caloriesConsumedToday.round(),
-                      locale: locale,
-                    ),
-                    style: AppText.title.copyWith(fontSize: AppFontSizes.body),
-                  ),
-                  Text(
-                    '/ ${formatInteger(targets.calories, locale: locale)}',
-                    style: AppText.microLabel.copyWith(
-                      fontSize: AppFontSizes.micro,
-                    ),
-                  ),
-                ],
+              IconButton(
+                tooltip: strings.nutritionCreate,
+                icon: const Icon(AppIcons.add),
+                onPressed: ready ? _create : null,
               ),
             ],
+            bottom: ready
+                ? TabBar(
+                    controller: _tabs,
+                    tabs: [
+                      Tab(text: strings.nutritionTabCoaches),
+                      Tab(text: strings.nutritionTabMine),
+                    ],
+                  )
+                : null,
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          body: switch (viewModel.status) {
+            NutritionStatus.loading => const OmrSkeletonPage(),
+            NutritionStatus.error => OmrErrorPanel(
+              message: viewModel.errorMessage ?? strings.errorGeneric,
+              onRetry: viewModel.load,
+            ),
+            NutritionStatus.ready => TabBarView(
+              controller: _tabs,
               children: [
-                _MacroRow(
-                  label: strings.nutritionProtein,
-                  value:
-                      '${formatDecimal(protein, locale: locale, maxDigits: 0)} '
-                      '${strings.unitGrams}',
-                  target:
-                      '${formatDecimal(targets.proteinG.toDouble(), locale: locale, maxDigits: 0)} '
-                      '${strings.unitGrams}',
-                ),
-                const Divider(
-                  height: AppSpacing.sm + 2,
-                  color: AppColors.border,
-                ),
-                _MacroRow(
-                  label: strings.nutritionCarbs,
-                  // Not recorded in the mock day records — shown honestly
-                  // as no-value placeholders with the target alongside.
-                  value: '—',
-                  target:
-                      '${formatDecimal(targets.carbsG.toDouble(), locale: locale, maxDigits: 0)} '
-                      '${strings.unitGrams}',
-                ),
-                const Divider(
-                  height: AppSpacing.sm + 2,
-                  color: AppColors.border,
-                ),
-                _MacroRow(
-                  label: strings.nutritionFat,
-                  value: '—',
-                  target:
-                      '${formatDecimal(targets.fatG.toDouble(), locale: locale, maxDigits: 0)} '
-                      '${strings.unitGrams}',
-                ),
-                const Divider(
-                  height: AppSpacing.sm + 2,
-                  color: AppColors.border,
-                ),
-                _MacroRow(
-                  label: strings.nutritionWater,
-                  value:
-                      '${formatDecimal(latest.waterL, locale: locale, maxDigits: 1)} '
-                      '${strings.unitLiter}',
-                  target:
-                      '${formatDecimal(targets.waterL, locale: locale, maxDigits: 1)} '
-                      '${strings.unitLiter}',
-                ),
+                _CoachTab(viewModel: viewModel, onOpen: _open),
+                _OwnTab(viewModel: viewModel, onOpen: _open, onCreate: _create),
               ],
             ),
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Scrollable extends StatelessWidget {
+  const _Scrollable({required this.onRefresh, required this.children});
+
+  final Future<void> Function() onRefresh;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppBreakpoints.contentMax,
           ),
-        ],
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            children: children,
+          ),
+        ),
       ),
     );
   }
 }
 
-class _MacroRow extends StatelessWidget {
-  const _MacroRow({
-    required this.label,
-    required this.value,
-    required this.target,
+typedef _OpenPlan = Future<void> Function(
+  NutritionPlan plan, {
+  String? coachName,
+  bool lapsed,
+});
+
+class _CoachTab extends StatelessWidget {
+  const _CoachTab({required this.viewModel, required this.onOpen});
+
+  final NutritionViewModel viewModel;
+  final _OpenPlan onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    if (viewModel.groups.isEmpty) {
+      return OmrEmptyPanel(
+        icon: AppIcons.nutrition,
+        title: strings.nutritionEmptyTitle,
+        subtitle: strings.nutritionEmptyCoachSub,
+      );
+    }
+    return _Scrollable(
+      onRefresh: viewModel.load,
+      children: [
+        for (final group in viewModel.groups) ...[
+          SectionHeader(
+            title: group.coachName ?? strings.nutritionCoachGroupFallback,
+          ),
+          for (final plan in group.plans)
+            NutritionPlanCard(
+              plan: plan,
+              coachName: group.coachName,
+              readOnlyHistory: group.lapsed,
+              onTap: () => onOpen(
+                plan,
+                coachName: group.coachName,
+                lapsed: group.lapsed,
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _OwnTab extends StatelessWidget {
+  const _OwnTab({
+    required this.viewModel,
+    required this.onOpen,
+    required this.onCreate,
   });
 
-  final String label;
-  final String value;
-  final String target;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(label, style: AppText.caption),
-        const Spacer(),
-        Text(value, style: AppText.body),
-        if (target.isNotEmpty) ...[
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            target,
-            style: AppText.secondary.copyWith(fontSize: AppFontSizes.small),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Dated history: calories bars (gold) + protein line (bronze) for the
-/// selected range. Values are mock records — clearly dated, never smoothed.
-class _HistoryCharts extends StatelessWidget {
-  const _HistoryCharts({required this.viewModel});
-
   final NutritionViewModel viewModel;
+  final _OpenPlan onOpen;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-    final days = [...viewModel.visibleDays]
-      ..sort((a, b) => a.date.compareTo(b.date));
-
-    final caloriesData = ChartData(
-      labels: [for (final day in days) formatDate(day.date, locale: locale)],
-      values: [for (final day in days) day.caloriesConsumed],
-    );
-
-    final proteinData = ChartData(
-      labels: [for (final day in days) formatDate(day.date, locale: locale)],
-      values: [for (final day in days) day.proteinG],
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    if (viewModel.ownPlans.isEmpty) {
+      return OmrEmptyPanel(
+        icon: AppIcons.nutrition,
+        title: strings.nutritionEmptyTitle,
+        subtitle: strings.nutritionEmptyOwnSub,
+        actionLabel: strings.nutritionCreate,
+        onAction: onCreate,
+      );
+    }
+    return _Scrollable(
+      onRefresh: viewModel.load,
       children: [
-        Text(strings.nutritionCalories, style: AppText.caption),
-        const SizedBox(height: AppSpacing.xs),
-        OmrCard(
-          child: AnimatedBarChart(
-            data: caloriesData,
-            accent: AppColors.gold,
-            height: 120,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(strings.nutritionProtein, style: AppText.caption),
-        const SizedBox(height: AppSpacing.xs),
-        OmrCard(
-          child: AnimatedLineChart(
-            data: proteinData,
-            accent: AppColors.bronze,
-            height: 120,
-          ),
+        for (final plan in viewModel.ownPlans)
+          NutritionPlanCard(plan: plan, onTap: () => onOpen(plan)),
+        OmrButton(
+          variant: OmrButtonVariant.secondary,
+          icon: AppIcons.add,
+          label: strings.nutritionCreate,
+          onPressed: onCreate,
         ),
       ],
     );
   }
-}
-
-class _MealCard extends StatelessWidget {
-  const _MealCard({required this.meal});
-
-  final MealEntry meal;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-
-    return OmrCard(
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.bronze.withValues(alpha: 0.14),
-              border: Border.all(
-                color: AppColors.bronze.withValues(alpha: 0.4),
-              ),
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-            ),
-            child: Icon(_mealIcon, color: AppColors.bronze, size: 22),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _mealLabel(strings),
-                  style: AppText.title.copyWith(fontSize: AppFontSizes.body),
-                ),
-                const SizedBox(height: AppSpacing.hairline),
-                // Mock meal copy (English-only catalog content).
-                Text(
-                  meal.name,
-                  style: AppText.secondary.copyWith(
-                    fontSize: AppFontSizes.label,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${formatInteger(meal.calories, locale: locale)} '
-                '${strings.unitKcal}',
-                style: AppText.title.copyWith(fontSize: AppFontSizes.body),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData get _mealIcon => switch (meal.type) {
-    MealType.breakfast => Icons.free_breakfast_outlined,
-    MealType.lunch => Icons.restaurant_outlined,
-    MealType.dinner => Icons.dinner_dining_outlined,
-    MealType.snack => Icons.bakery_dining_outlined,
-  };
-
-  String _mealLabel(AppStrings strings) => switch (meal.type) {
-    MealType.breakfast => strings.mealBreakfast,
-    MealType.lunch => strings.mealLunch,
-    MealType.dinner => strings.mealDinner,
-    MealType.snack => strings.mealSnack,
-  };
 }

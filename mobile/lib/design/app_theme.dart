@@ -4,10 +4,11 @@ import 'motion/app_page_transitions.dart';
 import 'tokens.dart';
 
 /// Builds the canonical dark (primary) theme from centralized tokens.
-/// Dark is the brand look; [buildLightAppTheme] exists for a future opt-in.
+/// Dark is the brand look; [buildLightAppTheme] stays minimal for a future
+/// opt-in.
 ThemeData buildAppTheme() => _buildThemeFromTokens(Brightness.dark);
 
-/// Gold/bronze accents over warm ivory surfaces. Opt-in via `themeMode`.
+/// Same structure over light neutral surfaces. Opt-in via `themeMode`.
 ThemeData buildLightAppTheme() => _buildThemeFromTokens(Brightness.light);
 
 ThemeData _buildThemeFromTokens(Brightness brightness) {
@@ -20,12 +21,13 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
   final textColor = isDark ? AppColors.white : AppColorsLight.text;
   final mutedColor = isDark ? AppColors.muted : AppColorsLight.muted;
   final borderColor = isDark ? AppColors.border : AppColorsLight.border;
+  final accentText = isDark ? AppColors.silver : AppColorsLight.accent;
 
   final base = ThemeData(
     useMaterial3: true,
     brightness: brightness,
     scaffoldBackgroundColor: background,
-    fontFamily: 'Manrope',
+    fontFamily: AppFonts.body,
     splashFactory: InkSparkle.splashFactory,
   );
 
@@ -33,32 +35,45 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
     brightness: brightness,
     primary: AppColors.gold,
     onPrimary: AppColors.onAccent,
-    secondary: AppColors.bronze,
+    secondary: isDark ? AppColors.silver : AppColors.bronze,
     onSecondary: AppColors.onAccent,
     surface: surface,
     onSurface: textColor,
     error: AppColors.danger,
-    // Ink on danger: 5.24:1 (white was 3.82:1, below AA).
     onError: AppColors.onAccent,
     outline: borderColor,
+    surfaceTint: AppColors.transparent,
   );
 
-  TextStyle darkAware(TextStyle style) => style.copyWith(color: textColor);
+  TextStyle tinted(TextStyle style, [Color? color]) =>
+      style.copyWith(color: color ?? textColor);
 
   final textTheme = base.textTheme
-      .apply(bodyColor: textColor, displayColor: textColor)
+      .apply(
+        bodyColor: textColor,
+        displayColor: textColor,
+        fontFamily: AppFonts.body,
+      )
       .copyWith(
-        displayMedium: darkAware(AppText.display),
-        headlineMedium: darkAware(AppText.headline),
-        titleMedium: darkAware(AppText.title),
-        bodyMedium: darkAware(AppText.body),
-        bodySmall: darkAware(AppText.secondary.copyWith(color: mutedColor)),
-        labelSmall: darkAware(AppText.caption.copyWith(color: mutedColor)),
+        displayLarge: tinted(AppText.display),
+        displayMedium: tinted(AppText.display),
+        headlineLarge: tinted(AppText.headline),
+        headlineMedium: tinted(AppText.headline),
+        titleLarge: tinted(AppText.title),
+        titleMedium: tinted(AppText.title),
+        bodyMedium: tinted(AppText.body),
+        bodySmall: tinted(AppText.secondary, mutedColor),
+        labelSmall: tinted(AppText.caption, mutedColor),
       );
 
-  final shapeRounded = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AppRadii.md),
-  );
+  RoundedRectangleBorder shape(double radius) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
+
+  OutlineInputBorder inputBorder(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   return base.copyWith(
     colorScheme: colorScheme,
@@ -66,43 +81,32 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,
-      hintStyle: darkAware(AppText.secondary.copyWith(color: mutedColor)),
+      hintStyle: tinted(AppText.secondary, mutedColor),
+      labelStyle: tinted(AppText.secondary, mutedColor),
+      errorStyle: AppText.secondary.copyWith(color: AppColors.danger),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm + AppSpacing.xs / 2,
+        vertical: AppSpacing.sm + AppSpacing.xxs,
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: const BorderSide(color: AppColors.goldLight, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: const BorderSide(color: AppColors.danger),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-      ),
+      border: inputBorder(borderColor),
+      enabledBorder: inputBorder(borderColor),
+      disabledBorder: inputBorder(borderColor.withValues(alpha: 0.5)),
+      focusedBorder: inputBorder(AppColors.silver, 1.5),
+      errorBorder: inputBorder(AppColors.danger),
+      focusedErrorBorder: inputBorder(AppColors.danger, 1.5),
     ),
     dropdownMenuTheme: DropdownMenuThemeData(
-      textStyle: darkAware(AppText.body),
+      textStyle: tinted(AppText.body),
       menuStyle: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(surfaceHigh),
-        shape: WidgetStatePropertyAll(shapeRounded),
+        shape: WidgetStatePropertyAll(shape(AppRadii.md)),
       ),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: surfaceHigh,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColors.transparent,
       headerForegroundColor: textColor,
+      shape: shape(AppRadii.lg),
     ),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: surface,
@@ -111,97 +115,187 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: surfaceHigh,
+      surfaceTintColor: AppColors.transparent,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.lg),
+        side: BorderSide(color: isDark ? AppColors.borderStrong : borderColor),
+      ),
+      titleTextStyle: tinted(AppText.title),
+      contentTextStyle: tinted(AppText.body),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surfaceHigh,
+      surfaceTintColor: AppColors.transparent,
+      modalBarrierColor: AppColors.barrier,
+      showDragHandle: true,
+      dragHandleColor: isDark ? AppColors.silverDim : borderColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadii.lg),
+        ),
+        side: BorderSide(color: isDark ? AppColors.borderStrong : borderColor),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: surfaceHigh,
-      contentTextStyle: darkAware(AppText.body),
+      backgroundColor: isDark ? AppColors.surfaceHigh : surfaceHigh,
+      contentTextStyle: tinted(AppText.body),
+      actionTextColor: AppColors.silver,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        side: BorderSide(color: borderColor),
       ),
       behavior: SnackBarBehavior.floating,
     ),
+    chipTheme: ChipThemeData(
+      backgroundColor: surfaceHigh,
+      selectedColor: AppColors.silver.withValues(alpha: 0.16),
+      disabledColor: surface,
+      side: BorderSide(color: borderColor),
+      shape: shape(AppRadii.sm),
+      labelStyle: tinted(AppText.microLabel.copyWith(fontSize: 12), textColor),
+      secondaryLabelStyle: tinted(AppText.microLabel, accentText),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+      showCheckmark: false,
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: accentText,
+      unselectedLabelColor: mutedColor,
+      labelStyle: AppText.title.copyWith(fontSize: AppFontSizes.subtitle + 2),
+      unselectedLabelStyle: AppText.title.copyWith(
+        fontSize: AppFontSizes.subtitle + 2,
+      ),
+      indicatorColor: AppColors.gold,
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: borderColor,
+      overlayColor: WidgetStatePropertyAll(
+        AppColors.silver.withValues(alpha: 0.08),
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: surface,
-      indicatorColor: AppColors.gold.withValues(alpha: 0.22),
-      labelTextStyle: WidgetStatePropertyAll(
-        AppText.microLabel.copyWith(
-          fontSize: 11,
-          letterSpacing: 0.4,
-          color: textColor,
+      surfaceTintColor: AppColors.transparent,
+      indicatorColor: AppColors.transparent,
+      height: AppNav.barHeight,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => AppText.microLabel.copyWith(
+          fontSize: AppFontSizes.caption,
+          letterSpacing: 0.3,
+          color: states.contains(WidgetState.selected)
+              ? accentText
+              : mutedColor,
         ),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: isDark ? AppColors.background : AppColorsLight.surface,
-      indicatorColor: AppColors.gold.withValues(alpha: 0.22),
-      selectedIconTheme: const IconThemeData(color: AppColors.goldLight),
-      unselectedIconTheme: const IconThemeData(color: AppColors.muted),
-      selectedLabelTextStyle: darkAware(
-        AppText.title.copyWith(
-          fontSize: 12,
-          color: isDark ? AppColors.white : AppColorsLight.text,
-        ),
+      backgroundColor: surface,
+      indicatorColor: AppColors.transparent,
+      selectedIconTheme: IconThemeData(color: accentText),
+      unselectedIconTheme: IconThemeData(color: mutedColor),
+      selectedLabelTextStyle: AppText.microLabel.copyWith(
+        fontSize: AppFontSizes.caption,
+        color: accentText,
       ),
-      unselectedLabelTextStyle: darkAware(
-        AppText.secondary.copyWith(fontSize: 12, color: mutedColor),
+      unselectedLabelTextStyle: AppText.microLabel.copyWith(
+        fontSize: AppFontSizes.caption,
+        color: mutedColor,
       ),
       groupAlignment: -0.9,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.goldLight
-            : AppColors.muted,
+            ? AppColors.silver
+            : (isDark ? AppColors.silverMid : AppColors.muted),
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.gold.withValues(alpha: 0.35)
+            ? AppColors.silver.withValues(alpha: 0.35)
             : borderColor,
       ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.silver
+            : (isDark ? AppColors.borderStrong : borderColor),
+      ),
     ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: AppColors.silver,
+      inactiveTrackColor: borderColor,
+      thumbColor: AppColors.silver,
+      overlayColor: AppColors.silver.withValues(alpha: 0.16),
+      valueIndicatorColor: surfaceHigh,
+      trackHeight: 3,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: isDark ? AppColors.silverMid : mutedColor,
+      textColor: textColor,
+      titleTextStyle: tinted(AppText.body),
+      subtitleTextStyle: tinted(AppText.secondary, mutedColor),
+      shape: shape(AppRadii.md),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      minVerticalPadding: AppSpacing.xs,
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? AppColors.silver : null,
+      ),
+      checkColor: const WidgetStatePropertyAll(AppColors.onAccent),
+      side: BorderSide(color: isDark ? AppColors.silverDim : mutedColor),
+      shape: shape(AppRadii.xs),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: AppColors.gold,
+      foregroundColor: AppColors.onAccent,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      shape: shape(AppRadii.lg),
+      extendedTextStyle: AppText.button.copyWith(fontSize: AppFontSizes.body),
+    ),
+    // Primary: gold. Ink is near-black for AA contrast.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.onAccent,
-        minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 15,
-          letterSpacing: 1.1,
-        ),
+        disabledBackgroundColor: borderColor,
+        disabledForegroundColor: mutedColor,
+        minimumSize: const Size.fromHeight(AppSpacing.touchTarget + 4),
+        shape: shape(AppRadii.md),
+        textStyle: AppText.button,
       ),
     ),
+    // Secondary: silver outline.
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.goldLight,
+        foregroundColor: isDark ? AppColors.silver : textColor,
+        disabledForegroundColor: mutedColor,
         minimumSize: const Size.fromHeight(AppSpacing.touchTarget),
-        side: BorderSide(color: borderColor),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        side: BorderSide(color: isDark ? AppColors.silverDim : borderColor),
+        shape: shape(AppRadii.md),
+        textStyle: AppText.button.copyWith(fontSize: AppFontSizes.subtitle),
       ),
     ),
+    // Ghost.
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.goldLight,
+        foregroundColor: accentText,
         minimumSize: const Size(AppSpacing.touchTarget, AppSpacing.touchTarget),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: shape(AppRadii.md),
+        textStyle: AppText.button.copyWith(fontSize: AppFontSizes.subtitle),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         minimumSize: const Size(AppSpacing.touchTarget, AppSpacing.touchTarget),
+        shape: shape(AppRadii.md),
       ),
     ),
     cardTheme: CardThemeData(
       color: surface,
+      surfaceTintColor: AppColors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
         side: BorderSide(color: borderColor),
@@ -210,20 +304,21 @@ ThemeData _buildThemeFromTokens(Brightness brightness) {
       margin: EdgeInsets.zero,
     ),
     dividerTheme: DividerThemeData(color: borderColor, thickness: 1, space: 1),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.goldLight,
-      linearTrackColor: AppColors.border,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: AppColors.silver,
+      linearTrackColor: borderColor,
+      circularTrackColor: borderColor,
+      linearMinHeight: 4,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
+      surfaceTintColor: AppColors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
       iconTheme: IconThemeData(color: textColor),
-      titleTextStyle: TextStyle(
-        fontFamily: 'Manrope',
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-        color: textColor,
+      titleTextStyle: tinted(
+        AppText.title.copyWith(fontSize: AppFontSizes.titleLarge),
       ),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(

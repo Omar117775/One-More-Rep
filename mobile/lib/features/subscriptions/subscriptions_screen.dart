@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/list_row.dart';
+import '../../components/metal_text.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/plan_strings.dart';
+import '../activation/plan_widgets.dart';
+import '../checkout/checkout_panel.dart';
+import '../activation/plans_screen.dart';
 import 'payments_screen.dart';
 import 'receipts_screen.dart';
 import 'redeem_code_card.dart';
@@ -14,6 +21,7 @@ import 'subscription_labels.dart';
 import 'subscription_repository.dart';
 import 'subscription_status_card.dart';
 import 'subscriptions_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Subscription status, purchasable plans, payments, receipts and activation
 /// codes, all backed by the API. Prices and entitlement are display-only here;
@@ -34,9 +42,14 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= SubscriptionsViewModel(
-      repository: widget.repository ?? AppScope.of(context).subscriptions,
-    )..load();
+    if (_viewModel == null) {
+      final controller = AppScope.of(context);
+      _viewModel = SubscriptionsViewModel(
+        repository: widget.repository ?? controller.subscriptions,
+        coaches: controller.coaches,
+        onCoachDataChanged: controller.coachDataChanged,
+      )..load();
+    }
   }
 
   @override
@@ -45,12 +58,33 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
     super.dispose();
   }
 
-  void _openPayments(SubscriptionsViewModel viewModel, {int? planId}) {
+  /// Payment history (online and legacy). New purchases use the plans checkout.
+  void _openPayments(SubscriptionsViewModel viewModel) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PaymentsScreen(viewModel: viewModel, initialPlanId: planId),
+        builder: (_) => PaymentsScreen(viewModel: viewModel),
       ),
+    );
+  }
+
+  Future<void> _openPlans(SubscriptionsViewModel viewModel) async {
+    await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute<bool>(builder: (_) => const PlansScreen()));
+    if (mounted) await viewModel.load();
+  }
+
+  /// Included services of the active subscription, when the server reports
+  /// them.
+  (bool, bool)? _features(SubscriptionOverview overview) {
+    if (!overview.hasAccess) return null;
+    if (overview.includesWorkout == null &&
+        overview.includesNutrition == null) {
+      return null;
+    }
+    return (
+      overview.includesWorkout ?? false,
+      overview.includesNutrition ?? false,
     );
   }
 
@@ -66,7 +100,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case SubscriptionsStatus.loading:
-              return const OmrSkeletonPage();
+              return const _SubscriptionsSkeleton();
             case SubscriptionsStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
@@ -88,54 +122,60 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                           title: strings.subscriptionsCurrentHeader,
                         ),
                         SubscriptionStatusCard(overview: viewModel.overview!),
-                        const SizedBox(height: AppSpacing.lg),
-                        SectionHeader(title: strings.subscriptionsPlansHeader),
-                        if (viewModel.plans.isEmpty)
-                          OmrEmptyPanel(
-                            icon: Icons.card_membership_outlined,
-                            title: strings.plansEmpty,
-                            subtitle: strings.plansEmptySub,
-                          )
-                        else
-                          for (final plan in viewModel.plans)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.md,
-                              ),
-                              child: _PlanCard(
-                                plan: plan,
-                                onSelect: () =>
-                                    _openPayments(viewModel, planId: plan.id),
-                              ),
-                            ),
-                        const SizedBox(height: AppSpacing.sm),
-                        _EntryRow(
-                          icon: Icons.payments_outlined,
-                          title: strings.paymentsTitle,
-                          subtitle: strings.paymentsAndReceiptsRow,
-                          onTap: () => _openPayments(viewModel),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        _EntryRow(
-                          icon: Icons.receipt_long_outlined,
-                          title: strings.receiptsHeader,
-                          subtitle: formatInteger(
-                            viewModel.receipts.length,
-                            locale: strings.localeName,
+                        if (_features(viewModel.overview!) case final f?) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            strings.planCurrentIncludes,
+                            style: AppText.microLabel,
                           ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ReceiptsScreen(
-                                viewModel: viewModel,
-                                repository:
-                                    widget.repository ??
-                                    AppScope.of(context).subscriptions,
-                              ),
+                          const SizedBox(height: AppSpacing.xs),
+                          PlanServiceBadges(workout: f.$1, nutrition: f.$2),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        OmrListGroup(
+                          children: [
+                            OmrListRow(
+                              key: const ValueKey('renew-plans'),
+                              leadingIcon: AppIcons.premium,
+                              title: strings.planRenewTitle,
+                              subtitle: strings.planRenewSub,
+                              onTap: () => _openPlans(viewModel),
                             ),
-                          ),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        RedeemCodeCard(viewModel: viewModel),
+                        OmrListGroup(
+                          children: [
+                            OmrListRow(
+                              leadingIcon: AppIcons.payments,
+                              title: strings.paymentsTitle,
+                              subtitle: strings.paymentsAndReceiptsRow,
+                              onTap: () => _openPayments(viewModel),
+                            ),
+                            OmrListRow(
+                              leadingIcon: AppIcons.receipt,
+                              title: strings.receiptsHeader,
+                              subtitle: formatInteger(
+                                viewModel.receipts.length,
+                                locale: strings.localeName,
+                              ),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ReceiptsScreen(
+                                    viewModel: viewModel,
+                                    repository:
+                                        widget.repository ??
+                                        AppScope.of(context).subscriptions,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        LegacyCodeEntry(
+                          child: RedeemCodeCard(viewModel: viewModel),
+                        ),
                         const SizedBox(height: AppSpacing.xl),
                       ],
                     ),
@@ -149,8 +189,8 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.plan, required this.onSelect});
+class PlanCard extends StatelessWidget {
+  const PlanCard({required this.plan, required this.onSelect, super.key});
 
   final SubscriptionPlan plan;
   final VoidCallback onSelect;
@@ -159,43 +199,48 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return OmrCard(
+      metal: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Text(
+            plan.name.toUpperCase(),
+            style: AppText.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Price is the focal point: gold metallic tabular figures. The
+          // amount is whatever the backend returned.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: AppSpacing.sm,
             children: [
-              Expanded(
-                child: Text(
-                  plan.name,
-                  style: AppText.title.copyWith(fontSize: AppFontSizes.title),
-                ),
-              ),
-              Text(
+              OmrMetalText(
                 formatMinorUnits(
                   plan.price.minor,
                   currency: plan.price.currency,
                   locale: strings.localeName,
                 ),
-                style: AppText.title.copyWith(color: AppColors.goldLight),
+                style: AppText.statLarge,
+                gradient: AppGradients.silver,
+                maxLines: 1,
+              ),
+              Text(
+                durationLabel(strings, plan.durationUnit, plan.durationValue),
+                style: AppText.secondary,
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.xs / 2),
-          Text(
-            durationLabel(strings, plan.durationUnit, plan.durationValue),
-            style: AppText.secondary,
           ),
           if (plan.description?.isNotEmpty == true) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(plan.description!, style: AppText.body),
           ],
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.tonal(
-              onPressed: onSelect,
-              child: Text(strings.planSelectCta),
-            ),
+          OmrButton(
+            label: strings.planSelectCta,
+            icon: AppIcons.arrowForward,
+            onPressed: onSelect,
           ),
         ],
       ),
@@ -203,43 +248,32 @@ class _PlanCard extends StatelessWidget {
   }
 }
 
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+class _SubscriptionsSkeleton extends StatelessWidget {
+  const _SubscriptionsSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    return OmrCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.goldLight, size: 24),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      label: AppStrings.of(context).loadingLabel,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppBreakpoints.contentMax,
+            ),
+            child: const Column(
               children: [
-                Text(
-                  title,
-                  style: AppText.title.copyWith(
-                    fontSize: AppFontSizes.bodyLarge,
-                  ),
-                ),
-                Text(subtitle, style: AppText.secondary),
+                OmrSkeleton(height: AppSpacing.xxl * 3, radius: AppRadii.md),
+                SizedBox(height: AppSpacing.lg),
+                OmrSkeleton(height: AppSpacing.xxl * 4, radius: AppRadii.md),
+                SizedBox(height: AppSpacing.md),
+                OmrSkeleton(height: AppSpacing.xxl * 4, radius: AppRadii.md),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.goldLight),
-        ],
+        ),
       ),
     );
   }

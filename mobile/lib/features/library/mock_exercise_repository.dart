@@ -309,11 +309,25 @@ class MockExerciseRepository implements ExerciseRepository {
   ];
 
   @override
-  Future<List<Exercise>> exercises({String? category}) async => category == null
-      ? _exercises
-      : _exercises
-            .where((e) => e.categorySlugs.contains(category))
-            .toList(growable: false);
+  Future<List<Exercise>> exercises({
+    String? category,
+    ExerciseDifficulty? difficulty,
+    String? query,
+  }) async {
+    final term = (query ?? '').trim().toLowerCase();
+    return _exercises
+        .where(
+          (e) =>
+              (category == null || e.categorySlugs.contains(category)) &&
+              (difficulty == null || e.difficulty == difficulty) &&
+              (term.isEmpty || e.name.toLowerCase().contains(term)),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<Exercise> exercise(String id) async =>
+      _exercises.firstWhere((e) => e.id == id);
 
   @override
   Future<List<ExerciseCategory>> categories() async => const [];

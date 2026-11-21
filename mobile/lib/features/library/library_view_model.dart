@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
@@ -12,15 +14,25 @@ enum LibraryStatus { loading, error, ready }
 /// Filters + search over the exercise catalog. Purely presentational — no
 /// pricing, permissions or validity decisions live here.
 class LibraryViewModel extends ChangeNotifier {
-  LibraryViewModel({required this._repository});
+  LibraryViewModel({required this._repository, this.includeCustom = false});
 
   final ExerciseRepository _repository;
+
+  /// Also list the trainee's own custom exercises (exercise picker).
+  final bool includeCustom;
 
   LibraryStatus status = LibraryStatus.loading;
   String? errorMessage;
   List<Exercise> exercises = const [];
   List<ExerciseCategory> categories = const [];
   String? _category;
+
+  ExerciseDifficulty? _difficulty;
+  Timer? _debounce;
+  int _ticket = 0;
+
+  /// Delay before a typed search hits the API.
+  static const searchDebounce = Duration(milliseconds: 350);
 
   String _query = '';
   ExerciseGroup? _group;
@@ -31,11 +43,33 @@ class LibraryViewModel extends ChangeNotifier {
   ExerciseGroup? get groupFilter => _group;
   bool? get typeFilter => _isCardio;
 
+  /// Selected difficulty (server-side `?difficulty=`) or null for all.
+  ExerciseDifficulty? get difficultyFilter => _difficulty;
+
+  /// Search text sent to the server as `?q=`.
+  String get query => _query;
+
+  Future<List<Exercise>> _fetch() =>
+      includeCustom && _repository is CustomExerciseListing
+      ? (_repository as CustomExerciseListing).exercisesWithCustom(
+          category: _category,
+          difficulty: _difficulty,
+          query: _query,
+        )
+      : _repository.exercises(
+          category: _category,
+          difficulty: _difficulty,
+          query: _query,
+        );
+
   Future<void> load() async {
     status = LibraryStatus.loading;
     notifyListeners();
+    final ticket = ++_ticket;
     try {
-      exercises = await _repository.exercises(category: _category);
+      final result = await _fetch();
+      if (ticket != _ticket) return;
+      exercises = result;
       status = LibraryStatus.ready;
       // Categories only enrich the filter; failing to load them must not
       // block the catalog.
@@ -60,20 +94,41 @@ class LibraryViewModel extends ChangeNotifier {
     return _reloadExercises();
   }
 
+  /// Re-queries the backend with `?difficulty=`; null clears the filter.
+  Future<void> setDifficulty(ExerciseDifficulty? difficulty) {
+    if (difficulty == _difficulty) return Future.value();
+    _difficulty = difficulty;
+    return _reloadExercises();
+  }
+
   Future<void> _reloadExercises() async {
+    final ticket = ++_ticket;
     try {
-      exercises = await _repository.exercises(category: _category);
+      final result = await _fetch();
+      if (ticket != _ticket) return;
+      exercises = result;
       status = LibraryStatus.ready;
     } catch (error) {
+      if (ticket != _ticket) return;
       errorMessage = error is ApiException ? error.message : null;
       status = LibraryStatus.error;
     }
     notifyListeners();
   }
 
+  /// Debounced server-side search (`?q=`).
   void search(String query) {
-    _query = query.trim().toLowerCase();
-    notifyListeners();
+    final next = query.trim();
+    if (next == _query) return;
+    _query = next;
+    _debounce?.cancel();
+    _debounce = Timer(searchDebounce, _reloadExercises);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
   }
 
   void setGroup(ExerciseGroup? group) {
@@ -92,9 +147,7 @@ class LibraryViewModel extends ChangeNotifier {
         .where((exercise) {
           if (_group != null && exercise.group != _group) return false;
           if (_isCardio != null && exercise.isCardio != _isCardio) return false;
-          if (_query.isEmpty) return true;
-          return exercise.name.toLowerCase().contains(_query) ||
-              exercise.equipment.toLowerCase().contains(_query);
+          return true;
         })
         .toList(growable: false);
   }

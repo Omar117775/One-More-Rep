@@ -1,25 +1,35 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/states.dart';
 import '../../components/subscription_required.dart';
+import '../../core/api_exception.dart';
+import '../../design/app_icons.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
-import '../library/exercise.dart';
-import 'exercise_picker_screen.dart';
+import '../../localization/builder_strings.dart';
+import '../library/exercise_repository.dart';
+import '../train/workout_path_views.dart';
+import 'add_exercise_sheet.dart';
+import 'builder_exercise_card.dart';
+import 'builder_widgets.dart';
+import 'my_exercises_screen.dart';
 import 'program_builder_view_model.dart';
 import 'program_draft.dart';
 import 'program_repository.dart';
 import 'program_ui.dart';
 import 'workout_program.dart';
 
-/// Create or edit an own program: days (add/remove/reorder), exercises per
-/// day picked from the shared catalog, metric-specific targets and cardio
-/// items. Pops `true` after a successful save.
+/// Create or edit an own program: days (add/remove), exercise cards per day
+/// (library or manual, expandable editor, drag to reorder, delete with undo),
+/// metric-specific targets and cardio items. Pops `true` after a save.
+/// Coach plans are read-only: [push] refuses to open them.
 class ProgramBuilderScreen extends StatefulWidget {
   const ProgramBuilderScreen({
     required this.repository,
     this.existing,
+    this.exercises,
     super.key,
   });
 
@@ -28,11 +38,16 @@ class ProgramBuilderScreen extends StatefulWidget {
   /// Program being edited; null creates a new one.
   final WorkoutProgram? existing;
 
+  /// Optional catalog override for the library picker (tests).
+  final ExerciseRepository? exercises;
+
   static Future<bool?> push(
     BuildContext context, {
     required ProgramRepository repository,
     WorkoutProgram? existing,
   }) {
+    // Only own programs are editable; coach-assigned plans stay read-only.
+    if (existing != null && !existing.isOwn) return Future.value();
     return Navigator.of(context).push(
       MaterialPageRoute<bool>(
         builder: (_) =>
@@ -69,58 +84,121 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool start = false}) async {
     final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final saved = await _viewModel.save();
     if (!mounted) return;
-    if (saved != null) {
-      showOmrSuccess(ScaffoldMessenger.of(context), strings.programsSaved);
-      Navigator.of(context).pop(true);
+    if (saved == null) {
+      // Banners live at the top of the list; jump there (no animation, so
+      // reduced-motion settings are respected).
+      if (_scroll.hasClients) _scroll.jumpTo(0);
       return;
     }
-    // Banners live at the top of the list; jump there (no animation, so
-    // reduced-motion settings are respected).
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    showOmrSuccess(messenger, strings.programsSaved);
+    if (start) await _startWorkout(saved.id);
+    if (mounted) Navigator.of(context).pop(true);
   }
 
-  Future<void> _pickExercise(int dayIndex) async {
-    final exercise = await ExercisePickerScreen.push(context);
-    if (exercise == null || !mounted) return;
-    _viewModel.addExercise(dayIndex, _draftFor(exercise));
+  /// Starts a session on the saved plan through the existing self-assignment
+  /// flow. The backend owns the assignment; nothing is created client-side.
+  Future<void> _startWorkout(Object? programId) async {
+    try {
+      final catalog = await widget.repository.programs();
+      if (!mounted) return;
+      for (final program in catalog.ownPrograms) {
+        if ('${program.id}' == '$programId' && program.canStartSession) {
+          await startPersonalWorkout(context, program);
+          return;
+        }
+      }
+    } catch (_) {
+      // The plan is saved; starting is best effort and can be retried from
+      // the workout hub.
+    }
   }
 
-  DraftExercise _draftFor(Exercise exercise) {
-    final reps = metricUsesReps(exercise.metricType);
-    return DraftExercise(
-      exerciseId: int.tryParse(exercise.id) ?? exercise.id,
-      name: exercise.name,
-      metricType: exercise.metricType,
-      sets: '3',
-      repsMin: reps ? '8' : '',
-      repsMax: reps ? '12' : '',
+  Future<void> _addExercise(int dayIndex) async {
+    final exercise = await showAddExerciseFlow(
+      context,
+      exercises: widget.exercises,
     );
+    if (exercise == null || !mounted) return;
+    _viewModel.addExercise(dayIndex, exercise);
+  }
+
+  void _removeExercise(int dayIndex, int index) {
+    final strings = AppStrings.of(context);
+    final day = _viewModel.draft.days[dayIndex];
+    final removed = _viewModel.removeExercise(dayIndex, index);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(strings.pbExerciseRemoved),
+          action: SnackBarAction(
+            label: strings.pbUndo,
+            onPressed: () => _viewModel.restoreExercise(day, index, removed),
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final existing = widget.existing;
+    if (existing != null && !existing.isOwn) {
+      return Scaffold(
+        appBar: AppBar(title: Text(strings.builderEditTitle)),
+        body: OmrEmptyPanel(
+          icon: AppIcons.lock,
+          title: strings.pbReadOnlyPlan,
+          subtitle: '',
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.existing == null
+          existing == null
               ? strings.builderCreateTitle
               : strings.builderEditTitle,
         ),
+        actions: [
+          IconButton(
+            key: const ValueKey('open-my-exercises'),
+            tooltip: strings.pbMyExercises,
+            icon: const Icon(AppIcons.checklist),
+            onPressed: () => MyExercisesScreen.push(context),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: ListenableBuilder(
             listenable: _viewModel,
-            builder: (context, _) => PrimaryButton(
-              label: strings.builderSave,
-              loading: _viewModel.saving,
-              onPressed: _save,
+            builder: (context, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OmrButton(
+                  label: strings.builderSave,
+                  loading: _viewModel.saving,
+                  onPressed: _save,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                OmrButton(
+                  key: const ValueKey('save-and-start'),
+                  label: strings.pbSaveAndStart,
+                  variant: OmrButtonVariant.secondary,
+                  icon: AppIcons.play,
+                  onPressed: _viewModel.saving
+                      ? null
+                      : () => _save(start: true),
+                ),
+              ],
             ),
           ),
         ),
@@ -141,8 +219,12 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
                   if (failure != null) ...[
-                    if (failure.subscriptionRequired)
+                    if (failure.featureRequired)
+                      SubscriptionFeatureRequiredPanel(feature: failure.feature)
+                    else if (failure.subscriptionRequired)
                       const SubscriptionRequiredPanel()
+                    else if (networkKindOfMessage(failure.message) != null)
+                      OmrNetworkBanner(busy: vm.saving, onRetry: _save)
                     else if (_bannerText(strings) case final text?)
                       ErrorBanner(text: text),
                     const SizedBox(height: AppSpacing.md),
@@ -152,7 +234,7 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
                     ErrorBanner(text: strings.builderFixErrors),
                     const SizedBox(height: AppSpacing.md),
                   ],
-                  _TextInput(
+                  BuilderTextInput(
                     key: const ValueKey('program-name'),
                     label: strings.builderNameLabel,
                     initial: draft.name,
@@ -163,7 +245,7 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  _TextInput(
+                  BuilderTextInput(
                     key: const ValueKey('program-description'),
                     label: strings.builderDescriptionLabel,
                     initial: draft.description,
@@ -190,14 +272,15 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
                       day: draft.days[d],
                       viewModel: vm,
                       errorFor: (path) => _error(strings, path),
-                      onPickExercise: () => _pickExercise(d),
+                      onAddExercise: () => _addExercise(d),
+                      onRemoveExercise: (e) => _removeExercise(d, e),
                     ),
                   const SizedBox(height: AppSpacing.md),
                   SizedBox(
                     height: AppSpacing.touchTarget,
                     child: OutlinedButton.icon(
                       onPressed: vm.canAddDay ? vm.addDay : null,
-                      icon: const Icon(Icons.add_rounded, size: 20),
+                      icon: const Icon(AppIcons.add, size: AppIconSizes.sm),
                       label: Text(strings.builderAddDay),
                     ),
                   ),
@@ -215,8 +298,9 @@ class _ProgramBuilderScreenState extends State<ProgramBuilderScreen> {
   String? _bannerText(AppStrings strings) {
     final failure = _viewModel.failure;
     if (failure == null) return null;
-    if (failure.forbidden) return strings.programsCoachBlocked;
-    if (failure.message != null) return failure.message;
+    if (failure.message != null) {
+      return strings.localizedError(failure.message!);
+    }
     final extra = _viewModel.unattachedServerErrors;
     if (extra.isNotEmpty) return extra.join(' ');
     if (failure.fieldErrors.isEmpty) return strings.programsWriteFailed;
@@ -237,7 +321,8 @@ class _DayEditor extends StatelessWidget {
     required this.day,
     required this.viewModel,
     required this.errorFor,
-    required this.onPickExercise,
+    required this.onAddExercise,
+    required this.onRemoveExercise,
     super.key,
   });
 
@@ -245,7 +330,8 @@ class _DayEditor extends StatelessWidget {
   final DraftDay day;
   final ProgramBuilderViewModel viewModel;
   final String? Function(String path) errorFor;
-  final VoidCallback onPickExercise;
+  final VoidCallback onAddExercise;
+  final ValueChanged<int> onRemoveExercise;
 
   @override
   Widget build(BuildContext context) {
@@ -269,6 +355,7 @@ class _DayEditor extends StatelessWidget {
                       'weekday-${identityHashCode(day)}-${day.dayNumber}',
                     ),
                     initialValue: day.dayNumber,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: strings.builderWeekdayLabel,
                       errorText: errorFor('days.$index.day_number'),
@@ -287,31 +374,29 @@ class _DayEditor extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: strings.builderMoveUp,
-                  icon: const Icon(Icons.arrow_upward_rounded),
+                  icon: const Icon(AppIcons.arrowUp),
                   onPressed: index == 0
                       ? null
                       : () => viewModel.moveDay(index, -1),
                 ),
                 IconButton(
                   tooltip: strings.builderMoveDown,
-                  icon: const Icon(Icons.arrow_downward_rounded),
+                  icon: const Icon(AppIcons.arrowDown),
                   onPressed: index >= days.length - 1
                       ? null
                       : () => viewModel.moveDay(index, 1),
                 ),
                 IconButton(
                   tooltip: strings.builderRemove,
-                  icon: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: AppColors.danger,
-                  ),
+                  icon: const Icon(AppIcons.trash, color: AppColors.danger),
                   onPressed: days.length <= 1
                       ? null
                       : () => viewModel.removeDay(index),
                 ),
               ],
             ),
-            _TextInput(
+            const SizedBox(height: AppSpacing.sm),
+            BuilderTextInput(
               key: ValueKey('day-name-${identityHashCode(day)}'),
               label: strings.builderDayNameLabel,
               hint: strings.builderDayNameHint,
@@ -323,16 +408,27 @@ class _DayEditor extends StatelessWidget {
               },
             ),
             const SizedBox(height: AppSpacing.md),
-            for (var e = 0; e < day.exercises.length; e++)
-              _ExerciseEditor(
-                key: ObjectKey(day.exercises[e]),
-                dayIndex: index,
-                index: e,
-                exercise: day.exercises[e],
-                count: day.exercises.length,
-                viewModel: viewModel,
-                errorFor: errorFor,
-              ),
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              onReorderItem: (oldIndex, newIndex) =>
+                  viewModel.reorderExercise(index, oldIndex, newIndex),
+              children: [
+                for (var e = 0; e < day.exercises.length; e++)
+                  KeyedSubtree(
+                    key: ObjectKey(day.exercises[e]),
+                    child: BuilderExerciseCard(
+                      dayIndex: index,
+                      index: e,
+                      exercise: day.exercises[e],
+                      viewModel: viewModel,
+                      errorFor: errorFor,
+                      onRemove: () => onRemoveExercise(e),
+                    ),
+                  ),
+              ],
+            ),
             if (exercisesError != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -341,16 +437,15 @@ class _DayEditor extends StatelessWidget {
                   style: AppText.secondary.copyWith(color: AppColors.danger),
                 ),
               ),
-            SizedBox(
-              height: AppSpacing.touchTarget,
-              child: OutlinedButton.icon(
-                onPressed:
-                    day.exercises.length >= ProgramLimits.maxExercisesPerDay
-                    ? null
-                    : onPickExercise,
-                icon: const Icon(Icons.fitness_center, size: 18),
-                label: Text(strings.builderAddExercise),
-              ),
+            OmrButton(
+              key: ValueKey('add-exercise-$index'),
+              label: strings.builderAddExercise,
+              icon: AppIcons.add,
+              variant: OmrButtonVariant.secondary,
+              onPressed:
+                  day.exercises.length >= ProgramLimits.maxExercisesPerDay
+                  ? null
+                  : onAddExercise,
             ),
             if (day.cardio.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
@@ -379,187 +474,12 @@ class _DayEditor extends StatelessWidget {
                     day.cardio.length >= ProgramLimits.maxCardioItemsPerDay
                     ? null
                     : () => viewModel.addCardio(index),
-                icon: const Icon(Icons.directions_run, size: 18),
+                icon: const Icon(AppIcons.run, size: AppIconSizes.sm),
                 label: Text(strings.builderAddCardio),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ExerciseEditor extends StatelessWidget {
-  const _ExerciseEditor({
-    required this.dayIndex,
-    required this.index,
-    required this.exercise,
-    required this.count,
-    required this.viewModel,
-    required this.errorFor,
-    super.key,
-  });
-
-  final int dayIndex;
-  final int index;
-  final DraftExercise exercise;
-  final int count;
-  final ProgramBuilderViewModel viewModel;
-  final String? Function(String path) errorFor;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
-    final path = 'days.$dayIndex.exercises.$index';
-    final metric = exercise.metricType;
-
-    Widget field(
-      String label,
-      String key,
-      String initial,
-      ValueChanged<String> onChanged, {
-      bool decimal = false,
-    }) {
-      return SizedBox(
-        width: _fieldWidth,
-        child: _TextInput(
-          key: ValueKey('$key-${identityHashCode(exercise)}'),
-          label: label,
-          initial: initial,
-          errorText: errorFor('$path.$key'),
-          numeric: true,
-          decimal: decimal,
-          onChanged: (v) {
-            onChanged(v);
-            viewModel.revalidate();
-          },
-        ),
-      );
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      exercise.name,
-                      style: AppText.body,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      metricLabel(strings, metric),
-                      style: AppText.microLabel.copyWith(
-                        fontSize: AppFontSizes.caption,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: strings.builderMoveUp,
-                icon: const Icon(Icons.arrow_upward_rounded, size: 20),
-                onPressed: index == 0
-                    ? null
-                    : () => viewModel.moveExercise(dayIndex, index, -1),
-              ),
-              IconButton(
-                tooltip: strings.builderMoveDown,
-                icon: const Icon(Icons.arrow_downward_rounded, size: 20),
-                onPressed: index >= count - 1
-                    ? null
-                    : () => viewModel.moveExercise(dayIndex, index, 1),
-              ),
-              IconButton(
-                tooltip: strings.builderRemove,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 20,
-                  color: AppColors.danger,
-                ),
-                onPressed: () => viewModel.removeExercise(dayIndex, index),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              field(
-                strings.builderSetsLabel,
-                'target_sets',
-                exercise.sets,
-                (v) => exercise.sets = v,
-              ),
-              if (metricUsesReps(metric)) ...[
-                field(
-                  strings.builderRepsMinLabel,
-                  'target_reps_min',
-                  exercise.repsMin,
-                  (v) => exercise.repsMin = v,
-                ),
-                field(
-                  strings.builderRepsMaxLabel,
-                  'target_reps_max',
-                  exercise.repsMax,
-                  (v) => exercise.repsMax = v,
-                ),
-              ],
-              if (metricUsesWeight(metric))
-                field(
-                  strings.builderWeightLabel,
-                  'target_weight_kg',
-                  exercise.weightKg,
-                  (v) => exercise.weightKg = v,
-                  decimal: true,
-                ),
-              if (metricUsesDuration(metric))
-                field(
-                  strings.builderDurationSecLabel,
-                  'target_duration_seconds',
-                  exercise.durationSeconds,
-                  (v) => exercise.durationSeconds = v,
-                ),
-              if (metricUsesDistance(metric))
-                field(
-                  strings.builderDistanceLabel,
-                  'target_distance_km',
-                  exercise.distanceKm,
-                  (v) => exercise.distanceKm = v,
-                  decimal: true,
-                ),
-              field(
-                strings.builderRestLabel,
-                'rest_seconds',
-                exercise.restSeconds,
-                (v) => exercise.restSeconds = v,
-              ),
-            ],
-          ),
-          if (errorFor(path) case final rowError?)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                rowError,
-                style: AppText.secondary.copyWith(color: AppColors.danger),
-              ),
-            ),
-        ],
       ),
     );
   }
@@ -609,7 +529,7 @@ class _CardioEditor extends StatelessWidget {
               IconButton(
                 tooltip: strings.builderRemove,
                 icon: const Icon(
-                  Icons.close_rounded,
+                  AppIcons.close,
                   size: 20,
                   color: AppColors.danger,
                 ),
@@ -636,8 +556,8 @@ class _CardioEditor extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               SizedBox(
-                width: _fieldWidth,
-                child: _TextInput(
+                width: builderFieldWidth,
+                child: BuilderTextInput(
                   key: ValueKey('cardio-duration-$hash'),
                   label: strings.builderDurationMinLabel,
                   initial: item.durationMinutes,
@@ -651,8 +571,8 @@ class _CardioEditor extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: _fieldWidth,
-                child: _TextInput(
+                width: builderFieldWidth,
+                child: BuilderTextInput(
                   key: ValueKey('cardio-distance-$hash'),
                   label: strings.builderDistanceLabel,
                   initial: item.distanceKm,
@@ -668,7 +588,7 @@ class _CardioEditor extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          _TextInput(
+          BuilderTextInput(
             key: ValueKey('cardio-notes-$hash'),
             label: strings.builderCardioNotes,
             initial: item.notes,
@@ -677,53 +597,6 @@ class _CardioEditor extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Width of one numeric target input inside the wrapping field grid.
-const double _fieldWidth = 104;
-
-/// Labeled text input that reports changes and shows an external error.
-class _TextInput extends StatelessWidget {
-  const _TextInput({
-    required this.label,
-    required this.initial,
-    required this.onChanged,
-    this.hint,
-    this.errorText,
-    this.numeric = false,
-    this.decimal = false,
-    this.maxLines = 1,
-    super.key,
-  });
-
-  final String label;
-  final String initial;
-  final ValueChanged<String> onChanged;
-  final String? hint;
-  final String? errorText;
-  final bool numeric;
-  final bool decimal;
-  final int maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppText.caption),
-        const SizedBox(height: AppSpacing.xs),
-        TextFormField(
-          initialValue: initial,
-          maxLines: maxLines,
-          keyboardType: numeric
-              ? TextInputType.numberWithOptions(decimal: decimal)
-              : TextInputType.text,
-          onChanged: onChanged,
-          decoration: InputDecoration(hintText: hint, errorText: errorText),
-        ),
-      ],
     );
   }
 }

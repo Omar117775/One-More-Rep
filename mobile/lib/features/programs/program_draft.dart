@@ -15,6 +15,10 @@ abstract final class ProgramLimits {
   static const int maxCardioItemsPerDay = 5;
   static const int nameMin = 2;
   static const int nameMax = 120;
+  static const int exerciseNameMin = 2;
+  static const int exerciseNameMax = 80;
+  static const int notesMax = 500;
+  static const int restStep = 15;
   static const int dayNameMin = 2;
   static const int dayNameMax = 100;
   static const int maxSets = 20;
@@ -66,6 +70,8 @@ enum DraftIssue {
   restRange,
   needsTarget,
   dayNumberTaken,
+  exerciseNameLength,
+  notesLength,
 }
 
 class DraftExercise {
@@ -80,8 +86,40 @@ class DraftExercise {
     this.durationSeconds = '',
     this.distanceKm = '',
     this.restSeconds = '',
+    this.notes = '',
+    this.singleReps = false,
+    this.reps = '',
+    this.isRetired = false,
+    this.isCustom = false,
+    this.expanded = false,
   });
 
+  /// A manual exercise with no catalog id: sent as `custom_exercise`, so the
+  /// backend creates it in the trainee's own library.
+  factory DraftExercise.manual({
+    required String name,
+    String metricType = 'weight_reps',
+    String sets = '3',
+    String reps = '10',
+    String restSeconds = '90',
+    String notes = '',
+    String durationSeconds = '',
+    String distanceKm = '',
+  }) => DraftExercise(
+    exerciseId: null,
+    name: name,
+    metricType: metricType,
+    sets: sets,
+    singleReps: true,
+    reps: reps,
+    restSeconds: restSeconds,
+    notes: notes,
+    durationSeconds: durationSeconds,
+    distanceKm: distanceKm,
+    isCustom: true,
+  );
+
+  /// Null for a manual exercise that is not yet in the library.
   Object? exerciseId;
   String name;
   String metricType;
@@ -92,6 +130,17 @@ class DraftExercise {
   String durationSeconds;
   String distanceKm;
   String restSeconds;
+  String notes;
+
+  /// One "reps per set" value ([reps], sent as `target_reps`) instead of the
+  /// [repsMin]/[repsMax] range.
+  bool singleReps;
+  String reps;
+  bool isRetired;
+  bool isCustom;
+
+  /// UI state only: the inline editor is open.
+  bool expanded;
 
   factory DraftExercise.fromProgram(ProgramExercise source) {
     String text(num? v) => v == null
@@ -110,6 +159,13 @@ class DraftExercise {
       durationSeconds: text(source.targetDurationSeconds),
       distanceKm: text(source.targetDistanceKm),
       restSeconds: text(source.restSeconds),
+      notes: source.notes,
+      singleReps:
+          source.targetRepsMin != null &&
+          source.targetRepsMin == source.targetRepsMax,
+      reps: text(source.targetRepsMax),
+      isRetired: source.exercise.isRetired,
+      isCustom: source.exercise.isCustom,
     );
   }
 }
@@ -237,14 +293,22 @@ class ProgramDraft {
 
   Map<String, dynamic> _exerciseJson(DraftExercise e, int order) {
     final json = <String, dynamic>{
-      'exercise_id': e.exerciseId,
+      if (e.exerciseId != null)
+        'exercise_id': e.exerciseId
+      else
+        'custom_exercise': {'name': e.name.trim(), 'metric_type': e.metricType},
       'sort_order': order,
       'target_sets': parseInt(e.sets),
     };
     if (metricUsesReps(e.metricType)) {
-      json['target_reps_min'] = parseInt(e.repsMin);
-      json['target_reps_max'] = parseInt(e.repsMax);
+      if (e.singleReps) {
+        json['target_reps'] = parseInt(e.reps);
+      } else {
+        json['target_reps_min'] = parseInt(e.repsMin);
+        json['target_reps_max'] = parseInt(e.repsMax);
+      }
     }
+    if (e.notes.trim().isNotEmpty) json['notes'] = e.notes.trim();
     if (metricUsesWeight(e.metricType) && _filled(e.weightKg)) {
       json['target_weight_kg'] = parseDecimal(e.weightKg);
     }
@@ -311,7 +375,9 @@ class ProgramDraft {
         issues['days.$d.cardio_items'] = DraftIssue.tooManyCardio;
       }
       for (var e = 0; e < day.exercises.length; e++) {
-        _validateExercise(issues, 'days.$d.exercises.$e', day.exercises[e]);
+        validateExercise(day.exercises[e]).forEach((key, issue) {
+          issues['days.$d.exercises.$e.$key'] = issue;
+        });
       }
       for (var c = 0; c < day.cardio.length; c++) {
         final item = day.cardio[c];
@@ -340,63 +406,81 @@ class ProgramDraft {
     return issues;
   }
 
-  void _validateExercise(
-    Map<String, DraftIssue> issues,
-    String path,
-    DraftExercise e,
-  ) {
+  /// Validates one exercise row; keys are relative to the row
+  /// (`target_sets`, `custom_exercise.name`, ...). Also used by the manual
+  /// exercise form.
+  static Map<String, DraftIssue> validateExercise(DraftExercise e) {
+    final issues = <String, DraftIssue>{};
     final sets = parseInt(e.sets);
     if (sets == null || sets < 1 || sets > ProgramLimits.maxSets) {
-      issues['$path.target_sets'] = DraftIssue.setsRange;
+      issues['target_sets'] = DraftIssue.setsRange;
     }
-    if (metricUsesReps(e.metricType)) {
+    if (e.exerciseId == null) {
+      final n = e.name.trim();
+      if (n.isEmpty) {
+        issues['custom_exercise.name'] = DraftIssue.required;
+      } else if (n.length < ProgramLimits.exerciseNameMin ||
+          n.length > ProgramLimits.exerciseNameMax) {
+        issues['custom_exercise.name'] = DraftIssue.exerciseNameLength;
+      }
+    }
+    if (e.notes.trim().length > ProgramLimits.notesMax) {
+      issues['notes'] = DraftIssue.notesLength;
+    }
+    if (metricUsesReps(e.metricType) && e.singleReps) {
+      final v = parseInt(e.reps);
+      if (v == null || v < 1 || v > ProgramLimits.maxReps) {
+        issues['target_reps'] = DraftIssue.repsRange;
+      }
+    } else if (metricUsesReps(e.metricType)) {
       final min = parseInt(e.repsMin);
       final max = parseInt(e.repsMax);
       if (min == null || min < 1 || min > ProgramLimits.maxReps) {
-        issues['$path.target_reps_min'] = DraftIssue.repsRange;
+        issues['target_reps_min'] = DraftIssue.repsRange;
       }
       if (max == null || max < 1 || max > ProgramLimits.maxReps) {
-        issues['$path.target_reps_max'] = DraftIssue.repsRange;
+        issues['target_reps_max'] = DraftIssue.repsRange;
       } else if (min != null && min > max) {
-        issues['$path.target_reps_max'] = DraftIssue.repsOrder;
+        issues['target_reps_max'] = DraftIssue.repsOrder;
       }
     }
     if (metricUsesWeight(e.metricType) && _filled(e.weightKg)) {
       final v = parseDecimal(e.weightKg);
       if (v == null || v < 0 || v > ProgramLimits.maxKg) {
-        issues['$path.target_weight_kg'] = DraftIssue.weightRange;
+        issues['target_weight_kg'] = DraftIssue.weightRange;
       }
     }
     if (e.metricType == 'duration') {
       final v = parseInt(e.durationSeconds);
       if (v == null || v < 1 || v > ProgramLimits.maxDurationSeconds) {
-        issues['$path.target_duration_seconds'] = DraftIssue.durationRange;
+        issues['target_duration_seconds'] = DraftIssue.durationRange;
       }
     } else if (e.metricType == 'distance_duration') {
       final hasDuration = _filled(e.durationSeconds);
       final hasDistance = _filled(e.distanceKm);
       if (!hasDuration && !hasDistance) {
-        issues['$path.target_duration_seconds'] = DraftIssue.needsTarget;
+        issues['target_duration_seconds'] = DraftIssue.needsTarget;
       }
       if (hasDuration) {
         final v = parseInt(e.durationSeconds);
         if (v == null || v < 1 || v > ProgramLimits.maxDurationSeconds) {
-          issues['$path.target_duration_seconds'] = DraftIssue.durationRange;
+          issues['target_duration_seconds'] = DraftIssue.durationRange;
         }
       }
       if (hasDistance) {
         final v = parseDecimal(e.distanceKm);
         if (v == null || v < 0 || v > ProgramLimits.maxKm) {
-          issues['$path.target_distance_km'] = DraftIssue.distanceRange;
+          issues['target_distance_km'] = DraftIssue.distanceRange;
         }
       }
     }
     if (_filled(e.restSeconds)) {
       final v = parseInt(e.restSeconds);
       if (v == null || v < 0 || v > ProgramLimits.maxRestSeconds) {
-        issues['$path.rest_seconds'] = DraftIssue.restRange;
+        issues['rest_seconds'] = DraftIssue.restRange;
       }
     }
+    return issues;
   }
 }
 

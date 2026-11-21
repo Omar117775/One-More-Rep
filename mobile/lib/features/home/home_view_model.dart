@@ -44,13 +44,24 @@ class HomeData {
   /// Most recently achieved personal record, if any.
   final PersonalRecord? latestRecord;
 
+  /// The program the dashboard features. Coach-managed programs always take
+  /// priority over the trainee's own and Spartan AI programs (business rule):
+  /// an own/AI program is featured only when no coach program is active or
+  /// upcoming.
   Assignment? get activeAssignment {
     final active = assignments.where((a) => a.isActive).toList()
-      ..sort(_byEndsOn);
+      ..sort(_byPriority);
     if (active.isNotEmpty) return active.first;
     final upcoming = assignments.where((a) => a.isUpcoming).toList()
-      ..sort(_byEndsOn);
+      ..sort(_byPriority);
     return upcoming.isEmpty ? null : upcoming.first;
+  }
+
+  int _byPriority(Assignment a, Assignment b) {
+    final aOwn = a.program.isOwn ? 1 : 0;
+    final bOwn = b.program.isOwn ? 1 : 0;
+    if (aOwn != bOwn) return aOwn - bOwn;
+    return _byEndsOn(a, b);
   }
 
   int _byEndsOn(Assignment a, Assignment b) {

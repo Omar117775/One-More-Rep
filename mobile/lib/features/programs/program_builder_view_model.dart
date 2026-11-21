@@ -54,8 +54,9 @@ class ProgramBuilderViewModel extends ChangeNotifier {
   static bool _isFieldKey(String key) =>
       key == 'name' ||
       key == 'description' ||
-      RegExp(r'^days\.\d+\.(name|exercises\.\d+\.\w+|cardio_items\.\d+\.\w+)$')
-          .hasMatch(key);
+      RegExp(
+        r'^days\.\d+\.(name|day_number|exercises\.\d+\.[\w.]+|cardio_items\.\d+\.\w+)$',
+      ).hasMatch(key);
 
   void touch() => notifyListeners();
 
@@ -112,9 +113,57 @@ class ProgramBuilderViewModel extends ChangeNotifier {
     _afterStructureChange();
   }
 
-  void removeExercise(int dayIndex, int index) {
-    draft.days[dayIndex].exercises.removeAt(index);
+  /// Removes a row and returns it so the caller can offer an undo.
+  DraftExercise removeExercise(int dayIndex, int index) {
+    final removed = draft.days[dayIndex].exercises.removeAt(index);
     _afterStructureChange();
+    return removed;
+  }
+
+  /// Puts a removed row back (undo). No-op when its day is gone.
+  void restoreExercise(DraftDay day, int index, DraftExercise exercise) {
+    if (!draft.days.contains(day)) return;
+    day.exercises.insert(index.clamp(0, day.exercises.length), exercise);
+    _afterStructureChange();
+  }
+
+  /// Drag-to-reorder callback (`onReorderItem` semantics: [newIndex] is the
+  /// final position after the move). The request order of
+  /// the rows becomes the new `sort_order` on save.
+  void reorderExercise(int dayIndex, int oldIndex, int newIndex) {
+    final list = draft.days[dayIndex].exercises;
+    if (oldIndex < 0 || oldIndex >= list.length) return;
+    final target = newIndex.clamp(0, list.length - 1);
+    if (target == oldIndex) return;
+    list.insert(target, list.removeAt(oldIndex));
+    _afterStructureChange();
+  }
+
+  void toggleExpanded(DraftExercise exercise) {
+    exercise.expanded = !exercise.expanded;
+    notifyListeners();
+  }
+
+  /// True when a local or server error points into this row.
+  bool rowHasProblem(int dayIndex, int index) {
+    final prefix = 'days.$dayIndex.exercises.$index.';
+    return issues.keys.any((k) => k.startsWith(prefix)) ||
+        (failure?.fieldErrors.keys.any((k) => k.startsWith(prefix)) ?? false);
+  }
+
+  /// Opens the editors of rows with errors so the messages are visible.
+  void _expandProblemRows() {
+    final keys = [...issues.keys, ...?failure?.fieldErrors.keys];
+    final pattern = RegExp(r'^days\.(\d+)\.exercises\.(\d+)\.');
+    for (final key in keys) {
+      final m = pattern.firstMatch(key);
+      if (m == null) continue;
+      final d = int.parse(m.group(1)!);
+      final e = int.parse(m.group(2)!);
+      if (d < draft.days.length && e < draft.days[d].exercises.length) {
+        draft.days[d].exercises[e].expanded = true;
+      }
+    }
   }
 
   void moveExercise(int dayIndex, int index, int delta) {
@@ -155,6 +204,7 @@ class ProgramBuilderViewModel extends ChangeNotifier {
     failure = null;
     issues = draft.validate();
     if (issues.isNotEmpty) {
+      _expandProblemRows();
       notifyListeners();
       return null;
     }
@@ -167,6 +217,7 @@ class ProgramBuilderViewModel extends ChangeNotifier {
           : await repository.create(draft);
     } catch (error) {
       failure = ProgramWriteFailure.from(error);
+      _expandProblemRows();
     }
     saving = false;
     notifyListeners();

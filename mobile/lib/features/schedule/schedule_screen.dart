@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/metal_text.dart';
+import '../../components/overlays.dart';
 import '../../components/states.dart';
 import '../../components/status_chip.dart';
 import '../../components/subscription_required.dart';
@@ -10,6 +13,7 @@ import '../../core/formatters.dart';
 import '../../core/parsing.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/schedule_strings.dart';
 import '../programs/program_repository.dart';
 import '../programs/program_ui.dart';
 import '../programs/workout_program.dart';
@@ -17,6 +21,7 @@ import '../train/session_log_screen.dart';
 import 'schedule_entry.dart';
 import 'schedule_repository.dart';
 import 'schedule_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Label, token color and icon for a schedule status. Status is always
 /// conveyed by label and icon as well as color.
@@ -26,30 +31,37 @@ import 'schedule_view_model.dart';
 ) => switch (status) {
   ScheduleStatus.scheduled => (
     label: strings.scheduleStatusScheduled,
-    color: AppColors.goldLight,
-    icon: Icons.event_available_rounded,
+    color: AppColors.silver,
+    icon: AppIcons.calendarAvailable,
   ),
   ScheduleStatus.completed => (
     label: strings.scheduleStatusCompleted,
     color: AppColors.success,
-    icon: Icons.check_circle_rounded,
+    icon: AppIcons.checkCircleActive,
   ),
   ScheduleStatus.restDay => (
     label: strings.scheduleStatusRestDay,
-    color: AppColors.bronze,
-    icon: Icons.self_improvement_rounded,
+    color: AppColors.silverMid,
+    icon: AppIcons.mindfulness,
   ),
   ScheduleStatus.missed => (
     label: strings.scheduleStatusMissed,
     color: AppColors.danger,
-    icon: Icons.event_busy_rounded,
+    icon: AppIcons.calendarBusy,
   ),
   ScheduleStatus.canceled || ScheduleStatus.unknown => (
     label: strings.scheduleStatusCanceled,
     color: AppColors.muted,
-    icon: Icons.cancel_outlined,
+    icon: AppIcons.cancelCircle,
   ),
 };
+
+/// Remove action label: a rest day is not a workout, so it never reads
+/// "Cancel workout" (QA D17, 2026-11-11).
+String scheduleCancelLabel(AppStrings strings, ScheduleStatus status) =>
+    status == ScheduleStatus.restDay
+    ? strings.scheduleRemoveRestDay
+    : strings.scheduleCancelEntry;
 
 /// Month agenda of the trainee's schedule with generate/cancel/start actions.
 class ScheduleScreen extends StatefulWidget {
@@ -83,10 +95,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   Future<void> _generate() async {
     final viewModel = _viewModel!;
     final strings = AppStrings.of(context);
-    final request = await showModalBottomSheet<_GenerateRequest>(
+    final request = await showOmrBottomSheet<_GenerateRequest>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      title: strings.scheduleGenerateTitle,
       builder: (_) => _GenerateSheet(
         programs: viewModel.generatablePrograms,
         today: viewModel.today,
@@ -105,25 +116,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Future<void> _cancel(ScheduleEntry entry) async {
     final strings = AppStrings.of(context);
-    final confirmed = await showDialog<bool>(
+    final rest = entry.status == ScheduleStatus.restDay;
+    final action = scheduleCancelLabel(strings, entry.status);
+    final confirmed = await showOmrDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.scheduleCancelEntry, style: AppText.title),
-        content: Text(strings.scheduleCancelConfirm, style: AppText.secondary),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.scheduleKeep),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              minimumSize: const Size(96, AppSpacing.touchTarget),
-            ),
-            child: Text(strings.scheduleCancelEntry),
-          ),
-        ],
+      builder: (context) => OmrDialog(
+        title: action,
+        message: rest
+            ? strings.scheduleRemoveRestDayConfirm
+            : strings.scheduleCancelConfirm,
+        cancelLabel: strings.scheduleKeep,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: action,
+        onConfirm: () => Navigator.of(context).pop(true),
+        destructive: true,
       ),
     );
     if (confirmed != true || !mounted) return;
@@ -157,7 +163,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         actions: [
           IconButton(
             tooltip: strings.scheduleGenerate,
-            icon: const Icon(Icons.edit_calendar_outlined),
+            icon: const Icon(AppIcons.calendarEdit),
             onPressed: _generate,
           ),
         ],
@@ -211,16 +217,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   if (failure != null) ...[
                     if (failure.subscriptionRequired)
                       const SubscriptionRequiredPanel()
+                    else if (failure.featureRequired)
+                      SubscriptionFeatureRequiredPanel(feature: failure.feature)
                     else
                       ErrorBanner(
-                        text: failure.forbidden
-                            ? strings.scheduleWriteFailed
-                            : failure.message ??
-                                  (failure.fieldErrors.isNotEmpty
-                                      ? failure.fieldErrors.values
-                                            .expand((e) => e)
-                                            .join(' ')
-                                      : strings.scheduleWriteFailed),
+                        text:
+                            (failure.message == null
+                                ? null
+                                : strings.localizedError(failure.message!)) ??
+                            (failure.fieldErrors.isNotEmpty
+                                ? failure.fieldErrors.values
+                                      .expand((e) => e)
+                                      .join(' ')
+                                : strings.scheduleWriteFailed),
                       ),
                     const SizedBox(height: AppSpacing.md),
                   ],
@@ -228,7 +237,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     SizedBox(
                       height: 320,
                       child: OmrEmptyPanel(
-                        icon: Icons.event_note_outlined,
+                        icon: AppIcons.calendarNote,
                         title: strings.scheduleEmpty,
                         subtitle: strings.scheduleEmptySub,
                         actionLabel: strings.scheduleGenerate,
@@ -265,30 +274,40 @@ class _MonthHeader extends StatelessWidget {
     final strings = AppStrings.of(context);
     final locale = strings.localeName == 'ar' ? 'ar' : 'en';
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xs,
       ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: strings.schedulePrevious,
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => viewModel.shiftMonth(-1),
-          ),
-          Expanded(
-            child: Text(
-              DateFormat.yMMMM(locale).format(viewModel.month),
-              textAlign: TextAlign.center,
-              style: AppText.title,
+      child: OmrCard(
+        metal: true,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: strings.schedulePrevious,
+              icon: const Icon(AppIcons.arrowBack),
+              onPressed: () => viewModel.shiftMonth(-1),
             ),
-          ),
-          IconButton(
-            tooltip: strings.scheduleNext,
-            icon: const Icon(Icons.arrow_forward_rounded),
-            onPressed: () => viewModel.shiftMonth(1),
-          ),
-        ],
+            Expanded(
+              child: OmrMetalText(
+                applyArabicDigitPolicy(
+                  DateFormat.yMMMM(locale).format(viewModel.month),
+                  locale: locale,
+                ),
+                textAlign: TextAlign.center,
+                style: AppText.title,
+                maxLines: 1,
+              ),
+            ),
+            IconButton(
+              tooltip: strings.scheduleNext,
+              icon: const Icon(AppIcons.arrowForward),
+              onPressed: () => viewModel.shiftMonth(1),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -322,36 +341,90 @@ class _DayGroup extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                DateFormat.MMMEd(locale).format(date),
-                style: AppText.caption,
-              ),
-              if (isToday) ...[
-                const SizedBox(width: AppSpacing.sm),
-                OmrStatusChip(
-                  label: strings.scheduleToday,
-                  color: AppColors.gold,
-                ),
+          _DateBlock(date: date, locale: locale, highlight: isToday),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (isToday)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: OmrStatusChip(
+                      label: strings.scheduleToday,
+                      color: AppColors.silver,
+                    ),
+                  ),
+                for (final entry in entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: ScheduleEntryCard(
+                      entry: entry,
+                      busy: busy,
+                      canStart: canStart(entry),
+                      onStart: () => onStart(entry),
+                      onCancel: () => onCancel(entry),
+                    ),
+                  ),
               ],
-            ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          for (final entry in entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: ScheduleEntryCard(
-                entry: entry,
-                busy: busy,
-                canStart: canStart(entry),
-                onStart: () => onStart(entry),
-                onCancel: () => onCancel(entry),
+        ],
+      ),
+    );
+  }
+}
+
+/// Agenda date block: weekday over a large tabular day number; gold edge for
+/// today.
+class _DateBlock extends StatelessWidget {
+  const _DateBlock({
+    required this.date,
+    required this.locale,
+    required this.highlight,
+  });
+
+  final DateTime date;
+  final String locale;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: AppSpacing.xxl + AppSpacing.md,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: highlight ? AppColors.surfaceHigh : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        border: Border.all(
+          color: highlight ? AppColors.silver : AppColors.border,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              DateFormat.E(locale).format(date),
+              style: AppText.microLabel.copyWith(
+                color: highlight ? AppColors.silver : AppColors.muted,
               ),
             ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              formatInteger(date.day, locale: locale),
+              style: AppText.stat.copyWith(
+                fontSize: AppFontSizes.headingLarge,
+                color: highlight ? AppColors.silver : AppColors.white,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -400,21 +473,28 @@ class ScheduleEntryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(style.icon, color: style.color, size: 22),
+              Icon(style.icon, color: style.color, size: AppIconSizes.md),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  title,
-                  style: AppText.title.copyWith(
-                    fontSize: AppFontSizes.subtitle,
-                    decoration: struck ? TextDecoration.lineThrough : null,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.title.copyWith(
+                        fontSize: AppFontSizes.subtitle,
+                        decoration: struck ? TextDecoration.lineThrough : null,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    OmrStatusChip(label: style.label, color: style.color),
+                  ],
                 ),
               ),
-              OmrStatusChip(label: style.label, color: style.color),
             ],
           ),
           if (entry.cardioItems.isNotEmpty) ...[
@@ -426,33 +506,42 @@ class ScheduleEntryCard extends StatelessWidget {
           ],
           if (canStart || cancelable) ...[
             const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                if (canStart)
-                  Expanded(
-                    child: SizedBox(
-                      height: AppSpacing.touchTarget,
-                      child: OutlinedButton.icon(
+            LayoutBuilder(
+              builder: (context, box) {
+                final start = canStart
+                    ? OmrButton(
+                        variant: OmrButtonVariant.secondary,
+                        icon: AppIcons.play,
+                        label: strings.scheduleStart,
                         onPressed: busy ? null : onStart,
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: Text(strings.scheduleStart),
-                      ),
-                    ),
-                  ),
-                if (canStart && cancelable)
-                  const SizedBox(width: AppSpacing.sm),
-                if (cancelable)
-                  Expanded(
-                    child: SizedBox(
-                      height: AppSpacing.touchTarget,
-                      child: TextButton.icon(
+                      )
+                    : null;
+                final cancel = cancelable
+                    ? OmrButton(
+                        variant: OmrButtonVariant.ghost,
+                        icon: AppIcons.close,
+                        label: scheduleCancelLabel(strings, entry.status),
                         onPressed: busy ? null : onCancel,
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        label: Text(strings.scheduleCancelEntry),
-                      ),
-                    ),
-                  ),
-              ],
+                      )
+                    : null;
+                final both = start != null && cancel != null;
+                if (both && box.maxWidth < 280) {
+                  return Column(
+                    children: [
+                      start,
+                      const SizedBox(height: AppSpacing.xs),
+                      cancel,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    if (start != null) Expanded(child: start),
+                    if (both) const SizedBox(width: AppSpacing.sm),
+                    if (cancel != null) Expanded(child: cancel),
+                  ],
+                );
+              },
             ),
           ],
         ],
@@ -515,78 +604,66 @@ class _GenerateSheetState extends State<_GenerateSheet> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg + MediaQuery.of(context).viewInsets.bottom,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings.scheduleGenerateHint.replaceAll(
+            '{days}',
+            formatInteger(scheduleMaxRangeDays, locale: locale),
+          ),
+          style: AppText.secondary,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(strings.scheduleGenerateTitle, style: AppText.headline),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              strings.scheduleGenerateHint.replaceAll(
-                '{days}',
-                formatInteger(scheduleMaxRangeDays, locale: locale),
+        const SizedBox(height: AppSpacing.md),
+        if (widget.programs.isEmpty)
+          Text(strings.scheduleNoOwnPrograms, style: AppText.body)
+        else ...[
+          Text(strings.scheduleProgramLabel, style: AppText.caption),
+          const SizedBox(height: AppSpacing.xs),
+          DropdownButtonFormField<WorkoutProgram>(
+            initialValue: _program,
+            isExpanded: true,
+            items: [
+              for (final p in widget.programs)
+                DropdownMenuItem(
+                  value: p,
+                  child: Text(p.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) => setState(() => _program = value),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _DateButton(
+                  label: strings.scheduleFrom,
+                  value: formatDate(_from, locale: locale),
+                  onTap: () => _pick(from: true),
+                ),
               ),
-              style: AppText.secondary,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (widget.programs.isEmpty)
-              Text(strings.scheduleNoOwnPrograms, style: AppText.body)
-            else ...[
-              Text(strings.scheduleProgramLabel, style: AppText.caption),
-              const SizedBox(height: AppSpacing.xs),
-              DropdownButtonFormField<WorkoutProgram>(
-                initialValue: _program,
-                isExpanded: true,
-                items: [
-                  for (final p in widget.programs)
-                    DropdownMenuItem(
-                      value: p,
-                      child: Text(p.name, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: (value) => setState(() => _program = value),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: _DateButton(
-                      label: strings.scheduleFrom,
-                      value: formatDate(_from, locale: locale),
-                      onTap: () => _pick(from: true),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _DateButton(
-                      label: strings.scheduleTo,
-                      value: formatDate(_to, locale: locale),
-                      onTap: () => _pick(from: false),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              PrimaryButton(
-                label: strings.scheduleGenerate,
-                onPressed: _program == null
-                    ? null
-                    : () =>
-                          Navigator.of(context)
-                              .pop(_GenerateRequest(_program!, _from, _to)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _DateButton(
+                  label: strings.scheduleTo,
+                  value: formatDate(_to, locale: locale),
+                  onTap: () => _pick(from: false),
+                ),
               ),
             ],
-          ],
-        ),
-      ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          OmrButton(
+            label: strings.scheduleGenerate,
+            onPressed: _program == null
+                ? null
+                : () =>
+                      Navigator.of(context)
+                          .pop(_GenerateRequest(_program!, _from, _to)),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -609,14 +686,11 @@ class _DateButton extends StatelessWidget {
       children: [
         Text(label, style: AppText.caption),
         const SizedBox(height: AppSpacing.xs),
-        SizedBox(
-          width: double.infinity,
-          height: AppSpacing.touchTarget,
-          child: OutlinedButton.icon(
-            onPressed: onTap,
-            icon: const Icon(Icons.calendar_today_outlined, size: 16),
-            label: Text(value, overflow: TextOverflow.ellipsis),
-          ),
+        OmrButton(
+          variant: OmrButtonVariant.secondary,
+          icon: AppIcons.calendar,
+          label: value,
+          onPressed: onTap,
         ),
       ],
     );

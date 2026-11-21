@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Development only (debug/profile source sets). Allows plain-http dev
+     servers on the LAN. Never present in release builds, which stay
+     https-only. TLS verification is not altered. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

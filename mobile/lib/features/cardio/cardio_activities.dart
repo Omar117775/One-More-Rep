@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../localization/app_strings.dart';
+import '../../design/app_icons.dart';
 
 /// Canonical cardio activity values sent to the API, with display labels
 /// resolved through the centralized strings.
@@ -19,12 +20,12 @@ class CardioActivityOption {
   };
 
   IconData get icon => switch (value) {
-    'running' => Icons.directions_run,
-    'walking' => Icons.directions_walk,
-    'cycling' => Icons.directions_bike,
-    'swimming' => Icons.pool,
-    'rowing' => Icons.rowing,
-    _ => Icons.more_horiz,
+    'running' => AppIcons.run,
+    'walking' => AppIcons.walk,
+    'cycling' => AppIcons.bike,
+    'swimming' => AppIcons.swim,
+    'rowing' => AppIcons.rowing,
+    _ => AppIcons.more,
   };
 
   static const List<CardioActivityOption> options = [

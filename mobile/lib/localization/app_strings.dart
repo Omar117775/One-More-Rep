@@ -1,10 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/api_exception.dart';
+import 'connection_strings.dart';
+
 /// Centralized English/Arabic strings. A simple typed strings map on purpose:
 /// Flutter's built-in delegates handle localization plumbing, this only holds copy.
 class AppStrings {
   const AppStrings(
     this.localeName, {
+    required this.navWorkout,
+    required this.navNutrition,
+    required this.navSpartanAi,
+    required this.navSpartanAiFull,
+    required this.navProfile,
     required this.splashCta,
     required this.splashMotto,
     required this.splashTagline,
@@ -12,8 +20,6 @@ class AppStrings {
     required this.signInSubtitle,
     required this.emailLabel,
     required this.passwordLabel,
-    required this.advancedSection,
-    required this.apiUrlLabel,
     required this.signInButton,
     required this.signingIn,
     required this.errInvalidEmail,
@@ -66,6 +72,33 @@ class AppStrings {
     required this.restShort,
     required this.dayLabel,
     required this.startSession,
+    required this.workoutPathCoach,
+    required this.workoutPathPersonal,
+    required this.workoutCoachHeroTitle,
+    required this.workoutCoachHeroSub,
+    required this.workoutPersonalHeroTitle,
+    required this.workoutPersonalHeroSub,
+    required this.workoutBadgeCoach,
+    required this.workoutBadgePersonal,
+    required this.workoutNoCoachTitle,
+    required this.workoutNoCoachSub,
+    required this.workoutNoPlansTitle,
+    required this.workoutNoPlansSub,
+    required this.workoutInstructions,
+    required this.workoutCoachSchedule,
+    required this.workoutScheduleEmpty,
+    required this.workoutMyPlans,
+    required this.workoutMyPlansEmptyTitle,
+    required this.workoutMyPlansEmptySub,
+    required this.workoutCreateNew,
+    required this.workoutStart,
+    required this.workoutChooseDay,
+    required this.workoutHistory,
+    required this.workoutProgressPersonal,
+    required this.workoutProgressCoach,
+    required this.workoutStatSessions,
+    required this.workoutStatVolume,
+    required this.workoutStatRecords,
     required this.sessionHistory,
     required this.sessionNotes,
     required this.notesHint,
@@ -75,6 +108,32 @@ class AppStrings {
     required this.editSession,
     required this.addSet,
     required this.removeSet,
+    required this.restTimerResting,
+    required this.restTimerPaused,
+    required this.restTimerReady,
+    required this.restTimerDone,
+    required this.restTimerStart,
+    required this.restTimerPause,
+    required this.restTimerResume,
+    required this.restTimerReset,
+    required this.restTimerSkip,
+    required this.restTimerAgain,
+    required this.restTimerAddTooltip,
+    required this.restTimerSubTooltip,
+    required this.restTimerSecondsUnit,
+    required this.restTimerEdit,
+    required this.restTimerApply,
+    required this.restTimerSettingsTitle,
+    required this.restTimerAutoStart,
+    required this.restTimerAutoStartHint,
+    required this.restTimerSound,
+    required this.restTimerVibration,
+    required this.restTimerAnnounce,
+    required this.restTimerPausedAnnounce,
+    required this.sessionSetsProgress,
+    required this.setsDoneCount,
+    required this.setTargetLabel,
+    required this.setCompletedSemantics,
     required this.deleteSession,
     required this.deleteSessionConfirm,
     required this.sessionsEmpty,
@@ -132,9 +191,7 @@ class AppStrings {
     required this.languageSection,
     required this.languageEnglish,
     required this.languageArabic,
-    required this.apiSection,
     required this.apiBaseUrl,
-    required this.saveApiUrl,
     required this.savedNote,
     required this.signOut,
     required this.signOutConfirm,
@@ -153,7 +210,6 @@ class AppStrings {
     required this.loadingLabel,
     required this.today,
     required this.last30Days,
-    required this.p5LoadingProfile,
     // Profile (P4 mock)
     required this.profileTitle,
     required this.profileJoined,
@@ -171,33 +227,15 @@ class AppStrings {
     required this.unitYears,
     // Nutrition (P4 mock)
     required this.nutritionTitle,
-    required this.nutritionEnergyHeader,
-    required this.nutritionEstimateChip,
-    required this.nutritionDisclaimer,
-    required this.nutritionTargetLabel,
-    required this.nutritionHistoryHeader,
-    required this.nutritionCalories,
-    required this.nutritionProtein,
-    required this.nutritionCarbs,
-    required this.nutritionFat,
-    required this.nutritionWater,
-    required this.nutritionMealsHeader,
-    required this.mealBreakfast,
-    required this.mealLunch,
-    required this.mealDinner,
-    required this.mealSnack,
     required this.nutritionAddMeal,
-    required this.nutritionAddMealToast,
     required this.unitKcal,
     required this.unitGrams,
-    required this.unitLiter,
     // Subscriptions / payments / vouchers (P4 mock)
     required this.subscriptionsTitle,
     required this.subscriptionsCurrentHeader,
     required this.subscriptionsDaysRemaining,
     required this.subscriptionsPlansHeader,
     required this.planSelectCta,
-    required this.planSelectToast,
     required this.settingsAccountSection,
     required this.settingsSubscriptionsRow,
     required this.paymentsTitle,
@@ -214,9 +252,6 @@ class AppStrings {
     required this.voucherCodeLabel,
     required this.voucherRedeemCta,
     required this.voucherInfoNote,
-    required this.voucherStatusValid,
-    required this.voucherStatusRedeemed,
-    required this.voucherHistoryHeader,
     required this.subActiveUntil,
     required this.subStatusActive,
     required this.subStatusExpired,
@@ -256,7 +291,6 @@ class AppStrings {
     required this.paymentsStatusRow,
     required this.paymentsDateRow,
     required this.paymentsMethodRow,
-    required this.paymentsViewReceipt,
     required this.receiptsHeader,
     required this.receiptsTitle,
     required this.receiptsEmpty,
@@ -287,7 +321,6 @@ class AppStrings {
     required this.programsReactivate,
     required this.programsDeactivated,
     required this.programsReactivated,
-    required this.programsCoachBlocked,
     required this.programsWriteFailed,
     required this.programsCardioPlan,
     required this.programsSaved,
@@ -402,9 +435,116 @@ class AppStrings {
     required this.difficultyBeginner,
     required this.difficultyIntermediate,
     required this.difficultyAdvanced,
+    required this.libraryAllLevels,
+    required this.exerciseAboutLabel,
+    required this.primaryMusclesLabel,
+    required this.secondaryMusclesLabel,
+    required this.commonMistakesLabel,
+    required this.safetyNotesLabel,
+    required this.exerciseDraftNote,
+    required this.exerciseNoGuidance,
+    required this.exerciseNoGuidanceHint,
+    required this.imageCreditPrefix,
+    required this.exerciseVideoLabel,
+    required this.exerciseVideoLinkNote,
+    required this.copyLink,
+    required this.linkCopied,
+    required this.exerciseCategoriesLabel,
+    required this.muscleLabels,
     // Workout programs
     required this.programsTitle,
     required this.coachTitle,
+    required this.coachServiceWorkout,
+    required this.coachServiceNutrition,
+    required this.coachServiceUntil,
+    required this.coachGetWorkout,
+    required this.coachGetNutrition,
+    required this.servicePlansTitle,
+    required this.servicePlansFor,
+    required this.servicePlansEmpty,
+    required this.servicePlansEmptySub,
+    required this.paymentsServiceRow,
+    required this.paymentsCoachRow,
+    required this.redeemServiceWorkoutSuccess,
+    required this.redeemServiceNutritionSuccess,
+    required this.redeemServiceSuccessGeneric,
+    required this.redeemServiceCoachFallback,
+    required this.nutritionPerDay,
+    required this.nutritionAvgPerDay,
+    required this.coachServiceOpenEnded,
+    required this.coachTabWorkout,
+    required this.coachTabNutrition,
+    required this.coachNutritionPlaceholder,
+    required this.nutritionTabCoaches,
+    required this.nutritionTabMine,
+    required this.nutritionEmptyTitle,
+    required this.nutritionEmptyCoachSub,
+    required this.nutritionEmptyOwnSub,
+    required this.nutritionCreate,
+    required this.nutritionCoachGroupFallback,
+    required this.nutritionSourceCoach,
+    required this.nutritionSourceOwn,
+    required this.nutritionHistoryReadOnly,
+    required this.nutritionReadOnlyNote,
+    required this.nutritionEveryDay,
+    required this.nutritionDayTotal,
+    required this.nutritionMealTotal,
+    required this.nutritionPlanTotal,
+    required this.nutritionMacrosHeader,
+    required this.nutritionNoMeals,
+    required this.nutritionNoDayData,
+    required this.nutritionProteinShort,
+    required this.nutritionCarbsShort,
+    required this.nutritionFatShort,
+    required this.nutritionEdit,
+    required this.nutritionDeletePlan,
+    required this.nutritionDeleteConfirm,
+    required this.nutritionDeleted,
+    required this.nutritionSaved,
+    required this.nutritionWriteFailed,
+    required this.nutritionDeleteFailed,
+    required this.nutritionBuilderCreateTitle,
+    required this.nutritionBuilderEditTitle,
+    required this.nutritionSavePlan,
+    required this.nutritionTitleLabel,
+    required this.nutritionNotesLabel,
+    required this.nutritionStartsOn,
+    required this.nutritionEndsOn,
+    required this.nutritionDateNotSet,
+    required this.nutritionClearDate,
+    required this.nutritionActiveLabel,
+    required this.nutritionDaysSection,
+    required this.nutritionModeSpecific,
+    required this.nutritionPickDays,
+    required this.nutritionMealName,
+    required this.nutritionMealTime,
+    required this.nutritionAddFood,
+    required this.nutritionFoodName,
+    required this.nutritionQuantity,
+    required this.nutritionUnit,
+    required this.nutritionKcalField,
+    required this.nutritionProteinField,
+    required this.nutritionCarbsField,
+    required this.nutritionFatField,
+    required this.foodUnitG,
+    required this.foodUnitKg,
+    required this.foodUnitMl,
+    required this.foodUnitL,
+    required this.foodUnitPiece,
+    required this.foodUnitCup,
+    required this.foodUnitTbsp,
+    required this.foodUnitTsp,
+    required this.foodUnitServing,
+    required this.nutIssueTitle,
+    required this.nutIssueNotes,
+    required this.nutIssueText,
+    required this.nutIssueNumber,
+    required this.nutIssueTime,
+    required this.nutIssueDates,
+    required this.nutIssueNoDays,
+    required this.nutIssueNoMeals,
+    required this.nutIssueNoItems,
+    required this.nutIssueTooMany,
     required this.coachCurrentSection,
     required this.coachHistorySection,
     required this.coachProgramsSection,
@@ -449,9 +589,27 @@ class AppStrings {
     this.onboardingStart = 'ENTER THE ARENA',
     // Auth expansion
     this.alreadyHaveAccount = 'Already have an account? Sign In',
+    // Network failures and unsent-workout restore
+    this.networkOfflineTitle = 'No connection',
+    this.networkOfflineBody = 'You appear to be offline. Check your internet connection and try again.',
+    this.networkTimeoutTitle = 'Taking too long',
+    this.networkTimeoutBody = 'The server did not answer in time. Check your connection and try again.',
+    this.networkTlsTitle = 'Secure connection failed',
+    this.networkTlsBody = 'A secure connection to the server could not be established. Check your network or date and time settings.',
+    this.networkBadResponseTitle = 'Unexpected response',
+    this.networkBadResponseBody =
+        'The server sent a response the app could not read. Try again shortly.',
+    this.networkWriteBanner = 'Could not reach the server. Your input is kept; retry when you are back online.',
+    this.restoreWorkoutTitle = 'Restore unsent workout?',
+    this.restoreWorkoutBody = 'You have an unsent workout for this day. Restore the sets you entered?',
+    this.restoreAction = 'Restore',
+    this.discardAction = 'Discard',
     this.sessionExpiredMessage =
         'Your session has expired. Please sign in again.',
-    this.dontHaveAccount = 'Accounts are created by your administrator.',
+    this.dontHaveAccount = 'Trainee accounts need activation before use.',
+    this.accountAccessTitle = 'ACCOUNT ACCESS',
+    this.accountAccessBody = 'New trainees can create an account. Coach and admin accounts are issued by One More Rep.',
+    this.homeCompletion = 'Completion',
     this.forgotPasswordLink = 'Forgot Password?',
     this.forgotPasswordTitle = 'RESET PASSWORD',
     this.forgotPasswordSubtitle =
@@ -465,10 +623,6 @@ class AppStrings {
     this.homeCompanionWeeklyGoal = 'Weekly target conquered!',
     this.homeCompanionAI = 'Spartan Coach active and analyzing.',
     // AI Trainer, Notifications & Achievements
-    this.aiTrainerTitle = 'SPARTAN AI COACH',
-    this.aiTrainerSubtitle = 'Adaptive Regimen & Intelligent Guidance',
-    this.aiTrainerHint = 'Ask about workouts, form, or nutrition...',
-    this.aiThinking = 'Analyzing your regimen...',
     this.notificationsTitle = 'NOTIFICATIONS',
     this.notificationsEmpty = 'No new notifications',
     this.notificationsMarkAllRead = 'Mark all read',
@@ -514,6 +668,11 @@ class AppStrings {
   final String localeName;
 
   // Splash
+  final String navWorkout;
+  final String navNutrition;
+  final String navSpartanAi;
+  final String navSpartanAiFull;
+  final String navProfile;
   final String splashCta;
   final String splashMotto;
   final String splashTagline;
@@ -523,8 +682,6 @@ class AppStrings {
   final String signInSubtitle;
   final String emailLabel;
   final String passwordLabel;
-  final String advancedSection;
-  final String apiUrlLabel;
   final String signInButton;
   final String signingIn;
   final String errInvalidEmail;
@@ -583,6 +740,33 @@ class AppStrings {
   final String restShort;
   final String dayLabel;
   final String startSession;
+  final String workoutPathCoach;
+  final String workoutPathPersonal;
+  final String workoutCoachHeroTitle;
+  final String workoutCoachHeroSub;
+  final String workoutPersonalHeroTitle;
+  final String workoutPersonalHeroSub;
+  final String workoutBadgeCoach;
+  final String workoutBadgePersonal;
+  final String workoutNoCoachTitle;
+  final String workoutNoCoachSub;
+  final String workoutNoPlansTitle;
+  final String workoutNoPlansSub;
+  final String workoutInstructions;
+  final String workoutCoachSchedule;
+  final String workoutScheduleEmpty;
+  final String workoutMyPlans;
+  final String workoutMyPlansEmptyTitle;
+  final String workoutMyPlansEmptySub;
+  final String workoutCreateNew;
+  final String workoutStart;
+  final String workoutChooseDay;
+  final String workoutHistory;
+  final String workoutProgressPersonal;
+  final String workoutProgressCoach;
+  final String workoutStatSessions;
+  final String workoutStatVolume;
+  final String workoutStatRecords;
   final String sessionHistory;
   final String sessionNotes;
   final String notesHint;
@@ -592,6 +776,32 @@ class AppStrings {
   final String editSession;
   final String addSet;
   final String removeSet;
+  final String restTimerResting;
+  final String restTimerPaused;
+  final String restTimerReady;
+  final String restTimerDone;
+  final String restTimerStart;
+  final String restTimerPause;
+  final String restTimerResume;
+  final String restTimerReset;
+  final String restTimerSkip;
+  final String restTimerAgain;
+  final String restTimerAddTooltip;
+  final String restTimerSubTooltip;
+  final String restTimerSecondsUnit;
+  final String restTimerEdit;
+  final String restTimerApply;
+  final String restTimerSettingsTitle;
+  final String restTimerAutoStart;
+  final String restTimerAutoStartHint;
+  final String restTimerSound;
+  final String restTimerVibration;
+  final String restTimerAnnounce;
+  final String restTimerPausedAnnounce;
+  final String sessionSetsProgress;
+  final String setsDoneCount;
+  final String setTargetLabel;
+  final String setCompletedSemantics;
   final String deleteSession;
   final String deleteSessionConfirm;
   final String sessionsEmpty;
@@ -655,9 +865,7 @@ class AppStrings {
   final String languageSection;
   final String languageEnglish;
   final String languageArabic;
-  final String apiSection;
   final String apiBaseUrl;
-  final String saveApiUrl;
   final String savedNote;
   final String signOut;
   final String signOutConfirm;
@@ -678,7 +886,6 @@ class AppStrings {
   final String loadingLabel;
   final String today;
   final String last30Days;
-  final String p5LoadingProfile;
 
   // Profile
   final String profileTitle;
@@ -698,26 +905,9 @@ class AppStrings {
 
   // Nutrition
   final String nutritionTitle;
-  final String nutritionEnergyHeader;
-  final String nutritionEstimateChip;
-  final String nutritionDisclaimer;
-  final String nutritionTargetLabel;
-  final String nutritionHistoryHeader;
-  final String nutritionCalories;
-  final String nutritionProtein;
-  final String nutritionCarbs;
-  final String nutritionFat;
-  final String nutritionWater;
-  final String nutritionMealsHeader;
-  final String mealBreakfast;
-  final String mealLunch;
-  final String mealDinner;
-  final String mealSnack;
   final String nutritionAddMeal;
-  final String nutritionAddMealToast;
   final String unitKcal;
   final String unitGrams;
-  final String unitLiter;
 
   // Subscriptions / payments / vouchers
   final String subscriptionsTitle;
@@ -725,7 +915,6 @@ class AppStrings {
   final String subscriptionsDaysRemaining;
   final String subscriptionsPlansHeader;
   final String planSelectCta;
-  final String planSelectToast;
   final String settingsAccountSection;
   final String settingsSubscriptionsRow;
   final String paymentsTitle;
@@ -742,9 +931,6 @@ class AppStrings {
   final String voucherCodeLabel;
   final String voucherRedeemCta;
   final String voucherInfoNote;
-  final String voucherStatusValid;
-  final String voucherStatusRedeemed;
-  final String voucherHistoryHeader;
   final String subActiveUntil;
   final String subStatusActive;
   final String subStatusExpired;
@@ -784,7 +970,6 @@ class AppStrings {
   final String paymentsStatusRow;
   final String paymentsDateRow;
   final String paymentsMethodRow;
-  final String paymentsViewReceipt;
   final String receiptsHeader;
   final String receiptsTitle;
   final String receiptsEmpty;
@@ -815,7 +1000,6 @@ class AppStrings {
   final String programsReactivate;
   final String programsDeactivated;
   final String programsReactivated;
-  final String programsCoachBlocked;
   final String programsWriteFailed;
   final String programsCardioPlan;
   final String programsSaved;
@@ -931,11 +1115,130 @@ class AppStrings {
   final String difficultyBeginner;
   final String difficultyIntermediate;
   final String difficultyAdvanced;
+  final String libraryAllLevels;
+  final String exerciseAboutLabel;
+  final String primaryMusclesLabel;
+  final String secondaryMusclesLabel;
+  final String commonMistakesLabel;
+  final String safetyNotesLabel;
+  final String exerciseDraftNote;
+  final String exerciseNoGuidance;
+  final String exerciseNoGuidanceHint;
+  final String imageCreditPrefix;
+  final String exerciseVideoLabel;
+  final String exerciseVideoLinkNote;
+  final String copyLink;
+  final String linkCopied;
+  final String exerciseCategoriesLabel;
+
+  /// Localized label per backend `ExerciseMuscle` key.
+  final Map<String, String> muscleLabels;
+
+  /// Label for a backend muscle key; falls back to a humanized key.
+  String muscle(String key) {
+    final label = muscleLabels[key];
+    if (label != null) return label;
+    final spaced = key.replaceAll('_', ' ');
+    return spaced.isEmpty
+        ? spaced
+        : spaced[0].toUpperCase() + spaced.substring(1);
+  }
 
   // Workout programs
   final String programsTitle;
 
   final String coachTitle;
+  final String coachServiceWorkout;
+  final String coachServiceNutrition;
+  final String coachServiceUntil;
+  final String coachGetWorkout;
+  final String coachGetNutrition;
+  final String servicePlansTitle;
+  final String servicePlansFor;
+  final String servicePlansEmpty;
+  final String servicePlansEmptySub;
+  final String paymentsServiceRow;
+  final String paymentsCoachRow;
+  final String redeemServiceWorkoutSuccess;
+  final String redeemServiceNutritionSuccess;
+  final String redeemServiceSuccessGeneric;
+  final String redeemServiceCoachFallback;
+  final String nutritionPerDay;
+  final String nutritionAvgPerDay;
+  final String coachServiceOpenEnded;
+  final String coachTabWorkout;
+  final String coachTabNutrition;
+  final String coachNutritionPlaceholder;
+  final String nutritionTabCoaches;
+  final String nutritionTabMine;
+  final String nutritionEmptyTitle;
+  final String nutritionEmptyCoachSub;
+  final String nutritionEmptyOwnSub;
+  final String nutritionCreate;
+  final String nutritionCoachGroupFallback;
+  final String nutritionSourceCoach;
+  final String nutritionSourceOwn;
+  final String nutritionHistoryReadOnly;
+  final String nutritionReadOnlyNote;
+  final String nutritionEveryDay;
+  final String nutritionDayTotal;
+  final String nutritionMealTotal;
+  final String nutritionPlanTotal;
+  final String nutritionMacrosHeader;
+  final String nutritionNoMeals;
+  final String nutritionNoDayData;
+  final String nutritionProteinShort;
+  final String nutritionCarbsShort;
+  final String nutritionFatShort;
+  final String nutritionEdit;
+  final String nutritionDeletePlan;
+  final String nutritionDeleteConfirm;
+  final String nutritionDeleted;
+  final String nutritionSaved;
+  final String nutritionWriteFailed;
+  final String nutritionDeleteFailed;
+  final String nutritionBuilderCreateTitle;
+  final String nutritionBuilderEditTitle;
+  final String nutritionSavePlan;
+  final String nutritionTitleLabel;
+  final String nutritionNotesLabel;
+  final String nutritionStartsOn;
+  final String nutritionEndsOn;
+  final String nutritionDateNotSet;
+  final String nutritionClearDate;
+  final String nutritionActiveLabel;
+  final String nutritionDaysSection;
+  final String nutritionModeSpecific;
+  final String nutritionPickDays;
+  final String nutritionMealName;
+  final String nutritionMealTime;
+  final String nutritionAddFood;
+  final String nutritionFoodName;
+  final String nutritionQuantity;
+  final String nutritionUnit;
+  final String nutritionKcalField;
+  final String nutritionProteinField;
+  final String nutritionCarbsField;
+  final String nutritionFatField;
+  final String foodUnitG;
+  final String foodUnitKg;
+  final String foodUnitMl;
+  final String foodUnitL;
+  final String foodUnitPiece;
+  final String foodUnitCup;
+  final String foodUnitTbsp;
+  final String foodUnitTsp;
+  final String foodUnitServing;
+  final String nutIssueTitle;
+  final String nutIssueNotes;
+  final String nutIssueText;
+  final String nutIssueNumber;
+  final String nutIssueTime;
+  final String nutIssueDates;
+  final String nutIssueNoDays;
+  final String nutIssueNoMeals;
+  final String nutIssueNoItems;
+  final String nutIssueTooMany;
   final String coachCurrentSection;
   final String coachHistorySection;
   final String coachProgramsSection;
@@ -983,7 +1286,23 @@ class AppStrings {
   // Auth expansion
   final String alreadyHaveAccount;
   final String sessionExpiredMessage;
+  final String networkOfflineTitle;
+  final String networkOfflineBody;
+  final String networkTimeoutTitle;
+  final String networkTimeoutBody;
+  final String networkTlsTitle;
+  final String networkTlsBody;
+  final String networkBadResponseTitle;
+  final String networkBadResponseBody;
+  final String networkWriteBanner;
+  final String restoreWorkoutTitle;
+  final String restoreWorkoutBody;
+  final String restoreAction;
+  final String discardAction;
   final String dontHaveAccount;
+  final String accountAccessTitle;
+  final String accountAccessBody;
+  final String homeCompletion;
   final String forgotPasswordLink;
   final String forgotPasswordTitle;
   final String forgotPasswordSubtitle;
@@ -997,10 +1316,6 @@ class AppStrings {
   final String homeCompanionAI;
 
   // AI Trainer, Notifications & Achievements
-  final String aiTrainerTitle;
-  final String aiTrainerSubtitle;
-  final String aiTrainerHint;
-  final String aiThinking;
   final String notificationsTitle;
   final String notificationsEmpty;
   final String notificationsMarkAllRead;
@@ -1038,6 +1353,27 @@ class AppStrings {
   final String skipRest;
   final String finishWorkoutCta;
 
+  String networkTitle(NetworkFailureKind kind) => switch (kind) {
+    NetworkFailureKind.noNetwork ||
+    NetworkFailureKind.dnsFailure ||
+    NetworkFailureKind.connectionRefused => networkOfflineTitle,
+    NetworkFailureKind.connectTimeout ||
+    NetworkFailureKind.receiveTimeout => networkTimeoutTitle,
+    NetworkFailureKind.tls => networkTlsTitle,
+    NetworkFailureKind.badResponse => networkBadResponseTitle,
+  };
+
+  /// Actionable body copy (same texts as the snackbars, EN and AR).
+  String networkBody(NetworkFailureKind kind) =>
+      ConnectionStrings.forLocale(localeName).forKind(kind);
+
+  /// Localized text for an error message string: network fallbacks are
+  /// translated, anything else (server messages) passes through.
+  String localizedError(String message) {
+    final kind = networkKindOfMessage(message);
+    return kind == null ? message : networkBody(kind);
+  }
+
   static const AppStrings english = _en;
   static const AppStrings arabic = _ar;
   static const AppStrings fallback = _en;
@@ -1065,6 +1401,11 @@ class AppStringsScope extends InheritedWidget {
 
 const _en = AppStrings(
   'en',
+  navWorkout: 'Workout',
+  navNutrition: 'Nutrition',
+  navSpartanAi: 'Spartan AI',
+  navSpartanAiFull: 'Chat with Spartan AI',
+  navProfile: 'Profile',
   splashCta: 'ENTER THE ARENA',
   splashMotto: 'STRENGTH  •  DISCIPLINE  •  PROGRESS',
   splashTagline: 'BUILT THROUGH DISCIPLINE',
@@ -1072,8 +1413,6 @@ const _en = AppStrings(
   signInSubtitle: 'Sign in to continue your training.',
   emailLabel: 'EMAIL',
   passwordLabel: 'PASSWORD',
-  advancedSection: 'Advanced',
-  apiUrlLabel: 'API BASE URL',
   signInButton: 'SIGN IN',
   signingIn: 'Signing you in…',
   errInvalidEmail: 'Enter a valid email address.',
@@ -1090,7 +1429,7 @@ const _en = AppStrings(
   greetingNight: 'Hitting it late',
   homeActiveProgram: 'ACTIVE PROGRAM',
   homeNoProgram: 'No active program yet',
-  homeNoProgramSub: 'Your coach will assign one soon. Time to sharpen focus.',
+  homeNoProgramSub: 'A coach can assign one, or build your own from Workout. Time to sharpen focus.',
   homeBeginSession: 'Begin workout',
   homeViewProgram: 'View program',
   homeQuickActions: 'QUICK ACTIONS',
@@ -1126,6 +1465,37 @@ const _en = AppStrings(
   restShort: 'Rest',
   dayLabel: 'Day',
   startSession: 'Start session',
+  workoutPathCoach: 'With a Coach',
+  workoutPathPersonal: 'Independent',
+  workoutCoachHeroTitle: 'Train With a Coach',
+  workoutCoachHeroSub:
+      'Plans, instructions and schedule from your assigned coach.',
+  workoutPersonalHeroTitle: 'Train Independently',
+  workoutPersonalHeroSub: 'Build and run your own plans. No coach needed.',
+  workoutBadgeCoach: 'COACH',
+  workoutBadgePersonal: 'PERSONAL',
+  workoutNoCoachTitle: 'No coach yet',
+  workoutNoCoachSub: 'Coaches are assigned by the admin. Once you have one, their plans, instructions and schedule appear here.',
+  workoutNoPlansTitle: 'No plans from your coach yet',
+  workoutNoPlansSub:
+      'Your coach has not assigned a workout plan yet. Pull to refresh later.',
+  workoutInstructions: 'Coach instructions',
+  workoutCoachSchedule: 'Coach schedule',
+  workoutScheduleEmpty:
+      'Nothing scheduled by your coach in the next two weeks.',
+  workoutMyPlans: 'My Workout Plans',
+  workoutMyPlansEmptyTitle: 'No personal plans yet',
+  workoutMyPlansEmptySub:
+      'Create your first workout plan and start training today.',
+  workoutCreateNew: 'Create New Workout',
+  workoutStart: 'Start Workout',
+  workoutChooseDay: 'Choose a day',
+  workoutHistory: 'Workout History',
+  workoutProgressPersonal: 'Personal Progress',
+  workoutProgressCoach: 'Progress With Your Coach',
+  workoutStatSessions: 'Sessions',
+  workoutStatVolume: 'Volume',
+  workoutStatRecords: 'Records',
   sessionHistory: 'Session history',
   sessionNotes: 'Notes',
   notesHint: 'How did it feel? Any adjustments?',
@@ -1135,6 +1505,32 @@ const _en = AppStrings(
   editSession: 'Edit session',
   addSet: 'Add set',
   removeSet: 'Remove set',
+  restTimerResting: 'Resting',
+  restTimerPaused: 'Paused',
+  restTimerReady: 'Ready',
+  restTimerDone: 'Rest complete',
+  restTimerStart: 'Start',
+  restTimerPause: 'Pause',
+  restTimerResume: 'Resume',
+  restTimerReset: 'Reset',
+  restTimerSkip: 'Skip',
+  restTimerAgain: 'Rest again',
+  restTimerAddTooltip: 'Add 15 seconds',
+  restTimerSubTooltip: 'Subtract 15 seconds',
+  restTimerSecondsUnit: 's',
+  restTimerEdit: 'Set duration',
+  restTimerApply: 'Apply',
+  restTimerSettingsTitle: 'Rest timer settings',
+  restTimerAutoStart: 'Auto-start rest timer',
+  restTimerAutoStartHint: 'Starts after you complete a set',
+  restTimerSound: 'Sound',
+  restTimerVibration: 'Vibration',
+  restTimerAnnounce: 'Rest, {time} remaining',
+  restTimerPausedAnnounce: 'Rest paused, {time} remaining',
+  sessionSetsProgress: 'Sets completed',
+  setsDoneCount: '{done}/{total} sets',
+  setTargetLabel: 'Target: {target}',
+  setCompletedSemantics: 'Set {n} completed',
   deleteSession: 'Delete session',
   deleteSessionConfirm:
       'Delete this training session? Logged sets will be removed.',
@@ -1194,9 +1590,7 @@ const _en = AppStrings(
   languageSection: 'LANGUAGE',
   languageEnglish: 'English',
   languageArabic: 'العربية',
-  apiSection: 'API CONNECTION',
   apiBaseUrl: 'API base URL',
-  saveApiUrl: 'Save API URL',
   savedNote: 'Saved.',
   signOut: 'Sign out',
   signOutConfirm: 'Sign out? Your local session will be discarded.',
@@ -1215,7 +1609,6 @@ const _en = AppStrings(
   loadingLabel: 'Loading…',
   today: 'Today',
   last30Days: 'LAST 30 DAYS',
-  p5LoadingProfile: 'Loading your profile…',
   profileTitle: 'Profile',
   profileJoined: 'Joined',
   profileStatsHeader: 'TRAINING STATS',
@@ -1231,35 +1624,14 @@ const _en = AppStrings(
   unitCentimeters: 'cm',
   unitYears: 'years',
   nutritionTitle: 'Nutrition',
-  nutritionEnergyHeader: 'DAILY ENERGY',
-  nutritionEstimateChip: 'ESTIMATE',
-  nutritionDisclaimer:
-      'Daily energy is a Mifflin-St Jeor estimate computed from your '
-      'profile stats. It is an estimate — not a measured record.',
-  nutritionTargetLabel: 'Target',
-  nutritionHistoryHeader: 'HISTORY',
-  nutritionCalories: 'CALORIES',
-  nutritionProtein: 'PROTEIN',
-  nutritionCarbs: 'CARBS',
-  nutritionFat: 'FAT',
-  nutritionWater: 'WATER',
-  nutritionMealsHeader: 'MEAL LOG',
-  mealBreakfast: 'Breakfast',
-  mealLunch: 'Lunch',
-  mealDinner: 'Dinner',
-  mealSnack: 'Snack',
   nutritionAddMeal: 'Add meal',
-  nutritionAddMealToast: 'Meal logging arrives with the backend. Coming soon.',
   unitKcal: 'kcal',
   unitGrams: 'g',
-  unitLiter: 'L',
   subscriptionsTitle: 'Subscriptions',
   subscriptionsCurrentHeader: 'CURRENT PLAN',
   subscriptionsDaysRemaining: 'days remaining',
   subscriptionsPlansHeader: 'AVAILABLE PLANS',
   planSelectCta: 'Pay for this plan',
-  planSelectToast:
-      'Plan enrollment and pricing are handled by the backend. Coming soon.',
   settingsAccountSection: 'ACCOUNT',
   settingsSubscriptionsRow: 'Subscriptions & payments',
   paymentsTitle: 'Payments',
@@ -1276,16 +1648,13 @@ const _en = AppStrings(
   voucherCodeLabel: 'ACTIVATION CODE',
   voucherRedeemCta: 'Redeem code',
   voucherInfoNote: 'Codes are validated by the server. Entering a code never grants access by itself.',
-  voucherStatusValid: 'Valid',
-  voucherStatusRedeemed: 'Redeemed',
-  voucherHistoryHeader: 'REDEMPTIONS',
   subActiveUntil: 'Active until {date}',
   subStatusActive: 'ACTIVE',
   subStatusExpired: 'EXPIRED',
   subExpiredTitle: 'Subscription expired',
-  subExpiredBody: 'Your plan ended on {date}. Renew with a payment or an activation code to keep logging workouts.',
+  subExpiredBody: 'Your plan ended on {date}. Choose a plan and pay online to keep logging workouts.',
   subNoneTitle: 'No active subscription',
-  subNoneBody: 'Choose a plan or redeem an activation code to get started.',
+  subNoneBody: 'Choose a plan and pay online to get started.',
   subNextStarts: 'Next plan starts {date}',
   subDurationDay: '{n} day(s)',
   subDurationWeek: '{n} week(s)',
@@ -1319,7 +1688,6 @@ const _en = AppStrings(
   paymentsStatusRow: 'Status',
   paymentsDateRow: 'Date',
   paymentsMethodRow: 'Method',
-  paymentsViewReceipt: 'View receipt',
   receiptsHeader: 'RECEIPTS',
   receiptsTitle: 'Receipt',
   receiptsEmpty: 'No receipts yet',
@@ -1352,8 +1720,6 @@ const _en = AppStrings(
   programsReactivate: 'Reactivate',
   programsDeactivated: 'Program deactivated',
   programsReactivated: 'Program reactivated',
-  programsCoachBlocked:
-      'You cannot create your own programs while you are working with a coach.',
   programsWriteFailed: 'Could not save the program. Please try again.',
   programsCardioPlan: 'Cardio plan',
   programsSaved: 'Program saved',
@@ -1469,9 +1835,147 @@ const _en = AppStrings(
   difficultyBeginner: 'Beginner',
   difficultyIntermediate: 'Intermediate',
   difficultyAdvanced: 'Advanced',
+  libraryAllLevels: 'All levels',
+  exerciseAboutLabel: 'ABOUT',
+  primaryMusclesLabel: 'PRIMARY MUSCLES',
+  secondaryMusclesLabel: 'SECONDARY MUSCLES',
+  commonMistakesLabel: 'COMMON MISTAKES',
+  safetyNotesLabel: 'SAFETY NOTES',
+  exerciseDraftNote: 'Guidance pending coach review',
+  exerciseNoGuidance: 'No guidance yet',
+  exerciseNoGuidanceHint: 'Detailed instructions for this exercise are coming.',
+  imageCreditPrefix: 'Image credit',
+  exerciseVideoLabel: 'VIDEO',
+  exerciseVideoLinkNote:
+      'Copy this link and open it in your browser to watch the video.',
+  copyLink: 'Copy link',
+  linkCopied: 'Link copied',
+  exerciseCategoriesLabel: 'CATEGORIES',
+  muscleLabels: {
+    'chest': 'Chest',
+    'upper_back': 'Upper back',
+    'lats': 'Lats',
+    'traps': 'Traps',
+    'front_delts': 'Front delts',
+    'side_delts': 'Side delts',
+    'rear_delts': 'Rear delts',
+    'biceps': 'Biceps',
+    'triceps': 'Triceps',
+    'forearms': 'Forearms',
+    'abs': 'Abs',
+    'obliques': 'Obliques',
+    'lower_back': 'Lower back',
+    'glutes': 'Glutes',
+    'quads': 'Quads',
+    'hamstrings': 'Hamstrings',
+    'adductors': 'Adductors',
+    'abductors': 'Abductors',
+    'calves': 'Calves',
+    'hip_flexors': 'Hip flexors',
+    'full_body': 'Full body',
+    'cardiovascular': 'Cardiovascular',
+  },
   programsTitle: 'Workout Programs',
-  coachTitle: 'My coach',
-  coachCurrentSection: 'Current coach',
+  coachTitle: 'My coaches',
+  coachServiceWorkout: 'Workout',
+  coachServiceNutrition: 'Nutrition',
+  coachServiceUntil: 'until',
+  coachGetWorkout: 'Get Workout coaching',
+  coachGetNutrition: 'Get Nutrition coaching',
+  servicePlansTitle: 'Coaching plans',
+  servicePlansFor: 'Plans for {coach}',
+  servicePlansEmpty: 'No plans available',
+  servicePlansEmptySub:
+      'There is no plan for this service right now. Please check again later.',
+  paymentsServiceRow: 'Service',
+  paymentsCoachRow: 'Coach',
+  redeemServiceWorkoutSuccess:
+      'Workout coaching with {coach} active until {date}',
+  redeemServiceNutritionSuccess:
+      'Nutrition coaching with {coach} active until {date}',
+  redeemServiceSuccessGeneric:
+      'Code redeemed. Your coaching service is active.',
+  redeemServiceCoachFallback: 'your coach',
+  nutritionPerDay: 'Per day',
+  nutritionAvgPerDay: 'Avg / day',
+  coachServiceOpenEnded: 'no end date',
+  coachTabWorkout: 'Workout',
+  coachTabNutrition: 'Nutrition',
+  coachNutritionPlaceholder: 'Nutrition plan from your coach will appear here',
+  nutritionTabCoaches: 'From my coaches',
+  nutritionTabMine: 'My plans',
+  nutritionEmptyTitle: 'No nutrition plan yet',
+  nutritionEmptyCoachSub: 'Plans written by your coaches will appear here.',
+  nutritionEmptyOwnSub: 'Build a plan from your own meals and foods.',
+  nutritionCreate: 'Create your own plan',
+  nutritionCoachGroupFallback: 'Your coach',
+  nutritionSourceCoach: 'Coach plan',
+  nutritionSourceOwn: 'My plan',
+  nutritionHistoryReadOnly: 'History — read only',
+  nutritionReadOnlyNote:
+      'This plan was written by your coach and cannot be edited.',
+  nutritionEveryDay: 'Every day',
+  nutritionDayTotal: 'Day total',
+  nutritionMealTotal: 'Meal total',
+  nutritionPlanTotal: 'Plan total',
+  nutritionMacrosHeader: 'Macros',
+  nutritionNoMeals: 'No meals for this day.',
+  nutritionNoDayData: 'Nothing planned for this day.',
+  nutritionProteinShort: 'P',
+  nutritionCarbsShort: 'C',
+  nutritionFatShort: 'F',
+  nutritionEdit: 'Edit plan',
+  nutritionDeletePlan: 'Delete plan',
+  nutritionDeleteConfirm:
+      'Delete this plan? It will be removed from your list.',
+  nutritionDeleted: 'Plan deleted',
+  nutritionSaved: 'Plan saved',
+  nutritionWriteFailed: 'Could not save the plan. Please try again.',
+  nutritionDeleteFailed: 'Could not delete the plan. Please try again.',
+  nutritionBuilderCreateTitle: 'New nutrition plan',
+  nutritionBuilderEditTitle: 'Edit nutrition plan',
+  nutritionSavePlan: 'Save plan',
+  nutritionTitleLabel: 'Plan title',
+  nutritionNotesLabel: 'Notes',
+  nutritionStartsOn: 'Start date',
+  nutritionEndsOn: 'End date',
+  nutritionDateNotSet: 'Not set',
+  nutritionClearDate: 'Clear date',
+  nutritionActiveLabel: 'Active plan',
+  nutritionDaysSection: 'Days',
+  nutritionModeSpecific: 'Specific days',
+  nutritionPickDays: 'Pick the days this plan applies to',
+  nutritionMealName: 'Meal name',
+  nutritionMealTime: 'Time (HH:MM)',
+  nutritionAddFood: 'Add food',
+  nutritionFoodName: 'Food',
+  nutritionQuantity: 'Quantity',
+  nutritionUnit: 'Unit',
+  nutritionKcalField: 'Calories (kcal)',
+  nutritionProteinField: 'Protein (g)',
+  nutritionCarbsField: 'Carbs (g)',
+  nutritionFatField: 'Fat (g)',
+  foodUnitG: 'g',
+  foodUnitKg: 'kg',
+  foodUnitMl: 'ml',
+  foodUnitL: 'l',
+  foodUnitPiece: 'piece',
+  foodUnitCup: 'cup',
+  foodUnitTbsp: 'tbsp',
+  foodUnitTsp: 'tsp',
+  foodUnitServing: 'serving',
+  nutIssueTitle: 'Title must be 2 to 120 characters.',
+  nutIssueNotes: 'Notes are too long.',
+  nutIssueText: 'Text is too long.',
+  nutIssueNumber:
+      'Enter a number of 0 or more, within the limit, with at most 2 decimals.',
+  nutIssueTime: 'Use the HH:MM format, for example 08:30.',
+  nutIssueDates: 'The end date cannot be before the start date.',
+  nutIssueNoDays: 'Pick at least one day.',
+  nutIssueNoMeals: 'Add at least one meal.',
+  nutIssueNoItems: 'Add at least one food.',
+  nutIssueTooMany: 'Too many entries.',
+  coachCurrentSection: 'Active coaches',
   coachHistorySection: 'Coaching history',
   coachProgramsSection: 'Programs from your coach',
   coachNoPrograms: 'Your coach has not assigned a program yet.',
@@ -1507,6 +2011,11 @@ const _en = AppStrings(
 
 const _ar = AppStrings(
   'ar',
+  navWorkout: 'التمرين',
+  navNutrition: 'التغذية',
+  navSpartanAi: 'سبارتان AI',
+  navSpartanAiFull: 'تحدث مع سبارتان AI',
+  navProfile: 'الملف الشخصي',
   splashCta: 'ادخل الحلبة',
   splashMotto: 'القوة  •  الانضباط  •  التقدم',
   splashTagline: 'مبني بالانضباط',
@@ -1514,8 +2023,6 @@ const _ar = AppStrings(
   signInSubtitle: 'سجّل دخولك لتواصل تدريبك.',
   emailLabel: 'البريد الإلكتروني',
   passwordLabel: 'كلمة المرور',
-  advancedSection: 'خيارات متقدمة',
-  apiUrlLabel: 'عنوان الـ API',
   signInButton: 'تسجيل الدخول',
   signingIn: 'جارٍ تسجيل الدخول…',
   errInvalidEmail: 'أدخل بريداً إلكترونياً صحيحاً.',
@@ -1532,7 +2039,7 @@ const _ar = AppStrings(
   greetingNight: 'تتدرب في الوقت المتأخر',
   homeActiveProgram: 'البرنامج النشط',
   homeNoProgram: 'لا يوجد برنامج نشط بعد',
-  homeNoProgramSub: 'سيعين لك مدربك برنامجاً قريباً. حان وقت التركيز.',
+  homeNoProgramSub: 'يمكن للمدرب تعيين برنامج لك، أو أنشئ برنامجك من قسم التمرين. حان وقت التركيز.',
   homeBeginSession: 'ابدأ التدريب',
   homeViewProgram: 'عرض البرنامج',
   homeQuickActions: 'إجراءات سريعة',
@@ -1563,11 +2070,39 @@ const _ar = AppStrings(
   openProgram: 'افتح البرنامج',
   exercisesCount: 'تمارين',
   targetSetsShort: 'مجموعات',
-  targetRepsShort: 'عدد',
-  targetWeightShort: 'كغ',
+  targetRepsShort: 'تكرار',
+  targetWeightShort: 'كجم',
   restShort: 'راحة',
   dayLabel: 'يوم',
   startSession: 'ابدأ جلسة',
+  workoutPathCoach: 'مع مدرب',
+  workoutPathPersonal: 'مستقل',
+  workoutCoachHeroTitle: 'تمرّن مع مدرب',
+  workoutCoachHeroSub: 'خطط وتعليمات وجدول من مدربك المعيّن.',
+  workoutPersonalHeroTitle: 'تمرّن باستقلالية',
+  workoutPersonalHeroSub: 'أنشئ خططك الخاصة ونفّذها. لا تحتاج إلى مدرب.',
+  workoutBadgeCoach: 'مدرب',
+  workoutBadgePersonal: 'شخصي',
+  workoutNoCoachTitle: 'لا يوجد مدرب بعد',
+  workoutNoCoachSub: 'يعيّن المشرف المدربين. عند تعيين مدرب لك ستظهر خططه وتعليماته وجدوله هنا.',
+  workoutNoPlansTitle: 'لا توجد خطط من مدربك بعد',
+  workoutNoPlansSub: 'لم يعيّن مدربك خطة تمرين بعد. اسحب للتحديث لاحقاً.',
+  workoutInstructions: 'تعليمات المدرب',
+  workoutCoachSchedule: 'جدول المدرب',
+  workoutScheduleEmpty:
+      'لا توجد جلسات مجدولة من مدربك خلال الأسبوعين القادمين.',
+  workoutMyPlans: 'خطط تمريني',
+  workoutMyPlansEmptyTitle: 'لا توجد خطط شخصية بعد',
+  workoutMyPlansEmptySub: 'أنشئ أول خطة تمرين لك وابدأ التمرين اليوم.',
+  workoutCreateNew: 'إنشاء تمرين جديد',
+  workoutStart: 'ابدأ التمرين',
+  workoutChooseDay: 'اختر اليوم',
+  workoutHistory: 'سجل التمارين',
+  workoutProgressPersonal: 'تقدمي الشخصي',
+  workoutProgressCoach: 'التقدم مع مدربك',
+  workoutStatSessions: 'الجلسات',
+  workoutStatVolume: 'الحجم',
+  workoutStatRecords: 'الأرقام القياسية',
   sessionHistory: 'سجل الجلسات',
   sessionNotes: 'ملاحظات',
   notesHint: 'كيف كان حاسسك؟ أي تعديلات؟',
@@ -1577,6 +2112,32 @@ const _ar = AppStrings(
   editSession: 'تعديل الجلسة',
   addSet: 'إضافة مجموعة',
   removeSet: 'حذف مجموعة',
+  restTimerResting: 'فترة الراحة',
+  restTimerPaused: 'متوقف مؤقتا',
+  restTimerReady: 'جاهز',
+  restTimerDone: 'انتهت فترة الراحة',
+  restTimerStart: 'ابدأ',
+  restTimerPause: 'إيقاف مؤقت',
+  restTimerResume: 'استئناف',
+  restTimerReset: 'إعادة ضبط',
+  restTimerSkip: 'تخطي',
+  restTimerAgain: 'راحة مرة أخرى',
+  restTimerAddTooltip: 'إضافة ١٥ ثانية',
+  restTimerSubTooltip: 'خصم ١٥ ثانية',
+  restTimerSecondsUnit: 'ث',
+  restTimerEdit: 'ضبط المدة',
+  restTimerApply: 'تطبيق',
+  restTimerSettingsTitle: 'إعدادات مؤقت الراحة',
+  restTimerAutoStart: 'تشغيل مؤقت الراحة تلقائيا',
+  restTimerAutoStartHint: 'يبدأ بعد إكمال المجموعة',
+  restTimerSound: 'الصوت',
+  restTimerVibration: 'الاهتزاز',
+  restTimerAnnounce: 'الراحة، متبقي {time}',
+  restTimerPausedAnnounce: 'الراحة متوقفة، متبقي {time}',
+  sessionSetsProgress: 'المجموعات المكتملة',
+  setsDoneCount: '{done}/{total} مجموعات',
+  setTargetLabel: 'الهدف: {target}',
+  setCompletedSemantics: 'المجموعة {n} مكتملة',
   deleteSession: 'حذف الجلسة',
   deleteSessionConfirm: 'حذف جلسة التدريب هذه؟ ستُحذف المجموعات المسجلة.',
   sessionsEmpty: 'لا جلسات بعد',
@@ -1619,7 +2180,7 @@ const _ar = AppStrings(
   trendNoComparison: 'لا توجد بيانات كافية للمقارنة بعد',
   addMeasurement: 'أضف قياساً',
   editMeasurement: 'تعديل القياس',
-  weightKg: 'الوزن (كغ)',
+  weightKg: 'الوزن (كجم)',
   bodyFatPercentage: 'نسبة الدهون (%)',
   waistCm: 'الخصر (سم)',
   chestCm: 'الصدر (سم)',
@@ -1634,9 +2195,7 @@ const _ar = AppStrings(
   languageSection: 'اللغة',
   languageEnglish: 'English',
   languageArabic: 'العربية',
-  apiSection: 'الاتصال بالـ API',
   apiBaseUrl: 'عنوان الـ API',
-  saveApiUrl: 'حفظ العنوان',
   savedNote: 'تم الحفظ.',
   signOut: 'تسجيل الخروج',
   signOutConfirm: 'تسجيل الخروج؟ سيتم إسقاط جلستك المحلية.',
@@ -1655,7 +2214,6 @@ const _ar = AppStrings(
   loadingLabel: 'جارٍ التحميل…',
   today: 'اليوم',
   last30Days: 'آخر ٣٠ يوماً',
-  p5LoadingProfile: 'جارٍ تحميل ملفك…',
   profileTitle: 'الملف الشخصي',
   profileJoined: 'انضم في',
   profileStatsHeader: 'إحصائيات التدريب',
@@ -1671,34 +2229,14 @@ const _ar = AppStrings(
   unitCentimeters: 'سم',
   unitYears: 'سنة',
   nutritionTitle: 'التغذية',
-  nutritionEnergyHeader: 'الطاقة اليومية',
-  nutritionEstimateChip: 'تقدير',
-  nutritionDisclaimer:
-      'الطاقة اليومية تقدير بمعادلة Mifflin-St Jeor محسوب من قياسات ملفك. '
-      'هو تقدير — وليس سجلاً مقاساً.',
-  nutritionTargetLabel: 'الهدف',
-  nutritionHistoryHeader: 'السجل',
-  nutritionCalories: 'السعرات',
-  nutritionProtein: 'البروتين',
-  nutritionCarbs: 'الكربوهيدرات',
-  nutritionFat: 'الدهون',
-  nutritionWater: 'الماء',
-  nutritionMealsHeader: 'سجل الوجبات',
-  mealBreakfast: 'الفطور',
-  mealLunch: 'الغداء',
-  mealDinner: 'العشاء',
-  mealSnack: 'وجبة خفيفة',
   nutritionAddMeal: 'أضف وجبة',
-  nutritionAddMealToast: 'سجل الوجبات سيصل مع الخادم. قريباً.',
   unitKcal: 'سعرة',
   unitGrams: 'غ',
-  unitLiter: 'ل',
   subscriptionsTitle: 'الاشتراكات',
   subscriptionsCurrentHeader: 'الخطة الحالية',
   subscriptionsDaysRemaining: 'يوم متبقٍ',
   subscriptionsPlansHeader: 'الخطط المتاحة',
   planSelectCta: 'ادفع لهذه الخطة',
-  planSelectToast: 'الاشتراك والأسعار تُدار من الخادم. قريباً.',
   settingsAccountSection: 'الحساب',
   settingsSubscriptionsRow: 'الاشتراكات والمدفوعات',
   paymentsTitle: 'المدفوعات',
@@ -1716,17 +2254,13 @@ const _ar = AppStrings(
   voucherCodeLabel: 'رمز التفعيل',
   voucherRedeemCta: 'استخدام الرمز',
   voucherInfoNote: 'يتحقق الخادم من الرموز. إدخال الرمز وحده لا يمنح الوصول.',
-  voucherStatusValid: 'صالحة',
-  voucherStatusRedeemed: 'مستخدمة',
-  voucherHistoryHeader: 'الاستخدامات',
   subActiveUntil: 'نشط حتى {date}',
   subStatusActive: 'نشط',
   subStatusExpired: 'منتهٍ',
   subExpiredTitle: 'انتهى الاشتراك',
-  subExpiredBody:
-      'انتهت خطتك في {date}. جدّد بدفعة أو برمز تفعيل لمواصلة تسجيل التمارين.',
+  subExpiredBody: 'انتهت خطتك في {date}. اختر خطة وادفع عبر الإنترنت لمواصلة تسجيل التمارين.',
   subNoneTitle: 'لا يوجد اشتراك نشط',
-  subNoneBody: 'اختر خطة أو استخدم رمز تفعيل للبدء.',
+  subNoneBody: 'اختر خطة وادفع عبر الإنترنت للبدء.',
   subNextStarts: 'تبدأ الخطة التالية في {date}',
   subDurationDay: '{n} يوم',
   subDurationWeek: '{n} أسبوع',
@@ -1745,7 +2279,7 @@ const _ar = AppStrings(
   paymentsDateLabel: 'تاريخ التحويل',
   paymentsDiscountLabel: 'الخصم',
   paymentsNoDiscount: 'بدون خصم',
-  paymentsShortField: 'أدخل 3 أحرف على الأقل',
+  paymentsShortField: 'أدخل ٣ أحرف على الأقل',
   paymentsEvidenceNote: 'إرفاق صورة الإيصال غير متاح في التطبيق بعد. يُستخدم مرجع التحويل للمراجعة.',
   paymentsPriceNote: 'يؤكد الخادم السعر النهائي وأي خصم عند الإرسال.',
   paymentsEmpty: 'لا توجد مدفوعات بعد',
@@ -1759,7 +2293,6 @@ const _ar = AppStrings(
   paymentsStatusRow: 'الحالة',
   paymentsDateRow: 'التاريخ',
   paymentsMethodRow: 'الطريقة',
-  paymentsViewReceipt: 'عرض الإيصال',
   receiptsHeader: 'الإيصالات',
   receiptsTitle: 'الإيصال',
   receiptsEmpty: 'لا توجد إيصالات بعد',
@@ -1791,7 +2324,6 @@ const _ar = AppStrings(
   programsReactivate: 'إعادة التفعيل',
   programsDeactivated: 'تم إيقاف البرنامج',
   programsReactivated: 'تمت إعادة تفعيل البرنامج',
-  programsCoachBlocked: 'لا يمكنك إنشاء برامج خاصة أثناء عملك مع مدرب.',
   programsWriteFailed: 'تعذّر حفظ البرنامج. حاول مرة أخرى.',
   programsCardioPlan: 'خطة الكارديو',
   programsSaved: 'تم حفظ البرنامج',
@@ -1825,19 +2357,19 @@ const _ar = AppStrings(
   metricDuration: 'مدة',
   metricDistanceDuration: 'مسافة ومدة',
   issueRequired: 'مطلوب',
-  issueNameLength: 'استخدم من 2 إلى 120 حرفاً',
-  issueDayNameLength: 'استخدم من 2 إلى 100 حرف',
-  issueTooManyDays: 'الحد الأقصى 7 أيام',
+  issueNameLength: 'استخدم من ٢ إلى ١٢٠ حرفاً',
+  issueDayNameLength: 'استخدم من ٢ إلى ١٠٠ حرف',
+  issueTooManyDays: 'الحد الأقصى ٧ أيام',
   issueNoExercises: 'أضف تمريناً واحداً على الأقل',
-  issueTooManyExercises: 'الحد الأقصى 30 تمريناً لكل يوم',
-  issueTooManyCardio: 'الحد الأقصى 5 عناصر كارديو لكل يوم',
-  issueSets: 'المجموعات من 1 إلى 20',
-  issueReps: 'التكرارات من 1 إلى 100',
+  issueTooManyExercises: 'الحد الأقصى ٣٠ تمريناً لكل يوم',
+  issueTooManyCardio: 'الحد الأقصى ٥ عناصر كارديو لكل يوم',
+  issueSets: 'المجموعات من ١ إلى ٢٠',
+  issueReps: 'التكرارات من ١ إلى ١٠٠',
   issueRepsOrder: 'يجب ألا يقل الحد الأعلى عن الأدنى',
-  issueWeight: 'الوزن من 0 إلى 1000 كجم',
+  issueWeight: 'الوزن من ٠ إلى ١٠٠٠ كجم',
   issueDuration: 'أدخل مدة صحيحة',
   issueDistance: 'أدخل مسافة صحيحة',
-  issueRest: 'الراحة من 0 إلى 3600 ثانية',
+  issueRest: 'الراحة من ٠ إلى ٣٦٠٠ ثانية',
   issueNeedsTarget: 'أدخل مدة و/أو مسافة',
   pickerTitle: 'اختر تمريناً',
   scheduleTitle: 'الجدول',
@@ -1905,6 +2437,45 @@ const _ar = AppStrings(
   difficultyBeginner: 'مبتدئ',
   difficultyIntermediate: 'متوسط',
   difficultyAdvanced: 'متقدم',
+  libraryAllLevels: 'كل المستويات',
+  exerciseAboutLabel: 'نبذة',
+  primaryMusclesLabel: 'العضلات الأساسية',
+  secondaryMusclesLabel: 'العضلات المساعدة',
+  commonMistakesLabel: 'أخطاء شائعة',
+  safetyNotesLabel: 'ملاحظات السلامة',
+  exerciseDraftNote: 'الإرشادات بانتظار مراجعة المدرب',
+  exerciseNoGuidance: 'لا توجد إرشادات بعد',
+  exerciseNoGuidanceHint: 'تعليمات هذا التمرين التفصيلية قادمة قريباً.',
+  imageCreditPrefix: 'مصدر الصورة',
+  exerciseVideoLabel: 'الفيديو',
+  exerciseVideoLinkNote: 'انسخ هذا الرابط وافتحه في المتصفح لمشاهدة الفيديو.',
+  copyLink: 'نسخ الرابط',
+  linkCopied: 'تم نسخ الرابط',
+  exerciseCategoriesLabel: 'الفئات',
+  muscleLabels: {
+    'chest': 'الصدر',
+    'upper_back': 'أعلى الظهر',
+    'lats': 'عضلات الظهر العريضة',
+    'traps': 'الترابيس',
+    'front_delts': 'الكتف الأمامي',
+    'side_delts': 'الكتف الجانبي',
+    'rear_delts': 'الكتف الخلفي',
+    'biceps': 'البايسبس',
+    'triceps': 'الترايسبس',
+    'forearms': 'الساعد',
+    'abs': 'عضلات البطن',
+    'obliques': 'العضلات المائلة',
+    'lower_back': 'أسفل الظهر',
+    'glutes': 'الأرداف',
+    'quads': 'الفخذ الأمامي',
+    'hamstrings': 'الفخذ الخلفي',
+    'adductors': 'مقرّبات الفخذ',
+    'abductors': 'مبعّدات الفخذ',
+    'calves': 'السمانة',
+    'hip_flexors': 'عضلات ثني الورك',
+    'full_body': 'الجسم كاملاً',
+    'cardiovascular': 'القلب والأوعية',
+  },
   programsTitle: 'برامج التمرين',
   // Onboarding
   onboardingTitle1: 'الانضباط أساس القوة',
@@ -1920,7 +2491,28 @@ const _ar = AppStrings(
   // Auth
   alreadyHaveAccount: 'لديك حساب بالفعل؟ سجّل الدخول',
   sessionExpiredMessage: 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.',
-  dontHaveAccount: 'يتم إنشاء الحسابات بواسطة المسؤول.',
+  networkOfflineTitle: 'لا يوجد اتصال',
+  networkOfflineBody:
+      'يبدو أنك غير متصل بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.',
+  networkTimeoutTitle: 'الاستجابة بطيئة',
+  networkTimeoutBody:
+      'لم يستجب الخادم في الوقت المناسب. تحقق من اتصالك وحاول مرة أخرى.',
+  networkTlsTitle: 'فشل الاتصال الآمن',
+  networkTlsBody:
+      'تعذر إنشاء اتصال آمن بالخادم. تحقق من الشبكة أو إعدادات التاريخ والوقت.',
+  networkBadResponseTitle: 'استجابة غير متوقعة',
+  networkBadResponseBody:
+      'أرسل الخادم استجابة لم يتمكن التطبيق من قراءتها. حاول مجدداً بعد قليل.',
+  networkWriteBanner: 'تعذر الوصول إلى الخادم. تم الاحتفاظ بما أدخلته؛ أعد المحاولة عند عودة الاتصال.',
+  restoreWorkoutTitle: 'استعادة التمرين غير المرسل؟',
+  restoreWorkoutBody:
+      'لديك تمرين غير مرسل لهذا اليوم. هل تريد استعادة المجموعات التي أدخلتها؟',
+  restoreAction: 'استعادة',
+  discardAction: 'تجاهل',
+  dontHaveAccount: 'تحتاج حسابات المتدربين إلى التفعيل قبل الاستخدام.',
+  accountAccessTitle: 'الوصول إلى الحساب',
+  accountAccessBody: 'يمكن للمتدربين الجدد إنشاء حساب. تصدر حسابات المدربين والمسؤولين من One More Rep.',
+  homeCompletion: 'الإتمام',
   forgotPasswordLink: 'نسيت كلمة المرور؟',
   forgotPasswordTitle: 'استعادة كلمة المرور',
   forgotPasswordSubtitle: 'أدخل بريدك الإلكتروني لتلقي تعليمات الاستعادة.',
@@ -1933,10 +2525,6 @@ const _ar = AppStrings(
   homeCompanionWeeklyGoal: 'تم تحقيق هدف الأسبوع!',
   homeCompanionAI: 'المدرب الذكي نشط وجاهز.',
   // AI, Notifications, Achievements
-  aiTrainerTitle: 'مدرب سبارتا الذكي',
-  aiTrainerSubtitle: 'توجيه ذكي ونظام تدريبي مخصص',
-  aiTrainerHint: 'اسأل عن التمارين، التغذية، أو التكنيك...',
-  aiThinking: 'جارٍ تحليل بيانات تدريبك...',
   notificationsTitle: 'الإشعارات',
   notificationsEmpty: 'لا توجد إشعارات جديدة',
   notificationsMarkAllRead: 'تحديد الكل كمقروء',
@@ -1977,8 +2565,100 @@ const _ar = AppStrings(
   startRest: 'راحة',
   skipRest: 'تخطي الراحة',
   finishWorkoutCta: 'إنهاء التمرين',
-  coachTitle: 'مدربي',
-  coachCurrentSection: 'المدرب الحالي',
+  coachTitle: 'مدربيّ',
+  coachServiceWorkout: 'التمارين',
+  coachServiceNutrition: 'التغذية',
+  coachServiceUntil: 'حتى',
+  coachGetWorkout: 'احصل على تدريب التمارين',
+  coachGetNutrition: 'احصل على إرشاد التغذية',
+  servicePlansTitle: 'خطط التدريب',
+  servicePlansFor: 'خطط {coach}',
+  servicePlansEmpty: 'لا توجد خطط متاحة',
+  servicePlansEmptySub: 'لا توجد خطة لهذه الخدمة حالياً. يرجى المحاولة لاحقاً.',
+  paymentsServiceRow: 'الخدمة',
+  paymentsCoachRow: 'المدرب',
+  redeemServiceWorkoutSuccess: 'تدريب التمارين مع {coach} فعّال حتى {date}',
+  redeemServiceNutritionSuccess: 'إرشاد التغذية مع {coach} فعّال حتى {date}',
+  redeemServiceSuccessGeneric: 'تم استخدام الرمز. خدمة التدريب فعّالة.',
+  redeemServiceCoachFallback: 'مدربك',
+  nutritionPerDay: 'في اليوم',
+  nutritionAvgPerDay: 'المتوسط / اليوم',
+  coachServiceOpenEnded: 'بدون تاريخ انتهاء',
+  coachTabWorkout: 'التمارين',
+  coachTabNutrition: 'التغذية',
+  coachNutritionPlaceholder: 'ستظهر هنا خطة التغذية من مدربك',
+  nutritionTabCoaches: 'من مدربيّ',
+  nutritionTabMine: 'خططي',
+  nutritionEmptyTitle: 'لا توجد خطة تغذية بعد',
+  nutritionEmptyCoachSub: 'ستظهر هنا الخطط التي يكتبها مدربوك.',
+  nutritionEmptyOwnSub: 'ابنِ خطة من وجباتك وأطعمتك.',
+  nutritionCreate: 'أنشئ خطتك الخاصة',
+  nutritionCoachGroupFallback: 'مدربك',
+  nutritionSourceCoach: 'خطة المدرب',
+  nutritionSourceOwn: 'خطتي',
+  nutritionHistoryReadOnly: 'السجل — للقراءة فقط',
+  nutritionReadOnlyNote: 'كتب مدربك هذه الخطة ولا يمكن تعديلها.',
+  nutritionEveryDay: 'كل يوم',
+  nutritionDayTotal: 'إجمالي اليوم',
+  nutritionMealTotal: 'إجمالي الوجبة',
+  nutritionPlanTotal: 'إجمالي الخطة',
+  nutritionMacrosHeader: 'العناصر الغذائية',
+  nutritionNoMeals: 'لا توجد وجبات في هذا اليوم.',
+  nutritionNoDayData: 'لا يوجد شيء مخطط لهذا اليوم.',
+  nutritionProteinShort: 'ب',
+  nutritionCarbsShort: 'ك',
+  nutritionFatShort: 'د',
+  nutritionEdit: 'تعديل الخطة',
+  nutritionDeletePlan: 'حذف الخطة',
+  nutritionDeleteConfirm: 'حذف هذه الخطة؟ ستُزال من قائمتك.',
+  nutritionDeleted: 'تم حذف الخطة',
+  nutritionSaved: 'تم حفظ الخطة',
+  nutritionWriteFailed: 'تعذّر حفظ الخطة. حاول مرة أخرى.',
+  nutritionDeleteFailed: 'تعذّر حذف الخطة. حاول مرة أخرى.',
+  nutritionBuilderCreateTitle: 'خطة تغذية جديدة',
+  nutritionBuilderEditTitle: 'تعديل خطة التغذية',
+  nutritionSavePlan: 'حفظ الخطة',
+  nutritionTitleLabel: 'عنوان الخطة',
+  nutritionNotesLabel: 'ملاحظات',
+  nutritionStartsOn: 'تاريخ البدء',
+  nutritionEndsOn: 'تاريخ الانتهاء',
+  nutritionDateNotSet: 'غير محدد',
+  nutritionClearDate: 'مسح التاريخ',
+  nutritionActiveLabel: 'خطة نشطة',
+  nutritionDaysSection: 'الأيام',
+  nutritionModeSpecific: 'أيام محددة',
+  nutritionPickDays: 'اختر الأيام التي تنطبق عليها الخطة',
+  nutritionMealName: 'اسم الوجبة',
+  nutritionMealTime: 'الوقت (HH:MM)',
+  nutritionAddFood: 'إضافة طعام',
+  nutritionFoodName: 'الطعام',
+  nutritionQuantity: 'الكمية',
+  nutritionUnit: 'الوحدة',
+  nutritionKcalField: 'السعرات (kcal)',
+  nutritionProteinField: 'البروتين (غ)',
+  nutritionCarbsField: 'الكربوهيدرات (غ)',
+  nutritionFatField: 'الدهون (غ)',
+  foodUnitG: 'غ',
+  foodUnitKg: 'كجم',
+  foodUnitMl: 'مل',
+  foodUnitL: 'لتر',
+  foodUnitPiece: 'قطعة',
+  foodUnitCup: 'كوب',
+  foodUnitTbsp: 'ملعقة كبيرة',
+  foodUnitTsp: 'ملعقة صغيرة',
+  foodUnitServing: 'حصة',
+  nutIssueTitle: 'يجب أن يكون العنوان من ٢ إلى ١٢٠ حرفاً.',
+  nutIssueNotes: 'الملاحظات طويلة جداً.',
+  nutIssueText: 'النص طويل جداً.',
+  nutIssueNumber:
+      'أدخل رقماً من ٠ فأكثر ضمن الحد المسموح وبحد أقصى خانتين عشريتين.',
+  nutIssueTime: 'استخدم الصيغة HH:MM مثل 08:30.',
+  nutIssueDates: 'لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء.',
+  nutIssueNoDays: 'اختر يوماً واحداً على الأقل.',
+  nutIssueNoMeals: 'أضف وجبة واحدة على الأقل.',
+  nutIssueNoItems: 'أضف طعاماً واحداً على الأقل.',
+  nutIssueTooMany: 'عدد العناصر كبير جداً.',
+  coachCurrentSection: 'المدربون الحاليون',
   coachHistorySection: 'سجل التدريب',
   coachProgramsSection: 'برامج من مدربك',
   coachNoPrograms: 'لم يعيّن مدربك برنامجاً بعد.',
@@ -2006,7 +2686,7 @@ const _ar = AppStrings(
   sexFemale: 'أنثى',
   sexOther: 'آخر',
   sexPreferNot: 'أفضّل عدم الإفصاح',
-  profileNameInvalid: 'يجب أن يتكون الاسم من 2 إلى 120 حرفاً.',
+  profileNameInvalid: 'يجب أن يتكون الاسم من ٢ إلى ١٢٠ حرفاً.',
   profileSaveCta: 'حفظ التغييرات',
   profileSaved: 'تم تحديث الملف الشخصي.',
   profileSaveFailed: 'تعذّر تحديث الملف الشخصي. حاول مرة أخرى.',

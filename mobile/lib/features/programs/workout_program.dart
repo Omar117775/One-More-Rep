@@ -21,6 +21,7 @@ class WorkoutProgram {
   String get description => summary.description;
   bool get isActive => summary.isActive;
   bool get isOwn => summary.isOwn;
+  bool get isAi => summary.isAi;
   List<ProgramDay> get days => summary.days;
   int get totalExercises => summary.totalExercises;
 
@@ -37,7 +38,32 @@ class ProgramCatalog {
   final List<WorkoutProgram> coachPrograms;
   final List<WorkoutProgram> ownPrograms;
 
+  /// Coach-assigned programs grouped by owning coach, in first-seen order.
+  /// Programs without a coach id share one group (null id).
+  List<CoachProgramGroup> get coachGroups {
+    final groups = <String, List<WorkoutProgram>>{};
+    final ids = <String, Object?>{};
+    for (final program in coachPrograms) {
+      final id = program.summary.coachId;
+      final key = '$id';
+      ids[key] = id;
+      (groups[key] ??= []).add(program);
+    }
+    return [
+      for (final entry in groups.entries)
+        CoachProgramGroup(coachId: ids[entry.key], programs: entry.value),
+    ];
+  }
+
   bool get isEmpty => coachPrograms.isEmpty && ownPrograms.isEmpty;
 
   List<WorkoutProgram> get all => [...coachPrograms, ...ownPrograms];
+}
+
+/// Programs assigned by one coach.
+class CoachProgramGroup {
+  const CoachProgramGroup({required this.coachId, required this.programs});
+
+  final Object? coachId;
+  final List<WorkoutProgram> programs;
 }

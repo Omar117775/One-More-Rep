@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the lib/design/brand/spartan_emblem.dart geometry. 108dp adaptive
+     layer; artwork sits inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="23.00"
+        android:translateY="24.24"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M24.79,36.32A27,27 0 0,1 29.94,27.93L15.82,15.22A46,46 0 0,0 7.06,29.52ZM30.58,27.24A27,27 0 0,1 38.59,21.53L30.56,4.31A46,46 0 0,0 16.91,14.05ZM39.45,21.15A27,27 0 0,1 49.06,19.02L48.39,0.03A46,46 0 0,0 32.03,3.66ZM50,19A27,27 0 0,1 59.68,20.79L66.48,3.06A46,46 0 0,0 50,0ZM60.55,21.15A27,27 0 0,1 68.76,26.58L81.95,12.91A46,46 0 0,0 67.97,3.66ZM69.42,27.24A27,27 0 0,1 74.85,35.45L92.34,28.03A46,46 0 0,0 83.09,14.05Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M16.5,46A33.5,33.5 0 0,1 83.5,46Q87.5,76 71,93L59,93L59,72A6,6 0 0,0 53,66L47,66A6,6 0 0,0 41,72L41,93L29,93Q12.5,76 16.5,46ZM30,44L38,44A6,6 0 0,1 44,50L44,50A6,6 0 0,1 38,56L30,56A6,6 0 0,1 24,50L24,50A6,6 0 0,1 30,44ZM62,44L70,44A6,6 0 0,1 76,50L76,50A6,6 0 0,1 70,56L62,56A6,6 0 0,1 56,50L56,50A6,6 0 0,1 62,44Z" />
+    </group>
+</vector>

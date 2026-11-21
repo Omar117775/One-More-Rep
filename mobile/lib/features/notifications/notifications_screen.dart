@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../components/common.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../design/app_icons.dart';
 
 enum NotificationType { training, subscription, achievement, announcement }
 
@@ -24,50 +25,24 @@ class AppNotification {
   bool read;
 }
 
-/// Standalone Notifications Center with training reminders,
-/// subscription alerts, achievements, and read/unread state management.
+/// Notifications Center with read/unread state management.
+///
+/// There is no backend notifications feed yet, so the screen starts EMPTY and
+/// shows its localized empty state. It used to ship four hard-coded demo items
+/// ("Spartan Pro … 26 days remaining", an unscheduled workout) that contradicted
+/// the user's real data and were English-only (QA D16, 2026-11-11). A real feed
+/// can pass [notifications].
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({this.notifications = const [], super.key});
+
+  final List<AppNotification> notifications;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final List<AppNotification> _notifications = [
-    AppNotification(
-      id: 'notif-1',
-      title: 'Time to Train: Upper Body Phalanx',
-      body: 'Your scheduled Spartan chest and arm workout begins today at 6:00 PM.',
-      timestamp: DateTime.now().subtract(const Duration(minutes: 25)),
-      type: NotificationType.training,
-      read: false,
-    ),
-    AppNotification(
-      id: 'notif-2',
-      title: 'Warrior Achievement Unlocked!',
-      body: 'You earned "Spartan Discipline" for maintaining a 7-day streak.',
-      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
-      type: NotificationType.achievement,
-      read: false,
-    ),
-    AppNotification(
-      id: 'notif-3',
-      title: 'Subscription Status: Active',
-      body: 'Your Spartan Pro subscription is active with 26 days remaining.',
-      timestamp: DateTime.now().subtract(const Duration(days: 1)),
-      type: NotificationType.subscription,
-      read: true,
-    ),
-    AppNotification(
-      id: 'notif-4',
-      title: 'Arena Announcement: New Workouts Added',
-      body: 'Check out 6 new Spartan training programs in the catalog.',
-      timestamp: DateTime.now().subtract(const Duration(days: 3)),
-      type: NotificationType.announcement,
-      read: true,
-    ),
-  ];
+  late final List<AppNotification> _notifications = [...widget.notifications];
 
   void _markAllRead() {
     setState(() {
@@ -85,18 +60,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   IconData _iconForType(NotificationType type) {
     return switch (type) {
-      NotificationType.training => Icons.fitness_center,
-      NotificationType.achievement => Icons.emoji_events,
-      NotificationType.subscription => Icons.verified_user,
-      NotificationType.announcement => Icons.campaign,
+      NotificationType.training => AppIcons.workout,
+      NotificationType.achievement => AppIcons.trophyActive,
+      NotificationType.subscription => AppIcons.verifiedUser,
+      NotificationType.announcement => AppIcons.announce,
     };
   }
 
   Color _colorForType(NotificationType type) {
     return switch (type) {
-      NotificationType.training => AppColors.metallicGold,
+      NotificationType.training => AppColors.silver,
       NotificationType.achievement => AppColors.success,
-      NotificationType.subscription => AppColors.metallicBronze,
+      NotificationType.subscription => AppColors.silverMid,
       NotificationType.announcement => AppColors.neutralGray,
     };
   }
@@ -117,7 +92,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Text(
                 strings.notificationsMarkAllRead,
                 style: AppText.secondary.copyWith(
-                  color: AppColors.metallicGold,
+                  color: AppColors.silver,
                   fontSize: AppFontSizes.label,
                 ),
               ),
@@ -136,7 +111,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.notifications_none,
+                          AppIcons.notifications,
                           size: 48,
                           color: AppColors.neutralGray,
                         ),
@@ -200,7 +175,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                             width: 8,
                                             height: 8,
                                             decoration: const BoxDecoration(
-                                              color: AppColors.metallicGold,
+                                              color: AppColors.silver,
                                               shape: BoxShape.circle,
                                             ),
                                           ),

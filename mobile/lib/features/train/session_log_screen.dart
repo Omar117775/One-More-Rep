@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/overlays.dart';
+import '../../components/progress_ring.dart';
 import '../../components/states.dart';
 import '../../components/subscription_required.dart';
 import '../../components/rest_timer_widget.dart';
@@ -8,12 +13,17 @@ import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
+import '../../core/uuid.dart';
 import '../../design/tokens.dart';
 import '../../data/models/assignment.dart';
 import '../../data/models/workout_session.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/performance_strings.dart';
 import '../programs/program_draft.dart' show metricUsesDuration, metricUsesReps;
 import '../programs/program_ui.dart';
+import 'rest_timer_controller.dart';
+import 'session_draft_store.dart';
+import '../../design/app_icons.dart';
 
 /// In-session logging form. Prefills every exercise of the chosen program day
 /// with its target sets/reps/weights; sets can be toggled complete, edited and
@@ -83,7 +93,8 @@ class _LoggedRow {
     required this.durationController,
     required this.distanceController,
     required this.completed,
-  });
+    String? notes,
+  }) : notesController = TextEditingController(text: notes ?? '');
 
   final Object? exerciseId;
   int setNumber;
@@ -94,13 +105,51 @@ class _LoggedRow {
   final TextEditingController weightController;
   final TextEditingController durationController;
   final TextEditingController distanceController;
+
+  /// Optional per-set note, edited only when correcting a past session.
+  final TextEditingController notesController;
   bool completed;
+
+  /// Called whenever the user edits any field (draft persistence).
+  VoidCallback? onEdited;
+  bool _attached = false;
+
+  void _fire() => onEdited?.call();
+
+  void attach(VoidCallback callback) {
+    onEdited = callback;
+    if (_attached) return;
+    _attached = true;
+    for (final c in [
+      repsController,
+      weightController,
+      durationController,
+      distanceController,
+      notesController,
+    ]) {
+      c.addListener(_fire);
+    }
+  }
+
+  void setCompleted(bool value) {
+    completed = value;
+    _fire();
+  }
+
+  DraftRow toDraft() => DraftRow(
+    reps: repsController.text,
+    weight: weightController.text,
+    duration: durationController.text,
+    distance: distanceController.text,
+    completed: completed,
+  );
 
   void dispose() {
     repsController.dispose();
     weightController.dispose();
     durationController.dispose();
     distanceController.dispose();
+    notesController.dispose();
   }
 }
 
@@ -113,18 +162,43 @@ String _text(num? value) => value == null || value <= 0
     ? value.toString()
     : value.round().toString();
 
-class _SessionLogScreenState extends State<SessionLogScreen> {
+class _SessionLogScreenState extends State<SessionLogScreen>
+    with WidgetsBindingObserver {
   late final TextEditingController _notesController;
+  final _reasonController = TextEditingController();
   final Map<Object?, List<_LoggedRow>> _rowsPerExercise = {};
   late final List<ProgramExercise> _plannedExercises;
   bool _saving = false;
-  bool _showRestTimer = false;
+  // The ONE rest timer lives in AppController; this screen only binds sets to
+  // it. The panel shows whenever that timer exists unless the user hid it.
+  bool _restPanelHidden = false;
+  late final RestTimerService _restTimer;
+  late final RestTimerSettings _restSettings;
   String? _errorText;
   bool _subscriptionRequired = false;
+  bool _featureRequired = false;
+  String? _requiredFeature;
+  bool _networkFailed = false;
+  bool _lastFinish = false;
+
+  // Unsent-workout draft: in-memory state lives in the controllers above; this
+  // mirrors it to local storage (debounced) so nothing is lost.
+  SessionDraftStore? _drafts;
+  String? _draftKey;
+  Timer? _draftTimer;
+  // Idempotency key of a new session (null when editing); generated once per
+  // draft, persisted with it and reused by every retry.
+  String? _clientSessionId;
+  // Start of a new workout (screen opened, or the restored draft's start).
+  // Sent as started_at so the session keeps its real duration (QA-1117-04).
+  DateTime? _startedAt;
+  bool _dirty = false;
+  bool _submitted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _notesController = TextEditingController(text: widget.session?.notes ?? '');
     _plannedExercises = widget.session == null
         ? widget.day!.exercises
@@ -153,7 +227,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
               distanceController: TextEditingController(
                 text: _text(planned.targetDistanceKm),
               ),
-              completed: true,
+              completed: false,
             ),
           );
         }
@@ -188,10 +262,154 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
                 text: _text(set.distanceKm),
               ),
               completed: set.isCompleted,
+              notes: set.notes,
             ),
         ];
       }
     }
+    for (final rows in _rowsPerExercise.values) {
+      for (final row in rows) {
+        row.attach(_onEdited);
+      }
+    }
+    _notesController.addListener(_onEdited);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerRestore());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_drafts != null) return;
+    final controller = AppScope.of(context);
+    _drafts = controller.sessionDrafts;
+    if (widget.session == null) {
+      _clientSessionId = generateUuidV4();
+      _startedAt = DateTime.now();
+    }
+    _draftKey = sessionDraftKey(
+      userId: controller.user?.id,
+      assignmentId: widget.assignment?.id,
+      dayKey: widget.day == null
+          ? null
+          : (widget.day!.id ?? 'day${widget.day!.dayNumber}'),
+      sessionId: widget.session?.id,
+    );
+    _restTimer = controller.restTimer;
+    _restSettings = controller.restSettings;
+    _restSettings.load();
+    _restTimer.restore();
+  }
+
+  SessionDraft _snapshot() => SessionDraft(
+    notes: _notesController.text,
+    clientSessionId: _clientSessionId,
+    startedAt: _startedAt,
+    exercises: {
+      for (final entry in _rowsPerExercise.entries)
+        '${entry.key}': [for (final row in entry.value) row.toDraft()],
+    },
+  );
+
+  void _onEdited() {
+    _dirty = true;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 500), _flushDraft);
+  }
+
+  void _flushDraft() {
+    _draftTimer?.cancel();
+    final store = _drafts;
+    final key = _draftKey;
+    if (store == null || key == null || !_dirty || _submitted) return;
+    _dirty = false;
+    store.write(key, _snapshot());
+  }
+
+  Future<void> _offerRestore() async {
+    final store = _drafts;
+    final key = _draftKey;
+    if (store == null || key == null) return;
+    final draft = await store.read(key);
+    if (draft == null || !mounted || _dirty) return;
+    final strings = AppStrings.of(context);
+    final restore = await showOmrDialog<bool>(
+      context: context,
+      builder: (context) => OmrDialog(
+        title: strings.restoreWorkoutTitle,
+        message: strings.restoreWorkoutBody,
+        cancelLabel: strings.discardAction,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: strings.restoreAction,
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+    );
+    if (!mounted) return;
+    if (restore == true) {
+      _applyDraft(draft);
+    } else {
+      await store.clear(key);
+      // A discarded draft is a new draft: never reuse its key.
+      if (widget.session == null) {
+        _clientSessionId = generateUuidV4();
+        _startedAt = DateTime.now();
+      }
+    }
+  }
+
+  void _applyDraft(SessionDraft draft) {
+    if (widget.session == null && draft.clientSessionId != null) {
+      _clientSessionId = draft.clientSessionId;
+    }
+    if (widget.session == null && draft.startedAt != null) {
+      _startedAt = draft.startedAt!.toLocal();
+    }
+    setState(() {
+      _notesController.text = draft.notes;
+      for (final planned in _plannedExercises) {
+        final key = planned.exerciseId ?? planned.exercise.id;
+        final saved = draft.exercises['$key'];
+        final rows = _rowsPerExercise[key];
+        if (saved == null || rows == null) continue;
+        while (rows.length > saved.length) {
+          rows.removeLast().dispose();
+        }
+        while (rows.length < saved.length) {
+          rows.add(_newRow(planned, rows.length + 1));
+        }
+        for (var i = 0; i < saved.length; i++) {
+          rows[i]
+            ..repsController.text = saved[i].reps
+            ..weightController.text = saved[i].weight
+            ..durationController.text = saved[i].duration
+            ..distanceController.text = saved[i].distance
+            ..completed = saved[i].completed
+            ..attach(_onEdited);
+        }
+      }
+    });
+    _onEdited();
+  }
+
+  _LoggedRow _newRow(ProgramExercise planned, int number) => _LoggedRow(
+    exerciseId: planned.exerciseId ?? planned.exercise.id,
+    setNumber: number,
+    metricType: _metricOf(planned),
+    repsController: TextEditingController(),
+    weightController: TextEditingController(),
+    durationController: TextEditingController(),
+    distanceController: TextEditingController(),
+    completed: false,
+  )..attach(_onEdited);
+
+  /// A section added/removed rows or toggled a set.
+  void _onRowsChanged() {
+    setState(() {});
+    for (final rows in _rowsPerExercise.values) {
+      for (final row in rows) {
+        row.attach(_onEdited);
+      }
+    }
+    _onEdited();
   }
 
   /// Reconstructs editable exercises from the sets already logged on a
@@ -221,8 +439,67 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _restTimer.onAppResumed();
+  }
+
+  /// Rest target of [planned], or the default when it has none.
+  Duration _restFor(ProgramExercise planned) {
+    final seconds = planned.restSeconds;
+    return seconds != null && seconds > 0
+        ? Duration(seconds: seconds)
+        : kDefaultRestDuration;
+  }
+
+  /// A set was ticked or unticked. Completing one starts the rest timer when
+  /// auto-start is on and more sets remain in the workout.
+  RestBinding _bindingFor(ProgramExercise planned, int index) => RestBinding(
+    sessionKey: _draftKey ?? 'session',
+    exerciseKey: '${planned.exerciseId ?? planned.exercise.id}',
+    setIndex: index,
+  );
+
+  /// A set was ticked or unticked. Completing one starts the rest timer when
+  /// auto-start is on, more sets remain and NO timer is active app-wide (the
+  /// service rejects a second one; the same set can never start twice).
+  void _onSetToggled(ProgramExercise planned, int index, bool completed) {
+    setState(() {});
+    if (!completed || !_restSettings.autoStart) return;
+    final remaining = _rowsPerExercise.values.any(
+      (rows) => rows.any((row) => !row.completed),
+    );
+    if (!remaining) return;
+    final started = _restTimer.start(
+      _bindingFor(planned, index),
+      _restFor(planned),
+    );
+    if (started) setState(() => _restPanelHidden = false);
+  }
+
+  bool get _restPanelVisible => _restTimer.isActive && !_restPanelHidden;
+
+  void _toggleRestPanel() {
+    if (_restPanelVisible) {
+      _restTimer.skip();
+      setState(() => _restPanelHidden = true);
+    } else {
+      if (!_restTimer.isActive) {
+        _restTimer.prepare(
+          RestBinding.manual(_draftKey ?? 'session'),
+          kDefaultRestDuration,
+        );
+      }
+      setState(() => _restPanelHidden = false);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _flushDraft();
+    _draftTimer?.cancel();
     _notesController.dispose();
+    _reasonController.dispose();
     for (final rows in _rowsPerExercise.values) {
       for (final row in rows) {
         row.dispose();
@@ -235,9 +512,13 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     if (_saving) return;
     final controller = AppScope.of(context);
     final strings = AppStrings.of(context);
+    _lastFinish = finish;
     setState(() {
       _errorText = null;
       _subscriptionRequired = false;
+      _featureRequired = false;
+      _requiredFeature = null;
+      _networkFailed = false;
     });
 
     final sets = <Map<String, dynamic>>[];
@@ -268,6 +549,7 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             durationSeconds: duration,
             distanceKm: distance,
             isCompleted: row.completed,
+            notes: widget.isEditing ? row.notesController.text : null,
           ),
         );
       }
@@ -279,24 +561,34 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
     setState(() => _saving = true);
     try {
       final now = DateTime.now();
+      final start = _startedAt;
       final WorkoutSessionModel saved;
       if (widget.session == null) {
         saved = await controller.train.createSession(
           assignmentId: widget.assignment!.id,
-          startedAt: now,
+          // Never after the save time (device clock changes).
+          startedAt: start == null || start.isAfter(now) ? now : start,
           completedAt: finish ? now : null,
           notes: _notesController.text,
           scheduleEntryId: widget.scheduleEntryId,
+          clientSessionId: _clientSessionId,
           sets: sets,
         );
       } else {
         saved = await controller.train.updateSession(
           widget.session!.id,
           notes: _notesController.text,
+          reason: _reasonController.text,
           completedAt: finish ? now : null,
           sets: sets,
         );
       }
+      _submitted = true;
+      _draftTimer?.cancel();
+      final store = _drafts;
+      final key = _draftKey;
+      if (store != null && key != null) await store.clear(key);
+      if (key != null) _restTimer.endSession(key);
       if (mounted && context.mounted) {
         showOmrSuccess(
           ScaffoldMessenger.of(context),
@@ -305,11 +597,19 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
         Navigator.of(context).pop(saved);
       }
     } catch (error) {
+      // Entered sets stay in the form and in the local draft.
+      _dirty = true;
+      _flushDraft();
+      if (!mounted) return;
       setState(() {
         _saving = false;
         _subscriptionRequired =
             error is ApiException && error.isSubscriptionExpired;
-        _errorText = strings.saveSessionFailed;
+        _featureRequired =
+            error is ApiException && error.isSubscriptionFeatureRequired;
+        _requiredFeature = error is ApiException ? error.feature : null;
+        _networkFailed = error is ApiException && error.isNetwork;
+        _errorText = _networkFailed ? null : strings.saveSessionFailed;
       });
     }
   }
@@ -330,77 +630,101 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
               : widget.day!.name,
         ),
         actions: [
-          IconButton(
-            icon: Icon(
-              _showRestTimer ? Icons.timer_off_outlined : Icons.timer_outlined,
-              color: AppColors.metallicGold,
+          ListenableBuilder(
+            listenable: _restTimer,
+            builder: (context, _) => IconButton(
+              icon: Icon(
+                _restPanelVisible ? AppIcons.timerActive : AppIcons.timer,
+                color: AppColors.silver,
+              ),
+              tooltip: strings.restTimerTitle,
+              onPressed: _toggleRestPanel,
             ),
-            tooltip: 'Spartan Rest Timer',
-            onPressed: () => setState(() => _showRestTimer = !_showRestTimer),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _saving ? null : () => _save(finish: false),
-                  child: Text(
-                    widget.isEditing ? strings.saveChanges : strings.saveDraft,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: PrimaryButton(
-                  label: strings.finishSession,
-                  loading: _saving,
-                  onPressed: () => _save(finish: true),
-                ),
-              ),
-            ],
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListenableBuilder(
+            listenable: _restTimer,
+            builder: (context, _) => _restPanelVisible
+                ? RestTimerWidget(
+                    controller: _restTimer,
+                    settings: _restSettings,
+                    onDismiss: () => setState(() => _restPanelHidden = true),
+                  )
+                : const SizedBox.shrink(),
           ),
-        ),
+          DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(top: BorderSide(color: AppColors.border)),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OmrButton(
+                        variant: OmrButtonVariant.secondary,
+                        onPressed: _saving ? null : () => _save(finish: false),
+                        label: widget.isEditing
+                            ? strings.saveChanges
+                            : strings.saveDraft,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: OmrButton(
+                        label: strings.finishSession,
+                        icon: AppIcons.check,
+                        loading: _saving,
+                        onPressed: () => _save(finish: true),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          if (_showRestTimer) ...[
-            RestTimerWidget(
-              initialSeconds: 60,
-              onDismiss: () => setState(() => _showRestTimer = false),
+          _SessionProgress(rows: _rowsPerExercise),
+          const SizedBox(height: AppSpacing.md),
+          if (_networkFailed)
+            OmrNetworkBanner(
+              busy: _saving,
+              onRetry: () => _save(finish: _lastFinish),
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
           if (_subscriptionRequired)
             const Padding(
               padding: EdgeInsets.only(bottom: AppSpacing.md),
               child: SubscriptionRequiredPanel(),
             )
+          else if (_featureRequired)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: SubscriptionFeatureRequiredPanel(
+                feature: _requiredFeature,
+              ),
+            )
           else if (_errorText != null)
-            Container(
-              margin: const EdgeInsets.only(bottom: AppSpacing.md),
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-                border: Border.all(
-                  color: AppColors.danger.withValues(alpha: 0.5),
-                ),
-              ),
-              child: Text(
-                _errorText!,
-                style: AppText.secondary.copyWith(color: AppColors.danger),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: ErrorBanner(text: _errorText!),
             ),
           for (final planned in _plannedExercises)
             _ExerciseSection(
               planned: planned,
               rows: _rowsPerExercise,
-              onChanged: () => setState(() {}),
+              onChanged: _onRowsChanged,
+              onSetToggled: _onSetToggled,
+              showSetNotes: widget.isEditing,
             ),
           const SizedBox(height: AppSpacing.md),
           OmrTextField(
@@ -409,6 +733,15 @@ class _SessionLogScreenState extends State<SessionLogScreen> {
             hintText: strings.notesHint,
             autoValidate: AutovalidateMode.disabled,
           ),
+          if (widget.isEditing) ...[
+            const SizedBox(height: AppSpacing.md),
+            OmrTextField(
+              label: strings.correctionReasonLabel,
+              controller: _reasonController,
+              hintText: strings.correctionReasonHint,
+              autoValidate: AutovalidateMode.disabled,
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
         ],
       ),
@@ -421,11 +754,16 @@ class _ExerciseSection extends StatefulWidget {
     required this.planned,
     required this.rows,
     required this.onChanged,
+    required this.onSetToggled,
+    this.showSetNotes = false,
   });
 
+  final bool showSetNotes;
   final ProgramExercise planned;
   final Map<Object?, List<_LoggedRow>> rows;
   final VoidCallback onChanged;
+  final void Function(ProgramExercise planned, int index, bool completed)
+  onSetToggled;
 
   @override
   State<_ExerciseSection> createState() => _ExerciseSectionState();
@@ -459,7 +797,7 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
           distanceController: TextEditingController(
             text: last?.distanceController.text ?? '',
           ),
-          completed: true,
+          completed: false,
         ),
       ];
     });
@@ -482,137 +820,294 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
 
     final tags = exerciseTargetTags(strings, locale, widget.planned);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: OmrCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.planned.exercise.name,
-                    style: AppText.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.planned.exercise.name,
+                        style: AppText.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        tags.join('  •  '),
+                        style: AppText.caption,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        strings.setsDoneCount
+                            .replaceAll(
+                              '{done}',
+                              formatInteger(
+                                _rows.where((r) => r.completed).length,
+                                locale: locale,
+                              ),
+                            )
+                            .replaceAll(
+                              '{total}',
+                              formatInteger(_rows.length, locale: locale),
+                            ),
+                        key: Key('sets-done-$_key'),
+                        style: AppText.caption.copyWith(
+                          color: AppColors.silver,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    tags.join('  •  '),
-                    style: AppText.microLabel.copyWith(
-                      fontSize: AppFontSizes.caption,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ),
+                IconPill(
+                  icon: AppIcons.add,
+                  tooltip: strings.addSet,
+                  onPressed: _addRow,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                IconPill(
+                  icon: AppIcons.remove,
+                  tooltip: strings.removeSet,
+                  onPressed: _removeRow,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            for (var i = 0; i < _rows.length; i++)
+              _RowWidget(
+                index: i,
+                row: _rows[i],
+                planned: widget.planned,
+                showNotes: widget.showSetNotes,
+                onToggled: (value) {
+                  setState(() => _rows[i].setCompleted(value));
+                  widget.onSetToggled(widget.planned, i, value);
+                },
               ),
-            ),
-            IconPill(
-              icon: Icons.add,
-              tooltip: strings.addSet,
-              onPressed: _addRow,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            IconPill(
-              icon: Icons.remove,
-              tooltip: strings.removeSet,
-              onPressed: _removeRow,
-            ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        for (var i = 0; i < _rows.length; i++)
-          _RowWidget(index: i, row: _rows[i]),
-        const SizedBox(height: AppSpacing.md),
-      ],
-    );
-  }
-}
-
-class _CompletedToggle extends StatefulWidget {
-  const _CompletedToggle({required this.row});
-
-  final _LoggedRow row;
-
-  @override
-  State<_CompletedToggle> createState() => _CompletedToggleState();
-}
-
-class _CompletedToggleState extends State<_CompletedToggle> {
-  bool _value = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _value = widget.row.completed;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Checkbox(
-      value: _value,
-      onChanged: (value) => setState(() {
-        _value = value ?? false;
-        widget.row.completed = _value;
-      }),
+      ),
     );
   }
 }
 
 class _RowWidget extends StatelessWidget {
-  const _RowWidget({required this.index, required this.row});
+  const _RowWidget({
+    required this.index,
+    required this.row,
+    required this.onToggled,
+    this.planned,
+    this.showNotes = false,
+  });
+
+  /// Shows the per-set note field (correcting a past session).
+  final bool showNotes;
 
   final int index;
   final _LoggedRow row;
+  final ValueChanged<bool> onToggled;
+
+  /// Planned target for this exercise (null when editing a past session).
+  final ProgramExercise? planned;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final locale = strings.localeName;
+    final number = formatInteger(row.setNumber, locale: locale);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 64,
-            child: Text('#${row.setNumber}', style: AppText.secondary),
+          Row(
+            children: [
+              SizedBox(
+                width: AppSpacing.xl + AppSpacing.xs,
+                child: Text('#${row.setNumber}', style: AppText.secondary),
+              ),
+              if (row.metricType == 'weight_reps')
+                _RowField(
+                  controller: row.weightController,
+                  hint: strings.targetWeightShort,
+                  decimal: true,
+                  flex: 3,
+                ),
+              if (row.metricType == 'bodyweight_reps')
+                _RowField(
+                  controller: row.weightController,
+                  hint: strings.sessionAddedLoadShort,
+                  decimal: true,
+                  flex: 3,
+                ),
+              if (row.metricType == 'distance_duration')
+                _RowField(
+                  controller: row.distanceController,
+                  hint: strings.sessionKmShort,
+                  decimal: true,
+                  flex: 3,
+                ),
+              if (metricUsesDuration(row.metricType))
+                _RowField(
+                  controller: row.durationController,
+                  hint: strings.sessionSecondsShort,
+                  flex: 2,
+                ),
+              if (metricUsesReps(row.metricType))
+                _RowField(
+                  controller: row.repsController,
+                  hint: strings.targetRepsShort,
+                  flex: 2,
+                ),
+              Semantics(
+                label: strings.setCompletedSemantics.replaceAll('{n}', number),
+                child: Checkbox(
+                  value: row.completed,
+                  onChanged: (value) => onToggled(value ?? false),
+                ),
+              ),
+            ],
           ),
-          if (row.metricType == 'weight_reps')
-            _RowField(
-              controller: row.weightController,
-              hint: strings.targetWeightShort,
-              decimal: true,
-              flex: 3,
+          if (showNotes)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSpacing.xl + AppSpacing.xs,
+              ),
+              child: TextField(
+                key: Key('set-note-${row.setNumber}'),
+                controller: row.notesController,
+                maxLength: 500,
+                decoration: InputDecoration(
+                  hintText: strings.setNoteHint,
+                  counterText: '',
+                  isDense: true,
+                ),
+              ),
             ),
-          if (row.metricType == 'bodyweight_reps')
-            _RowField(
-              controller: row.weightController,
-              hint: strings.sessionAddedLoadShort,
-              decimal: true,
-              flex: 3,
+          if (planned != null)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                row.repsController,
+                row.weightController,
+                row.durationController,
+                row.distanceController,
+              ]),
+              builder: (context, _) {
+                final target = _targetText(strings, locale, planned!);
+                if (target == null || !_differsFromTarget(row, planned!)) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.xl + AppSpacing.xs,
+                  ),
+                  child: Text(
+                    strings.setTargetLabel.replaceAll('{target}', target),
+                    key: Key('set-target-${row.setNumber}'),
+                    style: AppText.microLabel,
+                  ),
+                );
+              },
             ),
-          if (row.metricType == 'distance_duration')
-            _RowField(
-              controller: row.distanceController,
-              hint: strings.sessionKmShort,
-              decimal: true,
-              flex: 3,
-            ),
-          if (metricUsesDuration(row.metricType))
-            _RowField(
-              controller: row.durationController,
-              hint: strings.sessionSecondsShort,
-              flex: 2,
-            ),
-          if (metricUsesReps(row.metricType))
-            _RowField(
-              controller: row.repsController,
-              hint: strings.targetRepsShort,
-              flex: 2,
-            ),
-          _CompletedToggle(row: row),
         ],
       ),
+    );
+  }
+}
+
+/// True when the logged values of [row] differ from the planned target (the
+/// target is then shown next to the actual values).
+bool _differsFromTarget(_LoggedRow row, ProgramExercise p) {
+  final reps = _text(p.targetRepsMin ?? p.targetRepsMax);
+  switch (row.metricType) {
+    case 'weight_reps':
+      return row.repsController.text != reps ||
+          row.weightController.text != _text(p.targetWeightKg);
+    case 'bodyweight_reps':
+      return row.repsController.text != reps;
+    case 'distance_duration':
+      return row.durationController.text != _text(p.targetDurationSeconds) ||
+          row.distanceController.text != _text(p.targetDistanceKm);
+    default:
+      return row.durationController.text != _text(p.targetDurationSeconds);
+  }
+}
+
+/// Planned target of one set ("60 kg x 8", "45 s"), or null when the
+/// exercise has no usable target.
+String? _targetText(AppStrings strings, String locale, ProgramExercise p) {
+  String n(num v) => formatInteger(v, locale: locale);
+  final parts = <String>[];
+  final reps = p.targetRepsMin ?? p.targetRepsMax;
+  final metric = _metricOf(p);
+  if (metric == 'weight_reps' || metric == 'bodyweight_reps') {
+    final weight = p.targetWeightKg;
+    if (weight != null && weight > 0) {
+      parts.add('${_text(weight)} ${strings.targetWeightShort}');
+    }
+    if (reps != null && reps > 0) {
+      final max = p.targetRepsMax;
+      final range = max != null && p.targetRepsMin != null && max != reps
+          ? '${n(reps)}-${n(max)}'
+          : n(reps);
+      parts.add('$range ${strings.targetRepsShort}');
+    }
+  } else {
+    final distance = p.targetDistanceKm;
+    if (metric == 'distance_duration' && distance != null && distance > 0) {
+      parts.add('${_text(distance)} ${strings.sessionKmShort}');
+    }
+    final seconds = p.targetDurationSeconds;
+    if (seconds != null && seconds > 0) {
+      parts.add('${n(seconds)} ${strings.sessionSecondsShort}');
+    }
+  }
+  return parts.isEmpty ? null : parts.join(' x ');
+}
+
+/// Overall progress: completed / total sets with a ring.
+class _SessionProgress extends StatelessWidget {
+  const _SessionProgress({required this.rows});
+
+  final Map<Object?, List<_LoggedRow>> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final locale = strings.localeName;
+    var total = 0;
+    var done = 0;
+    for (final list in rows.values) {
+      total += list.length;
+      done += list.where((r) => r.completed).length;
+    }
+    final doneText = formatInteger(done, locale: locale);
+    final totalText = formatInteger(total, locale: locale);
+    return Row(
+      children: [
+        OmrProgressRing(
+          value: total == 0 ? 0 : done / total,
+          centerLabel: '$doneText/$totalText',
+          size: 48,
+          strokeWidth: 5,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(
+            strings.sessionSetsProgress,
+            key: const Key('session-progress-label'),
+            style: AppText.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

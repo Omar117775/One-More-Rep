@@ -13,6 +13,20 @@ val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKey = keystorePropertiesFile.exists()
 if (hasReleaseKey) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+    // Validate WITHOUT printing any value: names of missing keys only.
+    val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missing = required.filter { keystoreProperties.getProperty(it).isNullOrBlank() || keystoreProperties.getProperty(it).trim().startsWith("<") }
+    if (missing.isNotEmpty()) {
+        throw GradleException("android/key.properties is incomplete or still has placeholders for: ${missing.joinToString()}.")
+    }
+    val store = rootProject.file(keystoreProperties.getProperty("storeFile").trim()).canonicalFile
+    if (!store.isFile) {
+        throw GradleException("android/key.properties: storeFile does not point at an existing keystore file.")
+    }
+    val repoRoot = rootProject.projectDir.parentFile.parentFile.canonicalFile
+    if (store.path.startsWith(repoRoot.path + File.separator)) {
+        throw GradleException("The upload keystore must be stored OUTSIDE the repository (${repoRoot.name}). Move it and update storeFile.")
+    }
 }
 
 android {
@@ -43,7 +57,7 @@ android {
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile").trim())
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -66,6 +80,14 @@ android {
     }
 }
 
+// Opt-in, measurement-only: `-Pomr.unsignedRelease=true` (flutter: `-P omr.unsignedRelease=true`) builds an
+// UNSIGNED release (not installable, never signed with the debug key) so size/R8 can be checked before a keystore
+// exists. Ignored when key.properties is present; the release is then always signed with the upload key.
+val unsignedRelease = !hasReleaseKey && (project.findProperty("omr.unsignedRelease")?.toString() == "true")
+if (unsignedRelease) {
+    logger.warn("omr.unsignedRelease=true: building an UNSIGNED release for measurement only. It cannot be installed or uploaded.")
+}
+
 // Never sign a release with the debug key: fail fast when key.properties is missing.
 gradle.taskGraph.whenReady {
     val releaseRequested = allTasks.any { task ->
@@ -75,7 +97,7 @@ gradle.taskGraph.whenReady {
                 task.name.startsWith("packageRelease") ||
                 task.name.startsWith("validateSigningRelease"))
     }
-    if (releaseRequested && !hasReleaseKey) {
+    if (releaseRequested && !hasReleaseKey && !unsignedRelease) {
         throw GradleException(
             "Release signing is not configured: android/key.properties is missing. " +
                 "Create it (storeFile, storePassword, keyAlias, keyPassword) pointing at your " +

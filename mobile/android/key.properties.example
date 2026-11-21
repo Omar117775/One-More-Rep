@@ -1,0 +1,6 @@
+# Copy to android/key.properties (gitignored) and fill in YOUR values.
+# Keep the keystore OUTSIDE the repo. Never commit key.properties or the .jks.
+storeFile=C:/Users/<you>/keys/onemorerep-upload.jks
+storePassword=<STORE_PASSWORD>
+keyAlias=<KEY_ALIAS>
+keyPassword=<KEY_PASSWORD>

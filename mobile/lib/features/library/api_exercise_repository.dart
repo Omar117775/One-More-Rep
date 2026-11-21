@@ -5,21 +5,56 @@ import 'exercise.dart';
 import 'exercise_repository.dart';
 
 /// Backend-backed exercise catalog (GET /api/v1/exercises, paginated).
-class ApiExerciseRepository implements ExerciseRepository {
+class ApiExerciseRepository
+    implements ExerciseRepository, CustomExerciseListing {
   ApiExerciseRepository(this._client);
 
   final ApiClient _client;
 
   @override
-  Future<List<Exercise>> exercises({String? category}) async {
+  Future<List<Exercise>> exercises({
+    String? category,
+    ExerciseDifficulty? difficulty,
+    String? query,
+  }) async {
+    final entries = await fetchAllPageEntries(
+      _client,
+      '/exercises',
+      query: exerciseQuery(
+        category: category,
+        difficulty: difficulty,
+        query: query,
+      ),
+    );
+    return entries.whereType<Map>().map(parseExercise).toList(growable: false);
+  }
+
+  @override
+  Future<List<Exercise>> exercisesWithCustom({
+    String? category,
+    ExerciseDifficulty? difficulty,
+    String? query,
+  }) async {
     final entries = await fetchAllPageEntries(
       _client,
       '/exercises',
       query: {
-        if (category != null && category.isNotEmpty) 'category': category,
+        ...exerciseQuery(
+          category: category,
+          difficulty: difficulty,
+          query: query,
+        ),
+        'include_custom': '1',
       },
     );
     return entries.whereType<Map>().map(parseExercise).toList(growable: false);
+  }
+
+  @override
+  Future<Exercise> exercise(String id) async {
+    final body = await _client.get('/exercises/$id');
+    final data = body is Map && body['data'] is Map ? body['data'] : body;
+    return parseExercise(data is Map ? data : const {});
   }
 
   @override
@@ -72,7 +107,70 @@ Exercise parseExercise(Map raw) {
               if (c is Map && c['slug'] != null) c['slug'].toString(),
           ]
         : const [],
+    categoryNames: raw['categories'] is List
+        ? [
+            for (final c in raw['categories'] as List)
+              if (c is Map && c['slug'] != null)
+                (c['name']?.toString().isNotEmpty ?? false)
+                    ? c['name'].toString()
+                    : c['slug'].toString(),
+          ]
+        : const [],
+    difficulty: switch (raw['difficulty']?.toString()) {
+      'beginner' => ExerciseDifficulty.beginner,
+      'intermediate' => ExerciseDifficulty.intermediate,
+      'advanced' => ExerciseDifficulty.advanced,
+      _ => null,
+    },
+    description: raw['description']?.toString().trim() ?? '',
+    primaryMuscles: _stringList(raw['primary_muscles']),
+    secondaryMuscles: _stringList(raw['secondary_muscles']),
+    commonMistakes: _stringList(raw['common_mistakes']),
+    safetyNotes: _stringList(raw['safety_notes']),
+    imageUrl: _nonEmpty(raw['image_url']),
+    imageCredit: _nonEmpty(raw['image_credit']),
+    videoUrl: _httpsUrl(raw['video_url']),
+    isCustom: raw['is_custom'] == true,
+    isRetired: raw['is_retired'] == true,
+    contentStatus: raw['content_status']?.toString() == 'reviewed'
+        ? 'reviewed'
+        : 'draft',
   );
+}
+
+/// Query parameters for GET /exercises: `q`, `category`, `difficulty`.
+Map<String, String> exerciseQuery({
+  String? category,
+  ExerciseDifficulty? difficulty,
+  String? query,
+}) {
+  final term = query?.trim() ?? '';
+  return {
+    if (term.isNotEmpty) 'q': term,
+    if (category != null && category.isNotEmpty) 'category': category,
+    if (difficulty != null) 'difficulty': difficulty.name,
+  };
+}
+
+List<String> _stringList(Object? value) => value is List
+    ? [
+        for (final v in value)
+          if (v != null && v.toString().trim().isNotEmpty) v.toString().trim(),
+      ]
+    : const [];
+
+String? _nonEmpty(Object? value) {
+  final text = value?.toString().trim() ?? '';
+  return text.isEmpty ? null : text;
+}
+
+/// Only https links are surfaced (the backend validates; this is display
+/// hygiene, not enforcement).
+String? _httpsUrl(Object? value) {
+  final text = _nonEmpty(value);
+  return text != null && text.toLowerCase().startsWith('https://')
+      ? text
+      : null;
 }
 
 String _humanize(String? value) {

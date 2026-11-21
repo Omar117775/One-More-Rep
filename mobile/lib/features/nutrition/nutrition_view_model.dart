@@ -1,66 +1,168 @@
 import 'package:flutter/foundation.dart';
 
-import 'mock_nutrition_repository.dart';
+import '../../core/api_exception.dart';
+import '../coach/coach_models.dart';
+import '../coach/coach_repository.dart';
 import 'nutrition.dart';
 import 'nutrition_repository.dart';
 
-/// Load status — mirrors repo-backed view models so a real repository can
-/// replace the mock without changing the UI shell.
 enum NutritionStatus { loading, error, ready }
 
-/// Range chips over the dated history (7 / 30 days).
-enum NutritionRange { seven, thirty }
+/// Why a nutrition write failed, in the shape the UI needs.
+class NutritionWriteFailure {
+  const NutritionWriteFailure({
+    this.subscriptionRequired = false,
+    this.featureRequired = false,
+    this.feature,
+    this.rateLimited = false,
+    this.message,
+    this.fieldErrors = const {},
+  });
 
-/// Nutrition state + the documented-formula energy estimate. The estimate
-/// is always surfaced next to the localized disclaimer chip — it is never
-/// presented as a measured record.
+  factory NutritionWriteFailure.from(Object error) {
+    if (error is ApiException) {
+      return NutritionWriteFailure(
+        subscriptionRequired: error.isSubscriptionExpired,
+        featureRequired: error.isSubscriptionFeatureRequired,
+        feature: error.feature,
+        rateLimited: error.isRateLimited,
+        message: error.isNetwork || !error.isValidation ? error.message : null,
+        fieldErrors: error.isValidation ? error.fieldErrors : const {},
+      );
+    }
+    return const NutritionWriteFailure();
+  }
+
+  final bool subscriptionRequired;
+
+  /// 403 `subscription_feature_required`: the plan lacks [feature].
+  final bool featureRequired;
+  final String? feature;
+
+  /// 429: too many nutrition writes. Input is kept; no automatic retry.
+  final bool rateLimited;
+  final String? message;
+
+  /// 422 errors keyed by backend field path.
+  final Map<String, List<String>> fieldErrors;
+}
+
+/// Plans of one coach.
+class CoachPlanGroup {
+  const CoachPlanGroup({
+    required this.coachId,
+    required this.plans,
+    this.coachName,
+    this.lapsed = false,
+  });
+
+  final Object? coachId;
+
+  /// Best-effort display name; null falls back to a generic title.
+  final String? coachName;
+  final List<NutritionPlan> plans;
+
+  /// True when that coach's nutrition service is no longer live: the plans
+  /// are history, read only. (The backend decides liveness; the client only
+  /// reflects the relationship data it returns.)
+  final bool lapsed;
+}
+
+/// Splits [plans] into coach groups (first-appearance order, which keeps the
+/// backend's active-first ordering) and the trainee's own plans.
+({List<CoachPlanGroup> groups, List<NutritionPlan> own}) groupPlans(
+  List<NutritionPlan> plans, {
+  Map<String, String> coachNames = const {},
+  Set<String> liveCoachIds = const {},
+  bool livenessKnown = true,
+}) {
+  final byCoach = <String, List<NutritionPlan>>{};
+  final own = <NutritionPlan>[];
+  for (final plan in plans) {
+    if (plan.isCoach) {
+      byCoach.putIfAbsent('${plan.coachId}', () => []).add(plan);
+    } else if (plan.isOwn) {
+      own.add(plan);
+    }
+  }
+  return (
+    groups: [
+      for (final entry in byCoach.entries)
+        CoachPlanGroup(
+          coachId: entry.value.first.coachId,
+          coachName: coachNames[entry.key],
+          plans: entry.value,
+          lapsed: livenessKnown && !liveCoachIds.contains(entry.key),
+        ),
+    ],
+    own: own,
+  );
+}
+
+/// Loads the nutrition plans and the coach labels/liveness used to group and
+/// badge them.
 class NutritionViewModel extends ChangeNotifier {
-  NutritionViewModel({NutritionRepository? repository})
-    : _repository = repository ?? const MockNutritionRepository();
+  NutritionViewModel({required this.repository, this.coaches});
 
-  final NutritionRepository _repository;
+  final NutritionRepository repository;
+
+  /// Optional: names the coach groups and tells which coaches still hold a
+  /// live nutrition service.
+  final CoachRepository? coaches;
 
   NutritionStatus status = NutritionStatus.loading;
   String? errorMessage;
-  NutritionOverview? data;
-  NutritionRange range = NutritionRange.seven;
-
-  /// Mifflin-St Jeor daily-energy estimate (kcal) — ESTIMATE only.
-  int? energyEstimateKcal;
+  List<NutritionPlan> plans = const [];
+  List<CoachPlanGroup> groups = const [];
+  List<NutritionPlan> ownPlans = const [];
 
   Future<void> load() async {
-    status = NutritionStatus.loading;
-    notifyListeners();
+    final keepReady = status == NutritionStatus.ready;
+    if (!keepReady) {
+      status = NutritionStatus.loading;
+      notifyListeners();
+    }
     try {
-      data = await _repository.overview();
-      final stats = await _repository.profileBodyStats();
-      energyEstimateKcal = tdeeEstimate(
-        weightKg: stats.weightKg,
-        heightCm: stats.heightCm.toDouble(),
-        ageYears: stats.ageYears,
-        isMale: stats.isMale,
-      ).round();
+      plans = await repository.plans();
+      var names = const <String, String>{};
+      var live = const <String>{};
+      var known = false;
+      if (coaches != null && plans.any((p) => p.isCoach)) {
+        try {
+          final relationships = await coaches!.relationships();
+          names = {
+            for (final r in relationships)
+              if (r.label.isNotEmpty) '${r.coachId}': r.label,
+          };
+          live = {
+            for (final r in relationships)
+              if (r.isActive && r.activeService(CoachService.nutrition) != null)
+                '${r.coachId}',
+          };
+          known = true;
+        } catch (_) {
+          // Names and liveness only decorate; plans remain readable.
+        }
+      }
+      final grouped = groupPlans(
+        plans,
+        coachNames: names,
+        liveCoachIds: live,
+        livenessKnown: known,
+      );
+      groups = grouped.groups;
+      ownPlans = grouped.own;
+      errorMessage = null;
       status = NutritionStatus.ready;
-    } catch (error) {
-      errorMessage = error.toString();
-      status = NutritionStatus.error;
+    } on ApiException catch (error) {
+      errorMessage = error.message;
+      if (!keepReady) status = NutritionStatus.error;
+    } catch (_) {
+      errorMessage = null;
+      if (!keepReady) status = NutritionStatus.error;
     }
     notifyListeners();
   }
 
-  void setRange(NutritionRange range) {
-    this.range = range;
-    notifyListeners();
-  }
-
-  List<NutritionDay> get visibleDays {
-    final overview = data;
-    if (overview == null) return const [];
-    final take = range == NutritionRange.seven ? 7 : 30;
-    return [for (final day in overview.days.take(take)) day];
-  }
-
-  double get caloriesTarget => (data?.targets.calories ?? 0).toDouble();
-
-  double get caloriesConsumedToday => data?.latestDay?.caloriesConsumed ?? 0;
+  bool get isEmpty => groups.isEmpty && ownPlans.isEmpty;
 }

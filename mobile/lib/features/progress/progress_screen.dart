@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../components/charts.dart';
 import '../../components/common.dart';
+import '../../components/overlays.dart';
+import '../../components/segmented_control.dart';
 import '../../components/states.dart';
 import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
@@ -12,6 +14,7 @@ import '../../localization/app_strings.dart';
 import '../records/personal_records_screen.dart';
 import 'progress_form_screen.dart';
 import 'progress_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Progress tab: range selector, animated charts, measurements CRUD.
 class ProgressScreen extends StatefulWidget {
@@ -50,7 +53,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           if (AppFeatures.personalRecords)
             IconButton(
               tooltip: strings.recordsTitle,
-              icon: const Icon(Icons.emoji_events_outlined),
+              icon: const Icon(AppIcons.trophy),
               onPressed: () => PersonalRecordsScreen.push(context),
             ),
         ],
@@ -108,25 +111,13 @@ class _RangeSelector extends StatelessWidget {
       90: strings.range90,
       365: strings.range365,
     };
-    return SizedBox(
-      height: AppSpacing.touchTarget,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        shrinkWrap: true,
-        children: [
-          for (final entry in choices.entries)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-              child: ChoiceChip(
-                label: Text(entry.value),
-                selected: viewModel.rangeDays == entry.key,
-                selectedColor: AppColors.gold.withValues(alpha: 0.35),
-                showCheckmark: false,
-                onSelected: (_) => viewModel.setRange(entry.key),
-              ),
-            ),
-        ],
-      ),
+    return OmrSegmentedControl<int>(
+      segments: [
+        for (final entry in choices.entries)
+          OmrSegment(value: entry.key, label: entry.value),
+      ],
+      selected: viewModel.rangeDays,
+      onChanged: viewModel.setRange,
     );
   }
 }
@@ -175,10 +166,11 @@ class _TrendSummary extends StatelessWidget {
       ..sort((a, b) => a.weekStart.compareTo(b.weekStart));
 
     return OmrCard(
+      metal: true,
       child: Column(
         children: [
           _TrendRow(
-            icon: Icons.monitor_weight_outlined,
+            icon: AppIcons.weight,
             label: strings.chartBodyWeight,
             value: latestWeight == null
                 ? '—'
@@ -188,7 +180,7 @@ class _TrendSummary extends StatelessWidget {
           ),
           const Divider(height: AppSpacing.lg, color: AppColors.border),
           _TrendRow(
-            icon: Icons.fitness_center,
+            icon: AppIcons.workout,
             label: strings.chartWorkoutVolume,
             value: analytics.workouts.hasData
                 ? '${formatDecimal(analytics.workouts.volumeKg, locale: locale, maxDigits: 0)} '
@@ -202,7 +194,7 @@ class _TrendSummary extends StatelessWidget {
           ),
           const Divider(height: AppSpacing.lg, color: AppColors.border),
           _TrendRow(
-            icon: Icons.directions_run,
+            icon: AppIcons.run,
             label: strings.chartCardioDuration,
             value: analytics.cardio.hasData
                 ? formatSecondsCompact(
@@ -257,14 +249,14 @@ class _TrendRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: AppSpacing.xl + AppSpacing.xxs,
+          height: AppSpacing.xl + AppSpacing.xxs,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.16),
+            color: AppColors.silver.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(AppRadii.sm),
           ),
-          child: Icon(icon, size: 18, color: AppColors.goldLight),
+          child: Icon(icon, size: AppIconSizes.sm, color: AppColors.silver),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -285,10 +277,20 @@ class _TrendRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Text(
-          value,
-          style: AppText.title.copyWith(fontSize: AppFontSizes.bodyLarge),
-          textAlign: TextAlign.end,
+        Flexible(
+          flex: 0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                value,
+                style: AppText.stat.copyWith(fontSize: AppFontSizes.titleLarge),
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -336,20 +338,23 @@ class _ChartsSection extends StatelessWidget {
       children: [
         SectionHeader(title: strings.chartBodyWeight),
         OmrCard(
-          child: AnimatedLineChart(
-            data: weightData,
-            accent: AppColors.goldLight,
-          ),
+          metal: true,
+          child: AnimatedLineChart(data: weightData, accent: AppColors.silver),
         ),
         const SizedBox(height: AppSpacing.md),
         SectionHeader(title: strings.chartWorkoutVolume),
         OmrCard(
-          child: AnimatedBarChart(data: volumeData, accent: AppColors.gold),
+          metal: true,
+          child: AnimatedBarChart(data: volumeData, accent: AppColors.silver),
         ),
         const SizedBox(height: AppSpacing.md),
         SectionHeader(title: strings.chartCardioDuration),
         OmrCard(
-          child: AnimatedBarChart(data: cardioData, accent: AppColors.bronze),
+          metal: true,
+          child: AnimatedBarChart(
+            data: cardioData,
+            accent: AppColors.silverMid,
+          ),
         ),
       ],
     );
@@ -369,7 +374,7 @@ class _MeasurementsList extends StatelessWidget {
 
     if (viewModel.entries.isEmpty) {
       return OmrEmptyPanel(
-        icon: Icons.monitor_weight_outlined,
+        icon: AppIcons.weight,
         title: strings.measurementsEmpty,
         subtitle: strings.measurementsEmptySub,
         actionLabel: strings.addMeasurement,
@@ -414,17 +419,17 @@ class _EntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final values = <String>[
+    String fmt(double? v) => formatDecimal(v, locale: locale, maxDigits: 2);
+    final values = <({String label, String value})>[
       if (entry.weightKg != null)
-        '${strings.weightKg}: ${formatDecimal(entry.weightKg, locale: locale, maxDigits: 2)}',
+        (label: strings.weightKg, value: fmt(entry.weightKg)),
       if (entry.bodyFatPercentage != null)
-        '${strings.bodyFatPercentage}: ${formatDecimal(entry.bodyFatPercentage, locale: locale, maxDigits: 2)}',
+        (label: strings.bodyFatPercentage, value: fmt(entry.bodyFatPercentage)),
       if (entry.waistCm != null)
-        '${strings.waistCm}: ${formatDecimal(entry.waistCm, locale: locale, maxDigits: 2)}',
+        (label: strings.waistCm, value: fmt(entry.waistCm)),
       if (entry.chestCm != null)
-        '${strings.chestCm}: ${formatDecimal(entry.chestCm, locale: locale, maxDigits: 2)}',
-      if (entry.armCm != null)
-        '${strings.armCm}: ${formatDecimal(entry.armCm, locale: locale, maxDigits: 2)}',
+        (label: strings.chestCm, value: fmt(entry.chestCm)),
+      if (entry.armCm != null) (label: strings.armCm, value: fmt(entry.armCm)),
     ];
 
     return OmrCard(
@@ -435,80 +440,85 @@ class _EntryCard extends StatelessWidget {
           entry: entry,
         ).then((_) => viewModel.load());
       },
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              color: AppColors.bronze.withValues(alpha: 0.14),
-              border: Border.all(
-                color: AppColors.bronze.withValues(alpha: 0.4),
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.xl + AppSpacing.xs,
+                height: AppSpacing.xl + AppSpacing.xs,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadii.sm),
+                  color: AppColors.silverMid.withValues(alpha: 0.14),
+                  border: Border.all(
+                    color: AppColors.silverMid.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Text(
+                  formatInteger(entry.measuredOn.day, locale: locale),
+                  style: AppText.stat.copyWith(
+                    color: AppColors.silver,
+                    fontSize: AppFontSizes.titleLarge,
+                  ),
+                ),
               ),
-            ),
-            child: Text(
-              '${entry.measuredOn.day}',
-              style: AppText.title.copyWith(
-                color: AppColors.bronze,
-                fontSize: AppFontSizes.subtitle,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
                   formatDate(entry.measuredOn, locale: locale),
                   style: AppText.title,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  values.isEmpty ? '—' : values.join('  •  '),
-                  style: AppText.secondary,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+              ),
+              IconPill(
+                icon: AppIcons.trash,
+                tooltip: strings.deleteMeasurement,
+                onPressed: () => _confirmDelete(context),
+              ),
+            ],
+          ),
+          if (values.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final item in values)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.value,
+                        style: AppText.stat.copyWith(
+                          fontSize: AppFontSizes.titleLarge,
+                        ),
+                      ),
+                      Text(item.label, style: AppText.microLabel),
+                    ],
+                  ),
               ],
             ),
-          ),
-          IconPill(
-            icon: Icons.delete_outline,
-            tooltip: strings.deleteMeasurement,
-            onPressed: () => _confirmDelete(context),
-          ),
+          ],
         ],
       ),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showOmrDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.deleteMeasurement, style: AppText.title),
-        content: Text(
-          strings.deleteMeasurementConfirm,
-          style: AppText.secondary,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings.cancel),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(context).pop(true),
-            icon: const Icon(Icons.delete_outline, size: 18),
-            label: Text(strings.delete),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              minimumSize: const Size(96, AppSpacing.touchTarget),
-            ),
-          ),
-        ],
+      builder: (context) => OmrDialog(
+        title: strings.deleteMeasurement,
+        message: strings.deleteMeasurementConfirm,
+        cancelLabel: strings.cancel,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: strings.delete,
+        onConfirm: () => Navigator.of(context).pop(true),
+        destructive: true,
       ),
     );
     if (confirmed == true) {

@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../components/common.dart';
-import '../../components/meta_chip.dart';
+import '../../components/segmented_control.dart';
 import '../../components/states.dart';
+import '../../components/subscription_required.dart';
+import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
-import '../../core/formatters.dart';
+import '../../design/app_icons.dart';
 import '../../design/tokens.dart';
-import '../../data/models/assignment.dart';
 import '../../localization/app_strings.dart';
-import 'assignment_detail_screen.dart';
-import 'session_history_screen.dart';
-import 'train_view_model.dart';
+import 'workout_hub_view_model.dart';
+import 'workout_path.dart';
+import 'workout_path_views.dart';
 
-/// Train tab: assigned programs list with status badges.
+/// Workout tab: two clearly separated paths. "With a Coach" shows only
+/// coach-assigned plans; "Independent" shows only the trainee's own plans and
+/// works with no coach. The last-used path is remembered.
 class TrainScreen extends StatefulWidget {
   const TrainScreen({super.key});
 
@@ -21,12 +23,37 @@ class TrainScreen extends StatefulWidget {
 }
 
 class _TrainScreenState extends State<TrainScreen> {
-  TrainViewModel? _viewModel;
+  WorkoutHubViewModel? _viewModel;
+  ValueNotifier<int>? _revision;
+
+  /// A Spartan AI plan was saved: show the Independent path with fresh data.
+  void _onPlanSaved() {
+    _viewModel?.selectPath(WorkoutPath.personal);
+    _viewModel?.load();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= TrainViewModel(repo: AppScope.of(context).train)..load();
+    if (_viewModel != null) return;
+    final controller = AppScope.of(context);
+    _revision = controller.workoutRevision..addListener(_onPlanSaved);
+    _viewModel = WorkoutHubViewModel(
+      train: controller.train,
+      programs: controller.programs,
+      pathStore: controller.workoutPathStore,
+      coaches: AppFeatures.coach ? controller.coaches : null,
+      schedule: AppFeatures.schedule ? controller.schedule : null,
+      records: AppFeatures.personalRecords ? controller.personalRecords : null,
+    )..restorePath();
+    _viewModel!.load();
+  }
+
+  @override
+  void dispose() {
+    _revision?.removeListener(_onPlanSaved);
+    _viewModel?.dispose();
+    super.dispose();
   }
 
   @override
@@ -34,59 +61,28 @@ class _TrainScreenState extends State<TrainScreen> {
     final strings = AppStrings.of(context);
     final viewModel = _viewModel!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.trainTitle),
-        actions: [
-          IconButton(
-            tooltip: strings.sessionHistory,
-            icon: const Icon(Icons.history_rounded),
-            onPressed: () {
-              SessionHistoryScreen.push(context).then((_) => viewModel.load());
-            },
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(strings.navWorkout)),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
           switch (viewModel.status) {
-            case TrainStatus.loading:
-              return const OmrLoading();
-            case TrainStatus.error:
+            case WorkoutHubStatus.loading:
+              return const OmrSkeletonPage();
+            case WorkoutHubStatus.error:
+              if (viewModel.subscriptionRequired) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.lg),
+                    child: SubscriptionRequiredPanel(),
+                  ),
+                );
+              }
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
                 onRetry: viewModel.load,
               );
-            case TrainStatus.ready:
-              final list = viewModel.sortedAssignments;
-              if (list.isEmpty) {
-                return OmrEmptyPanel(
-                  icon: Icons.flag_outlined,
-                  title: strings.trainNoAssignments,
-                  subtitle: strings.trainNoAssignmentsSub,
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: viewModel.load,
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    return _AssignmentCard(
-                      assignment: list[index],
-                      onTap: () {
-                        AssignmentDetailScreen.push(
-                          context,
-                          list[index],
-                        ).then((_) => viewModel.load());
-                      },
-                    );
-                  },
-                ),
-              );
+            case WorkoutHubStatus.ready:
+              return _Ready(viewModel: viewModel);
           }
         },
       ),
@@ -94,96 +90,67 @@ class _TrainScreenState extends State<TrainScreen> {
   }
 }
 
-class _AssignmentCard extends StatelessWidget {
-  const _AssignmentCard({required this.assignment, required this.onTap});
+class _Ready extends StatelessWidget {
+  const _Ready({required this.viewModel});
 
-  final Assignment assignment;
-  final VoidCallback onTap;
+  final WorkoutHubViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
-
-    // Status semantics: gold = live/active emphasis, bronze = upcoming,
-    // muted = archived. Tokens only — no raw colors.
-    final (label, color) = assignment.isActive
-        ? (strings.trainActive, AppColors.goldLight)
-        : assignment.isUpcoming
-        ? (strings.trainUpcoming, AppColors.bronze)
-        : (strings.trainEnded, AppColors.muted);
-
-    return OmrCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  assignment.program.name,
-                  style: AppText.title.copyWith(
-                    fontSize: AppFontSizes.titleLarge,
+    final path = viewModel.path;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppBreakpoints.contentMax),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: OmrSegmentedControl<WorkoutPath>(
+                segments: [
+                  OmrSegment(
+                    value: WorkoutPath.coach,
+                    label: strings.workoutPathCoach,
+                    icon: AppIcons.groups,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  OmrSegment(
+                    value: WorkoutPath.personal,
+                    label: strings.workoutPathPersonal,
+                    icon: AppIcons.profile,
+                  ),
+                ],
+                selected: path,
+                onChanged: viewModel.selectPath,
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: viewModel.load,
+                child: ListView(
+                  key: PageStorageKey<WorkoutPath>(path),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.xl,
+                  ),
+                  children: [
+                    if (path == WorkoutPath.coach)
+                      CoachPathView(viewModel: viewModel)
+                    else
+                      PersonalPathView(viewModel: viewModel),
+                  ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                  border: Border.all(color: color.withValues(alpha: 0.45)),
-                ),
-                child: Text(
-                  label,
-                  style: AppText.microLabel.copyWith(color: color),
-                ),
-              ),
-            ],
-          ),
-          if (assignment.program.description.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              assignment.program.description,
-              style: AppText.secondary,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              OmrMetaChip(
-                icon: Icons.calendar_view_week_rounded,
-                text: '${assignment.program.days.length} ${strings.trainDays}',
-              ),
-              OmrMetaChip(
-                icon: Icons.fitness_center,
-                text:
-                    '${formatInteger(assignment.program.totalExercises, locale: locale)} ${strings.exercisesCount}',
-              ),
-              if (assignment.startsOn != null)
-                OmrMetaChip(
-                  text:
-                      '${strings.trainStarts} ${formatDate(assignment.startsOn, locale: locale)}',
-                ),
-              if (assignment.endsOn != null)
-                OmrMetaChip(
-                  text:
-                      '${strings.trainEnds} ${formatDate(assignment.endsOn, locale: locale)}',
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

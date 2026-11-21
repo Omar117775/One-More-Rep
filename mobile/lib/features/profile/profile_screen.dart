@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/list_row.dart';
+import '../../components/metal_text.dart';
+import '../../components/progress_ring.dart';
 import '../../components/stat_tile.dart';
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/brand/spartan_emblem.dart';
-import '../../design/motion/progress_ring_bar.dart';
 import '../../design/tokens.dart';
+import '../../localization/account_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/count_strings.dart';
 import '../progress/progress_screen.dart';
+import 'delete_account_screen.dart';
 import 'profile_edit_screen.dart';
 import 'profile_repository.dart';
 import 'profile_view_model.dart';
+import '../../design/app_icons.dart';
 
 /// Trainee profile: ember-glow avatar, headline stats with
 /// count-up numbers, the weekly-goal ring (first ProgressRingBar consumer),
@@ -51,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (context, _) {
           switch (viewModel.status) {
             case ProfileStatus.loading:
-              return const OmrLoading();
+              return const OmrSkeletonPage();
             case ProfileStatus.error:
               return OmrErrorPanel(
                 message: viewModel.errorMessage ?? strings.errorGeneric,
@@ -92,9 +99,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: Row(
                                     children: [
                                       const Icon(
-                                        Icons.check_circle_outline_rounded,
+                                        AppIcons.checkCircle,
                                         size: 18,
-                                        color: AppColors.goldLight,
+                                        color: AppColors.silver,
                                       ),
                                       const SizedBox(width: AppSpacing.sm),
                                       // Mock goals copy (English-only catalog
@@ -116,19 +123,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _BodyGlanceCard(viewModel: viewModel),
                         const SizedBox(height: AppSpacing.md),
                       ],
-                      SizedBox(
-                        height: AppSpacing.touchTarget,
-                        child: OutlinedButton.icon(
-                          onPressed: () async {
-                            // The view model already holds the saved profile.
-                            await ProfileEditScreen.push(
-                              context,
-                              viewModel: viewModel,
-                            );
-                          },
-                          icon: const Icon(Icons.edit_outlined, size: 20),
-                          label: Text(strings.profileEditCta),
-                        ),
+                      OmrButton(
+                        label: strings.profileEditCta,
+                        icon: AppIcons.edit,
+                        variant: OmrButtonVariant.secondary,
+                        onPressed: () async {
+                          // The view model already holds the saved profile.
+                          await ProfileEditScreen.push(
+                            context,
+                            viewModel: viewModel,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      OmrListGroup(
+                        children: [
+                          OmrListRow(
+                            key: const ValueKey('profile-delete-account'),
+                            leadingIcon: AppIcons.trash,
+                            title: strings.deleteAccountRow,
+                            subtitle: strings.deleteAccountRowSub,
+                            destructive: true,
+                            onTap: () => DeleteAccountScreen.push(context),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.xl),
                     ],
@@ -155,51 +173,46 @@ class _IdentityHeader extends StatelessWidget {
     final profile = viewModel.profile!;
 
     return OmrCard(
+      metal: true,
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Row(
         children: [
-          // Admired sign-in pattern: static emblem inside a gold-glow shell.
+          // Emblem in a tight gold-edged plate (static, no glow).
           Container(
             width: 72,
             height: 72,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.gold.withValues(alpha: 0.10),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.goldDim.withValues(alpha: 0.30),
-                  blurRadius: 22,
-                  spreadRadius: 2,
-                ),
-              ],
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              color: AppColors.surface,
+              border: Border.all(color: AppColors.silverDim),
             ),
-            child: const SpartanEmblem(size: 46, emphasis: 1.15),
+            child: const SpartanEmblem(size: 52, emphasis: 1.15),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                OmrMetalText(
                   profile.displayName,
                   style: AppText.headline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                 ),
                 const SizedBox(height: AppSpacing.hairline),
                 Text(
                   profile.handle,
-                  style: AppText.secondary.copyWith(color: AppColors.goldLight),
+                  style: AppText.secondary.copyWith(color: AppColors.silver),
                 ),
-                const SizedBox(height: AppSpacing.hairline),
-                if (profile.joinedOn != null)
+                if (profile.joinedOn != null) ...[
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    // Joined date is a dated record → localized formatting.
+                    // Joined date is a dated record: localized formatting.
                     '${strings.profileJoined} '
                     '${formatDate(profile.joinedOn!, locale: locale)}',
                     style: AppText.microLabel,
                   ),
+                ],
               ],
             ),
           ),
@@ -223,41 +236,52 @@ class _StatsSection extends StatelessWidget {
 
     return Column(
       children: [
-        AnimatedStatTile(
-          icon: Icons.fitness_center,
-          label: strings.profileStatSessions,
-          value: formatInteger(profile.sessionsCompleted!, locale: locale),
-          countValue: profile.sessionsCompleted!.toDouble(),
-          countFormat: (v) => formatInteger(v.round(), locale: locale),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: OmrStatTile(
+                  label: strings.profileStatSessions,
+                  value: formatInteger(
+                    profile.sessionsCompleted!,
+                    locale: locale,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: OmrStatTile(
+                  label: strings.profileStatStreak,
+                  value: formatInteger(
+                    profile.currentStreakDays!,
+                    locale: locale,
+                  ),
+                  unit: strings.unitDaysFor(profile.currentStreakDays!),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        AnimatedStatTile(
-          icon: Icons.local_fire_department_rounded,
-          accent: AppColors.bronze,
-          label: strings.profileStatStreak,
-          value:
-              '${formatInteger(profile.currentStreakDays!, locale: locale)} '
-              '${strings.trainDays}',
-          countValue: profile.currentStreakDays!.toDouble(),
-          countFormat: (v) =>
-              '${formatInteger(v.round(), locale: locale)} ${strings.trainDays}',
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AnimatedStatTile(
-          icon: Icons.insights,
-          label: strings.profileStatVolume,
-          value:
-              '${formatDecimal(profile.volume30dKg!, locale: locale, maxDigits: 0)} kg',
-          countValue: profile.volume30dKg!,
-          countFormat: (v) =>
-              '${formatDecimal(v, locale: locale, maxDigits: 0)} kg',
+        SizedBox(
+          width: double.infinity,
+          child: OmrStatTile(
+            label: strings.profileStatVolume,
+            value: formatDecimal(
+              profile.volume30dKg!,
+              locale: locale,
+              maxDigits: 0,
+            ),
+            unit: strings.unitKg,
+          ),
         ),
       ],
     );
   }
 }
 
-/// Weekly-goal ring — the first [ProgressRingBar] consumer in the app.
+/// Weekly-goal ring beside the goal copy.
 class _WeeklyGoalCard extends StatelessWidget {
   const _WeeklyGoalCard({required this.viewModel});
 
@@ -271,21 +295,18 @@ class _WeeklyGoalCard extends StatelessWidget {
     final profile = viewModel.profile!;
     final goal = profile.weeklyGoalSessions!;
     final done = profile.weeklyDoneSessions!;
-    final progress = goal > 0 ? done / goal : 0.0;
+    final progress = goal > 0 ? (done / goal).clamp(0.0, 1.0) : 0.0;
 
     return OmrCard(
+      metal: true,
       child: Row(
         children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              ProgressRingBar(value: progress, size: 88, strokeWidth: 9),
-              Text(
+          OmrProgressRing(
+            value: progress,
+            centerLabel:
                 '${formatInteger(done, locale: locale)}'
                 ' / ${formatInteger(goal, locale: locale)}',
-                style: AppText.title.copyWith(fontSize: AppFontSizes.bodyLarge),
-              ),
-            ],
+            size: 96,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -325,7 +346,10 @@ class _BodyGlanceCard extends StatelessWidget {
                 Text(
                   [
                     if (profile.weightKg != null)
-                      '${formatDecimal(profile.weightKg, locale: locale)} kg',
+                      withUnit(
+                        formatDecimal(profile.weightKg, locale: locale),
+                        strings.unitKg,
+                      ),
                     if (profile.heightCm != null)
                       '${profile.heightCm} ${strings.unitCentimeters}',
                     if (profile.ageYears != null)
@@ -348,7 +372,7 @@ class _BodyGlanceCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: AppColors.goldLight),
+          const Icon(AppIcons.chevronForward, color: AppColors.silver),
         ],
       ),
     );

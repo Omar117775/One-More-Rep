@@ -1,44 +1,93 @@
 import 'package:flutter/material.dart';
 
+import '../design/app_icons.dart';
 import '../design/motion/pressable_scale.dart';
 import '../design/tokens.dart';
+import '../localization/account_strings.dart';
 import '../localization/app_strings.dart';
+import 'buttons.dart';
 
-/// Premium dark card with border used across the app.
+/// Show/hide toggle for password fields. Always carries a localized tooltip,
+/// which is also the screen-reader label ("Show password" / "Hide password").
+class PasswordVisibilityToggle extends StatelessWidget {
+  const PasswordVisibilityToggle({
+    super.key,
+    required this.obscured,
+    required this.onPressed,
+  });
+
+  /// True while the password is hidden (the button then offers "Show").
+  final bool obscured;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: obscured ? strings.showPassword : strings.hidePassword,
+      icon: Icon(obscured ? AppIcons.visibilityOff : AppIcons.visibility),
+    );
+  }
+}
+
+/// Premium dark card. [metal] adds the brushed-metal fill with a silver edge
+/// (hero and featured cards); the default is a flat graphite layer.
 /// Tappable cards get motion-system press feedback (honors reduced motion).
 class OmrCard extends StatelessWidget {
   const OmrCard({
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.metal = false,
     super.key,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
+  final bool metal;
 
   @override
   Widget build(BuildContext context) {
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Padding(padding: padding, child: child),
-    );
+    final radius = BorderRadius.circular(AppRadii.md);
+    final Widget card = metal
+        ? DecoratedBox(
+            // 1dp gradient edge: light silver at the top-left fading to border.
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.silverDim, AppColors.border],
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(1),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadii.md - 1),
+                  gradient: AppGradients.metal,
+                ),
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
+          )
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: radius,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Padding(padding: padding, child: child),
+          );
     if (onTap == null) return card;
     return PressableScale(
       child: Material(
         color: AppColors.transparent,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          child: card,
-        ),
+        child: InkWell(onTap: onTap, borderRadius: radius, child: card),
       ),
     );
   }
@@ -69,11 +118,11 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 4,
-            height: 18,
+            width: AppNav.indicatorThickness,
+            height: AppIconSizes.sm,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              color: AppColors.goldLight,
+              borderRadius: BorderRadius.circular(AppRadii.xs),
+              gradient: AppGradients.silver,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -92,7 +141,8 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Primary full-width filled button with loading state and press feedback.
+/// Primary full-width gold button with loading state. Thin wrapper over
+/// [OmrButton] kept for existing call sites.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
@@ -106,25 +156,8 @@ class PrimaryButton extends StatelessWidget {
   final bool loading;
 
   @override
-  Widget build(BuildContext context) {
-    final disabled = loading || onPressed == null;
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: disabled ? null : onPressed,
-        child: loading
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: AppColors.onAccent,
-                ),
-              )
-            : Text(label),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      OmrButton(label: label, onPressed: onPressed, loading: loading);
 }
 
 /// Rounded icon action chip used for quick actions and card rows.
@@ -149,33 +182,38 @@ class QuickActionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.md),
         child: Container(
           constraints: const BoxConstraints(minHeight: AppSpacing.touchTarget),
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
+            gradient: AppGradients.metal,
             borderRadius: BorderRadius.circular(AppRadii.md),
             border: Border.all(color: AppColors.border),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: AppColors.goldLight, size: 22),
-              const SizedBox(height: AppSpacing.xxs),
-              // Single line keeps the tile usable at narrow phone widths where
-              // the grid cell is short; the full label remains in the tooltip.
-              Tooltip(
-                message: label,
-                child: Text(
-                  label,
-                  style: AppText.secondary.copyWith(
-                    fontSize: AppFontSizes.label,
+          // Scale down instead of overflowing in short grid cells at large
+          // text scales.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: AppColors.silver, size: AppIconSizes.md),
+                const SizedBox(height: AppSpacing.xxs),
+                // Single line keeps the tile usable at narrow phone widths where
+                // the grid cell is short; the full label remains in the tooltip.
+                Tooltip(
+                  message: label,
+                  child: Text(
+                    label,
+                    style: AppText.secondary.copyWith(
+                      fontSize: AppFontSizes.label,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -201,7 +239,7 @@ class IconPill extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 22),
+      icon: Icon(icon, size: AppIconSizes.md),
       style: IconButton.styleFrom(
         backgroundColor: AppColors.surface,
         side: const BorderSide(color: AppColors.border),
@@ -223,6 +261,7 @@ class OmrTextField extends StatelessWidget {
     this.hintText,
     this.autoValidate,
     this.onChanged,
+    this.textInputAction,
     super.key,
   });
 
@@ -236,6 +275,9 @@ class OmrTextField extends StatelessWidget {
   final String? hintText;
   final AutovalidateMode? autoValidate;
   final ValueChanged<String>? onChanged;
+
+  /// Keyboard action. [TextInputAction.next] moves focus to the next field.
+  final TextInputAction? textInputAction;
 
   @override
   Widget build(BuildContext context) {
@@ -251,6 +293,7 @@ class OmrTextField extends StatelessWidget {
           obscureText: obscure,
           enabled: enabled,
           onChanged: onChanged,
+          textInputAction: textInputAction,
           autovalidateMode: autoValidate ?? AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             hintText: hintText,

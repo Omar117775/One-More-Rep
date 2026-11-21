@@ -26,14 +26,18 @@ class OmrMetaChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: AppColors.goldLight),
+            Icon(icon, size: 13, color: AppColors.silver),
             const SizedBox(width: AppSpacing.xxs),
           ],
-          Text(
-            text,
-            style: AppText.microLabel.copyWith(
-              fontSize: AppFontSizes.small,
-              letterSpacing: 0.2,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.microLabel.copyWith(
+                fontSize: AppFontSizes.small,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],

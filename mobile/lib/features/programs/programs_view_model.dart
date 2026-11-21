@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
+import '../coach/coach_repository.dart';
 import 'program_repository.dart';
 import 'workout_program.dart';
 
@@ -11,7 +12,8 @@ enum ProgramsStatus { loading, error, ready }
 class ProgramWriteFailure {
   const ProgramWriteFailure({
     this.subscriptionRequired = false,
-    this.forbidden = false,
+    this.featureRequired = false,
+    this.feature,
     this.message,
     this.fieldErrors = const {},
   });
@@ -20,9 +22,8 @@ class ProgramWriteFailure {
     if (error is ApiException) {
       return ProgramWriteFailure(
         subscriptionRequired: error.isSubscriptionExpired,
-        // I-8 "active coach" rule, identified by the backend's stable code.
-        // Other 403s fall through to the server message.
-        forbidden: error.isCoachManagedTrainee,
+        featureRequired: error.isSubscriptionFeatureRequired,
+        feature: error.feature,
         message: error.isNetwork || !error.isValidation ? error.message : null,
         fieldErrors: error.isValidation ? error.fieldErrors : const {},
       );
@@ -31,7 +32,10 @@ class ProgramWriteFailure {
   }
 
   final bool subscriptionRequired;
-  final bool forbidden;
+
+  /// 403 `subscription_feature_required`: the plan lacks [feature].
+  final bool featureRequired;
+  final String? feature;
   final String? message;
 
   /// 422 errors keyed by backend field path.
@@ -42,9 +46,15 @@ class ProgramWriteFailure {
 /// action is allowed is decided by the backend; the screen only reports the
 /// outcome.
 class ProgramsViewModel extends ChangeNotifier {
-  ProgramsViewModel({required this.repository});
+  ProgramsViewModel({required this.repository, this.coaches});
 
   final ProgramRepository repository;
+
+  /// Optional: only used to label coach groups with the coach's name.
+  final CoachRepository? coaches;
+
+  /// Coach name by coach id (best effort; groups fall back to a generic title).
+  Map<String, String> coachNames = const {};
 
   ProgramsStatus status = ProgramsStatus.loading;
   String? errorMessage;
@@ -62,6 +72,7 @@ class ProgramsViewModel extends ChangeNotifier {
     }
     try {
       catalog = await repository.programs();
+      await _loadCoachNames();
       errorMessage = null;
       status = ProgramsStatus.ready;
     } on ApiException catch (error) {
@@ -72,6 +83,18 @@ class ProgramsViewModel extends ChangeNotifier {
       if (!keepReady) status = ProgramsStatus.error;
     }
     notifyListeners();
+  }
+
+  Future<void> _loadCoachNames() async {
+    if (coaches == null || catalog.coachPrograms.isEmpty) return;
+    try {
+      coachNames = {
+        for (final r in await coaches!.relationships())
+          if (r.label.isNotEmpty) '${r.coachId}': r.label,
+      };
+    } catch (_) {
+      // Names only decorate the group headers.
+    }
   }
 
   Future<bool> deactivate(WorkoutProgram program) =>

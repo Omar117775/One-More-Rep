@@ -18,6 +18,10 @@ flutter pub get
 # device/emulator uses its own loopback: point at your local API host
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 
+# PHYSICAL phone: 10.0.2.2 is emulator-only. Use the PC's LAN IP and see
+# docs/DEV_DEVICE_SETUP.md (server binding, firewall, reachability check)
+flutter run --dart-define=API_BASE_URL=http://192.168.1.2:8000/api/v1
+
 # release: API_BASE_URL is REQUIRED and must be https:// (the app shows a
 # configuration error otherwise)
 flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api/v1

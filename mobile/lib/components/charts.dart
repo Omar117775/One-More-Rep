@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design/motion/app_motion.dart';
 import '../design/tokens.dart';
 import '../localization/app_strings.dart';
+import '../design/app_icons.dart';
 
 /// Axis labels + values for the custom-painted charts.
 class ChartData {
@@ -27,7 +28,7 @@ class AnimatedLineChart extends StatelessWidget {
   const AnimatedLineChart({
     required this.data,
     this.height = 180,
-    this.accent = AppColors.goldLight,
+    this.accent = AppColors.silver,
     super.key,
   });
 
@@ -62,7 +63,7 @@ class AnimatedBarChart extends StatelessWidget {
   const AnimatedBarChart({
     required this.data,
     this.height = 180,
-    this.accent = AppColors.goldLight,
+    this.accent = AppColors.silver,
     super.key,
   });
 
@@ -106,14 +107,17 @@ class _ChartEmpty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.query_stats_outlined,
+              AppIcons.stats,
               color: AppColors.muted,
-              size: 20,
+              size: AppIconSizes.sm,
             ),
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              AppStrings.of(context).noDataForPeriod,
-              style: AppText.secondary,
+            Flexible(
+              child: Text(
+                AppStrings.of(context).noDataForPeriod,
+                style: AppText.secondary,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

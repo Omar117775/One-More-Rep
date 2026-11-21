@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/day_header.dart';
-import '../../core/app_scope.dart';
-import '../../core/formatters.dart';
-import '../../design/tokens.dart';
+import '../../components/status_chip.dart';
 import '../../data/models/assignment.dart';
+import '../../design/app_icons.dart';
+import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/builder_strings.dart';
+import '../programs/program_ui.dart';
 import 'session_log_screen.dart';
+import 'workout_path.dart';
+import 'workout_widgets.dart';
 
-/// Program detail: description plus every day with its prescribed exercises.
-/// Each day starts a logging session.
+/// Coach-assigned plan: status, the coach's instructions and every day with
+/// its prescribed exercises. Each day starts a logging session through the
+/// assignment; the backend decides whether that is allowed.
 class AssignmentDetailScreen extends StatelessWidget {
   const AssignmentDetailScreen({required this.assignment, super.key});
 
@@ -26,18 +32,56 @@ class AssignmentDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final program = assignment.program;
     return Scaffold(
-      appBar: AppBar(title: Text(assignment.program.name)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          if (assignment.program.description.isNotEmpty)
-            Text(assignment.program.description, style: AppText.secondary),
-          for (final day in assignment.program.days)
-            _DayCard(assignment: assignment, day: day),
-          if (assignment.program.days.isEmpty)
-            const OmrCard(child: SizedBox.shrink()),
-        ],
+      appBar: AppBar(
+        title: Text(program.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppBreakpoints.contentMax,
+          ),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  const WorkoutPathBadge(path: WorkoutPath.coach),
+                  OmrStatusChip(
+                    label: assignmentStatusLabel(strings, assignment),
+                    color: assignmentStatusColor(assignment),
+                  ),
+                ],
+              ),
+              if (program.description.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                OmrCard(
+                  metal: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(strings.workoutInstructions, style: AppText.caption),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(program.description, style: AppText.body),
+                    ],
+                  ),
+                ),
+              ],
+              for (final day in program.days)
+                _DayCard(assignment: assignment, day: day),
+              if (program.days.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.md),
+                  child: OmrCard(child: SizedBox.shrink()),
+                ),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -52,35 +96,29 @@ class _DayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final controller = AppScope.of(context);
-    final locale = controller.strings.localeName;
+    final locale = strings.localeName;
 
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          OmrDayHeader(dayNumber: day.dayNumber, name: day.name),
-          const SizedBox(height: AppSpacing.md),
-          for (var i = 0; i < day.exercises.length; i++)
-            _ExerciseRow(
-              exercise: day.exercises[i],
-              locale: locale,
-              strings: strings,
-            ),
-          if (day.exercises.isEmpty)
-            Text(strings.measurementsEmptySub, style: AppText.secondary),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            height: AppSpacing.touchTarget,
-            child: OutlinedButton.icon(
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: OmrCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OmrDayHeader(dayNumber: day.dayNumber, name: day.name),
+            const SizedBox(height: AppSpacing.md),
+            for (final exercise in day.exercises)
+              _ExerciseRow(
+                exercise: exercise,
+                locale: locale,
+                strings: strings,
+              ),
+            if (day.exercises.isEmpty)
+              Text(strings.measurementsEmptySub, style: AppText.secondary),
+            const SizedBox(height: AppSpacing.sm),
+            OmrButton(
+              label: strings.workoutStart,
+              icon: AppIcons.play,
+              variant: OmrButtonVariant.secondary,
               onPressed: day.exercises.isEmpty
                   ? null
                   : () {
@@ -90,11 +128,9 @@ class _DayCard extends StatelessWidget {
                         day: day,
                       );
                     },
-              icon: const Icon(Icons.play_arrow_rounded, size: 20),
-              label: Text(strings.startSession),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -113,16 +149,8 @@ class _ExerciseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String line1 = exercise.exercise.name;
-    final tags = <String>[
-      '${formatInteger(exercise.targetSets, locale: locale)} ${strings.targetSetsShort}',
-      '${exercise.repsLabel} ${strings.targetRepsShort}',
-      if (exercise.targetWeightKg != null && exercise.targetWeightKg! > 0)
-        '${formatDecimal(exercise.targetWeightKg, locale: locale)} ${strings.targetWeightShort}',
-      if (exercise.restSeconds != null && exercise.restSeconds! > 0)
-        '${strings.restShort} ${formatSecondsCompact(exercise.restSeconds, locale: locale)}',
-    ];
-
+    final tags = exerciseTargetTags(strings, locale, exercise);
+    final instructions = exercise.exercise.instructions;
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -132,50 +160,35 @@ class _ExerciseRow extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Icon(
-              Icons.fitness_center,
-              size: 18,
-              color: AppColors.goldLight,
-            ),
+          const Icon(
+            AppIcons.workout,
+            size: AppIconSizes.sm,
+            color: AppColors.silver,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  line1,
-                  style: AppText.body,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  tags.join('  •  '),
-                  style: AppText.microLabel.copyWith(
-                    fontSize: AppFontSizes.caption,
+                Text(exercise.exercise.name, style: AppText.body),
+                if (exercise.exercise.isRetired)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                    child: OmrStatusChip(
+                      label: strings.pbRetired,
+                      color: AppColors.warning,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (exercise.exercise.instructions.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(tags.join('  •  '), style: AppText.caption),
+                if (instructions.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    exercise.exercise.instructions,
-                    style: AppText.secondary.copyWith(
-                      fontSize: AppFontSizes.label,
-                    ),
-                    maxLines: 2,
+                    instructions,
+                    style: AppText.secondary,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

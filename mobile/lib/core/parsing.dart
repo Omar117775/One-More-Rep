@@ -2,12 +2,43 @@
 /// strings or numbers and dates as ISO strings or `Y-m-d` strings.
 library;
 
+/// Serializes an instant for the API as UTC with an explicit `Z`. A local
+/// `DateTime.toIso8601String()` carries no offset, and the backend would read
+/// the wall-clock time as UTC, shifting it by the device offset (QA D9).
+String formatApiInstant(DateTime instant) => instant.toUtc().toIso8601String();
+
+const _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+const _persian = '۰۱۲۳۴۵۶۷۸۹';
+
+/// Latin digits for user input typed on an Arabic or Persian keyboard:
+/// "٨٢٫٥" → "82.5", "١٬٢٠٠" → "1200" (QA D14). Latin input is unchanged.
+String normalizeInputDigits(String input) {
+  final out = StringBuffer();
+  for (final rune in input.runes) {
+    final ch = String.fromCharCode(rune);
+    final a = _arabicIndic.indexOf(ch);
+    final p = _persian.indexOf(ch);
+    if (a >= 0) {
+      out.write(a);
+    } else if (p >= 0) {
+      out.write(p);
+    } else if (ch == '٫') {
+      out.write('.');
+    } else if (ch == '٬') {
+      // Arabic thousands separator: dropped.
+    } else {
+      out.write(ch);
+    }
+  }
+  return out.toString();
+}
+
 /// Parses a decimal sent as a number or a (possibly quoted) string.
 double? parseDecimal(Object? raw) {
   if (raw == null) return null;
   if (raw is num) return raw.toDouble();
   if (raw is String) {
-    final cleaned = raw.trim();
+    final cleaned = normalizeInputDigits(raw.trim());
     if (cleaned.isEmpty) return null;
     return double.tryParse(cleaned) ??
         double.tryParse(cleaned.replaceAll(',', '.'));
@@ -19,7 +50,7 @@ int? parseInt(Object? raw) {
   if (raw == null) return null;
   if (raw is num) return raw.toInt();
   if (raw is String) {
-    final parsed = double.tryParse(raw.trim());
+    final parsed = double.tryParse(normalizeInputDigits(raw.trim()));
     return parsed?.toInt();
   }
   return null;

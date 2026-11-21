@@ -1,12 +1,23 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
+import '../data/contract/activation_progress_contract.dart';
+import '../data/contract/plan_codes_contract.dart';
 import '../data/models/user.dart';
 import '../data/repositories/analytics_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/cardio_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/train_repository.dart';
+import '../features/activation/activation_repository.dart';
+import '../features/onboarding/onboarding_store.dart';
+import '../features/performance/performance_repository.dart';
+import '../features/train/rest_timer_controller.dart';
+import '../features/train/session_draft_store.dart';
+import '../features/train/workout_path.dart';
 import '../features/achievements/achievement_seen_store.dart';
 import '../features/achievements/achievements_repository.dart';
 import '../features/coach/coach_repository.dart';
@@ -14,14 +25,26 @@ import '../features/library/api_exercise_repository.dart';
 import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
 import '../features/profile/profile_repository.dart';
+import '../features/food_log/food_log_repository.dart';
+import '../features/nutrition/nutrition_repository.dart';
+import '../features/spartan_ai/ai_models.dart';
+import '../features/spartan_ai/ai_repository.dart';
 import '../features/programs/api_program_repository.dart';
+import '../features/programs/custom_exercise_repository.dart';
 import '../features/programs/program_repository.dart';
 import '../features/records/personal_records_repository.dart';
 import '../features/schedule/schedule_repository.dart';
 import '../features/subscriptions/api_subscription_repository.dart';
 import '../features/subscriptions/subscription_repository.dart';
+import '../features/checkout/checkout_repository.dart';
 import '../localization/app_strings.dart';
 import 'api_client.dart';
+import 'api_exception.dart';
+import 'connectivity_service.dart';
+import 'device_timezone.dart';
+import 'transport_stub.dart' if (dart.library.io) 'transport_io.dart';
+import 'app_config.dart';
+import 'locale_store.dart';
 import 'token_store.dart';
 
 /// Application-wide controller: session state, API client and repositories.
@@ -32,64 +55,180 @@ class AppController extends ChangeNotifier {
   AppController({
     http.Client? httpClient,
     AuthRepository? auth,
+    ActivationRepository? activation,
+    PerformanceRepository? performance,
     TrainRepository? train,
     CardioRepository? cardio,
     ProgressRepository? progress,
     AnalyticsRepository? analytics,
     ExerciseRepository? exercises,
+    CustomExerciseRepository? customExercises,
     ProfileRepository? profile,
     SubscriptionRepository? subscriptions,
+    CheckoutRepository? checkout,
     ProgramRepository? programs,
     ScheduleRepository? schedule,
     PersonalRecordsRepository? personalRecords,
     CoachRepository? coaches,
+    NutritionRepository? nutrition,
+    FoodLogRepository? foodLog,
     AchievementsRepository? achievements,
+    AiRepository? ai,
+    AiContextStore? aiContext,
+    AiPlanRequestStore? aiPlanRequests,
     AchievementSeenStore? achievementSeen,
+    SessionDraftStore? sessionDrafts,
+    WorkoutPathStore? workoutPathStore,
+    OnboardingStore? onboardingStore,
+    LocaleStore? localeStore,
+    RestTimerService? restTimer,
+    RestTimerSettings? restSettings,
     TokenStore? tokenStore,
+    DeviceTimezoneProvider? deviceTimezone,
     String? baseUrl,
-  }) : api = ApiClient(client: httpClient, baseUrl: baseUrl),
-       _tokenStore = tokenStore ?? SecureTokenStore() {
+    ConnectivityService? connectivity,
+  }) : _transport = httpClient ?? createTransportClient(apiConnectTimeout),
+       _tokenStore = tokenStore ?? SecureTokenStore(),
+       deviceTimezone =
+           deviceTimezone ?? const PlatformDeviceTimezoneProvider() {
+    api = ApiClient(client: _transport, baseUrl: baseUrl);
+    this.connectivity =
+        connectivity ??
+        ConnectivityService(
+          client: _transport,
+          baseUrl: () => api.baseUrl,
+          monitor: PlatformInterfaceMonitor(),
+        );
+    api.interfaceUp = () => this.connectivity.interfaceUp;
+    api.onNetworkFailure = this.connectivity.reportFailure;
+    api.onReachable = this.connectivity.reportReachable;
+    this.connectivity.addListener(_onConnectivityChanged);
     api.onUnauthorized = _handleUnauthorized;
+    api.onActivationRequired = _handleActivationRequired;
+    this.activation = activation ?? ApiActivationRepository(api);
+    this.performance = performance ?? ApiPerformanceRepository(api);
     this.auth = auth ?? ApiAuthRepository(api);
     this.train = train ?? ApiTrainRepository(api);
     this.cardio = cardio ?? ApiCardioRepository(api);
     this.progress = progress ?? ApiProgressRepository(api);
     this.analytics = analytics ?? ApiAnalyticsRepository(api);
     this.exercises = exercises ?? ApiExerciseRepository(api);
+    this.customExercises = customExercises ?? ApiCustomExerciseRepository(api);
     this.profile = profile ?? ApiProfileRepository(api);
     this.subscriptions = subscriptions ?? ApiSubscriptionRepository(api);
+    this.checkout = checkout ?? ApiCheckoutRepository(api);
     this.programs = programs ?? ApiProgramRepository(api);
     this.schedule = schedule ?? ApiScheduleRepository(api);
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
     this.coaches = coaches ?? ApiCoachRepository(api);
+    this.nutrition = nutrition ?? ApiNutritionRepository(api);
+    this.foodLog = foodLog ?? ApiFoodLogRepository(api);
     this.achievements = achievements ?? ApiAchievementsRepository(api);
+    this.ai = ai ?? ApiAiRepository(api);
+    this.aiContext = aiContext ?? PrefsAiContextStore();
+    this.aiPlanRequests = aiPlanRequests ?? PrefsAiPlanRequestStore();
     this.achievementSeen = achievementSeen ?? PrefsAchievementSeenStore();
+    this.sessionDrafts = sessionDrafts ?? PrefsSessionDraftStore();
+    this.workoutPathStore = workoutPathStore ?? PrefsWorkoutPathStore();
+    this.onboardingStore = onboardingStore ?? PrefsOnboardingStore();
+    this.localeStore = localeStore ?? PrefsLocaleStore();
+    this.restSettings = restSettings ?? RestTimerSettings();
+    this.restTimer = restTimer ?? RestTimerService();
+    final feedback = RestTimerFeedback(this.restSettings);
+    this.restTimer.onCompleted = () => feedback.completed();
   }
 
   final TokenStore _tokenStore;
+
+  /// Source of the device IANA timezone sent on registration.
+  final DeviceTimezoneProvider deviceTimezone;
   bool _signingOut = false;
 
-  final ApiClient api;
+  final http.Client _transport;
+  late final ApiClient api;
+
+  /// Single source of truth for backend reachability; drives the global
+  /// Connection Lost gate. Call `connectivity.start()` once at app start.
+  late final ConnectivityService connectivity;
   late final AuthRepository auth;
+  late final ActivationRepository activation;
+  late final PerformanceRepository performance;
   late final TrainRepository train;
   late final CardioRepository cardio;
   late final ProgressRepository progress;
   late final AnalyticsRepository analytics;
   late final ExerciseRepository exercises;
+  late final CustomExerciseRepository customExercises;
   late final ProfileRepository profile;
   late final SubscriptionRepository subscriptions;
+  late final CheckoutRepository checkout;
   late final ProgramRepository programs;
   late final ScheduleRepository schedule;
   late final PersonalRecordsRepository personalRecords;
   late final CoachRepository coaches;
+
+  /// Bumped when coach entitlements change on the server (a service code was
+  /// redeemed) so open My coaches / workspace screens re-fetch.
+  final ValueNotifier<int> coachRevision = ValueNotifier<int>(0);
+  void coachDataChanged() => coachRevision.value++;
+  late final NutritionRepository nutrition;
+  late final FoodLogRepository foodLog;
   late final AchievementsRepository achievements;
+  late final AiRepository ai;
+  late final AiContextStore aiContext;
+  late final AiPlanRequestStore aiPlanRequests;
+
+  /// Bumped when a Spartan AI plan was saved as a nutrition plan so the
+  /// Nutrition tab re-fetches and shows it under "My plans".
+  final ValueNotifier<int> nutritionRevision = ValueNotifier<int>(0);
+  void nutritionPlansChanged() => nutritionRevision.value++;
+
+  /// Bumped when a Spartan AI plan was saved as an independent workout plan
+  /// so the Workout tab re-fetches and shows the Independent path.
+  final ValueNotifier<int> workoutRevision = ValueNotifier<int>(0);
+  void workoutPlansChanged() => workoutRevision.value++;
   late final AchievementSeenStore achievementSeen;
+  late final SessionDraftStore sessionDrafts;
+  late final WorkoutPathStore workoutPathStore;
+
+  /// The ONE rest timer of the app (see [RestTimerService]) and its settings.
+  late final RestTimerService restTimer;
+  late final RestTimerSettings restSettings;
+
+  late final OnboardingStore onboardingStore;
+  bool? _onboardingComplete;
+
+  /// Whether the user already saw the onboarding; null until loaded.
+  bool? get onboardingComplete => _onboardingComplete;
+
+  Future<bool> loadOnboarding() async {
+    final known = _onboardingComplete;
+    if (known != null) return known;
+    final done = await onboardingStore.isComplete();
+    _onboardingComplete ??= done;
+    notifyListeners();
+    return _onboardingComplete!;
+  }
+
+  /// Records that the onboarding was seen (Skip or Get Started). This is NOT
+  /// activation: access is still decided by the backend after sign-in.
+  Future<void> completeOnboarding() async {
+    if (_onboardingComplete != true) {
+      _onboardingComplete = true;
+      notifyListeners();
+    }
+    await onboardingStore.markComplete();
+  }
 
   User? user;
 
   /// True after the server rejected the token (HTTP 401); the sign-in screen
   /// explains why the user was signed out.
   bool sessionExpired = false;
+
+  /// True after the account was deleted in this run; the sign-in screen shows
+  /// a confirmation. Cleared by the next sign-in, registration or sign-out.
+  bool accountDeleted = false;
   Locale _locale = supportedLocales.first;
 
   Locale get locale => _locale;
@@ -100,14 +239,31 @@ class AppController extends ChangeNotifier {
 
   AppStrings get strings => isArabic ? AppStrings.arabic : AppStrings.english;
 
+  late final LocaleStore localeStore;
+  bool _localeChosen = false;
+
+  /// Applies the language saved on this device (QA D19). A choice made in
+  /// this run before the read completes wins.
+  Future<void> loadLocale() async {
+    final saved = await localeStore.read();
+    if (_localeChosen || saved == null) return;
+    _applyLocale(Locale(saved));
+  }
+
   void setLocale(Locale locale) {
+    _localeChosen = true;
+    if (_applyLocale(locale)) localeStore.write(_locale.languageCode);
+  }
+
+  bool _applyLocale(Locale locale) {
     final next =
         supportedLocales.any((l) => l.languageCode == locale.languageCode)
         ? locale
         : supportedLocales.first;
-    if (next == _locale) return;
+    if (next == _locale) return false;
     _locale = next;
     notifyListeners();
+    return true;
   }
 
   /// Reflects a saved profile name in the signed-in user (home greeting).
@@ -138,22 +294,162 @@ class AppController extends ChangeNotifier {
 
   /// Attempts to restore a previous session from the stored token (migrating
   /// a legacy SharedPreferences token first). Returns `true` on success.
+  /// Budget for reading the stored token on cold start. The first Android
+  /// Keystore decrypt can take several seconds (measured 4.2 s on the QA
+  /// emulator); the old 2 s budget silently signed users out (QA D7). The
+  /// welcome screen stays usable meanwhile and a late restore swaps in the shell.
+  static const restoreStorageTimeout = Duration(seconds: 10);
+
   Future<bool> tryRestoreSession() async {
+    final watch = Stopwatch()..start();
     try {
       final token = await readTokenWithMigration(_tokenStore)
-          .timeout(const Duration(seconds: 2));
+          .timeout(restoreStorageTimeout);
+      if (kDebugMode) {
+        debugPrint(
+          '[auth] restore: token ${token == null ? 'absent' : 'present'} '
+          'after ${watch.elapsedMilliseconds} ms',
+        );
+      }
       if (token == null) return false;
 
       api.authToken = token;
       final fresh = await auth.me();
       user = fresh;
+      _restorePending = false;
       notifyListeners();
       return true;
-    } catch (_) {
-      // Token expired or invalid — clear it.
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+          '[auth] restore failed after ${watch.elapsedMilliseconds} ms: '
+          '${error.runtimeType}',
+        );
+      }
+      // Expired/invalid token (or an outage): drop the in-memory copy. The
+      // stored token is kept on an outage and restored once reachable.
       api.authToken = null;
+      _restorePending = error is ApiException && error.feedsConnectivity;
       return false;
     }
+  }
+
+  bool _restorePending = false;
+
+  void _onConnectivityChanged() {
+    if (_restorePending &&
+        connectivity.state == ConnectivityState.online &&
+        !isSignedIn) {
+      _restorePending = false;
+      unawaited(tryRestoreSession());
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Activation gate (owner decision H). The backend decides; this only routes.
+  // ---------------------------------------------------------------------------
+
+  bool _activationCelebrating = false;
+
+  /// True while a signed-in trainee must be kept on the activation screen:
+  /// not activated yet, or just activated and seeing the success moment.
+  bool get showsActivation =>
+      isSignedIn &&
+      ((user?.needsActivation ?? false) || _activationCelebrating);
+
+  /// True right after a successful redemption until the user continues.
+  bool get activationCelebrating => _activationCelebrating;
+
+  /// The ONE handler for any 403 `activation_required` (see
+  /// [ApiClient.onActivationRequired]): marks the user as not activated so the
+  /// root gate swaps the shell for the activation screen.
+  void _handleActivationRequired(dynamic body) {
+    final current = user;
+    if (current == null || current.isActivationExempt) return;
+    final reported = parseActivationRequiredBody(body);
+    final existing = current.activation;
+    final next =
+        reported ??
+        (existing != null && existing.blocksAccess
+            ? existing
+            : ActivationInfo.none);
+    user = current.withActivation(next);
+    _activationCelebrating = false;
+    notifyListeners();
+  }
+
+  /// Public entry for flows that detect the same condition (e.g. the Spartan
+  /// AI panel): routes to the activation screen through the central path.
+  void requireActivation() => _handleActivationRequired(null);
+
+  /// Stores a fresher activation block (after a request or status fetch).
+  void updateActivation(ActivationInfo info) {
+    final current = user;
+    if (current == null) return;
+    user = current.withActivation(info);
+    notifyListeners();
+  }
+
+  /// Re-reads /auth/me (e.g. after the email was verified).
+  Future<User> refreshUser() async {
+    final fresh = await auth.me();
+    user = fresh;
+    notifyListeners();
+    return fresh;
+  }
+
+  /// Plan details of the last successful plan-code redemption (for the
+  /// success state); null for other code types.
+  PlanRedeemResult? lastPlanRedeem;
+
+  /// Redeems an activation code, sending [planId] when the user chose a plan.
+  /// On success refreshes /auth/me; with [celebrate] (not yet activated) it
+  /// also holds the activation screen for the success moment until
+  /// [acknowledgeActivation]. Throws `ApiException` on 403/422/429.
+  Future<void> redeemActivationCode(
+    String code, {
+    Object? planId,
+    bool celebrate = true,
+  }) async {
+    final response = await activation.redeem(code, planId: planId);
+    final reported = response.activation;
+    User fresh;
+    try {
+      fresh = await auth.me();
+    } catch (_) {
+      fresh = (user ?? const User(id: null, email: '')).withActivation(
+        reported ?? ActivationInfo.active,
+      );
+    }
+    lastPlanRedeem = response.plan;
+    _activationCelebrating = celebrate;
+    user = fresh;
+    notifyListeners();
+  }
+
+  /// Re-reads /auth/me after the BACKEND confirmed an online checkout (paid or
+  /// activated). With [celebrate] the activation screen holds the success
+  /// moment until [acknowledgeActivation]. Never called on a browser return.
+  Future<void> refreshAfterPayment({bool celebrate = false}) async {
+    final wasActive = !(user?.needsActivation ?? false);
+    User? fresh;
+    try {
+      fresh = await auth.me();
+    } catch (_) {
+      // Keep the cached user; the next /auth/me or 403 gate corrects it.
+    }
+    if (fresh == null) return;
+    lastPlanRedeem = null;
+    _activationCelebrating = celebrate && !wasActive;
+    user = fresh;
+    notifyListeners();
+  }
+
+  /// Leaves the success moment and enters the app.
+  void acknowledgeActivation() {
+    if (!_activationCelebrating) return;
+    _activationCelebrating = false;
+    notifyListeners();
   }
 
   /// HTTP 401 on an authenticated request: drop the session and return the
@@ -162,6 +458,7 @@ class AppController extends ChangeNotifier {
     if (_signingOut || (api.authToken == null && user == null)) return;
     api.authToken = null;
     user = null;
+    _activationCelebrating = false;
     sessionExpired = true;
     _persistToken(null);
     notifyListeners();
@@ -177,6 +474,7 @@ class AppController extends ChangeNotifier {
     final result = await auth.login(email: email, password: password);
     api.authToken = result.token;
     sessionExpired = false;
+    accountDeleted = false;
     await _persistToken(result.token);
     User fresh;
     try {
@@ -189,7 +487,67 @@ class AppController extends ChangeNotifier {
     return fresh;
   }
 
+  /// Public trainee registration. The server issues a token like login and
+  /// reports `activation: {status: none}`; the user then lands on the
+  /// activation screen through the gate.
+  Future<User> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+    String? timezone,
+    required bool acceptTerms,
+  }) async {
+    final LoginResult result;
+    try {
+      result = await auth.register(
+        name: name,
+        email: email,
+        password: password,
+        passwordConfirmation: passwordConfirmation,
+        locale: _locale.languageCode,
+        timezone: timezone,
+        acceptTerms: acceptTerms,
+      );
+    } on ApiException catch (error) {
+      // QA D2: a receive timeout means the request reached the server, which
+      // may have created the account after the app gave up. Retrying the
+      // registration would fail with "email taken", so try signing in once
+      // with the credentials just entered; otherwise report the original error.
+      if (error.networkKind != NetworkFailureKind.receiveTimeout) rethrow;
+      try {
+        return await signIn(email: email, password: password);
+      } catch (_) {
+        throw error;
+      }
+    }
+    api.authToken = result.token;
+    sessionExpired = false;
+    accountDeleted = false;
+    await _persistToken(result.token);
+    var fresh = result.user.activation == null
+        ? result.user.withActivation(ActivationInfo.none)
+        : result.user;
+    try {
+      fresh = await auth.me();
+    } catch (_) {
+      // Keep the registration payload user (activation: none).
+    }
+    user = fresh;
+    notifyListeners();
+    return fresh;
+  }
+
+  @override
+  void dispose() {
+    connectivity
+      ..removeListener(_onConnectivityChanged)
+      ..dispose();
+    super.dispose();
+  }
+
   Future<void> signOut() async {
+    final userId = user?.id;
     _signingOut = true;
     try {
       await auth.logout();
@@ -198,10 +556,40 @@ class AppController extends ChangeNotifier {
     } finally {
       _signingOut = false;
     }
+    await _discardLocalSession(userId);
+  }
+
+  /// Permanently deletes the account on the server, then clears the local
+  /// session exactly like [signOut] (the server already revoked every token,
+  /// so no logout call and no "session expired" message). Throws
+  /// `ApiException` when the backend refuses; the session is left untouched.
+  Future<void> deleteAccount({required String password}) async {
+    final userId = user?.id;
+    await auth.deleteAccount(password: password);
+    _signingOut = true;
+    try {
+      await _discardLocalSession(userId, accountDeleted: true);
+    } finally {
+      _signingOut = false;
+    }
+  }
+
+  Future<void> _discardLocalSession(
+    Object? userId, {
+    bool accountDeleted = false,
+  }) async {
     sessionExpired = false;
     api.authToken = null;
     await _persistToken(null);
+    // Explicit sign-out only: unsent drafts of this user are purged. The 401
+    // path (_handleUnauthorized) deliberately keeps them.
+    if (userId != null) await sessionDrafts.clearForUser(userId);
+    restTimer.clear();
+    _activationCelebrating = false;
+    await aiContext.write(AiChatContext.empty);
+    await aiPlanRequests.clearAll();
     user = null;
+    this.accountDeleted = accountDeleted;
     notifyListeners();
   }
 }

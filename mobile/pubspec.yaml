@@ -17,7 +17,10 @@ dependencies:
   intl: any
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
-
+  phosphor_flutter: ^2.1.0
+  connectivity_plus: ^7.3.2
+  url_launcher: ^6.3.3
+  flutter_timezone: ^5.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -38,4 +41,13 @@ flutter:
         - asset: assets/fonts/static/Manrope-Bold.ttf
           weight: 700
         - asset: assets/fonts/static/Manrope-ExtraBold.ttf
+          weight: 800
+
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/barlowcondensed/BarlowCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/barlowcondensed/BarlowCondensed-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/barlowcondensed/BarlowCondensed-ExtraBold.ttf
           weight: 800

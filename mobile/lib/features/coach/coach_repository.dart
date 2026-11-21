@@ -11,6 +11,10 @@ abstract class CoachRepository {
 
   /// `GET /coaches/{id}` (directory entry; 404 if not publicly listed).
   Future<CoachInfo> coach(Object? id);
+
+  /// `GET /trainee/coaches/{id}/workspace` (404 without an active
+  /// relationship with that coach).
+  Future<CoachWorkspace> workspace(Object? coachId);
 }
 
 class ApiCoachRepository implements CoachRepository {
@@ -27,4 +31,10 @@ class ApiCoachRepository implements CoachRepository {
   @override
   Future<CoachInfo> coach(Object? id) async =>
       CoachInfo.fromJson(await _client.get('/coaches/$id'));
+
+  @override
+  Future<CoachWorkspace> workspace(Object? coachId) async =>
+      CoachWorkspace.fromJson(
+        await _client.get('/trainee/coaches/$coachId/workspace'),
+      );
 }

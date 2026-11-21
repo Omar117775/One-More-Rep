@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -14,7 +16,9 @@ Future<void> main() async {
     // Resolves (and validates) the API base URL; throws in misconfigured
     // release builds.
     final baseUrl = defaultApiBaseUrl;
-    runApp(OneMoreRepApp(controller: AppController(baseUrl: baseUrl)));
+    final controller = AppController(baseUrl: baseUrl);
+    runApp(OneMoreRepApp(controller: controller));
+    unawaited(controller.connectivity.start());
   } on ApiConfigException catch (error) {
     runApp(_ConfigErrorApp(message: error.message));
   }

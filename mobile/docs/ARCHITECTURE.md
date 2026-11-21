@@ -147,3 +147,49 @@ flutter build web    # sanity build; real HTTP calls are device-side
 - Do not redesign visuals or add hardcoded styles; extend tokens/components.
 - Do not commit `.env`, tokens, payment data, or local machine config.
 - Do not delete existing files/features without checking references first.
+
+## Rest timer (single owner)
+`AppController.restTimer` (`RestTimerService`, `features/train/rest_timer_controller.dart`) is the only rest timer in the app. It is bound to a `RestBinding` (session draft key or id, exercise, set index). Starting while a timer is running or paused is rejected; an interval that ended (zero or skip) never restarts; reaching zero starts nothing, the next rest begins only when the next set is completed. State (`binding`, status, end instant or paused remaining) is saved in SharedPreferences and restored with `restore()`; a past end shows "done" once. A monotonic baseline corrects device clock changes (differences over 5 s prefer monotonic time while the process lives). Limitations: after a process restart only wall-clock time exists, and a platform monotonic clock can stop while the device is suspended.
+
+## Registration, activation gate and performance progress
+- Contract and JSON parsing: `lib/data/contract/activation_progress_contract.dart` (single file; backend design in `docs/architecture/ACTIVATION_AND_PROGRESS.md`).
+- `AuthGate` order: activation (trainee with `activation.status` none/pending, or the success moment) > shell > register/sign-in. Any 403 `activation_required` goes through `ApiClient.onActivationRequired` -> `AppController` (one handler); `requireActivation()` is the in-app entry. Missing `activation` data never blocks; the backend gate still answers 403.
+- Registration legal links: build-time `TERMS_URL` / `PRIVACY_URL` (`lib/core/app_config.dart`); empty means the label is plain text. No legal URL is invented.
+- Activation contact is a manual administrative process outside the app: the team reviews the request (shown by its reference) and provides a code, which the user enters. The app has no messaging integration, opens no external links (video and legal links are copy-only), and the server `activation` block is exactly `{status, pending_request}`; unknown fields are ignored.
+- Performance screens: `lib/features/performance/` (summary, per-exercise progress, keyset history).
+
+## Connectivity, offline gate and error classification
+
+- `lib/core/api_exception.dart`: `NetworkFailureKind` = `noNetwork`,
+  `dnsFailure`, `connectionRefused`, `connectTimeout`, `receiveTimeout`, `tls`,
+  `badResponse`. Only the first five (`feedsConnectivity`) say anything about
+  reachability. HTTP statuses (401/403/404/409/422/429/5xx) are NOT network
+  failures; `ApiException.type` (`ApiErrorType`) classifies them. A DNS lookup
+  failure is `noNetwork` while the interface is down, `dnsFailure` while it is
+  up (`transport_io.dart`, errno/message based).
+- `lib/core/connectivity_service.dart`: `ConnectivityService`, held by
+  `AppController.connectivity` (single source of truth). States: checking,
+  online, noNetwork, backendUnreachable, recovering, plus `lastFailure`.
+  `GET {baseUrl}/health` must return 200 with `service == "one-more-rep"`
+  (5s timeout, in-flight probe shared, never overlapping). Triggers: app start
+  (`main.dart` calls `start()`), interface changes (`connectivity_plus`), app
+  resume, manual retry, debounced `ApiClient` network failures (confirmed by a
+  health check). Any HTTP response marks the backend reachable. While offline:
+  backoff 5s, 10s, 20s ... capped at 60s; no polling while online. Unstarted
+  services (tests) stay online and send nothing.
+- `lib/features/connection/`: `ConnectionGate` is installed in
+  `MaterialApp.builder` (above the Navigator). While blocked it shows
+  `ConnectionLostScreen` and keeps the app alive in an `Offstage` +
+  `TickerMode` + `ExcludeFocus` (nothing painted, hit-tested or focusable;
+  tabs and routes preserved). A signed-in startup is held behind the gate
+  while the first check runs. The session is never cleared by an outage; a
+  start-up restore that failed on the network is retried on recovery.
+- `lib/localization/connection_strings.dart`: ONE `messageFor(ApiException)`
+  mapper (EN/AR) used by sign-in, registration, forgot-password, and the
+  shared network panels (`AppStrings.networkBody`). Server validation
+  messages are preserved. `showOmrErrorSnack` shows an identical message once
+  per 3s.
+- Dev configuration: see `docs/DEV_DEVICE_SETUP.md` (`API_BASE_URL`,
+  `API_HOST`, cleartext in debug/profile only). Dependency added:
+  `connectivity_plus` (interface monitoring only; if it ever breaks a build,
+  the service still works from error classification, resume and health checks).

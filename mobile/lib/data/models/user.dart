@@ -1,6 +1,7 @@
 import 'package:mobile/core/api_exception.dart';
 
 import '../../core/parsing.dart';
+import '../contract/activation_progress_contract.dart';
 
 /// Authenticated trainee profile.
 class User {
@@ -9,6 +10,8 @@ class User {
     this.name = '',
     required this.email,
     this.roles = const [],
+    this.activation,
+    this.emailVerified,
   });
 
   final Object? id;
@@ -16,15 +19,55 @@ class User {
   final String email;
   final List<String> roles;
 
+  /// Server-reported activation state; null when the payload carried none
+  /// (unknown: the backend still enforces the gate on every request).
+  final ActivationInfo? activation;
+
+  /// `email_verified_at` present: true/false; null when not reported.
+  final bool? emailVerified;
+
   String get displayName {
     final n = name.trim();
     return n.isEmpty ? email : n;
   }
 
-  User withName(String newName) =>
-      User(id: id, name: newName, email: email, roles: roles);
+  User withName(String newName) => User(
+    id: id,
+    name: newName,
+    email: email,
+    roles: roles,
+    activation: activation,
+    emailVerified: emailVerified,
+  );
+
+  User withActivation(ActivationInfo? next) => User(
+    id: id,
+    name: name,
+    email: email,
+    roles: roles,
+    activation: next,
+    emailVerified: emailVerified,
+  );
+
+  User withEmailVerified(bool? verified) => User(
+    id: id,
+    name: name,
+    email: email,
+    roles: roles,
+    activation: activation,
+    emailVerified: verified,
+  );
 
   bool get isTrainee => roles.any((r) => r == 'trainee');
+
+  /// Coaches and super admins are exempt from the activation gate.
+  bool get isActivationExempt =>
+      roles.any((r) => r == 'coach' || r == 'super_admin');
+
+  /// True when the server says this trainee is not activated yet. Missing
+  /// activation data never blocks (the backend gate still answers 403).
+  bool get needsActivation =>
+      !isActivationExempt && (activation?.blocksAccess ?? false);
 
   factory User.fromJson(dynamic raw) {
     if (raw is! Map) return const User(id: null, email: '');
@@ -36,6 +79,10 @@ class User {
       roles: rolesRaw is List
           ? rolesRaw.map((r) => r.toString()).toList()
           : const [],
+      activation: parseActivation(raw['activation']),
+      emailVerified: raw.containsKey('email_verified_at')
+          ? raw['email_verified_at'] != null
+          : null,
     );
   }
 
@@ -79,6 +126,11 @@ LoginResult parseLoginResponse(dynamic body) {
     token: token,
     tokenType: (data['token_type'] ?? 'Bearer').toString(),
     expiresAt: parseDate(data['expires_at']),
-    user: User.fromJson(data['user']),
+    user: _withTopLevelActivation(User.fromJson(data['user']), data),
   );
+}
+
+User _withTopLevelActivation(User user, Map data) {
+  final activation = parseActivation(data['activation']);
+  return activation == null ? user : user.withActivation(activation);
 }
