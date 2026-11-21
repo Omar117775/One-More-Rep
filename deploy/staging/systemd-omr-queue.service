@@ -1,0 +1,15 @@
+# /etc/systemd/system/omr-queue.service — queue worker (webhook retries, AI jobs, mail)
+[Unit]
+Description=One More Rep staging queue worker
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/one-more-rep/backend
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

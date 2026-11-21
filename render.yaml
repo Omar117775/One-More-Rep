@@ -1,0 +1,85 @@
+# One More Rep — Render Blueprint for the isolated STAGING API (free web service, Docker).
+# Database: a dedicated Neon PostgreSQL project (not Render Postgres, whose free instances expire).
+# Secrets are `sync: false`: Render asks for them in the dashboard; they are never stored in Git.
+# Setup steps: docs/qa/deployment-release/deployment-setup.md
+services:
+  - type: web
+    name: one-more-rep-staging
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: staging
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: OMR_DEPLOY_TARGET
+        value: staging
+      - key: APP_NAME
+        value: One More Rep (Staging)
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # php artisan key:generate --show (run locally; paste in the dashboard only)
+        sync: false
+      - key: APP_URL            # https://<service>.onrender.com
+        sync: false
+      - key: TRUSTED_HOSTS      # <service>.onrender.com
+        sync: false
+      - key: TRUSTED_PROXIES    # the container is reachable only through Render's proxy
+        value: "*"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL             # Neon DIRECT (non-pooler) connection string with ?sslmode=require
+        sync: false
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SECURITY_CSP_MODE
+        value: enforce
+      - key: CORS_ALLOWED_ORIGINS
+        value: ""
+      - key: SUBSCRIPTIONS_ENFORCE
+        value: "true"
+      - key: LEGACY_MANUAL_PAYMENTS_ENABLED
+        value: "false"
+      - key: LEGACY_CODE_ISSUANCE_ENABLED
+        value: "false"
+      - key: ACTIVATION_CODE_PEPPER
+        generateValue: true
+      - key: BUSINESS_TIMEZONE
+        value: Africa/Cairo
+      - key: AI_PROVIDER        # empty: AI disabled (API answers 503 ai_unavailable); local Ollama is never exposed
+        value: ""
+      # Mail: a staging mail sink (Mailtrap Email Testing) so verification/reset mails are captured, not delivered.
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        value: "2525"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: no-reply@staging.onemorerep.test
+      - key: MAIL_FROM_NAME
+        value: One More Rep Staging
+      # Paymob: deliberately unset on staging (owner decision 2026-11-21). Never Live keys here.

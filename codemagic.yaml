@@ -1,0 +1,48 @@
+# One More Rep — Codemagic cloud iOS build for STAGING device testing.
+# Produces an UNSIGNED .ipa (no Apple certificates, no secrets in this file). The owner signs and installs it on
+# their own iPhone with a free Apple ID (e.g. Sideloadly on Windows; 7-day validity). Steps and limits:
+# docs/qa/deployment-release/ios-cloud-build-and-device-qa.md
+workflows:
+  ios-staging-unsigned:
+    name: iOS staging (unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: mobile
+    environment:
+      flutter: 3.47.8
+      xcode: latest
+      cocoapods: default
+      vars:
+        # Same public staging API as the Android staging release. Set API_BASE_URL in the Codemagic UI
+        # (Environment variables) to override; the build fails if it is missing or not https.
+        TERMS_URL: ""
+        PRIVACY_URL: ""
+    triggering:
+      events: []          # manual builds only
+    scripts:
+      - name: Check staging API URL
+        script: |
+          case "$API_BASE_URL" in
+            https://*/api/v1) echo "API_BASE_URL host: $(echo "$API_BASE_URL" | cut -d/ -f3)" ;;
+            *) echo "API_BASE_URL must be https://<host>/api/v1"; exit 1 ;;
+          esac
+      - name: Dependencies
+        script: flutter pub get
+      - name: Analyze and test
+        script: |
+          flutter analyze
+          flutter test
+      - name: Build unsigned iOS release
+        script: |
+          DEFINES="--dart-define=API_BASE_URL=$API_BASE_URL"
+          [ -n "$TERMS_URL" ] && DEFINES="$DEFINES --dart-define=TERMS_URL=$TERMS_URL"
+          [ -n "$PRIVACY_URL" ] && DEFINES="$DEFINES --dart-define=PRIVACY_URL=$PRIVACY_URL"
+          flutter build ios --release --no-codesign $DEFINES
+      - name: Package IPA
+        script: |
+          rm -rf build/ipa-unsigned && mkdir -p build/ipa-unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa-unsigned/Payload/
+          (cd build/ipa-unsigned && zip -qry OneMoreRep-staging-unsigned.ipa Payload)
+          shasum -a 256 build/ipa-unsigned/OneMoreRep-staging-unsigned.ipa
+    artifacts:
+      - build/ipa-unsigned/*.ipa   # relative to working_directory (mobile)
