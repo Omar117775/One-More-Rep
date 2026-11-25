@@ -115,6 +115,7 @@ AppController _controller({
   FakePersonalRecordsRepository? records,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(),
@@ -348,6 +349,42 @@ void main() {
     });
   });
 
+  group('profile body stats digits', () {
+    Future<void> show(WidgetTester tester, String locale) async {
+      final repo = FakeProfileRepository(
+        profile: const TraineeProfile(
+          displayName: 'Leonidas',
+          handle: 'test@example.com',
+          locale: 'en',
+          timezone: 'Africa/Cairo',
+          heightCm: 175,
+          ageYears: 31,
+        ),
+      );
+      final controller = _controller(profile: repo);
+      if (locale == 'ar') controller.setLocale(const Locale('ar'));
+      await tester.pumpWidget(
+        _harness(controller, ProfileScreen(repository: repo)),
+      );
+      await _settle(tester);
+    }
+
+    testWidgets('Arabic uses Arabic-Indic digits for height and age', (
+      tester,
+    ) async {
+      await show(tester, 'ar');
+      expect(find.textContaining('١٧٥'), findsOneWidget);
+      expect(find.textContaining('٣١'), findsOneWidget);
+      expect(find.textContaining('175'), findsNothing);
+    });
+
+    testWidgets('English keeps Latin digits', (tester) async {
+      await show(tester, 'en');
+      expect(find.textContaining('175'), findsOneWidget);
+      expect(find.textContaining('31'), findsOneWidget);
+    });
+  });
+
   group('profile editing', () {
     Future<FakeProfileRepository> openEditor(
       WidgetTester tester,
@@ -568,7 +605,10 @@ void main() {
     );
 
     test('AppController defaults construct no Mock* repository', () {
-      final controller = AppController(tokenStore: MemoryTokenStore());
+      final controller = AppController(
+        initialLanguageCode: 'en',
+        tokenStore: MemoryTokenStore(),
+      );
       for (final repository in <Object>[
         controller.auth,
         controller.train,

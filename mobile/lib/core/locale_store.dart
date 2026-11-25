@@ -1,8 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Device-local record of the language the user picked (QA D19, 2026-11-12:
-/// the choice was held in memory only, so every app restart fell back to
-/// English). Failures are swallowed: the app then simply starts in English.
+/// the choice was held in memory only, so every app restart lost it).
+/// Failures are swallowed: the app then simply starts in the default
+/// language (Arabic, see `defaultLocale`).
 abstract class LocaleStore {
   Future<String?> read();
   Future<void> write(String languageCode);

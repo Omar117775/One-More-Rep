@@ -168,7 +168,7 @@ class _FoodAmountSheetState extends State<FoodAmountSheet> {
       children: [
         if (food != null || entry != null) ...[
           Text(
-            food?.name(strings.localeName) ?? entry!.foodName,
+            food?.name(strings.localeName) ?? entry!.name(strings.localeName),
             style: AppText.body,
           ),
           const SizedBox(height: AppSpacing.md),

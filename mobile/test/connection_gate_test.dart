@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/components/states.dart';
 import 'package:mobile/core/api_exception.dart';
+import 'package:mobile/core/app_config.dart';
 import 'package:mobile/core/app_controller.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/core/connectivity_service.dart';
@@ -77,6 +78,7 @@ AppController _controller(
   bool signedIn = false,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: tokenStore ?? MemoryTokenStore(),
     auth: auth ?? _Auth(),
     train: FakeTrainRepository(assignmentsToReturn: [], sessionsToReturn: []),
@@ -119,6 +121,20 @@ const _en = ConnectionStrings.english;
 void _dispose(AppController controller) {
   controller.connectivity.dispose();
 }
+
+/// The production wiring (no injected [ConnectivityService]).
+AppController _defaultWiredController() => AppController(
+  initialLanguageCode: 'en',
+  tokenStore: MemoryTokenStore(),
+  auth: _Auth(),
+  train: FakeTrainRepository(assignmentsToReturn: [], sessionsToReturn: []),
+  analytics: FakeAnalyticsRepository(),
+  cardio: FakeCardioRepository(),
+  progress: FakeProgressRepository(),
+  ai: FakeAiRepository(),
+  baseUrl: 'http://pc.test:8000',
+  httpClient: MockClient((_) async => http.Response('{}', 200)),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -221,6 +237,7 @@ void main() {
     final pending = Completer<http.Response>();
     var failing = true;
     final controller = AppController(
+      initialLanguageCode: 'en',
       tokenStore: MemoryTokenStore(),
       auth: _Auth(),
       train: FakeTrainRepository(assignmentsToReturn: [], sessionsToReturn: []),
@@ -259,6 +276,8 @@ void main() {
   });
 
   testWidgets('status line varies and Arabic renders RTL copy', (tester) async {
+    // Host lookup failure with the network up: the backend host is missing
+    // (e.g. an expired staging tunnel). Never "turn on Wi-Fi" (QA 2026-11-23).
     final backend = _Backend()
       ..reachable = false
       ..failure = const SocketException('Failed host lookup: x');
@@ -269,10 +288,43 @@ void main() {
     await _settle(tester);
     expect(find.text(ConnectionStrings.arabic.title), findsOneWidget);
     expect(
-      find.text(ConnectionStrings.arabic.statusNoInternet),
+      find.text(ConnectionStrings.arabic.statusUnreachable),
       findsOneWidget,
     );
+    expect(find.text(ConnectionStrings.arabic.statusNoInternet), findsNothing);
     expect(Directionality.of(tester.element(_gate)), TextDirection.rtl);
+    _dispose(controller);
+  });
+
+  testWidgets('the app health probe uses the build request timeout', (
+    tester,
+  ) async {
+    // Not the 5 s class default: a slow but reachable backend is not "lost"
+    // while API requests would still wait for it (QA 2026-11-23).
+    final controller = _defaultWiredController();
+    expect(controller.connectivity.healthTimeout, apiRequestTimeout);
+    expect(
+      controller.connectivity.healthTimeout,
+      greaterThan(const Duration(seconds: 5)),
+    );
+    _dispose(controller);
+  });
+
+  testWidgets('network interface down shows the no-internet status', (
+    tester,
+  ) async {
+    final backend = _Backend()
+      ..reachable = false
+      ..failure = const SocketException(
+        'Network is unreachable',
+        osError: OSError('Network is unreachable', 101),
+      );
+    final controller = _controller(backend, signedIn: true);
+    await _pumpApp(tester, controller);
+    unawaited(controller.connectivity.start());
+    await _settle(tester);
+    expect(find.text(_en.statusNoInternet), findsOneWidget);
+    expect(find.text(_en.statusUnreachable), findsNothing);
     _dispose(controller);
   });
 

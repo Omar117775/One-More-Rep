@@ -250,17 +250,23 @@ class _NutritionTab extends StatelessWidget {
     final strings = AppStrings.of(context);
     final section = workspace.nutrition;
     if (!section.available) {
-      return OmrEmptyPanel(
-        icon: AppIcons.nutrition,
-        title: strings.coachTabNutrition,
-        subtitle: strings.coachNutritionPlaceholder,
+      return OmrRefreshableEmpty(
+        onRefresh: onRefresh,
+        child: OmrEmptyPanel(
+          icon: AppIcons.nutrition,
+          title: strings.coachTabNutrition,
+          subtitle: strings.coachNutritionPlaceholder,
+        ),
       );
     }
     if (section.plans.isEmpty) {
-      return OmrEmptyPanel(
-        icon: AppIcons.nutrition,
-        title: strings.nutritionEmptyTitle,
-        subtitle: strings.nutritionEmptyCoachSub,
+      return OmrRefreshableEmpty(
+        onRefresh: onRefresh,
+        child: OmrEmptyPanel(
+          icon: AppIcons.nutrition,
+          title: strings.nutritionEmptyTitle,
+          subtitle: strings.nutritionEmptyCoachSub,
+        ),
       );
     }
     final coachName = workspace.coach.label.isEmpty

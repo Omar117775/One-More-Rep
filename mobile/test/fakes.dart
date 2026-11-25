@@ -120,19 +120,25 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
 
   AnalyticsSummary? summary;
 
+  /// The window of the last call (null = server default window).
+  DateTime? lastFrom;
+  DateTime? lastTo;
+  int calls = 0;
+
   @override
-  Future<AnalyticsSummary> fetch({
-    required DateTime from,
-    required DateTime to,
-  }) async =>
-      summary ??
-      const AnalyticsSummary(
-        from: null,
-        to: null,
-        workouts: WorkoutAnalytics(hasData: false),
-        cardio: CardioAnalytics(hasData: false),
-        body: BodyAnalytics(hasData: false),
-      );
+  Future<AnalyticsSummary> fetch({DateTime? from, DateTime? to}) async {
+    calls++;
+    lastFrom = from;
+    lastTo = to;
+    return summary ??
+        const AnalyticsSummary(
+          from: null,
+          to: null,
+          workouts: WorkoutAnalytics(hasData: false),
+          cardio: CardioAnalytics(hasData: false),
+          body: BodyAnalytics(hasData: false),
+        );
+  }
 }
 
 class FakeCardioRepository implements CardioRepository {

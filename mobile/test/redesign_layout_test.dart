@@ -425,6 +425,7 @@ AppController _controller({
   FakeAiRepository? ai,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     ai: ai,
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),

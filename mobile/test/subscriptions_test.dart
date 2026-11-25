@@ -41,6 +41,7 @@ ApiClient _client(http.Response Function(http.Request) handler) => ApiClient(
 
 Widget _wrap(Widget child, {FakeSubscriptionRepository? repo}) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(),
@@ -502,6 +503,7 @@ void main() {
         await tester.pumpWidget(
           AppScope(
             controller: AppController(
+              initialLanguageCode: 'en',
               tokenStore: MemoryTokenStore(),
               auth: FakeAuthRepository(),
               subscriptions: FakeSubscriptionRepository(),
@@ -536,6 +538,7 @@ void main() {
     await tester.pumpWidget(
       AppScope(
         controller: AppController(
+          initialLanguageCode: 'en',
           tokenStore: MemoryTokenStore(),
           auth: FakeAuthRepository(),
           subscriptions: repo,
@@ -595,6 +598,7 @@ void main() {
     await tester.pumpWidget(
       AppScope(
         controller: AppController(
+          initialLanguageCode: 'en',
           tokenStore: MemoryTokenStore(),
           auth: FakeAuthRepository(),
           subscriptions: FakeSubscriptionRepository(),

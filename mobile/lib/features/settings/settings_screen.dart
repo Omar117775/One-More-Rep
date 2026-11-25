@@ -207,6 +207,7 @@ class _IdentityCard extends StatelessWidget {
                 OmrMetalText(name, style: AppText.headline, maxLines: 1),
                 Text(
                   email,
+                  textDirection: TextDirection.ltr,
                   style: AppText.secondary,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

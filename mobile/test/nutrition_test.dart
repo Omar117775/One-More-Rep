@@ -208,6 +208,7 @@ AppController _controller({
   CoachRepository? coaches,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     nutrition: nutrition,
@@ -683,6 +684,45 @@ void main() {
       expect(find.text('No nutrition plan yet'), findsOneWidget);
       expect(find.text('Create your own plan'), findsOneWidget);
     });
+
+    testWidgets(
+      'empty coach tab can be pulled to refresh and shows a new coach plan',
+      (tester) async {
+        // QA 2026-11-23: a coach wrote a plan while the trainee's app was
+        // open; the empty "From my coaches" tab could not be refreshed.
+        final repo = FakeNutritionRepository();
+        final coaches = _FakeCoaches(items: [_relationship(9, 'Ann')]);
+        await tester.pumpWidget(
+          _harness(
+            _controller(nutrition: repo, coaches: coaches),
+            const NutritionScreen(),
+          ),
+        );
+        await _settle(tester);
+        expect(find.text('No nutrition plan yet'), findsOneWidget);
+        expect(find.byType(RefreshIndicator), findsWidgets);
+
+        repo.items = [
+          _plan(
+            id: 7,
+            source: 'coach',
+            coachId: 9,
+            title: 'Ann new plan',
+            tree: false,
+          ),
+        ];
+        await tester.fling(
+          find.text('No nutrition plan yet'),
+          const Offset(0, 400),
+          1000,
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await _settle(tester);
+        expect(find.text('Ann new plan'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('network failure shows the retry panel', (tester) async {
       final repo = _FailingRepo();

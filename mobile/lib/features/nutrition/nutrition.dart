@@ -3,6 +3,7 @@
 /// The backend contract is isolated here so a contract change stays local.
 library;
 
+import '../../core/formatters.dart';
 import '../../core/parsing.dart';
 
 /// Backend `FoodUnit` values (sent verbatim).
@@ -104,6 +105,7 @@ class NutritionDailyFigure {
 class NutritionItem {
   const NutritionItem({
     required this.foodName,
+    this.foodNameAr,
     required this.quantity,
     required this.unit,
     required this.kcal,
@@ -116,6 +118,10 @@ class NutritionItem {
 
   final Object? id;
   final String foodName;
+
+  /// Optional Arabic name (`food_name_ar` or `food.name_ar`) sent next to the
+  /// stored `food_name`.
+  final String? foodNameAr;
   final double quantity;
   final FoodUnit unit;
   final double kcal;
@@ -123,6 +129,12 @@ class NutritionItem {
   final double carbsG;
   final double fatG;
   final int sortOrder;
+
+  /// Name shown to the user: Arabic when available, else the stored name.
+  String name(String locale) =>
+      locale == 'ar' && (foodNameAr?.isNotEmpty ?? false)
+      ? applyArabicDigitPolicy(foodNameAr!, locale: 'ar')
+      : foodName;
 
   NutritionTotals get totals => NutritionTotals(
     kcal: kcal,
@@ -137,6 +149,7 @@ class NutritionItem {
     return NutritionItem(
       id: raw['id'],
       foodName: raw['food_name']?.toString() ?? '',
+      foodNameAr: _arabicFoodName(raw),
       quantity: parseDecimal(raw['quantity']) ?? 0,
       unit: FoodUnit.parse(raw['unit']) ?? FoodUnit.g,
       kcal: parseDecimal(raw['kcal']) ?? 0,
@@ -378,3 +391,14 @@ double tdeeEstimate({
       isMale: isMale,
     ) *
     1.55;
+
+String? _arabicFoodName(Map raw) {
+  final flat = raw['food_name_ar'];
+  if (flat is String && flat.trim().isNotEmpty) return flat;
+  final food = raw['food'];
+  if (food is Map && food['name_ar'] is String) {
+    final nested = (food['name_ar'] as String).trim();
+    if (nested.isNotEmpty) return nested;
+  }
+  return null;
+}

@@ -64,11 +64,12 @@ class TrainViewModel extends ChangeNotifier {
         errorMessage = error.message;
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('unexpected error: ${e.runtimeType}');
       if (!keepReady) {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
         status = TrainStatus.error;
       } else {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
       }
     }
     notifyListeners();

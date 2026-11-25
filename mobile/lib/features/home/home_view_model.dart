@@ -119,13 +119,16 @@ class HomeViewModel extends ChangeNotifier {
     if (status != HomeStatus.ready) errorMessage = null;
     notifyListeners();
     try {
-      final now = nowProvider().toUtc();
       final local = nowProvider();
       final today = DateTime(local.year, local.month, local.day);
       final results = await Future.wait([
         train.assignments(),
         train.sessions(),
-        analytics.fetch(from: now.subtract(const Duration(days: 30)), to: now),
+        // No dates: the server returns the last 30 days ending on the
+        // trainee's local "today" in their profile timezone. Sending the UTC
+        // date (device QA 2026-11-22) was rejected every evening west of UTC
+        // ("to must be before or equal to <local today>").
+        analytics.fetch(),
         // Optional sections: a failure only hides that section.
         _optional(
           schedule
@@ -166,11 +169,12 @@ class HomeViewModel extends ChangeNotifier {
         errorMessage = error.message;
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('unexpected error: ${e.runtimeType}');
       if (data == null) {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
         status = HomeStatus.error;
       } else {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
       }
     }
     notifyListeners();

@@ -83,6 +83,7 @@ AppController _controller(
   CustomExerciseRepository? custom,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     programs: programs,

@@ -399,24 +399,35 @@ class _MacroBarRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppText.microLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+        // The value never overflows: capped at the row width and scaled down
+        // only when it does not fit (320 dp at large text, Arabic "جم").
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppText.microLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-            Text(
-              grams,
-              style: AppText.secondary.copyWith(
-                color: AppColors.white,
-                fontFeatures: kTabularFigures,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    grams,
+                    style: AppText.secondary.copyWith(
+                      color: AppColors.white,
+                      fontFeatures: kTabularFigures,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.hairline),
         ClipRRect(

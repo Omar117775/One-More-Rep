@@ -930,7 +930,7 @@ class _RowWidget extends StatelessWidget {
             children: [
               SizedBox(
                 width: AppSpacing.xl + AppSpacing.xs,
-                child: Text('#${row.setNumber}', style: AppText.secondary),
+                child: Text('#$number', style: AppText.secondary),
               ),
               if (row.metricType == 'weight_reps')
                 _RowField(

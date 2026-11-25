@@ -15,6 +15,7 @@ Widget _wrapScreen(Widget child, [AppController? controller]) {
   final ctrl =
       controller ??
       AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore(),
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),

@@ -53,6 +53,7 @@ AppController _controller({
   FakeTrainRepository? train,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train ?? FakeTrainRepository(),
@@ -155,6 +156,7 @@ void main() {
         isFalse,
       );
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore(),
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),

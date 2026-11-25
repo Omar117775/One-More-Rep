@@ -5,6 +5,7 @@ import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/subscription_required.dart';
 import '../../core/app_scope.dart';
+import '../../core/formatters.dart';
 import '../../design/app_icons.dart';
 import '../../design/brand/spartan_emblem.dart';
 import '../../design/motion/app_motion.dart';
@@ -785,8 +786,14 @@ class _AiComposerState extends State<AiComposer> {
                                 required maxLength,
                               }) => Text(
                                 strings.aiCounter(
-                                  '$currentLength',
-                                  '$maxLength',
+                                  localizedDigits(
+                                    currentLength,
+                                    locale: strings.localeName,
+                                  ),
+                                  localizedDigits(
+                                    maxLength ?? aiMaxMessageLength,
+                                    locale: strings.localeName,
+                                  ),
                                 ),
                                 key: const ValueKey('ai-counter'),
                                 style: AppText.caption.copyWith(

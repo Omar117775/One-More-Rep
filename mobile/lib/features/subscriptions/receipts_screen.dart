@@ -77,7 +77,11 @@ class ReceiptsScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(receipt.number, style: AppText.title),
+                                  Text(
+                                    receipt.number,
+                                    textDirection: TextDirection.ltr,
+                                    style: AppText.title,
+                                  ),
                                   if (serviceSummary(
                                         strings,
                                         receipt.service,

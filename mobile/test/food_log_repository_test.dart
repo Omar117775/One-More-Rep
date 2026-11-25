@@ -26,7 +26,7 @@ Map<String, dynamic> foodJson() => {
     'sodium_mg': 1,
   },
   'data_quality': 'measured',
-  'source': {'type': 'usda', 'ref': 'x', 'license': 'pd', 'note': null},
+  'source': {'type': 'usda_fdc', 'ref': 'x', 'license': 'pd', 'note': null},
   'reviewed': true,
   'portions': [
     {

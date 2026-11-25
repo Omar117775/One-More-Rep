@@ -242,7 +242,7 @@ void main() {
       );
       expect(
         _en.messageFor(ApiException.failure(NetworkFailureKind.dnsFailure)),
-        'No internet connection. Turn on Wi-Fi or mobile data.',
+        'Unable to reach One More Rep servers. Check your connection and try again.',
       );
       expect(
         _en.messageFor(
@@ -331,6 +331,39 @@ void main() {
           NetworkFailureKind.connectionRefused,
         ),
         'Unable to reach One More Rep servers.',
+      );
+      // A missing backend host (expired tunnel URL) is not "no internet".
+      expect(
+        _en.statusLine(
+          ConnectivityState.backendUnreachable,
+          NetworkFailureKind.dnsFailure,
+        ),
+        'Unable to reach One More Rep servers.',
+      );
+      expect(
+        _en.statusLine(
+          ConnectivityState.noNetwork,
+          NetworkFailureKind.noNetwork,
+        ),
+        'No internet connection. Turn on Wi-Fi or mobile data.',
+      );
+    });
+
+    test('a host-lookup failure never tells the user to turn on Wi-Fi', () {
+      final dns = ApiException.failure(NetworkFailureKind.dnsFailure);
+      for (final s in [_en, _ar]) {
+        expect(s.messageFor(dns), s.serverUnreachable);
+        expect(s.forKind(NetworkFailureKind.dnsFailure), s.serverUnreachable);
+        expect(s.messageFor(dns), isNot(s.noInternet));
+      }
+      expect(_ar.serverUnreachable, isNot(_en.serverUnreachable));
+      // The English fallback text round-trips to the dnsFailure kind, so the
+      // shared error panel localizes it.
+      expect(
+        networkKindOfMessage(
+          networkFailureMessages[NetworkFailureKind.dnsFailure],
+        ),
+        NetworkFailureKind.dnsFailure,
       );
     });
   });

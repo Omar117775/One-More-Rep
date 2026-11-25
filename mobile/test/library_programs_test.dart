@@ -14,6 +14,7 @@ import 'fakes.dart';
 import 'package:mobile/design/app_icons.dart';
 
 AppController _controller() => AppController(
+  initialLanguageCode: 'en',
   tokenStore: MemoryTokenStore(),
   exercises: const MockExerciseRepository(),
   auth: FakeAuthRepository(),

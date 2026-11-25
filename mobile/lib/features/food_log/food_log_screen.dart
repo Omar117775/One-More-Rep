@@ -473,7 +473,7 @@ class FoodEntryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.foodName, style: AppText.body),
+                Text(entry.name(locale), style: AppText.body),
                 Text(amount, style: AppText.secondary),
                 const SizedBox(height: AppSpacing.xs),
                 FoodNutrientChips(nutrients: entry.nutrients),

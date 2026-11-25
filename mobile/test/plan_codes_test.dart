@@ -89,6 +89,7 @@ AppController _controller({
   FakeCheckoutRepository? checkout,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: auth ?? FakeAuthRepository(),
     activation: activation ?? FakeActivationRepository(),
@@ -306,6 +307,7 @@ void main() {
 
   group('repository over HTTP', () {
     AppController api(http.Client client) => AppController(
+      initialLanguageCode: 'en',
       httpClient: client,
       baseUrl: 'http://x/api/v1',
       tokenStore: MemoryTokenStore(),

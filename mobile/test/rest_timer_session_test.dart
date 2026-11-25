@@ -51,6 +51,7 @@ AppController _appController({
   RestTimerSettings? restSettings,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     restTimer: restTimer,
     restSettings: restSettings,
     tokenStore: MemoryTokenStore(),

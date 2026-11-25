@@ -14,6 +14,7 @@ import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
 AppController _controller() => AppController(
+  initialLanguageCode: 'en',
   tokenStore: MemoryTokenStore(),
   auth: FakeAuthRepository(),
   train: FakeTrainRepository(),

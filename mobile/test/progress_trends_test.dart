@@ -60,6 +60,7 @@ void main() {
       ),
     );
     final controller = AppController(
+      initialLanguageCode: 'en',
       tokenStore: MemoryTokenStore(),
       auth: FakeAuthRepository(),
       train: FakeTrainRepository(),

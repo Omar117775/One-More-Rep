@@ -48,6 +48,11 @@ class ApiClient {
   /// Any HTTP response, whatever its status, proves the backend is reachable.
   void Function()? onReachable;
 
+  /// Current UI language code (`ar` | `en`) sent as `Accept-Language` on every
+  /// request so the backend localizes messages. Read per request, so it
+  /// follows language switches.
+  String Function()? languageCode;
+
   Uri _uri(String path, Map<String, String>? query) {
     final normalizedPath = path.startsWith('/') ? path.substring(1) : path;
     return Uri.parse(
@@ -96,6 +101,10 @@ class ApiClient {
 
   Map<String, String> _headers({bool withJson = false}) {
     final headers = {'Accept': 'application/json'};
+    final language = languageCode?.call();
+    if (language != null && language.isNotEmpty) {
+      headers['Accept-Language'] = language;
+    }
     if (hasToken) headers['Authorization'] = 'Bearer $authToken';
     if (withJson) headers['Content-Type'] = 'application/json';
     return headers;

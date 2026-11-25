@@ -110,6 +110,7 @@ AppController _controller(
   MemorySessionDraftStore drafts,
 ) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,
@@ -591,6 +592,7 @@ void main() {
       var calls = 0;
       final store = MemoryTokenStore('tok');
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: store,
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../components/language_toggle_button.dart';
 import '../../components/buttons.dart';
 import '../../components/ember_backdrop.dart';
 import '../../core/formatters.dart';
@@ -70,7 +71,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final locale = strings.localeName;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final isFirst = _currentPage == 0;
     final isLast = _currentPage == _slideCount - 1;
     String stepText(int n) => strings.onbStepOf
@@ -99,17 +99,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const ExcludeSemantics(
                           child: SpartanEmblem(size: 40, emphasis: 1.0),
                         ),
-                        Visibility(
-                          visible: !isLast,
-                          maintainSize: true,
-                          maintainAnimation: true,
-                          maintainState: true,
-                          child: OmrButton(
-                            key: const Key('onboarding-skip'),
-                            label: strings.onboardingSkip,
-                            variant: OmrButtonVariant.ghost,
-                            expand: false,
-                            onPressed: widget.onFinish,
+                        // Scales down only when the row is too narrow (320 dp at
+                        // large text); normal widths render at full size.
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const LanguageToggleButton(),
+                                Visibility(
+                                  visible: !isLast,
+                                  maintainSize: true,
+                                  maintainAnimation: true,
+                                  maintainState: true,
+                                  child: OmrButton(
+                                    key: const Key('onboarding-skip'),
+                                    label: strings.onboardingSkip,
+                                    variant: OmrButtonVariant.ghost,
+                                    expand: false,
+                                    onPressed: widget.onFinish,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -179,9 +193,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   key: const Key('onboarding-previous'),
                                   label: strings.onbPrevious,
                                   variant: OmrButtonVariant.secondary,
-                                  icon: rtl
-                                      ? AppIcons.arrowForward
-                                      : AppIcons.arrowBack,
+                                  // AppIcons arrows set matchTextDirection, so they
+                                  // mirror in RTL on their own; swapping them here
+                                  // as well flipped them back (device QA 2026-11-22).
+                                  icon: AppIcons.arrowBack,
                                   onPressed: _previous,
                                 ),
                               ),
@@ -195,11 +210,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 label: isLast
                                     ? strings.onbGetStarted
                                     : strings.onboardingNext,
-                                icon: isLast
-                                    ? null
-                                    : rtl
-                                    ? AppIcons.arrowBack
-                                    : AppIcons.arrowForward,
+                                icon: isLast ? null : AppIcons.arrowForward,
                                 onPressed: _next,
                               ),
                             ),

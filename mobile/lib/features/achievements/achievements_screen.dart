@@ -95,7 +95,10 @@ class _AchievementsBody extends StatelessWidget {
             SectionHeader(
               title:
                   '${strings.achievementsEarnedSection} · '
-                  '${overview.earned.length}/${overview.total}',
+                  // Same digit policy as the rest of the screen (device QA:
+                  // the header showed Latin "0/7" in Arabic).
+                  '${formatInteger(overview.earned.length, locale: strings.localeName)}'
+                  '/${formatInteger(overview.total, locale: strings.localeName)}',
             ),
             if (overview.earned.isEmpty)
               Padding(

@@ -119,12 +119,36 @@ void main() {
     expect(h.service.lastFailure, NetworkFailureKind.noNetwork);
   });
 
-  _t('interface up but no internet (dns failure)', (tester) async {
+  // Regression (device QA 2026-11-23): the staging tunnel host had expired
+  // (NXDOMAIN) while Wi-Fi worked; the gate said "No internet connection.
+  // Turn on Wi-Fi", hiding the real failure. Interface up + host lookup
+  // failure = the backend is unreachable, not the internet.
+  _t('interface up but backend host not found is backendUnreachable', (
+    tester,
+  ) async {
     final h = _Harness(() async => throw _dns());
     await h.service.start();
     await _settle(tester);
-    expect(h.service.state, ConnectivityState.noNetwork);
+    expect(h.service.state, ConnectivityState.backendUnreachable);
     expect(h.service.lastFailure, NetworkFailureKind.dnsFailure);
+  });
+
+  _t('host lookup failure recovers once the backend host resolves again', (
+    tester,
+  ) async {
+    var resolvable = false;
+    final h = _Harness(() async {
+      if (!resolvable) throw _dns();
+      return _ok();
+    });
+    await h.service.start();
+    await _settle(tester);
+    expect(h.service.state, ConnectivityState.backendUnreachable);
+    resolvable = true;
+    await h.service.retry();
+    await _settle(tester);
+    expect(h.service.state, ConnectivityState.online);
+    expect(h.service.lastFailure, isNull);
   });
 
   _t('host lookup with the interface down is noNetwork, not dns', (
@@ -153,6 +177,27 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     expect(h.service.state, ConnectivityState.backendUnreachable);
     expect(h.service.lastFailure?.isTimeout, isTrue);
+  });
+
+  // Regression (device QA 2026-11-23): busy single-threaded staging answered
+  // /health after 45 s while API requests allow 90 s, and the fixed 5 s probe
+  // blocked the app with "connection timed out". A reachable backend that
+  // answers within the configured timeout must stay online.
+  _t('a slow but reachable backend within the health timeout stays online', (
+    tester,
+  ) async {
+    final h = _Harness(() async {
+      await Future<void>.delayed(const Duration(seconds: 8));
+      return _ok();
+    }, healthTimeout: const Duration(seconds: 20));
+    final states = <ConnectivityState>[];
+    h.service.addListener(() => states.add(h.service.state));
+    unawaited(h.service.start());
+    await tester.pump(const Duration(seconds: 6));
+    expect(h.service.state, ConnectivityState.checking);
+    await tester.pump(const Duration(seconds: 3));
+    expect(h.service.state, ConnectivityState.online);
+    expect(states, isNot(contains(ConnectivityState.backendUnreachable)));
   });
 
   _t('200 with the wrong service is unreachable', (tester) async {

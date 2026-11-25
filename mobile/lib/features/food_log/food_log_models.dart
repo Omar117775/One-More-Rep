@@ -1,3 +1,4 @@
+import '../../core/formatters.dart';
 import '../../core/parsing.dart';
 
 /// Meal slots accepted by the backend (`App\Enums\MealType`).
@@ -100,8 +101,9 @@ class FoodPortion {
   final double grams;
   final bool isDefault;
 
-  String name(String locale) =>
-      locale == 'ar' && nameAr.isNotEmpty ? nameAr : nameEn;
+  String name(String locale) => locale == 'ar' && nameAr.isNotEmpty
+      ? applyArabicDigitPolicy(nameAr, locale: 'ar')
+      : nameEn;
 }
 
 class FoodSource {
@@ -133,6 +135,7 @@ class Food {
     required this.per100g,
     this.kind,
     this.category,
+    this.categoryAr,
     this.brand,
     this.dataQuality,
     this.source = const FoodSource(),
@@ -148,6 +151,7 @@ class Food {
       nameAr: '${m['name_ar'] ?? ''}',
       kind: m['kind'] as String?,
       category: m['category'] as String?,
+      categoryAr: m['category_ar'] as String?,
       brand: m['brand'] as String?,
       per100g: FoodNutrients.fromJson(m['per_100g']),
       dataQuality: m['data_quality'] as String?,
@@ -167,6 +171,10 @@ class Food {
   final String nameAr;
   final String? kind;
   final String? category;
+
+  /// Optional Arabic category label (`category_ar`); `category` stays the
+  /// stored English text and filter key.
+  final String? categoryAr;
   final String? brand;
   final FoodNutrients per100g;
   final String? dataQuality;
@@ -174,8 +182,18 @@ class Food {
   final bool reviewed;
   final List<FoodPortion> portions;
 
-  String name(String locale) =>
-      locale == 'ar' && nameAr.isNotEmpty ? nameAr : nameEn;
+  String name(String locale) => locale == 'ar' && nameAr.isNotEmpty
+      ? applyArabicDigitPolicy(nameAr, locale: 'ar')
+      : nameEn;
+
+  /// Category label for [locale]: Arabic when the server sent one, otherwise
+  /// the stored text. Null when the food has no category.
+  String? categoryLabel(String locale) {
+    final ar = categoryAr?.trim() ?? '';
+    if (locale == 'ar' && ar.isNotEmpty) return ar;
+    final en = category?.trim() ?? '';
+    return en.isEmpty ? null : en;
+  }
 
   FoodPortion? get defaultPortion {
     for (final p in portions) {
@@ -190,6 +208,7 @@ class FoodLogEntry {
   const FoodLogEntry({
     required this.id,
     required this.foodName,
+    this.foodNameAr,
     required this.meal,
     required this.quantity,
     required this.unit,
@@ -208,6 +227,7 @@ class FoodLogEntry {
       id: m['id'],
       foodId: m['food_id'],
       foodName: '${m['food_name'] ?? ''}',
+      foodNameAr: _arabicName(m),
       meal: FoodMeal.parse(m['meal']),
       loggedOn: m['logged_on'] as String?,
       quantity: parseDecimal(m['quantity']) ?? 0,
@@ -223,6 +243,10 @@ class FoodLogEntry {
   final Object? id;
   final Object? foodId;
   final String foodName;
+
+  /// Optional Arabic name (`food_name_ar` or `food.name_ar`) when the server
+  /// sends one next to the stored `food_name`.
+  final String? foodNameAr;
   final FoodMeal meal;
   final String? loggedOn;
   final double quantity;
@@ -236,6 +260,24 @@ class FoodLogEntry {
   final String? clientEntryId;
 
   bool get isPortion => unit == 'portion';
+
+  /// Name shown to the user: Arabic when available, else the stored name.
+  String name(String locale) =>
+      locale == 'ar' && (foodNameAr?.isNotEmpty ?? false)
+      ? applyArabicDigitPolicy(foodNameAr!, locale: 'ar')
+      : foodName;
+}
+
+/// Optional Arabic food name next to a stored `food_name`.
+String? _arabicName(Map<String, dynamic> m) {
+  final flat = m['food_name_ar'];
+  if (flat is String && flat.trim().isNotEmpty) return flat;
+  final food = m['food'];
+  if (food is Map && food['name_ar'] is String) {
+    final nested = (food['name_ar'] as String).trim();
+    if (nested.isNotEmpty) return nested;
+  }
+  return null;
 }
 
 class FoodTotals {
@@ -397,8 +439,9 @@ class ParsedCandidate {
   final String? dataQuality;
   final bool reviewed;
 
-  String name(String locale) =>
-      locale == 'ar' && nameAr.isNotEmpty ? nameAr : nameEn;
+  String name(String locale) => locale == 'ar' && nameAr.isNotEmpty
+      ? applyArabicDigitPolicy(nameAr, locale: 'ar')
+      : nameEn;
 }
 
 /// Nutrients the backend engine calculated for a parsed line (or the whole
@@ -488,7 +531,7 @@ class ParsedItem {
 
   String? portionName(String locale) =>
       locale == 'ar' && (portionNameAr?.isNotEmpty ?? false)
-      ? portionNameAr
+      ? applyArabicDigitPolicy(portionNameAr!, locale: 'ar')
       : portionNameEn;
 }
 

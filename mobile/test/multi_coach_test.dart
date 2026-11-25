@@ -74,6 +74,7 @@ AppController _controller({
   SessionDraftStore? drafts,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     coaches: coaches,

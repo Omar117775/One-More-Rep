@@ -1371,14 +1371,22 @@ class AppStrings {
   /// translated, anything else (server messages) passes through.
   String localizedError(String message) {
     final kind = networkKindOfMessage(message);
-    return kind == null ? message : networkBody(kind);
+    if (kind != null) return networkBody(kind);
+    return ConnectionStrings.forLocale(localeName).localizeFallback(message);
   }
 
   static const AppStrings english = _en;
   static const AppStrings arabic = _ar;
+
+  /// Used only when no [AppStringsScope] is installed above a widget. The app
+  /// root always installs one (Arabic by default), so this is reached only by
+  /// isolated widgets (tests, previews). It intentionally stays English: it is
+  /// never user-facing in the running app and keeps isolated widget tests
+  /// readable. The user-facing default is [defaultLocale].
   static const AppStrings fallback = _en;
 
-  /// Looks up the strings installed by [AppStringsScope]; falls back to English.
+  /// Looks up the strings installed by [AppStringsScope]; without one it uses
+  /// [fallback] (English).
   static AppStrings of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppStringsScope>();
     return scope?.strings ?? fallback;
@@ -2231,7 +2239,7 @@ const _ar = AppStrings(
   nutritionTitle: 'التغذية',
   nutritionAddMeal: 'أضف وجبة',
   unitKcal: 'سعرة',
-  unitGrams: 'غ',
+  unitGrams: 'جم',
   subscriptionsTitle: 'الاشتراكات',
   subscriptionsCurrentHeader: 'الخطة الحالية',
   subscriptionsDaysRemaining: 'يوم متبقٍ',
@@ -2638,7 +2646,7 @@ const _ar = AppStrings(
   nutritionProteinField: 'البروتين (غ)',
   nutritionCarbsField: 'الكربوهيدرات (غ)',
   nutritionFatField: 'الدهون (غ)',
-  foodUnitG: 'غ',
+  foodUnitG: 'جم',
   foodUnitKg: 'كجم',
   foodUnitMl: 'مل',
   foodUnitL: 'لتر',
@@ -2694,3 +2702,7 @@ const _ar = AppStrings(
 
 /// Supported locales: English (LTR) and Arabic (RTL).
 const supportedLocales = [Locale('en'), Locale('ar')];
+
+/// The language used when the user has not chosen one (fresh install) or a
+/// saved/requested code is unsupported. Arabic (RTL) is the product default.
+const defaultLocale = Locale('ar');

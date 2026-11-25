@@ -8,6 +8,7 @@ import 'package:mobile/app.dart';
 import 'package:mobile/core/app_controller.dart';
 import 'package:mobile/core/app_scope.dart';
 import 'package:mobile/core/token_store.dart';
+import 'package:mobile/design/app_icons.dart';
 import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/auth/onboarding_screen.dart';
 import 'package:mobile/features/onboarding/onboarding_painters.dart';
@@ -21,6 +22,7 @@ import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
 AppController _controller({OnboardingStore? store}) => AppController(
+  initialLanguageCode: 'en',
   tokenStore: MemoryTokenStore(),
   auth: FakeAuthRepository(),
   train: FakeTrainRepository(),
@@ -157,6 +159,34 @@ void main() {
           'Your Personal Fitness Journey',
         ],
       );
+    });
+
+    testWidgets('RTL arrows rely on matchTextDirection (no manual swap)', (
+      tester,
+    ) async {
+      // Device QA 2026-11-22: the screen swapped arrowBack/arrowForward by hand
+      // in RTL while the icons already mirror themselves, so Arabic showed
+      // "التالي →". Next must use arrowForward and Previous arrowBack in both
+      // directions; matchTextDirection renders them as ← / → in RTL.
+      IconData iconOf(String key) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(Key(key)),
+              matching: find.byType(Icon),
+            ),
+          )
+          .icon!;
+
+      for (final arabic in [true, false]) {
+        await tester.pumpWidget(_screen(onFinish: () {}, arabic: arabic));
+        await tester.pumpAndSettle();
+        expect(iconOf('onboarding-next'), AppIcons.arrowForward);
+        await tester.tap(find.byKey(const Key('onboarding-next')));
+        await tester.pumpAndSettle();
+        expect(iconOf('onboarding-previous'), AppIcons.arrowBack);
+      }
+      expect(AppIcons.arrowForward.matchTextDirection, isTrue);
+      expect(AppIcons.arrowBack.matchTextDirection, isTrue);
     });
 
     testWidgets('Previous goes back one screen', (tester) async {

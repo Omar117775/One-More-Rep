@@ -185,6 +185,7 @@ class FakePerformanceRepository implements PerformanceRepository {
 
 Widget _harness(Widget home, {bool arabic = false}) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
   );

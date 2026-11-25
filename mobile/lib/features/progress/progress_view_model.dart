@@ -10,7 +10,13 @@ enum ProgressStatus { loading, ready, error }
 
 /// View model for progress charts + body measurement CRUD.
 class ProgressViewModel extends ChangeNotifier {
-  ProgressViewModel({required this.progressRepo, required this.analyticsRepo});
+  ProgressViewModel({
+    required this.progressRepo,
+    required this.analyticsRepo,
+    DateTime Function()? nowProvider,
+  }) : _now = nowProvider ?? DateTime.now;
+
+  final DateTime Function() _now;
 
   final ProgressRepository progressRepo;
   final AnalyticsRepository analyticsRepo;
@@ -28,6 +34,14 @@ class ProgressViewModel extends ChangeNotifier {
     return list;
   }
 
+  /// Device-local calendar day `rangeDays - 1` days before today. `to` is
+  /// never sent: the server defaults it to the trainee's local today (a UTC
+  /// date can be ahead of it and fail validation).
+  DateTime _windowStart() {
+    final now = _now();
+    return DateTime(now.year, now.month, now.day - (rangeDays - 1));
+  }
+
   void setRange(int days) {
     if (days == rangeDays) return;
     rangeDays = days;
@@ -38,12 +52,8 @@ class ProgressViewModel extends ChangeNotifier {
     status = ProgressStatus.loading;
     notifyListeners();
     try {
-      final now = DateTime.now().toUtc();
       final results = await Future.wait<dynamic>([
-        analyticsRepo.fetch(
-          from: now.subtract(Duration(days: rangeDays)),
-          to: now,
-        ),
+        analyticsRepo.fetch(from: _windowStart()),
         progressRepo.list(),
       ]);
       analytics = results[0] as AnalyticsSummary;
@@ -58,11 +68,12 @@ class ProgressViewModel extends ChangeNotifier {
         errorMessage = error.message;
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('unexpected error: ${e.runtimeType}');
       if (status != ProgressStatus.ready) {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
         status = ProgressStatus.error;
       } else {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
       }
     }
     notifyListeners();
@@ -75,11 +86,7 @@ class ProgressViewModel extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
-      final now = DateTime.now().toUtc();
-      analytics = await analyticsRepo.fetch(
-        from: now.subtract(Duration(days: rangeDays)),
-        to: now,
-      );
+      analytics = await analyticsRepo.fetch(from: _windowStart());
       errorMessage = null;
     } on ApiException catch (error) {
       errorMessage = error.message;

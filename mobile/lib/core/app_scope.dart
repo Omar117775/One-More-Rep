@@ -10,6 +10,11 @@ class AppScope extends InheritedNotifier<AppController> {
     super.key,
   }) : super(notifier: controller);
 
+  /// The controller, or null when no [AppScope] is above [context] (isolated
+  /// widgets in tests).
+  static AppController? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()?.notifier;
+
   static AppController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'AppScope not found in widget tree');

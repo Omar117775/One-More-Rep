@@ -16,6 +16,7 @@ import 'package:mobile/design/app_icons.dart';
 
 AppController _controller(FakeTrainRepository train) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,

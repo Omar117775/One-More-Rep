@@ -190,10 +190,13 @@ class _CoachTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     if (viewModel.groups.isEmpty) {
-      return OmrEmptyPanel(
-        icon: AppIcons.nutrition,
-        title: strings.nutritionEmptyTitle,
-        subtitle: strings.nutritionEmptyCoachSub,
+      return OmrRefreshableEmpty(
+        onRefresh: viewModel.load,
+        child: OmrEmptyPanel(
+          icon: AppIcons.nutrition,
+          title: strings.nutritionEmptyTitle,
+          subtitle: strings.nutritionEmptyCoachSub,
+        ),
       );
     }
     return _Scrollable(
@@ -235,12 +238,15 @@ class _OwnTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     if (viewModel.ownPlans.isEmpty) {
-      return OmrEmptyPanel(
-        icon: AppIcons.nutrition,
-        title: strings.nutritionEmptyTitle,
-        subtitle: strings.nutritionEmptyOwnSub,
-        actionLabel: strings.nutritionCreate,
-        onAction: onCreate,
+      return OmrRefreshableEmpty(
+        onRefresh: viewModel.load,
+        child: OmrEmptyPanel(
+          icon: AppIcons.nutrition,
+          title: strings.nutritionEmptyTitle,
+          subtitle: strings.nutritionEmptyOwnSub,
+          actionLabel: strings.nutritionCreate,
+          onAction: onCreate,
+        ),
       );
     }
     return _Scrollable(

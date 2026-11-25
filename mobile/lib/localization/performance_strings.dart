@@ -74,7 +74,7 @@ extension PerformanceStrings on AppStrings {
       'Max bodyweight reps',
       'أعلى تكرارات بوزن الجسم',
     ),
-    _ => type,
+    _ => _t('Personal record', 'رقم قياسي'),
   };
 
   /// "+1 rep at 40 kg" (EN) / Arabic words instead of signs.

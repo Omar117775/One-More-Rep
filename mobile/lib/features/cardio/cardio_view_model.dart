@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../core/api_exception.dart';
 import '../../data/models/cardio_entry.dart';
@@ -41,11 +41,12 @@ class CardioViewModel extends ChangeNotifier {
         errorMessage = error.message;
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('unexpected error: ${e.runtimeType}');
       if (!keepReady) {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
         status = CardioStatus.error;
       } else {
-        errorMessage = 'unexpected: $e';
+        errorMessage = null; // screen shows the localized generic error
       }
     }
     notifyListeners();

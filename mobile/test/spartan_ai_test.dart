@@ -115,6 +115,7 @@ Future<_Harness> _open(
   final fake = ai ?? FakeAiRepository();
   final store = contextStore ?? MemoryAiContextStore();
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(),
@@ -1221,6 +1222,7 @@ void main() {
       tester,
     ) async {
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore(),
         auth: FakeAuthRepository(),
         nutrition: _Nutrition([]),

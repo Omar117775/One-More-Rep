@@ -88,7 +88,19 @@ extension FoodLogStrings on AppStrings {
   String foodPer100(String kcal) => _t('$kcal per 100 g', '$kcal لكل ١٠٠ جم');
   String get foodUnreviewed => _t('Unreviewed', 'غير مراجَع');
   String get foodVerified => _t('Reviewed', 'تمت مراجعته');
-  String foodSource(String source) => _t('Source: $source', 'المصدر: $source');
+  String foodSource(String source) => _t(
+    'Source: ${foodSourceLabel(source)}',
+    'المصدر: ${foodSourceLabel(source)}',
+  );
+
+  /// Label for a server food source (`FoodRecordSource`); never a raw token.
+  String foodSourceLabel(String source) => switch (source) {
+    'usda_fdc' => _t('USDA FoodData Central', 'قاعدة بيانات USDA للأغذية'),
+    'admin' => _t('One More Rep team', 'فريق One More Rep'),
+    'recipe' => _t('Recipe', 'وصفة'),
+    'owner_dataset' => _t('Curated dataset', 'مجموعة بيانات منتقاة'),
+    _ => _t('Other source', 'مصدر آخر'),
+  };
   String foodQualityLabel(String? quality) => switch (quality) {
     // Values sent by the API (backend FoodDataQuality enum).
     'measured' => _t('Measured', 'مُقاس'),

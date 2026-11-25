@@ -83,6 +83,7 @@ class _FakeAchievements implements AchievementsRepository {
 
 Widget _screen(AchievementsRepository repo, {Locale? locale}) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     achievements: repo,
@@ -367,6 +368,14 @@ void main() {
         find.text(AppStrings.arabic.achievementTitle('first_workout')),
         findsOneWidget,
       );
+      // Device QA 2026-11-23: the earned header used Latin digits ("0/7").
+      final header = find.textContaining(
+        AppStrings.arabic.achievementsEarnedSection,
+      );
+      expect(header, findsOneWidget);
+      final text = tester.widget<Text>(header).data!;
+      expect(RegExp('[0-9]').hasMatch(text), isFalse, reason: text);
+      expect(RegExp('[٠-٩]').hasMatch(text), isTrue, reason: text);
     });
   });
 }

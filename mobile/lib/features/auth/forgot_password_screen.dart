@@ -84,6 +84,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   label: strings.emailLabel,
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textDirection: TextDirection.ltr,
                   validator: (value) {
                     final code = validateEmailField(value);
                     if (code == null) return null;

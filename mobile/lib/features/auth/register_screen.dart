@@ -173,6 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     label: strings.emailLabel,
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
+                    textDirection: TextDirection.ltr,
                     textInputAction: TextInputAction.next,
                     validator: (v) => validateEmailField(v) == null
                         ? null

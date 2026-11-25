@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../components/buttons.dart';
+import '../../components/language_toggle_button.dart';
 import '../../components/metal_text.dart';
 import '../../design/brand/animated_spartan_mark.dart';
 import '../../design/tokens.dart';
@@ -108,7 +109,8 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Padding(
                           padding: const EdgeInsetsDirectional.fromSTEB(
                             AppSpacing.lg + AppSpacing.xxs,
-                            AppSpacing.compact,
+                            // Room for the language toggle above the emblem.
+                            AppSpacing.touchTarget,
                             AppSpacing.lg + AppSpacing.xxs,
                             AppSpacing.lg + AppSpacing.xxs,
                           ),
@@ -175,6 +177,15 @@ class _SplashScreenState extends State<SplashScreen>
                   },
                 );
               },
+            ),
+          ),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                child: LanguageToggleButton(),
+              ),
             ),
           ),
         ],

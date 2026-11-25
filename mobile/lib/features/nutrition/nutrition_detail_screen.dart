@@ -421,7 +421,7 @@ class _ItemRow extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(item.foodName, style: AppText.body)),
+              Expanded(child: Text(item.name(locale), style: AppText.body)),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 formatKcal(strings, item.kcal),

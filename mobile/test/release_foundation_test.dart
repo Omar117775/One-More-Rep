@@ -145,6 +145,7 @@ void main() {
     test('401 on an authenticated request clears the session', () async {
       final store = MemoryTokenStore('tok');
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: store,
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),
@@ -171,6 +172,7 @@ void main() {
     test('a late 401 for an old token does not end a newer session', () async {
       late AppController controller;
       controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore('old'),
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),
@@ -196,6 +198,7 @@ void main() {
 
     test('401 without a token (bad login) does not flag expiry', () async {
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore(),
         auth: FakeAuthRepository(),
         baseUrl: 'https://x.test/api/v1',
@@ -235,6 +238,7 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final controller = AppController(
+        initialLanguageCode: 'en',
         tokenStore: _SlowTokenStore('stored-token', const Duration(seconds: 3)),
         auth: FakeAuthRepository(),
       );
@@ -249,6 +253,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final controller = AppController(
+      initialLanguageCode: 'en',
       tokenStore: MemoryTokenStore(),
       auth: FakeAuthRepository(),
     );

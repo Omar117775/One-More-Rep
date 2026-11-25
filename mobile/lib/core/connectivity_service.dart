@@ -179,10 +179,14 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     _lastFailure = failure;
+    // A host-lookup failure while Wi-Fi/mobile data is up is NOT "no
+    // internet": the backend host itself may not exist (an expired staging
+    // tunnel URL, a mistyped base URL). Telling the user to turn on Wi-Fi
+    // there hid the real failure (device QA 2026-11-23), so it is reported as
+    // "backend unreachable". With the interface down the classifier already
+    // returns noNetwork.
     final down =
-        _interfaceUp == false ||
-        failure == NetworkFailureKind.noNetwork ||
-        failure == NetworkFailureKind.dnsFailure;
+        _interfaceUp == false || failure == NetworkFailureKind.noNetwork;
     _setState(
       down ? ConnectivityState.noNetwork : ConnectivityState.backendUnreachable,
     );

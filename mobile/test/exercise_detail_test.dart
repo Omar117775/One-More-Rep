@@ -74,6 +74,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     AppScope(
       controller: AppController(
+        initialLanguageCode: 'en',
         tokenStore: MemoryTokenStore(),
         auth: FakeAuthRepository(),
         train: FakeTrainRepository(),

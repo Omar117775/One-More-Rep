@@ -13,6 +13,7 @@ import 'fake_auth_repository.dart';
 import 'fakes.dart';
 
 AppController _controller() => AppController(
+  initialLanguageCode: 'en',
   auth: FakeAuthRepository(),
   train: FakeTrainRepository(),
   analytics: FakeAnalyticsRepository(),
@@ -66,6 +67,7 @@ void main() {
       var back = false;
       final auth = FakeAuthRepository();
       final ctrl = AppController(
+        initialLanguageCode: 'en',
         auth: auth,
         train: FakeTrainRepository(),
         analytics: FakeAnalyticsRepository(),

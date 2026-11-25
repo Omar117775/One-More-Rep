@@ -60,6 +60,7 @@ AppController _controller({
   http.Client? httpClient,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     httpClient: httpClient,
     tokenStore: MemoryTokenStore(),
     auth: auth ?? FakeAuthRepository(),
@@ -575,6 +576,17 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
       expect(_activation, findsOneWidget);
+    });
+
+    testWidgets('the language toggle is available on the activation gate', (
+      tester,
+    ) async {
+      final controller = _controller(
+        user: _user(activation: ActivationInfo.none),
+      );
+      await _pump(tester, controller);
+      expect(find.byKey(const Key('language-toggle')), findsOneWidget);
+      expect(find.text('العربية'), findsOneWidget);
     });
 
     testWidgets('sign out is available', (tester) async {

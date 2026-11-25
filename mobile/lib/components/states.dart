@@ -18,7 +18,9 @@ class OmrLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Scrolls instead of overflowing in short viewports (landscape phones,
+      // large text scale, longer Arabic copy). QA 2026-11-23.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -61,7 +63,9 @@ class OmrErrorPanel extends StatelessWidget {
     if (kind != null) return OmrNetworkErrorPanel(kind: kind, onRetry: onRetry);
     final strings = AppStrings.of(context);
     return Center(
-      child: Padding(
+      // Scrolls instead of overflowing in short viewports (landscape phones,
+      // large text scale, longer Arabic copy). QA 2026-11-23.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -73,7 +77,9 @@ class OmrErrorPanel extends StatelessWidget {
                 maxWidth: AppBreakpoints.contentMax,
               ),
               child: Text(
-                message,
+                // Server messages pass through unchanged; the client-side
+                // "Request failed (NNN)" fallback is localized (QA 2026-11-23).
+                strings.localizedError(message),
                 style: AppText.body,
                 textAlign: TextAlign.center,
               ),
@@ -111,7 +117,9 @@ class OmrNetworkErrorPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     return Center(
-      child: Padding(
+      // Scrolls instead of overflowing in short viewports (landscape phones,
+      // large text scale, longer Arabic copy). QA 2026-11-23.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Semantics(
           liveRegion: true,
@@ -210,7 +218,9 @@ class OmrEmptyPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Scrolls instead of overflowing in short viewports (landscape phones,
+      // large text scale, longer Arabic copy). QA 2026-11-23.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -396,7 +406,9 @@ class OmrSuccessPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      // Scrolls instead of overflowing in short viewports (landscape phones,
+      // large text scale, longer Arabic copy). QA 2026-11-23.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Semantics(
           liveRegion: true,
@@ -503,4 +515,36 @@ bool showOmrErrorSnack(
 void resetOmrErrorSnackDedupe() {
   _lastErrorMessage = null;
   _lastErrorAt = null;
+}
+
+/// Wraps an empty/unavailable panel so pull-to-refresh still works: the list
+/// is empty, so there is no scrollable for [RefreshIndicator] to attach to.
+class OmrRefreshableEmpty extends StatelessWidget {
+  const OmrRefreshableEmpty({
+    required this.onRefresh,
+    required this.child,
+    super.key,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      // The panel itself may scroll (short viewports); react to the outer
+      // scrollable and to the panel's own overscroll alike.
+      notificationPredicate: (_) => true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }

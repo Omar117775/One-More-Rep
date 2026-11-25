@@ -188,8 +188,7 @@ enum ApiErrorType {
 const networkFailureMessages = <NetworkFailureKind, String>{
   NetworkFailureKind.noNetwork:
       'No internet connection. Turn on Wi-Fi or mobile data.',
-  NetworkFailureKind.dnsFailure:
-      'No internet connection. Turn on Wi-Fi or mobile data.',
+  NetworkFailureKind.dnsFailure: 'Unable to reach One More Rep servers. Check your connection and try again.',
   NetworkFailureKind.connectionRefused:
       'One More Rep server is unavailable. Try again shortly.',
   NetworkFailureKind.connectTimeout:
@@ -208,4 +207,13 @@ NetworkFailureKind? networkKindOfMessage(String? message) {
     if (entry.value == message) return entry.key;
   }
   return null;
+}
+
+final _requestFailedPattern = RegExp(r'^Request failed \((\d{3})\)$');
+
+/// Status code of the English client fallback `Request failed (NNN)` used when
+/// a non-2xx response carries no server message; null for any other message.
+String? requestFailedCodeOfMessage(String? message) {
+  if (message == null) return null;
+  return _requestFailedPattern.firstMatch(message)?.group(1);
 }

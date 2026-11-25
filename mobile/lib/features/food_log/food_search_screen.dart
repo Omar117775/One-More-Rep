@@ -233,9 +233,15 @@ class FoodResultRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(food.name(locale), style: AppText.body),
-            if (food.brand != null) ...[
+            if (food.brand != null || food.categoryLabel(locale) != null) ...[
               const SizedBox(height: AppSpacing.hairline),
-              Text(food.brand!, style: AppText.secondary),
+              Text(
+                [
+                  if (food.brand != null) food.brand!,
+                  ?food.categoryLabel(locale),
+                ].join(' · '),
+                style: AppText.secondary,
+              ),
             ],
             const SizedBox(height: AppSpacing.xs),
             Wrap(

@@ -23,6 +23,7 @@ Future<AppController> pumpSignedInApp(
   FakeProgressRepository? progress,
 }) async {
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,

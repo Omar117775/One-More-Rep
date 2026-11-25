@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (AppFeatures.showMockFeatures) ...[
             IconButton(
               icon: const Icon(AppIcons.notifications),
-              tooltip: 'Notifications',
+              tooltip: strings.notificationsTitle,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const NotificationsScreen(),

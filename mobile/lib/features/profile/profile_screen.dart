@@ -351,9 +351,15 @@ class _BodyGlanceCard extends StatelessWidget {
                         strings.unitKg,
                       ),
                     if (profile.heightCm != null)
-                      '${profile.heightCm} ${strings.unitCentimeters}',
+                      withUnit(
+                        formatInteger(profile.heightCm, locale: locale),
+                        strings.unitCentimeters,
+                      ),
                     if (profile.ageYears != null)
-                      '${profile.ageYears} ${strings.unitYears}',
+                      withUnit(
+                        formatInteger(profile.ageYears, locale: locale),
+                        strings.unitYears,
+                      ),
                   ].join('  •  '),
                   style: AppText.body,
                 ),

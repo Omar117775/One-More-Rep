@@ -101,6 +101,7 @@ WorkoutHarness workoutHarness({
   );
   final programs = FakeProgramRepository(coach: coach, own: own);
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: train,

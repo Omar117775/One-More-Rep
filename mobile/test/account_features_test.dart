@@ -59,6 +59,7 @@ AppController _controller({
   DeviceTimezoneProvider? timezone,
 }) {
   final controller = AppController(
+    initialLanguageCode: 'en',
     httpClient: MockClient((_) async => http.Response('{}', 404)),
     tokenStore: MemoryTokenStore(),
     auth: auth ?? FakeAuthRepository(),

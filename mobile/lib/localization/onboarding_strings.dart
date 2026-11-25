@@ -30,7 +30,7 @@ extension OnboardingStrings on AppStrings {
       'تتبع التمارين وتطور الأداء',
     ),
     4 => _t('Nutrition Planning', 'تخطيط التغذية'),
-    5 => _t('Chat with Spartan AI', 'تحدث مع Spartan AI'),
+    5 => _t('Chat with Spartan AI', 'تحدث مع سبارتان AI'),
     _ => _t('Your Personal Fitness Journey', 'رحلتك الشخصية في اللياقة'),
   };
 
@@ -65,7 +65,7 @@ extension OnboardingStrings on AppStrings {
     5 => _t(
       'Ask Spartan AI for guidance and ideas. Its suggestions are advice, '
           'not a replacement for your verified data.',
-      'اسأل Spartan AI عن الإرشاد والأفكار. اقتراحاته نصائح وليست بديلا '
+      'اسأل سبارتان AI عن الإرشاد والأفكار. اقتراحاته نصائح وليست بديلا '
           'عن بياناتك الموثقة.',
     ),
     _ => _t(
@@ -99,7 +99,7 @@ extension OnboardingStrings on AppStrings {
     ),
     5 => _t(
       'Illustration: a chat between you and Spartan AI',
-      'رسم توضيحي: محادثة بينك وبين Spartan AI',
+      'رسم توضيحي: محادثة بينك وبين سبارتان AI',
     ),
     _ => _t(
       'Illustration: a winding path up a mountain to a flag',

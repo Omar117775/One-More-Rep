@@ -149,7 +149,7 @@ extension CountStrings on AppStrings {
   }
 
   /// Weight / distance unit for [withUnit]: Latin in English, Arabic in Arabic
-  /// (the food log already uses "جم" for grams).
+  /// (grams are "جم" everywhere in Arabic, matching this "كجم").
   String get unitKg => _ar ? 'كجم' : 'kg';
   String get unitKm => _ar ? 'كم' : 'km';
 }

@@ -262,6 +262,7 @@ class OmrTextField extends StatelessWidget {
     this.autoValidate,
     this.onChanged,
     this.textInputAction,
+    this.textDirection,
     super.key,
   });
 
@@ -279,6 +280,10 @@ class OmrTextField extends StatelessWidget {
   /// Keyboard action. [TextInputAction.next] moves focus to the next field.
   final TextInputAction? textInputAction;
 
+  /// Forces the typing direction for inherently LTR values (e-mail, codes)
+  /// so they stay readable inside an Arabic (RTL) layout.
+  final TextDirection? textDirection;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -291,6 +296,7 @@ class OmrTextField extends StatelessWidget {
           validator: validator,
           keyboardType: keyboardType,
           obscureText: obscure,
+          textDirection: textDirection,
           enabled: enabled,
           onChanged: onChanged,
           textInputAction: textInputAction,

@@ -400,7 +400,8 @@ void main() {
         expect(find.textContaining('per 100 g'), findsOneWidget);
         expect(find.text('Reviewed'), findsNothing);
         expect(find.text('Measured'), findsOneWidget);
-        expect(find.textContaining('usda'), findsOneWidget);
+        expect(find.textContaining('USDA FoodData Central'), findsOneWidget);
+        expect(find.textContaining('usda'), findsNothing);
 
         await tester.tap(find.text('Rice, cooked'));
         await settle(tester);

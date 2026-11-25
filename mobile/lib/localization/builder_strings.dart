@@ -66,7 +66,7 @@ extension BuilderStrings on AppStrings {
     'kettlebell' => _t('Kettlebell', 'كيتل بل'),
     'resistance_band' => _t('Resistance band', 'حبل مقاومة'),
     'other' => _t('Other', 'أخرى'),
-    _ => code,
+    _ => _t('Other', 'أخرى'),
   };
   String get pbSave => _t('Save', 'حفظ');
   String get pbDeleteExerciseTitle => _t('Delete exercise?', 'حذف التمرين؟');

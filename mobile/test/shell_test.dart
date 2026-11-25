@@ -28,6 +28,7 @@ Future<AppController> _pump(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
   final controller = AppController(
+    initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: FakeAuthRepository(),
     train: FakeTrainRepository(assignmentsToReturn: [], sessionsToReturn: []),

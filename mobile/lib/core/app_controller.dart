@@ -81,6 +81,7 @@ class AppController extends ChangeNotifier {
     WorkoutPathStore? workoutPathStore,
     OnboardingStore? onboardingStore,
     LocaleStore? localeStore,
+    String? initialLanguageCode,
     RestTimerService? restTimer,
     RestTimerSettings? restSettings,
     TokenStore? tokenStore,
@@ -91,13 +92,22 @@ class AppController extends ChangeNotifier {
        _tokenStore = tokenStore ?? SecureTokenStore(),
        deviceTimezone =
            deviceTimezone ?? const PlatformDeviceTimezoneProvider() {
+    if (initialLanguageCode != null) _applyLocale(Locale(initialLanguageCode));
     api = ApiClient(client: _transport, baseUrl: baseUrl);
+    api.languageCode = () => _locale.languageCode;
     this.connectivity =
         connectivity ??
         ConnectivityService(
           client: _transport,
           baseUrl: () => api.baseUrl,
           monitor: PlatformInterfaceMonitor(),
+          // Same patience as every API request of this build
+          // (API_TIMEOUT_SECONDS). The fixed 5 s default declared a slow but
+          // reachable backend "lost" and blocked the whole app (device QA
+          // 2026-11-23: busy staging answered /health in 45 s while requests
+          // allow 90 s). Dead hosts are still detected fast: DNS and refused
+          // fail at once, connects are capped by apiConnectTimeout.
+          healthTimeout: apiRequestTimeout,
         );
     api.interfaceUp = () => this.connectivity.interfaceUp;
     api.onNetworkFailure = this.connectivity.reportFailure;
@@ -229,7 +239,7 @@ class AppController extends ChangeNotifier {
   /// True after the account was deleted in this run; the sign-in screen shows
   /// a confirmation. Cleared by the next sign-in, registration or sign-out.
   bool accountDeleted = false;
-  Locale _locale = supportedLocales.first;
+  Locale _locale = defaultLocale;
 
   Locale get locale => _locale;
 
@@ -259,7 +269,7 @@ class AppController extends ChangeNotifier {
     final next =
         supportedLocales.any((l) => l.languageCode == locale.languageCode)
         ? locale
-        : supportedLocales.first;
+        : defaultLocale;
     if (next == _locale) return false;
     _locale = next;
     notifyListeners();

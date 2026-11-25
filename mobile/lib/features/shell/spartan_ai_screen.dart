@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/states.dart';
 import '../../core/app_scope.dart';
+import '../../core/formatters.dart';
 import '../../design/app_icons.dart';
 import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
@@ -344,5 +345,7 @@ class _SpartanAiScreenState extends State<SpartanAiScreen> {
 }
 
 /// "2,400 kcal" style one-liner for the nutrition confirmation.
-String formatKcalLine(AppStrings strings, AiNutritionPlan plan) =>
-    '${plan.dailyKcal.round()} ${strings.unitKcal}';
+String formatKcalLine(AppStrings strings, AiNutritionPlan plan) => withUnit(
+  formatInteger(plan.dailyKcal.round(), locale: strings.localeName),
+  strings.unitKcal,
+);

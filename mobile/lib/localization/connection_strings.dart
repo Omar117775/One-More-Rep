@@ -20,6 +20,7 @@ class ConnectionStrings {
     required this.devEmulatorHint,
     required this.noInternet,
     required this.serverUnavailable,
+    required this.serverUnreachable,
     required this.timeout,
     required this.invalidCredentials,
     required this.emailUnverified,
@@ -29,6 +30,7 @@ class ConnectionStrings {
     required this.serverError,
     required this.tls,
     required this.badResponse,
+    required this.requestFailedTemplate,
   });
 
   final String title;
@@ -44,6 +46,10 @@ class ConnectionStrings {
 
   final String noInternet;
   final String serverUnavailable;
+
+  /// The backend host could not be found while the network is up (expired
+  /// or wrong API host, or broken DNS): never phrased as "no internet".
+  final String serverUnreachable;
   final String timeout;
   final String invalidCredentials;
   final String emailUnverified;
@@ -54,12 +60,14 @@ class ConnectionStrings {
   final String tls;
   final String badResponse;
 
+  /// Generic fallback; `{code}` is replaced by the HTTP status (Latin digits).
+  final String requestFailedTemplate;
+
   /// Status line of the gate for the current failure.
   String statusLine(ConnectivityState state, NetworkFailureKind? failure) {
     if (failure != null && failure.isTimeout) return statusTimeout;
     if (state == ConnectivityState.noNetwork ||
-        failure == NetworkFailureKind.noNetwork ||
-        failure == NetworkFailureKind.dnsFailure) {
+        failure == NetworkFailureKind.noNetwork) {
       return statusNoInternet;
     }
     return statusUnreachable;
@@ -78,6 +86,7 @@ class ConnectionStrings {
     devEmulatorHint: 'Debug build is using the emulator address 10.0.2.2. Run with --dart-define=API_BASE_URL=http://<your-PC-LAN-IP>:8000/api/v1',
     noInternet: 'No internet connection. Turn on Wi-Fi or mobile data.',
     serverUnavailable: 'One More Rep server is unavailable. Try again shortly.',
+    serverUnreachable: 'Unable to reach One More Rep servers. Check your connection and try again.',
     timeout: 'Connection timed out. Check your network and retry.',
     invalidCredentials: 'Incorrect email or password.',
     emailUnverified: 'Verify your email before continuing.',
@@ -87,6 +96,8 @@ class ConnectionStrings {
     serverError: 'Something went wrong on the server. Try again later.',
     tls: 'Secure connection failed.',
     badResponse: 'Unexpected server response.',
+    requestFailedTemplate:
+        'Something went wrong (error {code}). Please try again.',
   );
 
   static const arabic = ConnectionStrings(
@@ -103,6 +114,8 @@ class ConnectionStrings {
     devEmulatorHint: 'نسخة التطوير تستخدم عنوان المحاكي 10.0.2.2. شغّل التطبيق مع --dart-define=API_BASE_URL=http://<your-PC-LAN-IP>:8000/api/v1',
     noInternet: 'لا يوجد اتصال بالإنترنت. فعّل الواي فاي أو بيانات الجوال.',
     serverUnavailable: 'خادم One More Rep غير متاح. حاول مرة أخرى بعد قليل.',
+    serverUnreachable:
+        'تعذّر الوصول إلى خوادم One More Rep. تحقق من اتصالك وحاول مرة أخرى.',
     timeout: 'انتهت مهلة الاتصال. تحقق من الشبكة وأعد المحاولة.',
     invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     emailUnverified: 'أكّد بريدك الإلكتروني قبل المتابعة.',
@@ -112,6 +125,8 @@ class ConnectionStrings {
     serverError: 'حدث خطأ في الخادم. حاول مرة أخرى لاحقًا.',
     tls: 'فشل الاتصال الآمن.',
     badResponse: 'استجابة غير متوقعة من الخادم.',
+    requestFailedTemplate:
+        'حدث خطأ (رمز الخطأ {code}). يرجى المحاولة مرة أخرى.',
   );
 
   static ConnectionStrings forLocale(String localeName) =>
@@ -122,13 +137,23 @@ class ConnectionStrings {
 
   /// Copy for a bare transport failure kind.
   String forKind(NetworkFailureKind kind) => switch (kind) {
-    NetworkFailureKind.noNetwork || NetworkFailureKind.dnsFailure => noInternet,
+    NetworkFailureKind.noNetwork => noInternet,
+    NetworkFailureKind.dnsFailure => serverUnreachable,
     NetworkFailureKind.connectionRefused => serverUnavailable,
     NetworkFailureKind.connectTimeout ||
     NetworkFailureKind.receiveTimeout => timeout,
     NetworkFailureKind.tls => tls,
     NetworkFailureKind.badResponse => badResponse,
   };
+
+  /// Localized text for [message] when it is the client's `Request failed
+  /// (NNN)` fallback, otherwise [message] unchanged.
+  String localizeFallback(String message) {
+    final code = requestFailedCodeOfMessage(message);
+    return code == null
+        ? message
+        : requestFailedTemplate.replaceFirst('{code}', code);
+  }
 
   /// The ONE mapper from [ApiException] to an actionable, localized message.
   /// Server validation messages are preserved; stack traces never appear.
@@ -137,8 +162,9 @@ class ConnectionStrings {
     if (error.isEmailUnverified) return emailUnverified;
     switch (error.type) {
       case ApiErrorType.noNetwork:
-      case ApiErrorType.dnsFailure:
         return noInternet;
+      case ApiErrorType.dnsFailure:
+        return serverUnreachable;
       case ApiErrorType.connectionRefused:
         return serverUnavailable;
       case ApiErrorType.connectTimeout:
@@ -164,7 +190,7 @@ class ConnectionStrings {
       case ApiErrorType.notFound:
       case ApiErrorType.conflict:
       case ApiErrorType.unknown:
-        return error.message;
+        return localizeFallback(error.message);
     }
   }
 }
