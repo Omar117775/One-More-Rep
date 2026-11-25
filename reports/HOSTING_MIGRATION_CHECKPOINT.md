@@ -251,7 +251,7 @@ While the laptop fallback runs 24/7, its worker (polls every 3 s) and scheduler 
   - logs, caches, `vendor/`, build outputs, `releases/`, `database.sqlite`;
   - `opencode.json.backup` and `o_e7820c398ffe2nZ4eLcxa1ssdZ`, which have the owner's own ignore entries and were not opened.
 - **Full-tree secret scan:** no credentials, keys or tokens, and none of the stored QA secret values.
-  - The personal-domain email findings are public package-author addresses in `composer.lock` and three dev/test addresses in 6 tracked files, already on GitHub.
+  - The personal-domain email findings are 41 public package-author addresses in `composer.lock` and three dev/test addresses in **7** tracked files, already on GitHub. One dev-test address appears in 6 files (DevTestAccountSeeder, ProvisionDevTestAccountsCommand, their test, and three docs); two test fixtures are in `WebDashboardTest.php`.
   - The repository is **private**, and none of the addresses is the owner's. Not changed: that would be an unrelated edit, and removing them from history needs a rewrite.
 - **Follow-ups (owner decision):**
   - super-admin command: confirm the normalized email before creating, plus two extra tests (an existing account with another email casing, `--no-interaction`);
