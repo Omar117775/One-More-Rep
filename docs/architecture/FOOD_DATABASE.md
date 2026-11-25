@@ -128,9 +128,25 @@ Order (deterministic): tier, cooking-state compatibility, processed-form penalty
 
 States: raw, cooked (generic), boiled, grilled, roasted, fried, baked, braised, steamed, stewed, broiled, dried, canned, frozen. Detected in the query (English words and participles; Arabic state words such as `نيء مطبوخ مسلوق مشوي مقلي بالفرن مجفف معلب مجمد`) and in USDA-style English food names (whole words). These are state vocabulary, **not food aliases**. Compatibility: same state; requested *cooked* accepts any cooked-family state; a specific method accepts only itself; raw, dried and canned accept only themselves. Foods with no detectable state are "unspecified". In the list, compatible foods rank first, then unspecified, then incompatible ones (still visible, the name shows the state).
 
-### Known limitation: Arabic food words need reviewed aliases
+### Arabic display names (`foods:import-arabic-names`, 2026-11-22)
 
-The code contains **no Arabic food aliases and no Arabic to English food dictionary** (owner decision: no unreviewed aliases). Arabic food words (`فراخ`, `رز`, `بيض`, `تونة`, `صدور فراخ`...) therefore match nothing until the reviewed-alias phase adds `food_aliases` rows (or Arabic names); Arabic *state* words and the Arabic prefixes above already work. Once an alias exists the state rules apply to it (an alias `صدور فراخ` on raw chicken never auto-selects for `صدور فراخ مشوية`). The catalog has no cooked rice, boiled egg or grilled chicken: such queries list the raw/dried foods lower and the AI parse asks instead of substituting.
+Every catalogue food has an Arabic display name (`foods.name_ar`, searchable through `name_ar_normalized`) and every portion an Arabic label (`food_portions.name_ar`). The curated, versioned source is `backend/database/data/food_names_ar.csv` (one row per food: `source,source_ref,name_en,name_ar,confidence,note`; 374 Foundation Foods, 33 rows marked `medium` with the reason) and `backend/database/data/food_portion_names_ar.csv` (76 English portion labels → Arabic, applied to every portion with that exact English label, so future imports reuse them). Style: MSA catalogue order, no definite article on searchable words, transliterated varieties/cuts/grades, regional synonyms in parentheses.
+
+```
+php artisan foods:export-names [--only-missing]           # read-only: foods.csv, portions.csv, integrity.json (counts + fingerprints)
+php artisan foods:import-arabic-names                      # dry run
+php artisan foods:import-arabic-names --apply [--overwrite]
+```
+
+- Names only: one transaction compares fingerprints of every non-translation column (nutrition, English names, kinds, categories, provenance, portion grams) and row counts before/after, and rolls back on any difference. Audit action `foods.arabic_names_imported`.
+- A row applies only while the stored English name still equals `name_en` (renamed foods are reported, never given a stale translation). Existing Arabic names (e.g. typed by an admin) are kept unless `--overwrite`.
+- `foods:import-usda` never writes `name_ar` / `name_ar_normalized` / portion `name_ar`, so re-imports keep translations (`FoodArabicNamesImportTest::test_a_usda_reimport_never_overwrites_arabic_names`). New foods from a later import: `foods:export-names --only-missing`, translate, add rows, re-run the import.
+- Categories stay the stored English USDA text (filter key); `App\Support\Catalog\FoodCategoryNames` gives the Arabic label, exposed as `category_ar` in the food API and through `Food::localizedCategory()`. `Food::localizedName()` / `FoodPortion::localizedName()` pick the Arabic name for the current locale.
+- Search covers `name_en`, `name_ar` and aliases in every locale (query-side Arabic prefix stripping, ة/ه, hamza and diacritic normalization; pg_trgm handles unfinished words and typos on PostgreSQL: `tests/Integration/FoodArabicSearchPgTest.php`).
+
+### Arabic aliases (historical note)
+
+Before the display names above, the code contained **no Arabic food aliases and no Arabic to English food dictionary** (owner decision: no unreviewed aliases). Arabic food words (`فراخ`, `رز`, `بيض`, `تونة`, `صدور فراخ`...) therefore match nothing until the reviewed-alias phase adds `food_aliases` rows (or Arabic names); Arabic *state* words and the Arabic prefixes above already work. Once an alias exists the state rules apply to it (an alias `صدور فراخ` on raw chicken never auto-selects for `صدور فراخ مشوية`). The catalog has no cooked rice, boiled egg or grilled chicken: such queries list the raw/dried foods lower and the AI parse asks instead of substituting.
 
 ## Nutrition Engine rules
 
@@ -161,7 +177,7 @@ Errors use the standard shape `{message, code, errors?}`.
 {
   "data": [{
     "id": 12, "name_en": "Rice, white, cooked", "name_ar": "أرز أبيض مطبوخ", "kind": "ingredient",
-    "category": "Cereal Grains and Pasta", "brand": null, "barcode": null,
+    "category": "Cereal Grains and Pasta", "category_ar": "الحبوب والمعكرونة", "brand": null, "barcode": null,
     "per_100g": {"kcal": 130, "protein_g": 2.7, "carbs_g": 28, "fat_g": 0.3, "fiber_g": 0.4, "sodium_mg": null},
     "data_quality": "measured",
     "source": {"type": "usda_fdc", "ref": "168878", "license": "CC0 1.0 (USDA FoodData Central)", "note": "USDA FoodData Central sr_legacy_food 168878"},
