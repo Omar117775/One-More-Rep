@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\TrustHostsFromConfig;
 use App\Models\User;
 use App\Support\TrustedNetworks;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -23,6 +24,7 @@ class ProductionHardeningTest extends TestCase
     protected function tearDown(): void
     {
         TrustProxies::flushState();
+        Request::setTrustedHosts([]);
         parent::tearDown();
     }
 
@@ -283,6 +285,66 @@ class ProductionHardeningTest extends TestCase
 
         config(['security.trusted_hosts' => 'api.example.com, app.example.com']);
         $this->assertSame(['^api\.example\.com$', '^app\.example\.com$'], $mw->hosts());
+    }
+
+    public function test_health_check_answers_a_platform_probe_whose_host_is_outside_the_allow_list(): void
+    {
+        // Render's health checker calls the container by its internal address (Host `localhost:10000` or an internal
+        // host:port), never the public host in TRUSTED_HOSTS. Laravel's TrustProxies resolves the Host on every request,
+        // so without the exemption the health check got 400 and the first deploy could never go live.
+        $this->forceTrustedHostsCheck();
+        config(['security.trusted_hosts' => 'one-more-rep-staging.onrender.com']);
+
+        foreach (['http://localhost:10000', 'http://10.214.3.7:10000', 'https://one-more-rep-staging.onrender.com'] as $origin) {
+            $this->getJson($origin.TrustHostsFromConfig::HEALTH_PATH)
+                ->assertOk()
+                ->assertExactJson(['status' => 'ok', 'service' => 'one-more-rep', 'api' => 'v1']);
+        }
+        $this->call('HEAD', 'http://localhost:10000'.TrustHostsFromConfig::HEALTH_PATH)->assertOk();
+    }
+
+    public function test_every_other_request_keeps_the_strict_host_allow_list(): void
+    {
+        $this->forceTrustedHostsCheck();
+        config(['security.trusted_hosts' => 'one-more-rep-staging.onrender.com']);
+
+        $this->getJson('https://one-more-rep-staging.onrender.com/api/_test/json')->assertOk();
+        foreach (['http://localhost:10000/api/_test/json', 'https://evil.example/api/_test/json', 'https://evil.example/login'] as $url) {
+            $this->get($url)->assertStatus(400);
+        }
+        // Only the real GET/HEAD verb on the exact path is exempt: a method override or a near-miss path is not.
+        $this->post('http://localhost:10000'.TrustHostsFromConfig::HEALTH_PATH, ['_method' => 'GET'])->assertStatus(400);
+        $this->post('http://localhost:10000'.TrustHostsFromConfig::HEALTH_PATH, [], ['X-HTTP-Method-Override' => 'GET'])->assertStatus(400);
+        // Sent straight to the kernel: the test client's URL helper would trim the trailing slash.
+        foreach (['/api/v1/health/x', '/api/v1/health/', '/api/v1/%68ealth', '/API/v1/health', '//api/v1/health'] as $nearMiss) {
+            $response = $this->app->make(HttpKernel::class)->handle(Request::create('http://localhost:10000'.$nearMiss));
+            $this->assertSame(400, $response->getStatusCode(), $nearMiss);
+        }
+        // The exemption does not leak into the next request handled by the same process.
+        $this->getJson('http://localhost:10000'.TrustHostsFromConfig::HEALTH_PATH)->assertOk();
+        $this->getJson('https://evil.example/api/_test/json')->assertStatus(400);
+    }
+
+    public function test_health_route_keeps_its_minimal_middleware_because_it_skips_the_host_list(): void
+    {
+        // TrustHostsFromConfig exempts this exact path from TRUSTED_HOSTS, so whatever runs here runs for any Host.
+        // Adding middleware or a handler that builds URLs, reads input or authenticates needs a review of the exemption.
+        $route = app('router')->getRoutes()->match(Request::create(TrustHostsFromConfig::HEALTH_PATH, 'GET'));
+
+        $this->assertSame(['api', 'throttle:api'], $route->gatherMiddleware());
+        $this->assertSame(['GET', 'HEAD'], $route->methods());
+    }
+
+    /** TrustHosts skips itself under unit tests; force it on (Request::setTrustedHosts is reset in tearDown). */
+    private function forceTrustedHostsCheck(): void
+    {
+        $this->app->bind(TrustHostsFromConfig::class, fn ($app) => new class($app) extends TrustHostsFromConfig
+        {
+            protected function shouldSpecifyTrustedHosts()
+            {
+                return true;
+            }
+        });
     }
 
     public function test_hsts_subdomains_and_csp_report_uri_are_configurable(): void

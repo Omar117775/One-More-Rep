@@ -79,9 +79,12 @@ use App\Http\Middleware\AssignRequestId;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Public connectivity probe for the mobile app (before and after login). No database access, no
-    // internals: a fixed body whose `service` marker lets the client tell this API apart from a
-    // captive portal or another server that happens to answer with 200.
+    // Public connectivity probe for the mobile app (before and after login) and the platform health check
+    // (render.yaml). No internals: a fixed body whose `service` marker lets the client tell this API apart
+    // from a captive portal or another server that happens to answer with 200. The handler reads no data, but
+    // `throttle:api` counts in the cache store (database on staging), so the probe also needs the database.
+    // TrustHostsFromConfig exempts exactly GET/HEAD of this path from the host allow-list: keep the handler
+    // free of URLs, input and extra middleware (guard test in ProductionHardeningTest).
     Route::middleware(['throttle:api'])->get('/health', function () {
         return response()
             ->json(['status' => 'ok', 'service' => 'one-more-rep', 'api' => 'v1'])

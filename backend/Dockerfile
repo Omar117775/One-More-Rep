@@ -17,8 +17,13 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     PORT=10000
 
 # Apache: serve public/, listen on $PORT (set at start), no server signature.
+# Prefork limits for the free instance (512 MB RAM, 0.1 CPU): the stock MaxRequestWorkers 150 with memory_limit 256M
+# could get the container OOM-killed under a burst. 6 PHP children plus the queue worker and the scheduler stay well
+# under 512 MB; extra requests wait in the listen queue. conf-enabled loads after mods-enabled, so these values win.
+# KeepAliveTimeout 2 (Debian default 5): with only 6 workers, idle keep-alive connections must not hold them, or the
+# health probe could queue behind them.
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
-    && printf 'ServerTokens Prod\nServerSignature Off\n<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/omr.conf \
+    && printf 'ServerTokens Prod\nServerSignature Off\n<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\n<IfModule mpm_prefork_module>\n    StartServers 2\n    MinSpareServers 1\n    MaxSpareServers 3\n    MaxRequestWorkers 6\n    MaxConnectionsPerChild 500\n</IfModule>\nKeepAliveTimeout 2\n' > /etc/apache2/conf-available/omr.conf \
     && a2enconf omr \
     && sed -ri '/CustomLog/d' /etc/apache2/sites-available/000-default.conf \
     && (a2disconf other-vhosts-access-log || true) \

@@ -1,7 +1,7 @@
 # One More Rep — Render Blueprint for the isolated STAGING API (free web service, Docker).
 # Database: a dedicated Neon PostgreSQL project (not Render Postgres, whose free instances expire).
 # Secrets are `sync: false`: Render asks for them in the dashboard; they are never stored in Git.
-# Setup steps: docs/qa/deployment-release/deployment-setup.md
+# Setup steps: reports/FREE_HOSTING_SETUP_GUIDE.md (architecture: docs/qa/deployment-release/deployment-architecture.md)
 services:
   - type: web
     name: one-more-rep-staging
