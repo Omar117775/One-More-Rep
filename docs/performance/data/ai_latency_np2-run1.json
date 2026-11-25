@@ -1,0 +1,12 @@
+{
+ "label": "np2-run1",
+ "started": "2026-11-16T06:44:08",
+ "runs": [
+  {
+   "scenario": "plan_nutrition",
+   "seconds": 78.55,
+   "status": "succeeded",
+   "error_code": null
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "label": "after",
+ "started": "2026-11-16T06:25:13",
+ "runs": [
+  {
+   "scenario": "chat_simple",
+   "attempt": "first",
+   "seconds": 24.87,
+   "status": 201,
+   "code": null,
+   "kind": "text",
+   "chars": 217
+  },
+  {
+   "scenario": "chat_simple",
+   "attempt": "repeat",
+   "seconds": 15.14,
+   "status": 201,
+   "code": null,
+   "kind": "text",
+   "chars": 154
+  },
+  {
+   "scenario": "chat_followups",
+   "turn": 1,
+   "seconds": 14.04,
+   "status": 201,
+   "code": null,
+   "kind": "text",
+   "chars": 209
+  },
+  {
+   "scenario": "chat_followups",
+   "turn": 2,
+   "seconds": 17.27,
+   "status": 201,
+   "code": null,
+   "kind": "text",
+   "chars": 184
+  },
+  {
+   "scenario": "chat_followups",
+   "turn": 3,
+   "seconds": 13.64,
+   "status": 201,
+   "code": null,
+   "kind": "text",
+   "chars": 185
+  },
+  {
+   "scenario": "food_parse",
+   "seconds": 23.13,
+   "status": 200,
+   "items": 2
+  },
+  {
+   "scenario": "plan_nutrition",
+   "seconds": 182.27,
+   "status": "failed",
+   "error_code": "ai_invalid_output"
+  },
+  {
+   "scenario": "plan_workout",
+   "seconds": 171.19,
+   "status": "succeeded",
+   "error_code": null
+  }
+ ]
+}

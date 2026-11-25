@@ -242,7 +242,7 @@ While the laptop fallback runs 24/7, its worker (polls every 3 s) and scheduler 
 | `docs/qa/evidence/` (201 files, 114 MB) and the `docs/qa/**/evidence`, `final-release-device-qa`, `paymob-20261119`, `remediation-20261118` folders | D | QA evidence: screenshots, videos, logcats up to 10 MB, run logs |
 | `docs/qa/marketing-presentation/` (356 MB), `marketing/` (94 MB) | B/D | generated media |
 | `docs/ui/compare/`, `docs/ui/snapshots/` (68 MB) | B | generated screenshots and HTML snapshots |
-| `docs/performance/data/` (8 JSON, 1.6 MB, clean) | D | benchmark output linked from the tracked performance reports; safe to add if wanted |
+| ~~`docs/performance/data/`~~ (8 JSON, 1.6 MB, clean) | added | **committed after the audit with the owner's approval (2026-11-25):** AI latency benchmark runs that the performance reports cite; timing data only, no personal or credential fields |
 
 - **Ignored, correctly:**
   - env files, `.claude/settings.local.json`, `.claude/launch.json`;
@@ -255,5 +255,5 @@ While the laptop fallback runs 24/7, its worker (polls every 3 s) and scheduler 
   - The repository is **private**, and none of the addresses is the owner's. Not changed: that would be an unrelated edit, and removing them from history needs a rewrite.
 - **Follow-ups (owner decision):**
   - super-admin command: confirm the normalized email before creating, plus two extra tests (an existing account with another email casing, `--no-interaction`);
-  - decide on the evidence, media and performance-data folders;
+  - decide on the evidence and media folders (the performance data was added on 2026-11-25);
   - optionally replace the dev-test Gmail address with an `example.test` address.
