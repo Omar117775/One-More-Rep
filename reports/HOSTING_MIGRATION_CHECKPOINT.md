@@ -197,3 +197,63 @@ While the laptop fallback runs 24/7, its worker (polls every 3 s) and scheduler 
   2. Build 9 with the Render URL (runbook in the setup guide);
   3. emulator install and the AR/EN regression;
   4. final reports.
+
+## 2026-11-25 — Render paused: card verification required (owner) — LATEST RESUME POINT
+- The owner reports that Render asks for payment-card verification, and the owner has no card. **No Render service was created.** The Render assets (`render.yaml`, Dockerfile, `render-start.sh`, the health-check fix) stay on `origin/staging` (`d07540d`) for a possible later move; nothing was reverted.
+- **Research only** (no sign-up, deploy, DNS, database or config change): `reports/FREE_HOSTING_NO_CARD_ALTERNATIVES.md`.
+- **CORRECTED (same day, after the owner's check of the official docs):** the first recommendation (alwaysdata Free, then Choreo) is **withdrawn**.
+  - **alwaysdata Free:** forbids 24/7 services and commercial use; services need the paid Small plan; Docker is Private Cloud only; accounts without a card stay in Restricted Mode.
+  - **Choreo:** the Developer tier became a 14-day trial on 22 June 2026, and billing details are required.
+- **Conclusion:** no credible provider offers genuinely free, no-card, persistent Laravel (PHP 8.4) hosting with a worker/scheduler, external PostgreSQL, HTTPS and acceptable terms. Each remaining option fails on one of these:
+  - card required: Render (owner), Koyeb, Northflank, Hugging Face, Fly;
+  - trial or credits: Choreo, Railway, Laravel Cloud, the hyperscalers;
+  - serverless or static only: Vercel, Workers, Deno, Netlify, Wasmer;
+  - below 24/7: Back4App (600 h/month, US-only), Zeabur (sleeps; non-commercial only);
+  - unverifiable terms: Serv00;
+  - no CLI or worker: InfinityFree.
+- **Recommended interim architecture (no paid services):** keep the laptop staging, and replace the quick tunnel (testing-only, no uptime guarantee, random URL) with a **stable tunnel hostname**: Tailscale Funnel preferred, ngrok as backup. Point Build 9 at it, add auto-start after reboot, and protect Neon's free compute (QA-session operation or a reviewed idle-polling reduction).
+- The lock file needs **PHP ≥ 8.4.1** (Symfony 8.1).
+- State: `origin/staging` = `d07540d`, `origin/main` = `2467b19`; the laptop fallback is still running (not stopped); Neon untouched.
+- **NEXT (owner decision):** approve the interim architecture.
+  - The owner installs Tailscale and signs in (no card), and enables MagicDNS and HTTPS.
+  - Then the agent prepares a reviewed change to the start script (Funnel instead of the quick tunnel), re-checks the proxy and host settings with `qa_xff_burst.py`, and builds Build 9 for the `*.ts.net` URL.
+  - The Render path stays prepared on `staging` for when a card becomes available.
+## 2026-11-25 — GitHub synchronization audit (owner request) — LATEST RESUME POINT
+- **Baseline:** local `staging` = `origin/staging` = `d07540d`; `origin/main` = `2467b19` (unchanged).
+  - Local `main` = `7360a85` has 22 commits that aren't on `origin/main`, but all of them are contained in `staging`, so their content is on GitHub through `staging`. `main` was not touched.
+- **Structure checks:**
+  - no nested repositories or submodules; no Git LFS;
+  - no tracked file over 10 MB; 1,703 tracked files, identical to the `origin/staging` tree;
+  - no source file hidden by `.gitignore`: only the generated Flutter plugin registrants, and the Gradle wrapper, ignored by Flutter's convention;
+  - the only `@vite` call is the guarded default welcome page, so no build output is needed.
+- **Committed in this audit:**
+  - `4a0ad8c` fix(console): `user:create-super-admin` creates a verified, active super admin.
+    - This is the owner's uncommitted work from 2026-11-22 plus its new test.
+    - Security review: PASS (low only).
+    - The fixture password resembled a real staging credential, so it was replaced with an obviously fake value.
+    - Tests 4/4; full suite 2069/2069 (`logs/B16`).
+  - `d93fd05` chore(dev): `backend/.env.testing.example`, a PostgreSQL integration-test template with no secrets, plus a narrow `!backend/.env.testing.example` exception in `.gitignore`. Real env files stay ignored (checked with `git check-ignore`).
+  - The docs commit: this file plus the corrected `reports/FREE_HOSTING_NO_CARD_ALTERNATIVES.md`.
+- **Intentionally NOT committed** (owner decision or local-only):
+
+| Path | Class | Reason |
+|---|---|---|
+| `backend/all_seeders.txt` | C | local copy of the seeders with an older DevTestAccountSeeder and a personal email address |
+| `docs/qa/evidence/` (201 files, 114 MB) and the `docs/qa/**/evidence`, `final-release-device-qa`, `paymob-20261119`, `remediation-20261118` folders | D | QA evidence: screenshots, videos, logcats up to 10 MB, run logs |
+| `docs/qa/marketing-presentation/` (356 MB), `marketing/` (94 MB) | B/D | generated media |
+| `docs/ui/compare/`, `docs/ui/snapshots/` (68 MB) | B | generated screenshots and HTML snapshots |
+| `docs/performance/data/` (8 JSON, 1.6 MB, clean) | D | benchmark output linked from the tracked performance reports; safe to add if wanted |
+
+- **Ignored, correctly:**
+  - env files, `.claude/settings.local.json`, `.claude/launch.json`;
+  - `key.properties`, `local.properties`;
+  - QA credential and token JSON files, payment evidence;
+  - logs, caches, `vendor/`, build outputs, `releases/`, `database.sqlite`;
+  - `opencode.json.backup` and `o_e7820c398ffe2nZ4eLcxa1ssdZ`, which have the owner's own ignore entries and were not opened.
+- **Full-tree secret scan:** no credentials, keys or tokens, and none of the stored QA secret values.
+  - The personal-domain email findings are public package-author addresses in `composer.lock` and three dev/test addresses in 6 tracked files, already on GitHub.
+  - The repository is **private**, and none of the addresses is the owner's. Not changed: that would be an unrelated edit, and removing them from history needs a rewrite.
+- **Follow-ups (owner decision):**
+  - super-admin command: confirm the normalized email before creating, plus two extra tests (an existing account with another email casing, `--no-interaction`);
+  - decide on the evidence, media and performance-data folders;
+  - optionally replace the dev-test Gmail address with an `example.test` address.
