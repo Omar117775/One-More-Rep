@@ -50,13 +50,14 @@ class CreateSuperAdminCommand extends Command
         }
 
         DB::transaction(function () use ($name, $email, $password) {
-            $user = User::create([
+            // email_verified_at and is_active are not mass assignable on User: forceFill them, otherwise create()
+            // silently drops them and the new super admin is unverified (403 on admin API, logged out of the web console).
+            $user = new User([
                 'name' => $name,
                 'email' => $email,
                 'password' => Hash::make($password),
-                'email_verified_at' => now(),
-                'is_active' => true,
             ]);
+            $user->forceFill(['email_verified_at' => now(), 'is_active' => true])->save();
 
             $role = Role::firstOrCreate(['name' => 'super_admin']);
             $user->roles()->syncWithoutDetaching([$role->id]);
