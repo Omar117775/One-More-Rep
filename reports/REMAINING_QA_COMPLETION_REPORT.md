@@ -486,5 +486,6 @@ These are covered only by the automated payment tests (210, faked gateway and HM
 - **Update 2026-11-25:**
   - The independent security review **passed** after fixes: proxy trust, no access log, opt-in migrations, blocking production check, and equal-time web login.
   - Backend **2064/2064**.
-  - The changes are committed on `staging` as approved.
+  - The changes are committed and pushed to `origin/staging` with your approval (`main` untouched).
+  - A deploy blocker was found and fixed first (`06bd7c7`): Render's health check got 400 from the strict host list. Backend **2068/2068**.
 - **Pending:** your Render Blueprint (sign-in, plus pasting `DB_URL`) and the hosted verification. The laptop staging stays the fallback until you accept.

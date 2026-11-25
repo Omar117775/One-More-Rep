@@ -1,5 +1,7 @@
 # Commit plan for the hosting migration (approved by the owner; committed on `staging` 2026-11-25)
 
+> **State 2026-11-25:** commits 1–5 are on `staging` and were pushed to `origin/staging` with the owner's approval (fast-forward, no force; `main` untouched): `bc3e49b`, `b9ad0cf`, `bd90f3d`, `06bd7c7` (commit 4) and the docs commit (commit 5). Commits 4 and 5 are listed at the end, under "After the three commits".
+
 Render builds `backend/` from GitHub branch `staging`, so the hosted API can only run the current code after it is committed and pushed.
 The owner approved these three commits and the push to `origin/staging` (never `main`, no force push) once the independent security review was clean: **PASS** 2026-11-25 (see `FREE_HOSTING_MIGRATION_REPORT.md` §9).
 Secret scan of all candidate text files: **no secrets found** (patterns: Paymob/Stripe-style keys, APP_KEY base64, private keys, DB URLs with passwords, GitHub, AWS, Slack and Google tokens).
@@ -371,3 +373,47 @@ git add -- <Commit 2 paths>   && git commit -m "feat(mobile): Arabic default, co
 git add -- <Commit 3 paths>   && git commit -m "docs: QA reports and free hosting guides"
 git push origin staging
 ```
+
+## After the three commits: commits 4 and 5 (2026-11-25, committed and pushed)
+Made while the push was blocked, then committed on 2026-11-25 as `06bd7c7` (commit 4) and the docs commit (commit 5), and pushed with the owner's approval. The owner's own files and the evidence folders listed above stay excluded (still uncommitted).
+
+### Commit 4 `06bd7c7`, deploy-blocker fix (5 files; required before the Blueprint is applied)
+- `backend/app/Http/Middleware/TrustHostsFromConfig.php`: only `GET`/`HEAD /api/v1/health` skips the `TRUSTED_HOSTS` allow-list. Render's health checker uses an internal Host, and Laravel resolves the Host on every request, so the health check got 400 and the deploy could never go live.
+- `backend/tests/Feature/ProductionHardeningTest.php`: 3 tests (the probe passes for internal Hosts; everything else, including method overrides and near-miss paths, stays strict; the health route's middleware is pinned), plus a reset of the static trusted-host list in `tearDown`.
+- `backend/routes/api.php`: comment only (why the health route must stay minimal, and that `throttle:api` needs the database).
+- `backend/Dockerfile`: Apache prefork capped at 6 PHP processes (512 MB free instance) and `KeepAliveTimeout 2`.
+- `render.yaml`: comment only; the header now points to `reports/FREE_HOSTING_SETUP_GUIDE.md`.
+
+Message:
+```
+fix(deploy): Render health check passes the strict host list; prefork memory limits
+
+Render's health checker calls the container by an internal Host (localhost:10000). Laravel's TrustProxies resolves
+the Host on every request, so with TRUSTED_HOSTS set every health check got 400 and the first deploy could never go
+live. Only GET/HEAD /api/v1/health (fixed body) now skips the allow-list; any other request with an unknown host
+still gets 400. Three tests; independent security review PASS (low findings handled).
+
+Apache prefork capped at 6 PHP processes for the 512 MB free instance (the stock 150 could get it OOM-killed);
+KeepAliveTimeout 2 so idle connections don't hold the few workers.
+
+Tests: php artisan test 2068/2068; ProductionHardeningTest 32/32 after the review follow-ups; Pint and PHPStan clean.
+```
+
+### Commit 5, docs (9 files)
+- `reports/FREE_HOSTING_SETUP_GUIDE.md`, `reports/FREE_HOSTING_MIGRATION_REPORT.md`, `reports/HOSTING_MIGRATION_CHECKPOINT.md`, `reports/HOSTING_COMMIT_PLAN.md`
+- `docs/qa/deployment-release/deployment-setup.md`, `docs/qa/deployment-release/deployment-architecture.md` (stale pre-review steps corrected: reuse the existing Neon project, no local APP_KEY, no re-seeding, migrations opt-in)
+- `docs/operations/PRODUCTION_READINESS.md` (health-route exemption documented)
+- `reports/ONE_MORE_REP_FULL_QA_REPORT.md` §14 and `reports/REMAINING_QA_COMPLETION_REPORT.md` §16 (status: not pushed yet; deploy-blocker fix; 2068/2068)
+
+Message: `docs: hosting checkpoint, push step, env matrix and Build 9 runbook; correct stale deploy docs`
+
+### Commands (branch `staging` only; never `main`; no force)
+```
+git -C D:\FitnessApp add -- backend/app/Http/Middleware/TrustHostsFromConfig.php backend/tests/Feature/ProductionHardeningTest.php backend/routes/api.php backend/Dockerfile render.yaml
+git -C D:\FitnessApp commit -m "fix(deploy): Render health check passes the strict host list; prefork memory limits"
+git -C D:\FitnessApp add -- reports/FREE_HOSTING_SETUP_GUIDE.md reports/FREE_HOSTING_MIGRATION_REPORT.md reports/HOSTING_MIGRATION_CHECKPOINT.md reports/HOSTING_COMMIT_PLAN.md docs/qa/deployment-release/deployment-setup.md docs/qa/deployment-release/deployment-architecture.md docs/operations/PRODUCTION_READINESS.md reports/ONE_MORE_REP_FULL_QA_REPORT.md reports/REMAINING_QA_COMPLETION_REPORT.md
+git -C D:\FitnessApp commit -m "docs: hosting checkpoint, push step, env matrix and Build 9 runbook; correct stale deploy docs"
+git -C D:\FitnessApp push origin staging
+git -C D:\FitnessApp ls-remote origin refs/heads/staging refs/heads/main
+```
+Expected after the push: `origin/staging` = the new local `HEAD`, and `origin/main` unchanged (`2467b19`). When the agent commits, each staged diff is secret-scanned first, and the full message (with the attribution line) is used.
