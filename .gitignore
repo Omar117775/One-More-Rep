@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# The PostgreSQL integration-test template has no secrets (used by backend/phpunit.integration.xml).
+!backend/.env.testing.example
 # Android signing material, anywhere in the repo (keep it outside the repo)
 key.properties
 *.jks
