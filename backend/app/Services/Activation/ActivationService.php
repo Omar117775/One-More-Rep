@@ -100,14 +100,14 @@ class ActivationService
     public function request(User $user, ?int $planId, ?string $note): array
     {
         if ($user->isActivated() || ! $this->requiresActivation($user)) {
-            throw ValidationException::withMessages(['activation' => 'This account does not need activation.']);
+            throw ValidationException::withMessages(['activation' => __('This account does not need activation.')]);
         }
 
         if ($planId !== null) {
             $plan = SubscriptionPlan::query()->find($planId);
 
             if ($plan === null || ! $plan->is_active || $plan->service !== null || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['requested_plan_id' => 'The selected plan is not available.']);
+                throw ValidationException::withMessages(['requested_plan_id' => __('The selected plan is not available.')]);
             }
         }
 
@@ -159,11 +159,11 @@ class ActivationService
             $locked = User::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
 
             if (! $locked->isTrainee() || $locked->isCoach() || $locked->isSuperAdmin()) {
-                throw ValidationException::withMessages(['user' => 'Only trainee accounts are activated.']);
+                throw ValidationException::withMessages(['user' => __('Only trainee accounts are activated.')]);
             }
 
             if ($locked->isActivated()) {
-                throw ValidationException::withMessages(['user' => 'This account is already activated.']);
+                throw ValidationException::withMessages(['user' => __('This account is already activated.')]);
             }
 
             $this->activate($locked, ActivationSource::ADMIN_GRANT, $admin, ['reason' => $reason]);
@@ -184,12 +184,12 @@ class ActivationService
             $locked = ActivationRequest::query()->whereKey($request->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== ActivationRequestStatus::PENDING) {
-                throw ValidationException::withMessages(['request' => 'Only pending requests can be canceled.']);
+                throw ValidationException::withMessages(['request' => __('Only pending requests can be canceled.')]);
             }
 
             // A live admin-issued code linked to the request must be revoked first so nothing dangles.
             if (ActivationCode::query()->where('activation_request_id', $locked->id)->whereNull('revoked_at')->whereNull('redeemed_at')->exists()) {
-                throw ValidationException::withMessages(['request' => 'Revoke the activation code issued for this request first.']);
+                throw ValidationException::withMessages(['request' => __('Revoke the activation code issued for this request first.')]);
             }
 
             $locked->status = ActivationRequestStatus::CANCELED;

@@ -84,7 +84,7 @@ class AdminSubscriptionPlanController extends Controller
 
         $plan = $this->plans->create($request->user(), $request->planData());
 
-        return redirect()->route('admin.subscription-plans')->with('success', "Plan {$plan->name} was created.");
+        return redirect()->route('admin.subscription-plans')->with('success', __('Plan :plan was created.', ['plan' => $plan->name]));
     }
 
     public function edit(int $id): View
@@ -102,7 +102,7 @@ class AdminSubscriptionPlanController extends Controller
 
         $updated = $this->plans->update($request->user(), $plan, $request->planData());
 
-        return redirect()->route('admin.subscription-plans')->with('success', "Plan {$updated->name} was updated. Existing subscriptions are unchanged.");
+        return redirect()->route('admin.subscription-plans')->with('success', __('Plan :updated was updated. Existing subscriptions are unchanged.', ['updated' => $updated->name]));
     }
 
     public function activate(Request $request, int $id): RedirectResponse
@@ -131,7 +131,7 @@ class AdminSubscriptionPlanController extends Controller
 
         $this->plans->setActive($request->user(), $plan, $active, $reason);
 
-        return back()->with('success', 'Plan '.$plan->name.($active ? ' activated.' : ' deactivated.'));
+        return back()->with('success', $active ? __('Plan :name activated.', ['name' => $plan->name]) : __('Plan :name deactivated.', ['name' => $plan->name]));
     }
 
     /** @return array<string, mixed> */

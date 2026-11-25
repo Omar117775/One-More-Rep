@@ -33,7 +33,7 @@ class AdminAuditLogController extends Controller
             $data = $validator->getData();
             if ($validator->errors()->isEmpty() && ! empty($data['from']) && ! empty($data['to'])
                 && Carbon::parse($data['from'])->diffInDays(Carbon::parse($data['to'])) > self::MAX_RANGE_DAYS) {
-                $validator->errors()->add('to', 'The date range may not exceed '.self::MAX_RANGE_DAYS.' days.');
+                $validator->errors()->add('to', __('The date range may not exceed :days days.', ['days' => self::MAX_RANGE_DAYS]));
             }
         });
         $filters = $validator->validate();

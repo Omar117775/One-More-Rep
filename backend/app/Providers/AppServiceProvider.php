@@ -14,9 +14,11 @@ use App\Services\Knowledge\Retrieval\PhpVectorStore;
 use App\Services\Payments\Contracts\PaymentGateway;
 use App\Services\Payments\Paymob\PaymobGateway;
 use App\Services\Subscriptions\SubscriptionService;
+use App\Support\Localization\Label;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Short alias for Blade views: Label::of($status->value) renders a localised enum/status label.
+        AliasLoader::getInstance()->alias('Label', Label::class);
+
         // Nutrition Knowledge Base: swap these bindings (for example a pgvector store) without touching the retriever.
         $this->app->bind(Embedder::class, OllamaEmbedder::class);
         $this->app->bind(VectorStore::class, PhpVectorStore::class);

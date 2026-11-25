@@ -75,7 +75,7 @@ class UpdateFoodRequest extends FormRequest
             $source = $this->input('source', $food->source->value);
             $ref = $this->has('source_ref') ? $this->input('source_ref') : $food->source_ref;
             if ($source === 'usda_fdc' && ($ref === null || $ref === '')) {
-                $validator->errors()->add('source_ref', 'A USDA FoodData Central food needs its FDC id as source_ref.');
+                $validator->errors()->add('source_ref', __('A USDA FoodData Central food needs its FDC id as source_ref.'));
             }
         }];
     }

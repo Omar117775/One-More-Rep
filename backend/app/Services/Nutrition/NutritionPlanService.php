@@ -105,7 +105,7 @@ class NutritionPlanService
             $locked = User::query()->lockForUpdate()->findOrFail($trainee->id);
 
             if (! $locked->isTrainee()) {
-                throw new AuthorizationException('Only trainees can create their own nutrition plans.');
+                throw new AuthorizationException(__('Only trainees can create their own nutrition plans.'));
             }
 
             $this->assertUnderPlanCap(NutritionPlan::query()->ownedByTrainee($locked->id)->count());
@@ -159,7 +159,7 @@ class NutritionPlanService
                 ->findOrFail($planId);
 
             if (! $this->mayCoach($coach, $trainee)) {
-                throw new AuthorizationException('This action is unauthorized.');
+                throw new AuthorizationException(__('This action is unauthorized.'));
             }
 
             return $callback($plan);
@@ -180,7 +180,7 @@ class NutritionPlanService
     {
         if ($live >= self::MAX_LIVE_PLANS) {
             throw ValidationException::withMessages([
-                'plan' => 'At most '.self::MAX_LIVE_PLANS.' nutrition plans are allowed here. Delete one first.',
+                'plan' => __('At most :max nutrition plans are allowed here. Delete one first.', ['max' => self::MAX_LIVE_PLANS]),
             ]);
         }
     }
@@ -197,7 +197,7 @@ class NutritionPlanService
     private function liveNutritionRelationship(User $coach, User $trainee): CoachTraineeRelationship
     {
         if (! $this->mayCoach($coach, $trainee)) {
-            throw new AuthorizationException('This action is unauthorized.');
+            throw new AuthorizationException(__('This action is unauthorized.'));
         }
 
         $relationship = CoachTraineeRelationship::query()
@@ -209,7 +209,7 @@ class NutritionPlanService
             ->first();
 
         if (! $relationship) {
-            throw new AuthorizationException('This action is unauthorized.');
+            throw new AuthorizationException(__('This action is unauthorized.'));
         }
 
         return $relationship;
@@ -222,7 +222,7 @@ class NutritionPlanService
         $endsOn = array_key_exists('ends_on', $header) ? $header['ends_on'] : $plan->ends_on?->toDateString();
 
         if ($startsOn !== null && $endsOn !== null && $endsOn < $startsOn) {
-            throw ValidationException::withMessages(['ends_on' => 'The end date must be on or after the start date.']);
+            throw ValidationException::withMessages(['ends_on' => __('The end date must be on or after the start date.')]);
         }
 
         $plan->forceFill($header);
@@ -362,7 +362,7 @@ class NutritionPlanService
 
         if ($invalid) {
             throw ValidationException::withMessages([
-                'days' => 'Use either one every-day row, or up to seven distinct days of the week (1 = Monday ... 7 = Sunday).',
+                'days' => __('Use either one every-day row, or up to seven distinct days of the week (1 = Monday ... 7 = Sunday).'),
             ]);
         }
     }

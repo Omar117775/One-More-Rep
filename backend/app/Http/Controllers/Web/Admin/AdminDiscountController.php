@@ -38,7 +38,7 @@ class AdminDiscountController extends Controller
 
         $this->discounts->create($request->user(), $request->discountData());
 
-        return redirect()->route('admin.discounts')->with('success', 'Discount created.');
+        return redirect()->route('admin.discounts')->with('success', __('Discount created.'));
     }
 
     public function revoke(ReasonRequest $request, int $id): RedirectResponse
@@ -48,6 +48,6 @@ class AdminDiscountController extends Controller
 
         $this->discounts->revoke($request->user(), $discount, $request->validated()['reason']);
 
-        return redirect()->route('admin.discounts')->with('success', 'Discount revoked.');
+        return redirect()->route('admin.discounts')->with('success', __('Discount revoked.'));
     }
 }

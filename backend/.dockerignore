@@ -15,4 +15,12 @@ tests
 .phpunit.cache
 phpunit*.xml
 *.log
+database/*.sqlite*
+auth.json
+storage/*.key
+storage/pail
+storage/framework/testing
+.phpunit.result.cache
+public/storage
+public/hot
 .git

@@ -121,7 +121,7 @@ class PaymentController extends Controller
         $amount = $kind === PaymentRefund::KIND_VOID ? null : Money::parseMajor((string) $data['amount']);
 
         if ($kind === PaymentRefund::KIND_REFUND && ($amount === null || $amount <= 0)) {
-            throw ValidationException::withMessages(['amount' => 'Enter a refund amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter a refund amount greater than zero.')]);
         }
 
         $refund = $refunds->request($request->user(), $model, $kind, $amount, $data['reason'], $data['idempotency_key'] ?? null);

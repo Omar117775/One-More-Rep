@@ -22,7 +22,7 @@ class ConversationService
 
             if (AiConversation::query()->ownedBy($locked->id)->count() >= (int) config('ai.max_conversations_per_user')) {
                 throw ValidationException::withMessages([
-                    'conversation' => 'You have reached the maximum number of conversations. Delete one first.',
+                    'conversation' => __('You have reached the maximum number of conversations. Delete one first.'),
                 ]);
             }
 

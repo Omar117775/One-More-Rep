@@ -84,6 +84,18 @@ class ActivationCodeRedeemTest extends FeatureTestCase
         $this->redeem($trainee, ' '.strtolower(str_replace('-', ' ', $plain)).' ')->assertCreated();
     }
 
+    public function test_the_generic_invalid_code_message_is_arabic_for_accept_language_ar(): void
+    {
+        $trainee = $this->createTrainee();
+        Sanctum::actingAs($trainee);
+
+        $response = $this->withHeader('Accept-Language', 'ar')->postJson('/api/v1/activation-codes/redeem', ['code' => 'OMR-0000-0000-0000-0000-0000-0000-00']);
+
+        $response->assertStatus(422);
+        $this->assertSame('رمز التفعيل غير صالح أو منتهي الصلاحية.', $response->json('errors.code.0'));
+        $this->assertNotSame(ActivationCodeService::INVALID_MESSAGE, $response->json('errors.code.0'));
+    }
+
     public function test_every_failure_returns_the_same_generic_422(): void
     {
         $trainee = $this->createTrainee();

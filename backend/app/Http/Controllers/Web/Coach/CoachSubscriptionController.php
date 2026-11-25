@@ -60,7 +60,7 @@ class CoachSubscriptionController extends Controller
 
         $this->payments->submit($request->user(), $request->validated(), $request->file('evidence'));
 
-        return redirect()->route('coach.subscription')->with('success', 'Your payment was submitted. A super admin will review it; your subscription starts once it is approved.');
+        return redirect()->route('coach.subscription')->with('success', __('Your payment was submitted. A super admin will review it; your subscription starts once it is approved.'));
     }
 
     /** Create the checkout (coaches pay full price: no voucher) and hand the browser to the hosted page. */
@@ -79,7 +79,7 @@ class CoachSubscriptionController extends Controller
             $result = $this->checkout->checkout($user, $data);
         } catch (ApiException $e) {
             return redirect()->route('coach.subscription')->with('error', $e->getStatusCode() === 503
-                ? 'Online payments are not available right now. Please try again later.'
+                ? __('Online payments are not available right now. Please try again later.')
                 : $e->getMessage());
         }
 
@@ -91,7 +91,7 @@ class CoachSubscriptionController extends Controller
 
         return redirect()->route('coach.subscription')->with(
             $payment->status === PaymentStatus::PAID || $payment->status === PaymentStatus::FULLY_DISCOUNTED ? 'success' : 'error',
-            $payment->status === PaymentStatus::PAID || $payment->status === PaymentStatus::FULLY_DISCOUNTED ? 'Your subscription is active.' : 'This checkout is closed. Start a new payment.',
+            $payment->status === PaymentStatus::PAID || $payment->status === PaymentStatus::FULLY_DISCOUNTED ? __('Your subscription is active.') : __('This checkout is closed. Start a new payment.'),
         );
     }
 
@@ -102,7 +102,7 @@ class CoachSubscriptionController extends Controller
         $model = Payment::query()->where('user_id', $user->id)->findOrFail($payment);
 
         if ($model->status !== PaymentStatus::PENDING || $model->checkout_url === null || ($model->checkout_expires_at !== null && $model->checkout_expires_at->isPast())) {
-            return redirect()->route('coach.subscription')->with('error', 'This checkout is no longer open. Start a new payment.');
+            return redirect()->route('coach.subscription')->with('error', __('This checkout is no longer open. Start a new payment.'));
         }
 
         return redirect()->away($model->checkout_url);
@@ -119,7 +119,7 @@ class CoachSubscriptionController extends Controller
             return redirect()->route('coach.subscription')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('coach.subscription')->with('success', 'The pending checkout was canceled.');
+        return redirect()->route('coach.subscription')->with('success', __('The pending checkout was canceled.'));
     }
 
     private function coach(Request $request): User

@@ -40,7 +40,7 @@ class CoachNutritionController extends Controller
         $resolved = $this->access->resolveTrainee($request->user(), $trainee, CoachService::NUTRITION);
         $this->plans->createForCoach($request->user(), $resolved, $request->validated());
 
-        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', 'Nutrition plan created.');
+        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', __('Nutrition plan created.'));
     }
 
     public function edit(Request $request, int $trainee, int $plan): View
@@ -56,7 +56,7 @@ class CoachNutritionController extends Controller
         $owned = $this->findOwned($request, $resolved->id, $plan);
         $this->plans->updateForCoach($request->user(), $owned->id, $request->validated());
 
-        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', 'Nutrition plan updated.');
+        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', __('Nutrition plan updated.'));
     }
 
     public function activate(Request $request, int $trainee, int $plan): RedirectResponse
@@ -75,7 +75,7 @@ class CoachNutritionController extends Controller
         $owned = $this->findOwned($request, $resolved->id, $plan);
         $this->plans->deleteForCoach($request->user(), $owned->id);
 
-        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', 'Nutrition plan deleted.');
+        return redirect()->route('coach.trainees.show', $resolved->id)->with('success', __('Nutrition plan deleted.'));
     }
 
     private function setActive(Request $request, int $trainee, int $plan, bool $active): RedirectResponse
@@ -84,7 +84,7 @@ class CoachNutritionController extends Controller
         $owned = $this->findOwned($request, $resolved->id, $plan);
         $this->plans->setActiveForCoach($request->user(), $owned->id, $active);
 
-        return back()->with('success', $active ? 'Nutrition plan activated.' : 'Nutrition plan deactivated.');
+        return back()->with('success', $active ? __('Nutrition plan activated.') : __('Nutrition plan deactivated.'));
     }
 
     private function findOwned(Request $request, int $traineeId, int $plan): NutritionPlan

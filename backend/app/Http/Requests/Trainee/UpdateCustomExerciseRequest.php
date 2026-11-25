@@ -32,7 +32,7 @@ class UpdateCustomExerciseRequest extends StoreCustomExerciseRequest
     {
         $validator->after(function ($validator) {
             if (array_intersect(['name', 'metric_type', 'equipment', 'notes'], array_keys($this->all())) === []) {
-                $validator->errors()->add('exercise', 'At least one editable field is required.');
+                $validator->errors()->add('exercise', __('At least one editable field is required.'));
             }
         });
     }

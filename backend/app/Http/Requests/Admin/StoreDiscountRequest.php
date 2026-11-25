@@ -39,7 +39,7 @@ class StoreDiscountRequest extends FormRequest
         if (($data['type'] ?? null) === DiscountType::FIXED->value) {
             $data['amount_minor'] = Money::parseMajor((string) $data['amount']);
             if ($data['amount_minor'] === null || $data['amount_minor'] < 1) {
-                abort(422, 'Invalid discount amount.');
+                abort(422, __('Invalid discount amount.'));
             }
         }
 

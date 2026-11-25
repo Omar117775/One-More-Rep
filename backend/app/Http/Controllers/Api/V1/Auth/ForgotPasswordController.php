@@ -18,6 +18,6 @@ class ForgotPasswordController extends Controller
         // The response is always the same generic message to prevent enumeration.
         defer(fn () => Password::sendResetLink(['email' => $email]));
 
-        return response()->json(['message' => 'If the account exists, a reset link has been sent.']);
+        return response()->json(['message' => __('If the account exists, a reset link has been sent.')]);
     }
 }

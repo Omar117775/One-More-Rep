@@ -30,7 +30,7 @@ class EnsureSubscriptionActive
 
         if (! $user) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
+                return response()->json(['message' => __('Unauthenticated.'), 'code' => 'unauthenticated'], 401);
             }
 
             return redirect()->guest('/login');
@@ -40,13 +40,13 @@ class EnsureSubscriptionActive
         if ($this->subscriptions->enforced() && $this->subscriptions->resolution($user) === SubscriptionAccountResolution::AMBIGUOUS) {
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
-                    'message' => SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE,
+                    'message' => __(SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE),
                     'code' => SubscriptionAccountTypeResolver::AMBIGUOUS_CODE,
                 ], 403);
             }
 
             return redirect()->route($type === SubscriptionAccountType::COACH ? 'coach.dashboard' : 'login')
-                ->with('error', SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE);
+                ->with('error', __(SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE));
         }
 
         if ($this->subscriptions->hasAccess($user, $type)) {
@@ -54,10 +54,10 @@ class EnsureSubscriptionActive
         }
 
         if ($request->expectsJson() || $request->is('api/*')) {
-            return response()->json(['message' => self::MESSAGE, 'code' => self::CODE], 403);
+            return response()->json(['message' => __(self::MESSAGE), 'code' => self::CODE], 403);
         }
 
         return redirect()->route($type === SubscriptionAccountType::COACH ? 'coach.dashboard' : 'login')
-            ->with('error', self::MESSAGE);
+            ->with('error', __(self::MESSAGE));
     }
 }

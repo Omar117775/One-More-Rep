@@ -46,6 +46,28 @@ class ProductionHardeningTest extends TestCase
             ->assertSee('10.0.0.99');
     }
 
+    public function test_private_subnets_trust_uses_the_ip_appended_by_the_platform_proxy(): void
+    {
+        // Render (hosted staging): TRUSTED_PROXIES=PRIVATE_SUBNETS. A client-forged leftmost X-Forwarded-For entry must
+        // never become the client IP (it would bypass every per-IP rate limiter). Security review 2026-11-23.
+        config(['security.trusted_proxies' => 'PRIVATE_SUBNETS']);
+        foreach (['198.51.100.66', '198.51.100.67'] as $forged) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
+                ->get('/_test/ip', ['X-Forwarded-For' => $forged.', 203.0.113.9'])
+                ->assertSeeText('203.0.113.9');
+        }
+    }
+
+    public function test_forwarded_host_is_never_trusted_even_from_a_trusted_proxy(): void
+    {
+        config(['security.trusted_proxies' => 'PRIVATE_SUBNETS']);
+        Route::middleware('web')->get('/_test/host', fn (Request $r) => response($r->getHost()));
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
+            ->get('http://localhost/_test/host', ['X-Forwarded-Host' => 'evil.example'])
+            ->assertSeeText('localhost')
+            ->assertDontSeeText('evil.example');
+    }
+
     public function test_trusted_network_parsing(): void
     {
         $this->assertNull(TrustedNetworks::proxies(''));

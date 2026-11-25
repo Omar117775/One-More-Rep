@@ -459,7 +459,7 @@ class SpartanAssistant
             + (int) Cache::get(self::failedTokensKey($day), 0);
 
         if ($used >= $budget) {
-            throw new ApiException(503, 'Spartan AI has reached its daily capacity. Please try again tomorrow.', 'ai_quota_exhausted');
+            throw new ApiException(503, __('Spartan AI has reached its daily capacity. Please try again tomorrow.'), 'ai_quota_exhausted');
         }
     }
 
@@ -493,7 +493,7 @@ class SpartanAssistant
     {
         if (AiMessage::query()->where('ai_conversation_id', $conversation->id)->count() >= (int) config('ai.max_messages_per_conversation')) {
             throw ValidationException::withMessages([
-                'content' => 'This conversation is full. Start a new conversation.',
+                'content' => __('This conversation is full. Start a new conversation.'),
             ]);
         }
     }

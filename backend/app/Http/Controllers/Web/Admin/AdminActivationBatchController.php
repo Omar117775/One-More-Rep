@@ -48,7 +48,7 @@ class AdminActivationBatchController extends Controller
         );
 
         return redirect()->route('admin.activation-batches.show', $batch->id)
-            ->with('success', "Generated {$batch->quantity} activation codes (batch #{$batch->id}).");
+            ->with('success', __('Generated :quantity activation codes (batch #:id).', ['quantity' => $batch->quantity, 'id' => $batch->id]));
     }
 
     public function show(int $id): View

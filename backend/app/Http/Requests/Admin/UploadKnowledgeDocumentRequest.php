@@ -32,7 +32,7 @@ class UploadKnowledgeDocumentRequest extends FormRequest
                     $isPdf = strtolower((string) $value->getClientOriginalExtension()) === 'pdf';
 
                     if ($isPdf ? $mime !== 'application/pdf' : ! in_array($mime, self::TEXT_MIMES, true)) {
-                        $fail('The file content does not match its extension.');
+                        $fail(__('The file content does not match its extension.'));
                     }
                 },
             ],

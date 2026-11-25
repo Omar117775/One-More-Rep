@@ -70,7 +70,7 @@ class PlanAdoptionService
 
                 if ($plan === null) {
                     // The adopted plan was soft-deleted by the user: the adoption is spent, a new copy is not created silently.
-                    throw ValidationException::withMessages(['message' => 'This plan was already saved and later deleted.']);
+                    throw ValidationException::withMessages(['message' => __('This plan was already saved and later deleted.')]);
                 }
 
                 $this->totals->attach([$plan]);
@@ -80,7 +80,7 @@ class PlanAdoptionService
 
             // Plans stored before nutrition values came from the food database carry model-invented numbers: never adopted.
             if (($message->structured['nutrition_source'] ?? null) !== NutritionPlanResolver::SOURCE) {
-                throw new ApiException(409, 'This plan was created with an older version and its nutrition values are not verified. Ask Spartan AI to create it again.', 'ai_plan_outdated');
+                throw new ApiException(409, __('This plan was created with an older version and its nutrition values are not verified. Ask Spartan AI to create it again.'), 'ai_plan_outdated');
             }
 
             $plan = $this->revalidate(fn () => $this->nutritionResolver->revalidate((array) $message->structured, 422));
@@ -103,7 +103,7 @@ class PlanAdoptionService
 
         if ($message->kind !== $kind || ! is_array($message->structured)) {
             throw ValidationException::withMessages([
-                'message' => $kind === AiMessage::KIND_WORKOUT_PLAN ? 'This message does not contain a workout plan.' : 'This message does not contain a nutrition plan.',
+                'message' => $kind === AiMessage::KIND_WORKOUT_PLAN ? __('This message does not contain a workout plan.') : __('This message does not contain a nutrition plan.'),
             ]);
         }
 

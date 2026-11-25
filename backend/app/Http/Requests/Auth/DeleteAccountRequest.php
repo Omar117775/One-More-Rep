@@ -40,7 +40,7 @@ class DeleteAccountRequest extends FormRequest
 
                 if (! Hash::check((string) $this->input('password'), (string) $user->getAuthPassword())) {
                     $login->recordFailure((string) $user->email, $user, 'api_account_deletion');
-                    $validator->errors()->add('password', 'The password is incorrect.');
+                    $validator->errors()->add('password', __('The password is incorrect.'));
                 }
             },
         ];

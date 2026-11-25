@@ -47,6 +47,6 @@ class AdminReceiptController extends Controller
             return redirect()->route('admin.receipts.show', $id)->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.receipts.show', $id)->with('success', 'Receipt voided. The original receipt is preserved.');
+        return redirect()->route('admin.receipts.show', $id)->with('success', __('Receipt voided. The original receipt is preserved.'));
     }
 }

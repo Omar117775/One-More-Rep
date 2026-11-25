@@ -8,5 +8,5 @@
 @section('content')
     <div class="error-code">@yield('code')</div>
     <p class="auth-subtitle">@yield('message')</p>
-    <a class="btn-primary btn-lg btn-block" href="{{ url('/') }}">Back to home</a>
+    <a class="btn-primary btn-lg btn-block" href="{{ url('/') }}">{{ __('Back to home') }}</a>
 @endsection

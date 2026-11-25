@@ -26,7 +26,7 @@ class EnsureTraineeActivated
         $user = $request->user();
 
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
+            return response()->json(['message' => __('Unauthenticated.'), 'code' => 'unauthenticated'], 401);
         }
 
         if (! $this->activation->requiresActivation($user)) {
@@ -36,7 +36,7 @@ class EnsureTraineeActivated
         $payload = $this->activation->payload($user);
 
         return response()->json([
-            'message' => self::MESSAGE,
+            'message' => __(self::MESSAGE),
             'code' => self::CODE,
             'activation' => ['status' => $payload['status']],
         ], 403);

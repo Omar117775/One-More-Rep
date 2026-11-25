@@ -15,6 +15,6 @@ class LogoutAllController extends Controller
     {
         $this->tokenService->revokeAll($request->user());
 
-        return response()->json(['message' => 'Logged out from all devices.'], 200);
+        return response()->json(['message' => __('Logged out from all devices.')], 200);
     }
 }

@@ -51,7 +51,12 @@ class KnowledgeDocumentService
     public function upload(User $actor, KnowledgeSource $source, UploadedFile $file): KnowledgeDocument
     {
         if ($source->status === KnowledgeSourceStatus::RETIRED) {
-            throw new ApiException(409, 'A retired source cannot receive documents.', 'knowledge_conflict');
+            throw new ApiException(409, __('A retired source cannot receive documents.'), 'knowledge_conflict');
+        }
+
+        // Ephemeral hosting (Render free): the stored file would be lost at the next spin-down or redeploy.
+        if (! config('filesystems.persistent', true)) {
+            throw ValidationException::withMessages(['file' => __('File uploads are disabled on this server because it has no persistent storage.')]);
         }
 
         $extension = strtolower((string) $file->getClientOriginalExtension());
@@ -59,14 +64,14 @@ class KnowledgeDocumentService
         $sha = hash_file('sha256', $realPath);
 
         if ($sha === false) {
-            throw ValidationException::withMessages(['file' => 'The file could not be read.']);
+            throw ValidationException::withMessages(['file' => __('The file could not be read.')]);
         }
 
         $disk = (string) config('ai.knowledge.disk', 'local');
         $path = Storage::disk($disk)->putFileAs('knowledge/'.$source->id, $file, Str::uuid()->toString().'.'.$extension);
 
         if ($path === false) {
-            throw new ApiException(500, 'The file could not be stored.', 'knowledge_storage_failed');
+            throw new ApiException(500, __('The file could not be stored.'), 'knowledge_storage_failed');
         }
 
         try {
@@ -74,7 +79,7 @@ class KnowledgeDocumentService
                 $locked = $this->lockSource($source->id);
 
                 if ($locked->status === KnowledgeSourceStatus::RETIRED) {
-                    throw new ApiException(409, 'A retired source cannot receive documents.', 'knowledge_conflict');
+                    throw new ApiException(409, __('A retired source cannot receive documents.'), 'knowledge_conflict');
                 }
 
                 $this->assertNotDuplicate($locked, $sha);
@@ -102,7 +107,7 @@ class KnowledgeDocumentService
         } catch (UniqueConstraintViolationException) {
             Storage::disk($disk)->delete($path);
 
-            throw ValidationException::withMessages(['file' => 'This file was already uploaded for this source.']);
+            throw ValidationException::withMessages(['file' => __('This file was already uploaded for this source.')]);
         } catch (Throwable $e) {
             Storage::disk($disk)->delete($path);
 
@@ -130,11 +135,11 @@ class KnowledgeDocumentService
                 || $this->isStaleIndexing($document);
 
             if (! $retryable) {
-                throw new ApiException(409, 'This document is not waiting for review.', 'knowledge_conflict');
+                throw new ApiException(409, __('This document is not waiting for review.'), 'knowledge_conflict');
             }
 
             if ($source->status !== KnowledgeSourceStatus::APPROVED) {
-                throw new ApiException(409, 'The source must be approved before indexing.', 'knowledge_conflict');
+                throw new ApiException(409, __('The source must be approved before indexing.'), 'knowledge_conflict');
             }
 
             $this->assertNoRunningIndex($document);
@@ -166,7 +171,7 @@ class KnowledgeDocumentService
             $document = $this->lock($document);
 
             if (! in_array($document->status, [KnowledgeDocumentStatus::PENDING_REVIEW, KnowledgeDocumentStatus::FAILED], true)) {
-                throw new ApiException(409, 'Only a document under review (or failed) can be rejected.', 'knowledge_conflict');
+                throw new ApiException(409, __('Only a document under review (or failed) can be rejected.'), 'knowledge_conflict');
             }
 
             $document->forceFill([
@@ -193,11 +198,11 @@ class KnowledgeDocumentService
             $origin = $this->lock($origin);
 
             if (! in_array($origin->status, [KnowledgeDocumentStatus::INDEXED, KnowledgeDocumentStatus::SUPERSEDED], true)) {
-                throw new ApiException(409, 'Only an indexed or superseded document can be re-indexed.', 'knowledge_conflict');
+                throw new ApiException(409, __('Only an indexed or superseded document can be re-indexed.'), 'knowledge_conflict');
             }
 
             if ($source->status !== KnowledgeSourceStatus::APPROVED) {
-                throw new ApiException(409, 'The source must be approved before indexing.', 'knowledge_conflict');
+                throw new ApiException(409, __('The source must be approved before indexing.'), 'knowledge_conflict');
             }
 
             $this->assertNoRunningIndex($origin);
@@ -357,7 +362,7 @@ class KnowledgeDocumentService
             ->exists();
 
         if ($running) {
-            throw new ApiException(409, 'Another version of this source is being indexed.', 'knowledge_conflict');
+            throw new ApiException(409, __('Another version of this source is being indexed.'), 'knowledge_conflict');
         }
     }
 
@@ -389,7 +394,7 @@ class KnowledgeDocumentService
             ->exists();
 
         if ($exists) {
-            throw ValidationException::withMessages(['file' => 'This file was already uploaded for this source.']);
+            throw ValidationException::withMessages(['file' => __('This file was already uploaded for this source.')]);
         }
     }
 

@@ -46,7 +46,7 @@ class UserController extends Controller
     {
         $deletion->delete($user, AccountDeletionService::ORIGIN_ADMIN, $request->user(), $request->validated('reason'));
 
-        return response()->json(['message' => 'The account has been deleted.', 'code' => 'account_deleted'], 200);
+        return response()->json(['message' => __('The account has been deleted.'), 'code' => 'account_deleted'], 200);
     }
 
     public function store(StoreUserRequest $request): JsonResponse

@@ -29,6 +29,7 @@ use App\Http\Controllers\Web\Coach\CoachNutritionController;
 use App\Http\Controllers\Web\Coach\CoachProgramController;
 use App\Http\Controllers\Web\Coach\CoachSubscriptionController;
 use App\Http\Controllers\Web\Coach\CoachTraineeScheduleController;
+use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymobReturnController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Language switch (cookie only; validated ar|en, redirects to the previous same-host page)
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 // Authentication
 Route::middleware('guest')->group(function () {

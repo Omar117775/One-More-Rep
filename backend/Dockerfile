@@ -20,6 +20,8 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
     && printf 'ServerTokens Prod\nServerSignature Off\n<Directory ${APACHE_DOCUMENT_ROOT}>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/omr.conf \
     && a2enconf omr \
+    && sed -ri '/CustomLog/d' /etc/apache2/sites-available/000-default.conf \
+    && (a2disconf other-vhosts-access-log || true) \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf 'expose_php=Off\nmemory_limit=256M\nupload_max_filesize=12M\npost_max_size=14M\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/omr.ini"
 

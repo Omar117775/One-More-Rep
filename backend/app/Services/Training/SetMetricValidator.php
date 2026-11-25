@@ -42,7 +42,7 @@ class SetMetricValidator
             $exercise = $exercises[(int) $set['exercise_id']] ?? null;
 
             if ($exercise === null) {
-                $errors["sets.{$index}.exercise_id"] = 'The selected exercise is not available.';
+                $errors["sets.{$index}.exercise_id"] = __('The selected exercise is not available.');
 
                 continue;
             }
@@ -51,13 +51,13 @@ class SetMetricValidator
 
             foreach (self::REQUIRED[$type] as $field) {
                 if (($set[$field] ?? null) === null) {
-                    $errors["sets.{$index}.{$field}"] = "The {$field} field is required for {$type} exercises.";
+                    $errors["sets.{$index}.{$field}"] = __('The :field field is required for :type exercises.', ['field' => $field, 'type' => $type]);
                 }
             }
 
             foreach (array_diff(self::METRIC_FIELDS, self::ALLOWED[$type]) as $field) {
                 if (($set[$field] ?? null) !== null) {
-                    $errors["sets.{$index}.{$field}"] = "The {$field} field is not allowed for {$type} exercises.";
+                    $errors["sets.{$index}.{$field}"] = __('The :field field is not allowed for :type exercises.', ['field' => $field, 'type' => $type]);
                 }
             }
         }

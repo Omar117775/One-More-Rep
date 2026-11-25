@@ -80,18 +80,18 @@ class ScheduleService
             $this->assertCanManage($actor, $locked);
 
             if ($locked->status !== WorkoutAssignmentStatus::ACTIVE || ! $locked->program->is_active) {
-                throw ValidationException::withMessages(['assignment_id' => 'Only active assignments of active programs can be scheduled.']);
+                throw ValidationException::withMessages(['assignment_id' => __('Only active assignments of active programs can be scheduled.')]);
             }
 
             $start = CarbonImmutable::parse($from)->startOfDay();
             $end = CarbonImmutable::parse($to)->startOfDay();
 
             if ($end->lt($start) || $start->diffInDays($end) + 1 > self::MAX_RANGE_DAYS) {
-                throw ValidationException::withMessages(['to' => 'The range must be between 1 and '.self::MAX_RANGE_DAYS.' days.']);
+                throw ValidationException::withMessages(['to' => __('The range must be between 1 and :max days.', ['max' => self::MAX_RANGE_DAYS])]);
             }
 
             if ($start->toDateString() < $this->todayFor($locked->trainee_id)) {
-                throw ValidationException::withMessages(['from' => 'Schedule entries cannot be generated for past dates.']);
+                throw ValidationException::withMessages(['from' => __('Schedule entries cannot be generated for past dates.')]);
             }
 
             $existing = ScheduleEntry::query()
@@ -176,11 +176,11 @@ class ScheduleService
             if ($locked->assignment !== null) {
                 $this->assertCanManage($actor, $locked->assignment);
             } elseif ($locked->trainee_id !== $actor->id) {
-                throw new AuthorizationException('This schedule entry cannot be changed.');
+                throw new AuthorizationException(__('This schedule entry cannot be changed.'));
             }
 
             if (! in_array($locked->status, [ScheduleEntryStatus::SCHEDULED, ScheduleEntryStatus::REST_DAY], true)) {
-                throw ValidationException::withMessages(['entry' => 'Only scheduled or rest-day entries can be canceled.']);
+                throw ValidationException::withMessages(['entry' => __('Only scheduled or rest-day entries can be canceled.')]);
             }
 
             $locked->forceFill([
@@ -225,7 +225,7 @@ class ScheduleService
     {
         $entry = ScheduleEntry::query()->lockForUpdate()->find($entryId);
 
-        $invalid = fn (string $message) => ValidationException::withMessages(['schedule_entry_id' => $message]);
+        $invalid = fn (string $message) => ValidationException::withMessages(['schedule_entry_id' => __($message)]);
 
         if (! $entry || $entry->trainee_id !== $trainee->id || $entry->workout_assignment_id !== $session->workout_assignment_id) {
             throw $invalid('The selected schedule entry is not available.');
@@ -404,7 +404,7 @@ class ScheduleService
         };
 
         if (! $allowed) {
-            throw new AuthorizationException('You cannot manage this schedule.');
+            throw new AuthorizationException(__('You cannot manage this schedule.'));
         }
     }
 }

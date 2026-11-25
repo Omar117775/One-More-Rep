@@ -62,7 +62,7 @@ class AdminFoodController extends Controller
 
         $food = $this->foods->create($request->user(), $request->validated());
 
-        return redirect()->route('admin.foods.show', $food->id)->with('success', "Food {$food->name_en} was created (unreviewed).");
+        return redirect()->route('admin.foods.show', $food->id)->with('success', __('Food :name_en was created (unreviewed).', ['name_en' => $food->name_en]));
     }
 
     public function show(int $id): View
@@ -90,7 +90,7 @@ class AdminFoodController extends Controller
 
         $this->foods->update($request->user(), $food, $request->validated());
 
-        return redirect()->route('admin.foods.show', $food->id)->with('success', 'Food updated. Any edit of values or sources clears its review.');
+        return redirect()->route('admin.foods.show', $food->id)->with('success', __('Food updated. Any edit of values or sources clears its review.'));
     }
 
     public function destroy(Request $request, int $id): RedirectResponse
@@ -99,7 +99,7 @@ class AdminFoodController extends Controller
         $this->authorize('delete', $food);
         $this->foods->delete($request->user(), $food);
 
-        return redirect()->route('admin.foods')->with('success', 'Food deleted. Existing log entries keep their snapshots.');
+        return redirect()->route('admin.foods')->with('success', __('Food deleted. Existing log entries keep their snapshots.'));
     }
 
     public function review(Request $request, int $id): RedirectResponse
@@ -108,7 +108,7 @@ class AdminFoodController extends Controller
         $this->authorize('review', $food);
         $this->foods->review($request->user(), $food);
 
-        return back()->with('success', 'Food marked as reviewed.');
+        return back()->with('success', __('Food marked as reviewed.'));
     }
 
     public function storeAlias(StoreFoodAliasRequest $request, int $id): RedirectResponse
@@ -117,7 +117,7 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->addAlias($request->user(), $food, $request->validated());
 
-        return back()->with('success', 'Alias added.');
+        return back()->with('success', __('Alias added.'));
     }
 
     public function destroyAlias(Request $request, int $id, int $alias): RedirectResponse
@@ -126,7 +126,7 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->removeAlias($request->user(), $food, FoodAlias::query()->where('food_id', $food->id)->findOrFail($alias));
 
-        return back()->with('success', 'Alias removed.');
+        return back()->with('success', __('Alias removed.'));
     }
 
     public function approveAlias(Request $request, int $id, int $alias): RedirectResponse
@@ -135,7 +135,7 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->approveAlias($request->user(), $food, FoodAlias::query()->where('food_id', $food->id)->findOrFail($alias));
 
-        return back()->with('success', 'Alias approved.');
+        return back()->with('success', __('Alias approved.'));
     }
 
     public function storePortion(SaveFoodPortionRequest $request, int $id): RedirectResponse
@@ -144,7 +144,7 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->savePortion($request->user(), $food, $request->validated());
 
-        return back()->with('success', 'Portion saved.');
+        return back()->with('success', __('Portion saved.'));
     }
 
     public function destroyPortion(Request $request, int $id, int $portion): RedirectResponse
@@ -153,7 +153,7 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->removePortion($request->user(), $food, FoodPortion::query()->where('food_id', $food->id)->findOrFail($portion));
 
-        return back()->with('success', 'Portion removed.');
+        return back()->with('success', __('Portion removed.'));
     }
 
     public function setIngredients(SetRecipeIngredientsRequest $request, int $id): RedirectResponse
@@ -162,6 +162,6 @@ class AdminFoodController extends Controller
         $this->authorize('update', $food);
         $this->foods->setIngredients($request->user(), $food, $request->validated()['ingredients']);
 
-        return back()->with('success', 'Recipe recomputed from its ingredients.');
+        return back()->with('success', __('Recipe recomputed from its ingredients.'));
     }
 }

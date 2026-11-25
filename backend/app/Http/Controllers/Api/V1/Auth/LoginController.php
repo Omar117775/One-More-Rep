@@ -22,7 +22,7 @@ class LoginController extends Controller
         $user = $this->loginService->attempt($request->input('email'), $request->input('password'));
 
         if (! $user) {
-            throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
+            throw ValidationException::withMessages(['email' => __('These credentials do not match our records.')]);
         }
 
         $user->loadMissing(['roles', 'coachProfile', 'traineeProfile']);

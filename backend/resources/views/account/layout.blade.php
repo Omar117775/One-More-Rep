@@ -9,7 +9,8 @@
     @include('partials.ui-standalone')
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{{ __('Skip to main content') }}</a>
+    <div class="locale-switch-floating">@include('partials.locale-switcher')</div>
     <main class="public-page" id="main-content">
         <div class="public-brand"><span class="brand-mark" aria-hidden="true">1R</span> ONE MORE REP</div>
         @yield('content')

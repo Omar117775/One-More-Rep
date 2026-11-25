@@ -1,7 +1,7 @@
 @extends('layouts.standalone')
 
-@section('title', 'Reset Password')
-@section('subtitle', 'Choose a password for your account')
+@section('title', __('Reset Password'))
+@section('subtitle', __('Choose a password for your account'))
 
 @push('head')
     <meta name="referrer" content="no-referrer">
@@ -12,22 +12,22 @@
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <div class="form-group">
-            <label class="form-label" for="email">Email Address</label>
+            <label class="form-label" for="email">{{ __('Email Address') }}</label>
             <input class="form-field" type="email" id="email" name="email" value="{{ old('email', $email) }}" required autocomplete="email" @if ($email !== '') readonly @endif placeholder="name@onemorerep.fit">
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="password">New Password</label>
+            <label class="form-label" for="password">{{ __('New Password') }}</label>
             <input class="form-field" type="password" id="password" name="password" required autofocus autocomplete="new-password" placeholder="••••••••">
         </div>
 
         <div class="form-group">
-            <label class="form-label" for="password_confirmation">Confirm Password</label>
+            <label class="form-label" for="password_confirmation">{{ __('Confirm Password') }}</label>
             <input class="form-field" type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password" placeholder="••••••••">
         </div>
 
-        <button type="submit" class="btn-primary btn-lg btn-block">Set Password</button>
+        <button type="submit" class="btn-primary btn-lg btn-block">{{ __('Set Password') }}</button>
     </form>
 
-    <p class="auth-links"><a href="{{ route('login') }}">Back to sign in</a></p>
+    <p class="auth-links"><a href="{{ route('login') }}">{{ __('Back to sign in') }}</a></p>
 @endsection

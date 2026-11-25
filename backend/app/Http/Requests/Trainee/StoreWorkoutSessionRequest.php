@@ -62,7 +62,7 @@ class StoreWorkoutSessionRequest extends FormRequest
                 if (isset($seen[$key])) {
                     $validator->errors()->add(
                         "sets.{$index}.set_number",
-                        'The same set number cannot be recorded twice for one exercise.',
+                        __('The same set number cannot be recorded twice for one exercise.'),
                     );
                 }
 

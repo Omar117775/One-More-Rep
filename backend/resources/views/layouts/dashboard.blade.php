@@ -9,48 +9,48 @@
     // Navigation. Routes and active patterns are unchanged; grouping and icons are presentation only.
     if ($isAdminPortal) {
         $navGroups = [
-            ['label' => 'Overview', 'items' => [
-                ['admin.dashboard', 'admin.dashboard', 'chart', 'Global Analytics'],
-                ['admin.audit', 'admin.audit*', 'file', 'Audit Log'],
+            ['label' => __('Overview'), 'items' => [
+                ['admin.dashboard', 'admin.dashboard', 'chart', __('Global Analytics')],
+                ['admin.audit', 'admin.audit*', 'file', __('Audit Log')],
             ]],
-            ['label' => 'People', 'items' => [
-                ['admin.users', 'admin.users*', 'users', 'Users Directory'],
-                ['admin.relationships', 'admin.relationships*', 'link', 'Coach Assignments'],
-                ['admin.coach-prices', 'admin.coach-prices*', 'tag', 'Coach Prices'],
+            ['label' => __('People'), 'items' => [
+                ['admin.users', 'admin.users*', 'users', __('Users Directory')],
+                ['admin.relationships', 'admin.relationships*', 'link', __('Coach Assignments')],
+                ['admin.coach-prices', 'admin.coach-prices*', 'tag', __('Coach Prices')],
             ]],
-            ['label' => 'Training', 'items' => [
-                ['admin.exercises', 'admin.exercises*', 'book', 'Exercise Library'],
-                ['admin.exercise-requests', 'admin.exercise-requests*', 'dumbbell', 'Exercise Requests'],
+            ['label' => __('Training'), 'items' => [
+                ['admin.exercises', 'admin.exercises*', 'book', __('Exercise Library')],
+                ['admin.exercise-requests', 'admin.exercise-requests*', 'dumbbell', __('Exercise Requests')],
             ]],
-            ['label' => 'Nutrition', 'items' => [
-                ['admin.nutrition', 'admin.nutrition*', 'leaf', 'Nutrition Plans'],
-                ['admin.foods', 'admin.foods*', 'database', 'Food Database'],
-                ['admin.food-aliases', 'admin.food-aliases*', 'tag', 'Food Aliases'],
-                ['admin.knowledge', 'admin.knowledge*', 'book', 'Knowledge Base'],
+            ['label' => __('Nutrition'), 'items' => [
+                ['admin.nutrition', 'admin.nutrition*', 'leaf', __('Nutrition Plans')],
+                ['admin.foods', 'admin.foods*', 'database', __('Food Database')],
+                ['admin.food-aliases', 'admin.food-aliases*', 'tag', __('Food Aliases')],
+                ['admin.knowledge', 'admin.knowledge*', 'book', __('Knowledge Base')],
             ]],
-            ['label' => 'Billing', 'items' => [
-                ['admin.subscription-plans', 'admin.subscription-plans*', 'card', 'Subscription Plans'],
-                ['admin.payments', 'admin.payments*', 'coin', 'Payments'],
-                ['admin.vouchers', 'admin.vouchers*', 'percent', 'Vouchers'],
-                ['admin.discounts', 'admin.discounts*', 'percent', 'Legacy Discounts'],
-                ['admin.receipts', 'admin.receipts*', 'file', 'Receipts'],
+            ['label' => __('Billing'), 'items' => [
+                ['admin.subscription-plans', 'admin.subscription-plans*', 'card', __('Subscription Plans')],
+                ['admin.payments', 'admin.payments*', 'coin', __('Payments')],
+                ['admin.vouchers', 'admin.vouchers*', 'percent', __('Vouchers')],
+                ['admin.discounts', 'admin.discounts*', 'percent', __('Legacy Discounts')],
+                ['admin.receipts', 'admin.receipts*', 'file', __('Receipts')],
             ]],
-            ['label' => 'Activation', 'items' => [
-                ['admin.activation-codes', 'admin.activation-codes*', 'key', 'Activation Codes'],
-                ['admin.activation-batches', 'admin.activation-batches*', 'package', 'Code Batches'],
-                ['admin.activation-requests', 'admin.activation-requests*', 'inbox', 'Activation Requests'],
+            ['label' => __('Activation'), 'items' => [
+                ['admin.activation-codes', 'admin.activation-codes*', 'key', __('Activation Codes')],
+                ['admin.activation-batches', 'admin.activation-batches*', 'package', __('Code Batches')],
+                ['admin.activation-requests', 'admin.activation-requests*', 'inbox', __('Activation Requests')],
             ]],
         ];
     } else {
         $navGroups = [
-            ['label' => 'Coaching', 'items' => [
-                ['coach.dashboard', 'coach.dashboard', 'home', 'Coach Overview'],
-                ['coach.trainees', 'coach.trainees*', 'users', 'Trainees Assigned'],
-                ['coach.programs', 'coach.programs*', 'clipboard', 'Workout Programs'],
-                ['coach.exercises', 'coach.exercises*', 'dumbbell', 'Exercise Catalog'],
+            ['label' => __('Coaching'), 'items' => [
+                ['coach.dashboard', 'coach.dashboard', 'home', __('Coach Overview')],
+                ['coach.trainees', 'coach.trainees*', 'users', __('Trainees Assigned')],
+                ['coach.programs', 'coach.programs*', 'clipboard', __('Workout Programs')],
+                ['coach.exercises', 'coach.exercises*', 'dumbbell', __('Exercise Catalog')],
             ]],
-            ['label' => 'Account', 'items' => [
-                ['coach.subscription', 'coach.subscription*', 'key', 'Subscription'],
+            ['label' => __('Account'), 'items' => [
+                ['coach.subscription', 'coach.subscription*', 'key', __('Subscription')],
             ]],
         ];
     }
@@ -59,7 +59,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') — ONE MORE REP</title>
+    <title>@yield('title', __('Dashboard')) — ONE MORE REP</title>
     @include('partials.ui-shared')
     <style id="dashboard-components" nonce="{{ $cspNonce ?? '' }}">
         body { display: flex; min-height: 100vh; }
@@ -457,19 +457,19 @@
     </style>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{{ __('Skip to main content') }}</a>
 
     <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="{{ __('Sidebar') }}">
         <div class="brand-header">
             <div class="brand-mark" aria-hidden="true">1R</div>
             <div>
                 <div class="brand-title">ONE MORE REP</div>
-                <div class="brand-subtitle">{{ $isAdminPortal ? 'Super Admin Console' : 'Coach Suite' }}</div>
+                <div class="brand-subtitle">{{ $isAdminPortal ? __('Super Admin Console') : __('Coach Suite') }}</div>
             </div>
         </div>
 
-        <nav class="nav-scroll" aria-label="Main navigation">
+        <nav class="nav-scroll" aria-label="{{ __('Main navigation') }}">
             <ul class="nav-menu">
                 @foreach($navGroups as $group)
                     <li class="nav-group-label" role="presentation">{{ $group['label'] }}</li>
@@ -488,22 +488,23 @@
     <!-- Main Content -->
     <div class="main-wrapper">
         <header class="topbar">
-            <button type="button" class="btn-outline btn-small nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+            <button type="button" class="btn-outline btn-small nav-toggle" id="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="{{ __('Open navigation') }}">
                 <x-icon name="menu" />
             </button>
-            <h1 class="page-title" title="@yield('title', 'Overview')">@yield('title', 'Overview')</h1>
+            <h1 class="page-title" title="@yield('title', __('Overview'))">@yield('title', __('Overview'))</h1>
             <span class="portal-badge">
-                {{ $isAdminPortal ? 'Global Administration' : 'Coach Portal' }}
+                {{ $isAdminPortal ? __('Global Administration') : __('Coach Portal') }}
             </span>
+            @include('partials.locale-switcher')
             <div class="user-panel">
                 <span class="user-avatar" aria-hidden="true">{{ $initial }}</span>
                 <div class="user-info" title="{{ $authUser->name }}">
                     <span class="user-name">{{ $authUser->name }}</span>
-                    <span class="user-role">{{ str_replace('_', ' ', (string) $roleName) }}</span>
+                    <span class="user-role">{{ Label::lower($roleName) }}</span>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="btn-outline btn-small btn-logout" title="Sign Out"><x-icon name="logout" /><span class="btn-label">Sign Out</span></button>
+                    <button type="submit" class="btn-outline btn-small btn-logout" title="{{ __('Sign Out') }}"><x-icon name="logout" /><span class="btn-label">{{ __('Sign Out') }}</span></button>
                 </form>
             </div>
         </header>
@@ -518,8 +519,8 @@
 
             @if(isset($coachCanManage) && $coachCanManage === false)
                 <x-alert type="warning">
-                    Your coach subscription has expired. You can still view your trainees, programs and history, but creating or changing programs, assignments and schedules is disabled until you renew.
-                    <a href="{{ route('coach.subscription') }}">Renew your subscription</a>
+                    {{ __('Your coach subscription has expired. You can still view your trainees, programs and history, but creating or changing programs, assignments and schedules is disabled until you renew.') }}
+                    <a href="{{ route('coach.subscription') }}">{{ __('Renew your subscription') }}</a>
                 </x-alert>
             @endif
 
@@ -547,7 +548,7 @@
             function setOpen(open) {
                 document.body.classList.toggle('nav-open', open);
                 toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-                toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+                toggle.setAttribute('aria-label', open ? {{ Js::from(__('Close navigation')) }} : {{ Js::from(__('Open navigation')) }});
                 if (open) {
                     var first = sidebar.querySelector('a');
                     if (first) { first.focus(); }

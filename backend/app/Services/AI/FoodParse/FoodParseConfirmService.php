@@ -40,7 +40,7 @@ class FoodParseConfirmService
         try {
             return Cache::lock('food_parse_confirm:'.$data['parse_id'], 30)->block(5, fn () => $this->confirmLocked($user, $key, $data));
         } catch (LockTimeoutException) {
-            throw new ApiException(409, 'This meal is already being saved. Please try again.', 'conflict');
+            throw new ApiException(409, __('This meal is already being saved. Please try again.'), 'conflict');
         }
     }
 
@@ -64,7 +64,7 @@ class FoodParseConfirmService
         $parse = $this->load($user, $key);
         $meal = $data['meal'] ?? $parse['meal'] ?? null;
         if ($meal === null) {
-            throw ValidationException::withMessages(['meal' => 'Choose a meal.']);
+            throw ValidationException::withMessages(['meal' => __('Choose a meal.')]);
         }
         $date = $data['date'] ?? $parse['date'] ?? $this->log->today($user);
         $this->log->assertDate($user, $date);
@@ -73,14 +73,14 @@ class FoodParseConfirmService
         $clientIds = [];
         foreach ($data['items'] as $index => $item) {
             if (! isset($parse['lines'][$item['line_id']])) {
-                throw ValidationException::withMessages(["items.{$index}.line_id" => 'This line is not part of the parse.']);
+                throw ValidationException::withMessages(["items.{$index}.line_id" => __('This line is not part of the parse.')]);
             }
             if (isset($lineIds[$item['line_id']])) {
-                throw ValidationException::withMessages(["items.{$index}.line_id" => 'Each line can be confirmed once.']);
+                throw ValidationException::withMessages(["items.{$index}.line_id" => __('Each line can be confirmed once.')]);
             }
             $id = strtolower((string) $item['client_entry_id']);
             if (isset($clientIds[$id])) {
-                throw ValidationException::withMessages(["items.{$index}.client_entry_id" => 'Each item needs its own client_entry_id.']);
+                throw ValidationException::withMessages(["items.{$index}.client_entry_id" => __('Each item needs its own client_entry_id.')]);
             }
             $lineIds[$item['line_id']] = $clientIds[$id] = true;
         }

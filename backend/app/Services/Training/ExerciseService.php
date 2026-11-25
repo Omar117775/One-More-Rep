@@ -105,7 +105,7 @@ class ExerciseService
 
         if ($exists) {
             throw ValidationException::withMessages([
-                $field => 'An approved exercise with this name already exists.',
+                $field => __('An approved exercise with this name already exists.'),
             ]);
         }
     }
@@ -136,17 +136,23 @@ class ExerciseService
 
     private function storeImage(UploadedFile $file): string
     {
+        // Ephemeral hosting (Render free): a stored file would vanish at the next spin-down or redeploy while the
+        // database kept pointing at it, so refuse explicitly (config filesystems.persistent).
+        if (! config('filesystems.persistent', true)) {
+            throw ValidationException::withMessages(['image' => __('File uploads are disabled on this server because it has no persistent storage.')]);
+        }
+
         // Re-write the bytes without EXIF/GPS/XMP/IPTC metadata; the extension comes from the
         // content, never from the client file name.
         try {
             [$bytes, $extension] = ImageMetadataStripper::strip((string) file_get_contents($file->getRealPath()));
         } catch (\InvalidArgumentException) {
-            throw ValidationException::withMessages(['image' => 'The image could not be processed.']);
+            throw ValidationException::withMessages(['image' => __('The image could not be processed.')]);
         }
 
         $path = 'exercises/'.Str::random(40).'.'.$extension;
         if (! Storage::disk(Exercise::IMAGE_DISK)->put($path, $bytes)) {
-            throw ValidationException::withMessages(['image' => 'The image could not be stored.']);
+            throw ValidationException::withMessages(['image' => __('The image could not be stored.')]);
         }
 
         return $path;
@@ -235,7 +241,7 @@ class ExerciseService
             // Historical sets snapshot the metric type; changing it afterwards would misinterpret them.
             if ($locked->isDirty('metric_type') && ($locked->workoutSets()->exists() || $locked->dayExercises()->exists())) {
                 throw ValidationException::withMessages([
-                    'metric_type' => 'The metric type cannot be changed once workout sets have been logged for this exercise.',
+                    'metric_type' => __('The metric type cannot be changed once workout sets have been logged for this exercise.'),
                 ]);
             }
 
@@ -293,7 +299,7 @@ class ExerciseService
 
             if ($locked->description === null || $locked->primary_muscles === null || $locked->difficulty === null) {
                 throw ValidationException::withMessages([
-                    'content' => 'Add a description, primary muscles and difficulty before marking the content as reviewed.',
+                    'content' => __('Add a description, primary muscles and difficulty before marking the content as reviewed.'),
                 ]);
             }
 
@@ -318,13 +324,13 @@ class ExerciseService
 
             if (ExerciseRequest::query()->where('approved_exercise_id', $locked->id)->exists()) {
                 throw ValidationException::withMessages([
-                    'exercise' => 'This exercise was created from an approved coach request and cannot be deleted. Unpublish it instead.',
+                    'exercise' => __('This exercise was created from an approved coach request and cannot be deleted. Unpublish it instead.'),
                 ]);
             }
 
             if ($locked->dayExercises()->exists() || $locked->workoutSets()->exists()) {
                 throw ValidationException::withMessages([
-                    'exercise' => 'This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.',
+                    'exercise' => __('This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.'),
                 ]);
             }
 
@@ -339,7 +345,7 @@ class ExerciseService
                 }
 
                 throw ValidationException::withMessages([
-                    'exercise' => 'This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.',
+                    'exercise' => __('This exercise is referenced by workout programs or sessions and cannot be deleted. Unpublish it instead.'),
                 ]);
             }
         });
@@ -382,7 +388,7 @@ class ExerciseService
 
         if ($available !== count($uniqueIds)) {
             throw ValidationException::withMessages([
-                'days' => 'One or more exercises are not approved library exercises.',
+                'days' => __('One or more exercises are not approved library exercises.'),
             ]);
         }
     }

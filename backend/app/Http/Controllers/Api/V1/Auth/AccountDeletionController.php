@@ -16,6 +16,6 @@ class AccountDeletionController extends Controller
     {
         $this->deletion->delete($request->user(), AccountDeletionService::ORIGIN_SELF_APP);
 
-        return response()->json(['message' => 'Your account has been deleted.', 'code' => 'account_deleted'], 200);
+        return response()->json(['message' => __('Your account has been deleted.'), 'code' => 'account_deleted'], 200);
     }
 }

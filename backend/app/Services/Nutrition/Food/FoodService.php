@@ -112,7 +112,7 @@ class FoodService
             $usedBy = RecipeIngredient::query()->where('ingredient_id', $food->id)
                 ->whereIn('recipe_id', Food::query()->select('id'))->count();
             if ($usedBy > 0) {
-                throw ValidationException::withMessages(['food' => 'This food is an ingredient of a recipe. Remove it from the recipe first.']);
+                throw ValidationException::withMessages(['food' => __('This food is an ingredient of a recipe. Remove it from the recipe first.')]);
             }
 
             $food->delete();
@@ -135,10 +135,10 @@ class FoodService
     {
         $normalized = FoodTextNormalizer::normalize($data['alias']);
         if ($normalized === '') {
-            throw ValidationException::withMessages(['alias' => 'The alias must contain letters or digits.']);
+            throw ValidationException::withMessages(['alias' => __('The alias must contain letters or digits.')]);
         }
         if (FoodAlias::query()->where('food_id', $food->id)->where('alias_normalized', $normalized)->where('locale', $data['locale'])->exists()) {
-            throw ValidationException::withMessages(['alias' => 'This alias already exists for the food.']);
+            throw ValidationException::withMessages(['alias' => __('This alias already exists for the food.')]);
         }
 
         $alias = new FoodAlias;
@@ -274,7 +274,7 @@ class FoodService
         return DB::transaction(function () use ($actor, $recipe, $rows) {
             $recipe = Food::query()->lockForUpdate()->findOrFail($recipe->id);
             if ($recipe->kind !== FoodKind::RECIPE) {
-                throw ValidationException::withMessages(['ingredients' => 'Only a recipe has ingredients.']);
+                throw ValidationException::withMessages(['ingredients' => __('Only a recipe has ingredients.')]);
             }
 
             $resolved = $this->resolveIngredients($rows);
@@ -313,12 +313,12 @@ class FoodService
     private function resolveIngredients(array $rows, bool $allowInactive = false): array
     {
         if ($rows === [] || count($rows) > 50) {
-            throw ValidationException::withMessages(['ingredients' => 'A recipe needs between 1 and 50 ingredients.']);
+            throw ValidationException::withMessages(['ingredients' => __('A recipe needs between 1 and 50 ingredients.')]);
         }
 
         $ids = array_map(fn ($r) => (int) $r['food_id'], $rows);
         if (count(array_unique($ids)) !== count($ids)) {
-            throw ValidationException::withMessages(['ingredients' => 'An ingredient can only appear once.']);
+            throw ValidationException::withMessages(['ingredients' => __('An ingredient can only appear once.')]);
         }
 
         $foods = Food::query()->whereIn('id', $ids)->get()->keyBy('id');
@@ -326,7 +326,7 @@ class FoodService
         foreach ($rows as $row) {
             $food = $foods->get((int) $row['food_id']);
             if ($food === null || $food->kind === FoodKind::RECIPE || (! $allowInactive && ! $food->is_active)) {
-                throw ValidationException::withMessages(['ingredients' => 'Each ingredient must be an existing, active, non-recipe food.']);
+                throw ValidationException::withMessages(['ingredients' => __('Each ingredient must be an existing, active, non-recipe food.')]);
             }
             $out[] = ['per100g' => $food->per100g(), 'grams' => (float) $row['grams']];
         }

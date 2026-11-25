@@ -79,12 +79,12 @@ class StoreWorkoutProgramRequest extends FormRequest
                     $path = "days.{$dayIndex}.cardio_items.{$index}";
 
                     if (($item['target_duration_seconds'] ?? null) === null && ($item['target_distance_km'] ?? null) === null) {
-                        $validator->errors()->add("{$path}.target_duration_seconds", 'A target duration and/or distance is required.');
+                        $validator->errors()->add("{$path}.target_duration_seconds", __('A target duration and/or distance is required.'));
                     }
 
                     if (isset($item['sort_order'])) {
                         if (isset($seen[(int) $item['sort_order']])) {
-                            $validator->errors()->add("{$path}.sort_order", 'The sort order must be unique within a program day.');
+                            $validator->errors()->add("{$path}.sort_order", __('The sort order must be unique within a program day.'));
                         }
 
                         $seen[(int) $item['sort_order']] = true;
@@ -109,7 +109,7 @@ class StoreWorkoutProgramRequest extends FormRequest
                     if (is_numeric($min) && is_numeric($max) && (int) $min > (int) $max) {
                         $validator->errors()->add(
                             "days.{$dayIndex}.exercises.{$exerciseIndex}.target_reps_max",
-                            'The maximum repetitions must be greater than or equal to the minimum repetitions.',
+                            __('The maximum repetitions must be greater than or equal to the minimum repetitions.'),
                         );
                     }
                 }
@@ -133,7 +133,7 @@ class StoreWorkoutProgramRequest extends FormRequest
                     if (isset($seen[$sortOrder])) {
                         $validator->errors()->add(
                             "days.{$dayIndex}.exercises.{$exerciseIndex}.sort_order",
-                            'The sort order must be unique within a program day.',
+                            __('The sort order must be unique within a program day.'),
                         );
                     }
 

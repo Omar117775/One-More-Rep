@@ -9,7 +9,8 @@
     @include('partials.ui-standalone')
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{{ __('Skip to main content') }}</a>
+    <div class="locale-switch-floating">@include('partials.locale-switcher')</div>
     <div class="auth-wrap">
         <main class="auth-card @yield('card-class')" id="main-content">
             <div class="auth-brand">

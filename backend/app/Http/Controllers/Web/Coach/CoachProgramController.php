@@ -58,7 +58,7 @@ class CoachProgramController extends Controller
     {
         $program = $this->programs->create($request->user(), $request->validated());
 
-        return redirect()->route('coach.programs.show', $program->id)->with('success', 'Program created.');
+        return redirect()->route('coach.programs.show', $program->id)->with('success', __('Program created.'));
     }
 
     public function show(Request $request, int $id): View
@@ -102,7 +102,7 @@ class CoachProgramController extends Controller
     {
         $program = $this->programs->update($request->user(), $this->findOwned($request, $id), $request->validated());
 
-        return redirect()->route('coach.programs.show', $program->id)->with('success', 'Program updated.');
+        return redirect()->route('coach.programs.show', $program->id)->with('success', __('Program updated.'));
     }
 
     /** Programs with assignment history cannot be deleted; the service rejects it and the message is shown. */
@@ -110,7 +110,7 @@ class CoachProgramController extends Controller
     {
         $this->programs->delete($request->user(), $this->findOwned($request, $id));
 
-        return redirect()->route('coach.programs')->with('success', 'Program deleted.');
+        return redirect()->route('coach.programs')->with('success', __('Program deleted.'));
     }
 
     public function toggleActive(Request $request, int $id): RedirectResponse
@@ -118,7 +118,7 @@ class CoachProgramController extends Controller
         $program = $this->findOwned($request, $id);
         $updated = $this->programs->update($request->user(), $program, ['is_active' => ! $program->is_active]);
 
-        return back()->with('success', $updated->is_active ? 'Program activated.' : 'Program marked inactive.');
+        return back()->with('success', $updated->is_active ? __('Program activated.') : __('Program marked inactive.'));
     }
 
     public function assign(AssignProgramRequest $request): RedirectResponse
@@ -128,12 +128,12 @@ class CoachProgramController extends Controller
 
         // Missing, foreign and trainee-owned program ids all get the same generic error.
         if (! $program) {
-            throw ValidationException::withMessages(['program_id' => 'The selected program is not available.']);
+            throw ValidationException::withMessages(['program_id' => __('The selected program is not available.')]);
         }
 
         $assignment = $this->programs->assign($coach, $program, Arr::except($request->validated(), ['program_id']));
 
-        return redirect()->route('coach.trainees.show', $assignment->trainee_id)->with('success', 'Program assigned.');
+        return redirect()->route('coach.trainees.show', $assignment->trainee_id)->with('success', __('Program assigned.'));
     }
 
     public function endAssignment(Request $request, int $id): RedirectResponse
@@ -148,7 +148,7 @@ class CoachProgramController extends Controller
         $trainee = $this->access->resolveTrainee($coach, $assignment->trainee_id, CoachService::WORKOUT);
         $this->programs->end($coach, $assignment);
 
-        return redirect()->route('coach.trainees.show', $trainee->id)->with('success', 'Assignment ended.');
+        return redirect()->route('coach.trainees.show', $trainee->id)->with('success', __('Assignment ended.'));
     }
 
     private function findOwned(Request $request, int $id): WorkoutProgram

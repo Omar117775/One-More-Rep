@@ -1,16 +1,16 @@
 @extends('layouts.dashboard')
 
-@section('title', $plan ? 'Edit Nutrition Plan' : 'New Nutrition Plan')
+@section('title', $plan ? __('Edit Nutrition Plan') : __('New Nutrition Plan'))
 
 @section('content')
     @include('coach.partials.errors')
 
     @unless($coachCanManage)
-        <x-alert type="warning">Saving is disabled while your coach subscription is expired.</x-alert>
+        <x-alert type="warning">{{ __('Saving is disabled while your coach subscription is expired.') }}</x-alert>
     @endunless
 
     <div class="mb-md">
-        <a href="{{ route('coach.trainees.show', $trainee->id) }}" class="btn-outline btn-small">← Back</a>
+        <a href="{{ route('coach.trainees.show', $trainee->id) }}" class="btn-outline btn-small"><span class="dir-arrow" aria-hidden="true">←</span> {{ __('Back') }}</a>
     </div>
 
     <form action="{{ $plan ? route('coach.nutrition.update', [$trainee->id, $plan->id]) : route('coach.nutrition.store', $trainee->id) }}" method="POST" id="nutrition-form">
@@ -19,44 +19,44 @@
             @method('PUT')
         @endif
 
-        <x-card title="Plan for {{ $trainee->name }}">
+        <x-card :title="__('Plan for :name', ['name' => $trainee->name])">
             <div class="panel-body stack">
                 <div>
-                    <label class="form-label" for="title">Title</label>
+                    <label class="form-label" for="title">{{ __('Title') }}</label>
                     <input id="title" type="text" name="title" value="{{ old('title', $plan?->title) }}" class="form-field" required minlength="2" maxlength="120">
                 </div>
                 <div>
-                    <label class="form-label" for="notes">Notes</label>
+                    <label class="form-label" for="notes">{{ __('Notes') }}</label>
                     <textarea id="notes" name="notes" rows="3" maxlength="5000" class="form-field">{{ old('notes', $plan?->notes) }}</textarea>
                 </div>
                 <div class="form-grid">
                     <div>
-                        <label class="form-label" for="starts_on">Starts on (optional)</label>
+                        <label class="form-label" for="starts_on">{{ __('Starts on (optional)') }}</label>
                         <input id="starts_on" type="date" name="starts_on" value="{{ old('starts_on', $plan?->starts_on?->toDateString()) }}" class="form-field">
                     </div>
                     <div>
-                        <label class="form-label" for="ends_on">Ends on (optional)</label>
+                        <label class="form-label" for="ends_on">{{ __('Ends on (optional)') }}</label>
                         <input id="ends_on" type="date" name="ends_on" value="{{ old('ends_on', $plan?->ends_on?->toDateString()) }}" class="form-field">
                     </div>
                 </div>
                 <label class="muted">
                     <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $plan?->is_active ?? true))> Active
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $plan?->is_active ?? true))> {{ __('Active') }}
                 </label>
             </div>
         </x-card>
 
-        <x-card title="Days, meals and foods">
+        <x-card :title="__('Days, meals and foods')">
             <x-slot:actions>
-                <button type="button" class="btn-outline btn-small" id="add-day">Add day</button>
+                <button type="button" class="btn-outline btn-small" id="add-day">{{ __('Add day') }}</button>
             </x-slot:actions>
             <div class="panel-body">
-                <p class="muted mb-md">Use one "Every day" block, or separate blocks for specific weekdays, never both. Calories and macros are for the quantity entered. Saving replaces the days; replaced rows are kept as history.</p>
+                <p class="muted mb-md">{{ __('Use one "Every day" block, or separate blocks for specific weekdays, never both. Calories and macros are for the quantity entered. Saving replaces the days; replaced rows are kept as history.') }}</p>
                 <div id="days"></div>
             </div>
         </x-card>
 
-        <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ $plan ? 'Save changes' : 'Create plan' }}</button>
+        <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ $plan ? __('Save changes') : __('Create plan') }}</button>
     </form>
 
     @php
@@ -65,8 +65,36 @@
     <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
     <script nonce="{{ $cspNonce ?? '' }}">
         (function () {
+            const T = {{ Js::from([
+                'Monday' => __('Monday'),
+                'Tuesday' => __('Tuesday'),
+                'Wednesday' => __('Wednesday'),
+                'Thursday' => __('Thursday'),
+                'Friday' => __('Friday'),
+                'Saturday' => __('Saturday'),
+                'Sunday' => __('Sunday'),
+                'Remove food' => __('Remove food'),
+                'Food' => __('Food'),
+                'Quantity' => __('Quantity'),
+                'Unit' => __('Unit'),
+                'kcal' => __('kcal'),
+                'Protein (g)' => __('Protein (g)'),
+                'Carbs (g)' => __('Carbs (g)'),
+                'Fat (g)' => __('Fat (g)'),
+                'Add food' => __('Add food'),
+                'Remove meal' => __('Remove meal'),
+                'Meal name' => __('Meal name'),
+                'Time (optional)' => __('Time (optional)'),
+                'Notes' => __('Notes'),
+                'Foods' => __('Foods'),
+                'Every day' => __('Every day'),
+                'Add meal' => __('Add meal'),
+                'Remove day' => __('Remove day'),
+                'Day' => __('Day'),
+                'Meals' => __('Meals'),
+            ]) }};
             const data = JSON.parse(document.getElementById('builder-data').textContent);
-            const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const weekdays = [T['Monday'], T['Tuesday'], T['Wednesday'], T['Thursday'], T['Friday'], T['Saturday'], T['Sunday']];
             const daysEl = document.getElementById('days');
 
             function el(tag, attrs, children) {
@@ -99,16 +127,16 @@
             function itemRow(values) {
                 const unit = el('select', { class: 'form-field', 'data-f': 'unit', required: 'required' },
                     data.units.map((u) => option(u, u, u === (values.unit || 'g'))));
-                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove food' });
+                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove food'] });
                 const row = el('div', { class: 'builder-item', 'data-kind': 'item' }, [
                     el('div', { class: 'form-grid' }, [
-                        field('Food', input('food_name', 'text', values.food_name, { required: 'required', maxlength: 150 })),
-                        field('Quantity', input('quantity', 'number', values.quantity, { required: 'required', min: 0, max: 99999, step: '0.01' })),
-                        field('Unit', unit),
-                        field('kcal', input('kcal', 'number', values.kcal, { required: 'required', min: 0, max: 99999, step: '0.01' })),
-                        field('Protein (g)', input('protein_g', 'number', values.protein_g, { min: 0, max: 9999, step: '0.01' })),
-                        field('Carbs (g)', input('carbs_g', 'number', values.carbs_g, { min: 0, max: 9999, step: '0.01' })),
-                        field('Fat (g)', input('fat_g', 'number', values.fat_g, { min: 0, max: 9999, step: '0.01' })),
+                        field(T['Food'], input('food_name', 'text', values.food_name, { required: 'required', maxlength: 150 })),
+                        field(T['Quantity'], input('quantity', 'number', values.quantity, { required: 'required', min: 0, max: 99999, step: '0.01' })),
+                        field(T['Unit'], unit),
+                        field(T['kcal'], input('kcal', 'number', values.kcal, { required: 'required', min: 0, max: 99999, step: '0.01' })),
+                        field(T['Protein (g)'], input('protein_g', 'number', values.protein_g, { min: 0, max: 9999, step: '0.01' })),
+                        field(T['Carbs (g)'], input('carbs_g', 'number', values.carbs_g, { min: 0, max: 9999, step: '0.01' })),
+                        field(T['Fat (g)'], input('fat_g', 'number', values.fat_g, { min: 0, max: 9999, step: '0.01' })),
                     ]),
                     el('div', { class: 'mt-compact' }, [remove]),
                 ]);
@@ -118,15 +146,15 @@
 
             function mealRow(values) {
                 const items = el('div', { 'data-role': 'items' });
-                const addItem = el('button', { type: 'button', class: 'btn-outline btn-small', text: 'Add food' });
-                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove meal' });
+                const addItem = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add food'] });
+                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove meal'] });
                 const row = el('div', { class: 'builder-item', 'data-kind': 'meal' }, [
                     el('div', { class: 'form-grid' }, [
-                        field('Meal name', input('name', 'text', values.name, { required: 'required', maxlength: 100 })),
-                        field('Time (optional)', input('meal_time', 'time', values.meal_time)),
-                        field('Notes', input('notes', 'text', values.notes, { maxlength: 1000 })),
+                        field(T['Meal name'], input('name', 'text', values.name, { required: 'required', maxlength: 100 })),
+                        field(T['Time (optional)'], input('meal_time', 'time', values.meal_time)),
+                        field(T['Notes'], input('notes', 'text', values.notes, { maxlength: 1000 })),
                     ]),
-                    el('div', { class: 'builder-title mt-compact', text: 'Foods' }),
+                    el('div', { class: 'builder-title mt-compact', text: T['Foods'] }),
                     items,
                     el('div', { class: 'row-actions' }, [addItem, remove]),
                 ]);
@@ -138,14 +166,14 @@
 
             function dayBlock(values) {
                 const dow = el('select', { class: 'form-field', 'data-f': 'day_of_week' },
-                    [option('', 'Every day', values.day_of_week === null || values.day_of_week === undefined || values.day_of_week === '')]
+                    [option('', T['Every day'], values.day_of_week === null || values.day_of_week === undefined || values.day_of_week === '')]
                         .concat(weekdays.map((w, i) => option(i + 1, (i + 1) + ' - ' + w, Number(values.day_of_week) === i + 1))));
                 const meals = el('div', { 'data-role': 'meals' });
-                const addMeal = el('button', { type: 'button', class: 'btn-outline btn-small', text: 'Add meal' });
-                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove day' });
+                const addMeal = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add meal'] });
+                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove day'] });
                 const block = el('div', { class: 'builder-day', 'data-kind': 'day' }, [
-                    el('div', { class: 'form-grid' }, [field('Day', dow)]),
-                    el('div', { class: 'builder-title mt-lg', text: 'Meals' }),
+                    el('div', { class: 'form-grid' }, [field(T['Day'], dow)]),
+                    el('div', { class: 'builder-title mt-lg', text: T['Meals'] }),
                     meals,
                     el('div', { class: 'row-actions' }, [addMeal, remove]),
                 ]);

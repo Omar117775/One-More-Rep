@@ -34,7 +34,7 @@ class UpdateBodyMeasurementRequest extends FormRequest
             $editable = ['measured_on', 'weight_kg', 'body_fat_percentage', 'waist_cm', 'chest_cm', 'arm_cm'];
 
             if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('measurements', 'At least one editable field is required.');
+                $validator->errors()->add('measurements', __('At least one editable field is required.'));
             }
         });
     }

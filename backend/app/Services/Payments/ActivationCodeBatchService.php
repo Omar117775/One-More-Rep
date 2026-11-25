@@ -50,11 +50,11 @@ class ActivationCodeBatchService
         $maxDays = (int) config('activation.batch.max_expiry_days', 730);
 
         if ($quantity < 1 || $quantity > $max) {
-            throw ValidationException::withMessages(['quantity' => "Quantity must be between 1 and {$max}."]);
+            throw ValidationException::withMessages(['quantity' => __('Quantity must be between 1 and :max.', ['max' => $max])]);
         }
 
         if ($expiresInDays !== null && ($expiresInDays < $minDays || $expiresInDays > $maxDays)) {
-            throw ValidationException::withMessages(['expires_in_days' => "Expiry must be between {$minDays} and {$maxDays} days, or empty for no expiry."]);
+            throw ValidationException::withMessages(['expires_in_days' => __('Expiry must be between :minDays and :maxDays days, or empty for no expiry.', ['minDays' => $minDays, 'maxDays' => $maxDays])]);
         }
 
         return DB::transaction(function () use ($admin, $plan, $quantity, $expiresInDays, $note): ActivationCodeBatch {
@@ -62,7 +62,7 @@ class ActivationCodeBatchService
             $locked = SubscriptionPlan::query()->lockForUpdate()->findOrFail($plan->id);
 
             if (! $locked->isPlatformTraineePlan() || ! $locked->is_active) {
-                throw ValidationException::withMessages(['plan_id' => 'Codes can only be generated for an active platform trainee plan.']);
+                throw ValidationException::withMessages(['plan_id' => __('Codes can only be generated for an active platform trainee plan.')]);
             }
 
             $now = CarbonImmutable::now();
@@ -223,13 +223,13 @@ class ActivationCodeBatchService
         $this->assertAdmin($admin);
 
         if ($code->source !== ActivationCodeSource::BATCH || $code->code_encrypted === null || $code->state() !== ActivationCodeState::UNUSED) {
-            throw new ApiException(409, 'This code can no longer be viewed.', 'code_not_viewable');
+            throw new ApiException(409, __('This code can no longer be viewed.'), 'code_not_viewable');
         }
 
         try {
             $plain = Crypt::decryptString($code->code_encrypted);
         } catch (DecryptException) {
-            throw new ApiException(409, 'This code can no longer be viewed.', 'code_not_viewable');
+            throw new ApiException(409, __('This code can no longer be viewed.'), 'code_not_viewable');
         }
 
         $this->auditLogger->log($admin, AuditAction::ACTIVATION_CODE_VIEWED->value, $code, [
@@ -263,7 +263,7 @@ class ActivationCodeBatchService
         $this->assertAdmin($admin);
 
         if (! isset($filters['plan_id']) && ! isset($filters['batch_id'])) {
-            throw ValidationException::withMessages(['batch_id' => 'Choose a plan or a batch to export.']);
+            throw ValidationException::withMessages(['batch_id' => __('Choose a plan or a batch to export.')]);
         }
 
         // Pre-pass: count the rows whose encrypted copy cannot be decrypted (e.g. APP_KEY rotated without
@@ -341,11 +341,11 @@ class ActivationCodeBatchService
         $maxIds = (int) config('activation.batch.max_bulk_revoke_ids', 500);
 
         if (($ids === []) === ($batchId === null)) {
-            throw ValidationException::withMessages(['ids' => 'Provide either a list of code ids or a batch id.']);
+            throw ValidationException::withMessages(['ids' => __('Provide either a list of code ids or a batch id.')]);
         }
 
         if (count($ids) > $maxIds) {
-            throw ValidationException::withMessages(['ids' => "At most {$maxIds} codes can be revoked by id at once. Revoke a whole batch instead."]);
+            throw ValidationException::withMessages(['ids' => __('At most :maxIds codes can be revoked by id at once. Revoke a whole batch instead.', ['maxIds' => $maxIds])]);
         }
 
         return DB::transaction(function () use ($admin, $ids, $batchId, $reason): int {
@@ -366,7 +366,7 @@ class ActivationCodeBatchService
                 ]);
 
             if ($revoked === 0) {
-                throw ValidationException::withMessages(['ids' => 'No unused codes matched.']);
+                throw ValidationException::withMessages(['ids' => __('No unused codes matched.')]);
             }
 
             $this->auditLogger->log($admin, AuditAction::ACTIVATION_CODES_BULK_REVOKED->value, $admin, [

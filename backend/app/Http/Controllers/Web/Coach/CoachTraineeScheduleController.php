@@ -28,7 +28,7 @@ class CoachTraineeScheduleController extends Controller
 
         return redirect()
             ->route('coach.trainees.show', ['trainee' => $trainee->id, 'from' => $request->input('from'), 'to' => $request->input('to')])
-            ->with('success', "Schedule generated: {$result['created']} workout days, {$result['rest_days']} rest days, {$result['skipped']} skipped.");
+            ->with('success', __('Schedule generated: :result workout days, :result2 rest days, :result3 skipped.', ['result' => $result['created'], 'result2' => $result['rest_days'], 'result3' => $result['skipped']]));
     }
 
     public function cancel(Request $request, int $trainee, int $entry): RedirectResponse
@@ -39,6 +39,6 @@ class CoachTraineeScheduleController extends Controller
 
         $this->schedule->cancel($coach, $owned);
 
-        return back()->with('success', 'Schedule entry canceled.');
+        return back()->with('success', __('Schedule entry canceled.'));
     }
 }

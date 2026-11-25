@@ -52,7 +52,7 @@ class AdminDiscountVoucherController extends Controller
 
         $voucher = $this->vouchers->create($request->user(), $data);
 
-        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', "Voucher {$voucher->code} created.");
+        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher :code created.', ['code' => $voucher->code]));
     }
 
     public function show(int $id): View
@@ -90,7 +90,7 @@ class AdminDiscountVoucherController extends Controller
 
         $this->vouchers->update($request->user(), $voucher, $data);
 
-        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', 'Voucher updated.');
+        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher updated.'));
     }
 
     public function activate(Request $request, int $id): RedirectResponse
@@ -100,7 +100,7 @@ class AdminDiscountVoucherController extends Controller
 
         $this->vouchers->setActive($request->user(), $voucher, true);
 
-        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', 'Voucher activated.');
+        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher activated.'));
     }
 
     public function deactivate(ReasonRequest $request, int $id): RedirectResponse
@@ -110,7 +110,7 @@ class AdminDiscountVoucherController extends Controller
 
         $this->vouchers->setActive($request->user(), $voucher, false, $request->validated()['reason']);
 
-        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', 'Voucher deactivated.');
+        return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher deactivated.'));
     }
 
     /** @return array<string, mixed> */

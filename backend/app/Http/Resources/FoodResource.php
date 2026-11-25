@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Catalog\FoodCategoryNames;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,6 +19,8 @@ class FoodResource extends JsonResource
             'name_ar' => $this->name_ar,
             'kind' => $this->kind->value,
             'category' => $this->category,
+            // Arabic label of the stored (English) category; null when the category has no curated translation.
+            'category_ar' => FoodCategoryNames::arabic($this->category),
             'brand' => $this->brand,
             'barcode' => $this->barcode,
             'per_100g' => [

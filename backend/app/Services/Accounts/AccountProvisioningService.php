@@ -43,7 +43,7 @@ class AccountProvisioningService
 
         if (! in_array($role, self::ALLOWED_ROLES, true)) {
             throw ValidationException::withMessages([
-                'role' => 'Only coach and trainee accounts can be created.',
+                'role' => __('Only coach and trainee accounts can be created.'),
             ]);
         }
 
@@ -68,7 +68,7 @@ class AccountProvisioningService
         $message = strtolower($exception->getMessage());
 
         if (str_contains($message, 'unique') || str_contains($message, 'duplicate key')) {
-            return ValidationException::withMessages(['email' => 'The email has already been taken.']);
+            return ValidationException::withMessages(['email' => __('The email has already been taken.')]);
         }
 
         return null;

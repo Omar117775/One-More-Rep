@@ -108,20 +108,20 @@ class ActivationCodeService
         $days = (int) $data['expires_in_days'];
 
         if ($days < $min || $days > $max) {
-            throw ValidationException::withMessages(['expires_in_days' => "Expiry must be between {$min} and {$max} days."]);
+            throw ValidationException::withMessages(['expires_in_days' => __('Expiry must be between :min and :max days.', ['min' => $min, 'max' => $max])]);
         }
 
         $items = array_values($data['items']);
 
         if ($items === [] || count($items) > 10) {
-            throw ValidationException::withMessages(['items' => 'Between 1 and 10 items are required.']);
+            throw ValidationException::withMessages(['items' => __('Between 1 and 10 items are required.')]);
         }
 
         return DB::transaction(function () use ($admin, $target, $data, $items, $days): array {
             $locked = User::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active || $this->subscriptions->accountTypeFor($locked) !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['user_id' => 'The selected user is not an active trainee.']);
+                throw ValidationException::withMessages(['user_id' => __('The selected user is not an active trainee.')]);
             }
 
             $request = null;
@@ -129,11 +129,11 @@ class ActivationCodeService
                 $request = ActivationRequest::query()->whereKey((int) $data['activation_request_id'])->lockForUpdate()->first();
 
                 if ($request === null || $request->user_id !== $locked->id || $request->status !== ActivationRequestStatus::PENDING) {
-                    throw ValidationException::withMessages(['activation_request_id' => 'The activation request is not available.']);
+                    throw ValidationException::withMessages(['activation_request_id' => __('The activation request is not available.')]);
                 }
 
                 if (ActivationCode::query()->where('activation_request_id', $request->id)->whereNull('revoked_at')->exists()) {
-                    throw ValidationException::withMessages(['activation_request_id' => 'A code was already issued for this request.']);
+                    throw ValidationException::withMessages(['activation_request_id' => __('A code was already issued for this request.')]);
                 }
             }
 
@@ -186,12 +186,12 @@ class ActivationCodeService
             $type = (string) ($input['type'] ?? '');
 
             if ($plan === null || ! $plan->is_active || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(["items.{$index}.plan_id" => 'This plan is not available.']);
+                throw ValidationException::withMessages(["items.{$index}.plan_id" => __('This plan is not available.')]);
             }
 
             if ($type === ActivationItemKind::PLATFORM->value) {
                 if ($plan->isServicePlan() || $platform) {
-                    throw ValidationException::withMessages(["items.{$index}.plan_id" => $platform ? 'Only one platform item is allowed.' : 'A platform item needs a platform plan.']);
+                    throw ValidationException::withMessages(["items.{$index}.plan_id" => $platform ? __('Only one platform item is allowed.') : __('A platform item needs a platform plan.')]);
                 }
 
                 $platform = true;
@@ -201,7 +201,7 @@ class ActivationCodeService
             }
 
             if ($type !== ActivationItemKind::SERVICE->value || ! $plan->isServicePlan()) {
-                throw ValidationException::withMessages(["items.{$index}.type" => 'A service item needs a coaching service plan.']);
+                throw ValidationException::withMessages(["items.{$index}.type" => __('A service item needs a coaching service plan.')]);
             }
 
             $relationship = CoachTraineeRelationship::query()
@@ -212,23 +212,23 @@ class ActivationCodeService
                 ->first();
 
             if ($relationship === null) {
-                throw ValidationException::withMessages(["items.{$index}.relationship_id" => 'The selected coach relationship is not available.']);
+                throw ValidationException::withMessages(["items.{$index}.relationship_id" => __('The selected coach relationship is not available.')]);
             }
 
             $key = $relationship->id.':'.$plan->service->value;
             if (isset($seen[$key])) {
-                throw ValidationException::withMessages(["items.{$index}.plan_id" => 'This service is already part of the code.']);
+                throw ValidationException::withMessages(["items.{$index}.plan_id" => __('This service is already part of the code.')]);
             }
             $seen[$key] = true;
 
             $resolved = $this->prices->resolve($plan, $relationship->coach_id);
 
             if (! $resolved['is_available']) {
-                throw ValidationException::withMessages(["items.{$index}.plan_id" => 'This plan is not available for the selected coach.']);
+                throw ValidationException::withMessages(["items.{$index}.plan_id" => __('This plan is not available for the selected coach.')]);
             }
 
             if (ServiceEntitlement::query()->where('relationship_id', $relationship->id)->where('service', $plan->service->value)->whereNull('revoked_at')->whereNull('ends_at')->exists()) {
-                throw ValidationException::withMessages(["items.{$index}.plan_id" => 'An open-ended entitlement already exists for this service.']);
+                throw ValidationException::withMessages(["items.{$index}.plan_id" => __('An open-ended entitlement already exists for this service.')]);
             }
 
             $rows[] = $this->itemRow(ActivationItemKind::SERVICE, $plan, $relationship->id, $resolved['price_minor']);
@@ -373,7 +373,7 @@ class ActivationCodeService
                     'requested_plan_id' => $planId,
                 ]);
 
-                throw new ApiException(422, 'This activation code belongs to a different plan.', 'code_plan_mismatch');
+                throw new ApiException(422, __('This activation code belongs to a different plan.'), 'code_plan_mismatch');
             } catch (ValidationException|ConflictHttpException|InvalidArgumentException) {
                 // Includes a relationship that is no longer live: the claim rolls back, the code stays unredeemed.
                 $subscription = null;
@@ -391,7 +391,7 @@ class ActivationCodeService
                 'user_id' => $user->id,
             ]);
 
-            throw ValidationException::withMessages(['code' => self::INVALID_MESSAGE]);
+            throw ValidationException::withMessages(['code' => __(self::INVALID_MESSAGE)]);
         }
 
         return $subscription;
@@ -438,7 +438,7 @@ class ActivationCodeService
 
         if ($linked !== 1) {
             // Never leave a claimed code without its subscription: roll the whole redemption back (generic 422).
-            throw new ConflictHttpException('The activation code could not be linked to its subscription.');
+            throw new ConflictHttpException(__('The activation code could not be linked to its subscription.'));
         }
 
         $code->forceFill(['redeemed_subscription_id' => $subscription->id])->syncOriginal();
@@ -515,7 +515,7 @@ class ActivationCodeService
             ->update($target + ['redeemed_at' => $now, 'updated_at' => $now]);
 
         if ($updated !== 1) {
-            throw new ConflictHttpException('The activation code item was already redeemed.');
+            throw new ConflictHttpException(__('The activation code item was already redeemed.'));
         }
     }
 
@@ -536,7 +536,7 @@ class ActivationCodeService
             ->update($target + ['redeemed_at' => $now, 'updated_at' => $now]);
 
         if ($updated !== 1) {
-            throw new ConflictHttpException('The activation code was already redeemed.');
+            throw new ConflictHttpException(__('The activation code was already redeemed.'));
         }
     }
 
@@ -571,21 +571,21 @@ class ActivationCodeService
             $locked = ActivationCode::query()->lockForUpdate()->findOrFail($code->id);
 
             if ($locked->replaced_by_id !== null) {
-                throw ValidationException::withMessages(['code' => 'This code was already replaced.']);
+                throw ValidationException::withMessages(['code' => __('This code was already replaced.')]);
             }
 
             if ($locked->source === ActivationCodeSource::ADMIN_ISSUE) {
-                throw ValidationException::withMessages(['code' => 'An admin-issued code is replaced by issuing a new code.']);
+                throw ValidationException::withMessages(['code' => __('An admin-issued code is replaced by issuing a new code.')]);
             }
 
             if ($locked->source === ActivationCodeSource::BATCH) {
-                throw ValidationException::withMessages(['code' => 'A plan code cannot be reissued. Revoke it and generate a new batch.']);
+                throw ValidationException::withMessages(['code' => __('A plan code cannot be reissued. Revoke it and generate a new batch.')]);
             }
 
             $payment = Payment::query()->lockForUpdate()->findOrFail($locked->payment_id);
 
             if ($payment->status !== PaymentStatus::APPROVED) {
-                throw ValidationException::withMessages(['code' => 'Only approved payments can have codes.']);
+                throw ValidationException::withMessages(['code' => __('Only approved payments can have codes.')]);
             }
 
             // S-L5: a payment whose receipt was voided (refund/cancellation) gets no new code unless an admin
@@ -594,14 +594,14 @@ class ActivationCodeService
             $override = trim((string) $overrideReason);
 
             if ($voided && $override === '') {
-                throw ValidationException::withMessages(['override_reason' => 'The receipt for this payment is voided. Give an override_reason to reissue a code.']);
+                throw ValidationException::withMessages(['override_reason' => __('The receipt for this payment is voided. Give an override_reason to reissue a code.')]);
             }
 
             if ($locked->revoked_at === null) {
                 $this->assertRevocable($locked);
                 $this->markRevoked($admin, $locked, $reason);
             } elseif ($locked->redeemed_at !== null) {
-                throw ValidationException::withMessages(['code' => 'A redeemed code cannot be replaced.']);
+                throw ValidationException::withMessages(['code' => __('A redeemed code cannot be replaced.')]);
             }
 
             [$replacement, $plain] = $this->issue($admin, $payment);
@@ -625,11 +625,11 @@ class ActivationCodeService
     private function assertRevocable(ActivationCode $code): void
     {
         if ($code->redeemed_at !== null) {
-            throw ValidationException::withMessages(['code' => 'A redeemed code cannot be revoked.']);
+            throw ValidationException::withMessages(['code' => __('A redeemed code cannot be revoked.')]);
         }
 
         if ($code->revoked_at !== null) {
-            throw ValidationException::withMessages(['code' => 'This code is already revoked.']);
+            throw ValidationException::withMessages(['code' => __('This code is already revoked.')]);
         }
     }
 

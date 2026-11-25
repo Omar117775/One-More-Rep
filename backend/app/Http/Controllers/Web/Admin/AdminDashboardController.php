@@ -103,7 +103,7 @@ class AdminDashboardController extends Controller
     {
         // Prevent an administrator from disabling their own account.
         if ($id === Auth::id()) {
-            return back()->with('error', 'You cannot change your own administrator account status.');
+            return back()->with('error', __('You cannot change your own administrator account status.'));
         }
 
         $user = null;
@@ -141,16 +141,16 @@ class AdminDashboardController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return back()->with('error', 'Unable to update the user account. No changes were made.');
+            return back()->with('error', __('Unable to update the user account. No changes were made.'));
         }
 
         if ($protected) {
-            return back()->with('error', 'Super admin accounts cannot be enabled or disabled from the web console.');
+            return back()->with('error', __('Super admin accounts cannot be enabled or disabled from the web console.'));
         }
 
-        $action = $user->is_active ? 'enabled' : 'disabled';
-
-        return back()->with('success', "User account {$user->email} has been {$action}.");
+        return back()->with('success', $user->is_active
+            ? __('User account :email has been enabled.', ['email' => $user->email])
+            : __('User account :email has been disabled.', ['email' => $user->email]));
     }
 
     /** Super-admin account deletion (origin `admin`): reason and an explicit confirmation are mandatory. */
@@ -174,7 +174,7 @@ class AdminDashboardController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.users')->with('success', 'The account has been deleted and its personal data erased.');
+        return redirect()->route('admin.users')->with('success', __('The account has been deleted and its personal data erased.'));
     }
 
     /**

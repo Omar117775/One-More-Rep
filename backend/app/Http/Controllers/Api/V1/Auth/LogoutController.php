@@ -15,6 +15,6 @@ class LogoutController extends Controller
     {
         $this->tokenService->revokeCurrent($request->user());
 
-        return response()->json(['message' => 'Logged out.'], 200);
+        return response()->json(['message' => __('Logged out.')], 200);
     }
 }

@@ -37,3 +37,9 @@ Thumbs.db
 
 /opencode.json.backup
 /o_e7820c398ffe2nZ4eLcxa1ssdZ
+
+# Release artifacts (APK/AAB, QA logs and screenshots), Android build output, local tool config and DB backups
+/releases/
+/mobile/android/build/
+/.claude/launch.json
+*.dump

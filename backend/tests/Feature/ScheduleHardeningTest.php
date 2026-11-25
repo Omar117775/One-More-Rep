@@ -225,6 +225,29 @@ class ScheduleHardeningTest extends FeatureTestCase
         $this->assertSame('completed', $near->fresh()->status->value);
     }
 
+    public function test_the_schedule_validation_message_is_arabic_for_accept_language_ar(): void
+    {
+        $trainee = $this->createTrainee();
+        $assignment = $this->ownAssignment($trainee);
+        $exerciseId = $assignment->program->days()->first()->exercises()->first()->exercise_id;
+        $dayId = $assignment->program->days()->first()->id;
+        $far = ScheduleEntry::create(['trainee_id' => $trainee->id, 'workout_assignment_id' => $assignment->id, 'workout_program_day_id' => $dayId, 'scheduled_date' => '2026-11-09', 'status' => 'scheduled']);
+
+        $payload = [
+            'assignment_id' => $assignment->id,
+            'schedule_entry_id' => $far->id,
+            'started_at' => now()->subHours(2)->toIso8601String(),
+            'completed_at' => now()->subHour()->toIso8601String(),
+            'sets' => [['exercise_id' => $exerciseId, 'set_number' => 1, 'reps' => 5, 'weight_kg' => 40]],
+        ];
+
+        $english = $this->postJson('/api/v1/trainee/sessions', $payload)->assertUnprocessable();
+        $this->assertSame('The session date must be within one day of the scheduled date.', $english->json('errors.schedule_entry_id.0'));
+
+        $arabic = $this->withHeader('Accept-Language', 'ar')->postJson('/api/v1/trainee/sessions', $payload)->assertUnprocessable();
+        $this->assertSame('يجب أن يكون تاريخ الجلسة ضمن يوم واحد من التاريخ المجدول.', $arabic->json('errors.schedule_entry_id.0'));
+    }
+
     public function test_session_date_is_evaluated_in_the_trainee_timezone(): void
     {
         // 10:00 UTC on 11-04 is 11-05 00:00 in Kiritimati: an entry on 11-07 is 2 days away there but 3 in UTC;

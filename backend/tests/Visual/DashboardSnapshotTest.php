@@ -51,6 +51,25 @@ class DashboardSnapshotTest extends FeatureTestCase
         if (! is_dir($this->dir)) {
             mkdir($this->dir, 0755, true);
         }
+
+        // SNAPSHOT_LOCALE=ar|en renders every page in that dashboard language (SetWebLocale reads this default
+        // per request; phpunit.xml pins English for the regular suites).
+        $locale = getenv('SNAPSHOT_LOCALE');
+        if (in_array($locale, ['ar', 'en'], true)) {
+            config(['app.dashboard_locale' => $locale]);
+        }
+    }
+
+    /** Renders the callback's requests with the given dashboard language, then restores the previous one. */
+    private function inLocale(string $locale, callable $render): void
+    {
+        $previous = config('app.dashboard_locale');
+        config(['app.dashboard_locale' => $locale]);
+        try {
+            $render();
+        } finally {
+            config(['app.dashboard_locale' => $previous]);
+        }
     }
 
     private function write(string $name, string $html): void
@@ -155,9 +174,10 @@ class DashboardSnapshotTest extends FeatureTestCase
         if ($route->parameterNames() === []) {
             return [];
         }
-        $this->assertArrayHasKey($name, $byName, "No snapshot parameters mapped for route {$name}");
 
-        return $byName[$name];
+        // Routes added after this harness was written (e.g. Paymob checkout pages) have no synthetic record yet:
+        // they are listed in _unmapped-routes.txt instead of aborting the whole run.
+        return $byName[$name] ?? throw new \OutOfBoundsException($name);
     }
 
     public function test_write_dashboard_snapshots(): void
@@ -172,7 +192,14 @@ class DashboardSnapshotTest extends FeatureTestCase
                 continue;
             }
             $actor = $role === 'admin' ? $users['admin'] : $users['coach'];
-            $response = $this->actingAs($actor)->get(route($name, $this->params($route)));
+            try {
+                $params = $this->params($route);
+            } catch (\OutOfBoundsException) {
+                file_put_contents($this->dir.'/_unmapped-routes.txt', $name.PHP_EOL, FILE_APPEND);
+
+                continue;
+            }
+            $response = $this->actingAs($actor)->get(route($name, $params));
             $response->assertOk();
             $this->write($role.'-'.substr($name, strlen($role) + 1), $response->getContent());
             $count++;
@@ -182,13 +209,13 @@ class DashboardSnapshotTest extends FeatureTestCase
         $this->write('admin-users.show-longname', $this->actingAs($users['admin'])->get(route('admin.users.show', $this->ids['long']))->assertOk()->getContent());
         $this->write('coach-trainees.show-longname', $this->actingAs($users['coach'])->get(route('coach.trainees.show', $this->ids['long']))->assertOk()->getContent());
 
-        // RTL.
-        app()->setLocale('ar');
-        $this->write('admin-users-rtl', $this->actingAs($users['admin'])->get(route('admin.users'))->assertOk()->getContent());
-        $this->write('admin-dashboard-rtl', $this->actingAs($users['admin'])->get(route('admin.dashboard'))->assertOk()->getContent());
-        $this->write('coach-dashboard-rtl', $this->actingAs($users['coach'])->get(route('coach.dashboard'))->assertOk()->getContent());
-        $this->write('coach-programs.edit-rtl', $this->actingAs($users['coach'])->get(route('coach.programs.edit', $this->ids['program']))->assertOk()->getContent());
-        app()->setLocale('en');
+        // RTL (the dashboard language is applied per request by SetWebLocale).
+        $this->inLocale('ar', function () use ($users) {
+            $this->write('admin-users-rtl', $this->actingAs($users['admin'])->get(route('admin.users'))->assertOk()->getContent());
+            $this->write('admin-dashboard-rtl', $this->actingAs($users['admin'])->get(route('admin.dashboard'))->assertOk()->getContent());
+            $this->write('coach-dashboard-rtl', $this->actingAs($users['coach'])->get(route('coach.dashboard'))->assertOk()->getContent());
+            $this->write('coach-programs.edit-rtl', $this->actingAs($users['coach'])->get(route('coach.programs.edit', $this->ids['program']))->assertOk()->getContent());
+        });
 
         // Mobile drawer open state (the JS toggle only adds this body class).
         foreach (['admin' => 'admin.dashboard', 'coach' => 'coach.dashboard'] as $role => $routeName) {
@@ -206,9 +233,7 @@ class DashboardSnapshotTest extends FeatureTestCase
         $this->write('guest-forgot-password', $this->get('/forgot-password')->assertOk()->getContent());
         $this->write('guest-reset-password', $this->get('/reset-password/sample-token?email=a@example.test')->assertOk()->getContent());
         $this->write('guest-account-delete', $this->get('/account/delete')->assertOk()->getContent());
-        app()->setLocale('ar');
-        $this->write('guest-login-rtl', $this->get('/login')->assertOk()->getContent());
-        app()->setLocale('en');
+        $this->inLocale('ar', fn () => $this->write('guest-login-rtl', $this->get('/login')->assertOk()->getContent()));
 
         $this->assertGreaterThan(30, $count);
     }

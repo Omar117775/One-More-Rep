@@ -20,7 +20,7 @@ class UpdateNutritionPlanRequest extends StoreNutritionPlanRequest
             $editable = ['title', 'notes', 'is_active', 'starts_on', 'ends_on', 'days'];
 
             if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('plan', 'At least one editable field is required.');
+                $validator->errors()->add('plan', __('At least one editable field is required.'));
             }
         });
     }

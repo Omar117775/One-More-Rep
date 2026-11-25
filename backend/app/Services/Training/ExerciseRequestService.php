@@ -36,7 +36,7 @@ class ExerciseRequestService
 
         if ($pendingDuplicate) {
             throw ValidationException::withMessages([
-                'name' => 'You already have a pending request for this exercise.',
+                'name' => __('You already have a pending request for this exercise.'),
             ]);
         }
 
@@ -45,7 +45,7 @@ class ExerciseRequestService
         } catch (UniqueConstraintViolationException) {
             // Lost a race with an identical concurrent submission (partial unique index).
             throw ValidationException::withMessages([
-                'name' => 'You already have a pending request for this exercise.',
+                'name' => __('You already have a pending request for this exercise.'),
             ]);
         }
     }
@@ -124,7 +124,7 @@ class ExerciseRequestService
 
         if ($reason === '' || mb_strlen($reason) > 1000) {
             throw ValidationException::withMessages([
-                'reason' => 'A rejection reason of at most 1000 characters is required.',
+                'reason' => __('A rejection reason of at most 1000 characters is required.'),
             ]);
         }
 
@@ -164,7 +164,7 @@ class ExerciseRequestService
         $locked = ExerciseRequest::query()->lockForUpdate()->findOrFail($request->id);
 
         if ($locked->status !== ExerciseRequestStatus::PENDING) {
-            throw new ConflictHttpException('This exercise request has already been reviewed.');
+            throw new ConflictHttpException(__('This exercise request has already been reviewed.'));
         }
 
         return $locked;

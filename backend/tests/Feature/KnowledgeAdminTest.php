@@ -73,6 +73,16 @@ class KnowledgeAdminTest extends FeatureTestCase
 
     // ------------------------------------------------------------------ authorization
 
+    public function test_document_upload_is_refused_when_the_server_has_no_persistent_storage(): void
+    {
+        // Hosted staging (Render free) wipes its disk on every spin-down and redeploy (QA 2026-11-23).
+        config(['filesystems.persistent' => false]);
+        $source = $this->createSource();
+
+        $this->upload($source)->assertStatus(422)->assertJsonPath('errors.file.0', 'File uploads are disabled on this server because it has no persistent storage.');
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_only_the_super_admin_can_use_the_knowledge_admin_api(): void
     {
         $document = $this->makeActive(['Protein fixture.'], [], $this->admin->id);

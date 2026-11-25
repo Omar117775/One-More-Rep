@@ -68,14 +68,14 @@ class WorkoutProgramService
             $locked = User::query()->lockForUpdate()->findOrFail($trainee->id);
 
             if (! $locked->isTrainee()) {
-                throw new AuthorizationException('Only trainees can create their own programs.');
+                throw new AuthorizationException(__('Only trainees can create their own programs.'));
             }
 
             $activeOwn = WorkoutProgram::query()->ownedByTrainee($locked->id)->where('is_active', true)->count();
 
             if ($activeOwn >= self::MAX_ACTIVE_OWN_PROGRAMS) {
                 throw ValidationException::withMessages([
-                    'name' => 'You can have at most '.self::MAX_ACTIVE_OWN_PROGRAMS.' active programs. Deactivate one first.',
+                    'name' => __('You can have at most :max active programs. Deactivate one first.', ['max' => self::MAX_ACTIVE_OWN_PROGRAMS]),
                 ]);
             }
 
@@ -158,7 +158,7 @@ class WorkoutProgramService
 
                 if ($activeOwn >= self::MAX_ACTIVE_OWN_PROGRAMS) {
                     throw ValidationException::withMessages([
-                        'is_active' => 'You can have at most '.self::MAX_ACTIVE_OWN_PROGRAMS.' active programs. Deactivate one first.',
+                        'is_active' => __('You can have at most :max active programs. Deactivate one first.', ['max' => self::MAX_ACTIVE_OWN_PROGRAMS]),
                     ]);
                 }
             }
@@ -201,7 +201,7 @@ class WorkoutProgramService
     {
         if ($program->assignments()->exists()) {
             throw ValidationException::withMessages([
-                'days' => 'A program with assignment history cannot have its schedule replaced. Create a new program version instead.',
+                'days' => __('A program with assignment history cannot have its schedule replaced. Create a new program version instead.'),
             ]);
         }
     }
@@ -214,7 +214,7 @@ class WorkoutProgramService
 
             if ($locked->assignments()->exists()) {
                 throw ValidationException::withMessages([
-                    'program' => 'A program with assignment history cannot be deleted. Mark it inactive instead.',
+                    'program' => __('A program with assignment history cannot be deleted. Mark it inactive instead.'),
                 ]);
             }
 
@@ -235,7 +235,7 @@ class WorkoutProgramService
                 $this->assertOwned($coach, $program, WorkoutProgram::OWNER_COACH);
 
                 $unavailable = fn () => ValidationException::withMessages([
-                    'trainee_id' => 'The selected trainee is not available.',
+                    'trainee_id' => __('The selected trainee is not available.'),
                 ]);
 
                 $related = fn () => $coach->activeCoachingRelationships()
@@ -254,7 +254,7 @@ class WorkoutProgramService
 
                 if (! $lockedProgram->is_active) {
                     throw ValidationException::withMessages([
-                        'program' => 'Inactive programs cannot be assigned.',
+                        'program' => __('Inactive programs cannot be assigned.'),
                     ]);
                 }
 
@@ -271,7 +271,7 @@ class WorkoutProgramService
 
                 if ($duplicate) {
                     throw ValidationException::withMessages([
-                        'trainee_id' => 'This trainee already has an active assignment for this program.',
+                        'trainee_id' => __('This trainee already has an active assignment for this program.'),
                     ]);
                 }
 
@@ -295,7 +295,7 @@ class WorkoutProgramService
             }, 3);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'trainee_id' => 'This trainee already has an active assignment for this program.',
+                'trainee_id' => __('This trainee already has an active assignment for this program.'),
             ]);
         }
     }
@@ -309,7 +309,7 @@ class WorkoutProgramService
 
             if ($locked->status === WorkoutAssignmentStatus::ENDED) {
                 throw ValidationException::withMessages([
-                    'assignment' => 'This assignment has already ended.',
+                    'assignment' => __('This assignment has already ended.'),
                 ]);
             }
 
@@ -423,7 +423,7 @@ class WorkoutProgramService
 
             if (ScheduleEntry::query()->where('workout_program_day_id', $day->id)->exists()) {
                 throw ValidationException::withMessages([
-                    'days' => "Day {$number} has scheduled workouts and cannot be removed. Cancel its schedule entries first.",
+                    'days' => __('Day :number has scheduled workouts and cannot be removed. Cancel its schedule entries first.', ['number' => $number]),
                 ]);
             }
 
@@ -542,20 +542,20 @@ class WorkoutProgramService
 
                 foreach (['target_reps_min', 'target_reps_max', 'target_weight_kg', 'target_duration_seconds', 'target_distance_km'] as $field) {
                     if ($present($field) && ! in_array($field, $allowed, true)) {
-                        $errors["{$path}.{$field}"] = "The {$field} field is not allowed for {$type->value} exercises.";
+                        $errors["{$path}.{$field}"] = __('The :field field is not allowed for :type exercises.', ['field' => $field, 'type' => $type->value]);
                     }
                 }
 
                 if ($type->usesReps()) {
                     foreach (['target_reps_min', 'target_reps_max'] as $field) {
                         if (! $present($field)) {
-                            $errors["{$path}.{$field}"] = "The {$field} field is required for {$type->value} exercises.";
+                            $errors["{$path}.{$field}"] = __('The :field field is required for :type exercises.', ['field' => $field, 'type' => $type->value]);
                         }
                     }
                 } elseif ($type === ExerciseMetricType::DURATION && ! $present('target_duration_seconds')) {
-                    $errors["{$path}.target_duration_seconds"] = 'The target_duration_seconds field is required for duration exercises.';
+                    $errors["{$path}.target_duration_seconds"] = __('The :field field is required for :type exercises.', ['field' => 'target_duration_seconds', 'type' => 'duration']);
                 } elseif ($type === ExerciseMetricType::DISTANCE_DURATION && ! $present('target_duration_seconds') && ! $present('target_distance_km')) {
-                    $errors["{$path}.target_duration_seconds"] = 'A target duration and/or distance is required for distance_duration exercises.';
+                    $errors["{$path}.target_duration_seconds"] = __('A target duration and/or distance is required for :type exercises.', ['type' => 'distance_duration']);
                 }
             }
         }
@@ -584,7 +584,7 @@ class WorkoutProgramService
 
         if (! $owns) {
             throw ValidationException::withMessages([
-                'program' => 'Only the owner of this program can change it.',
+                'program' => __('Only the owner of this program can change it.'),
             ]);
         }
     }

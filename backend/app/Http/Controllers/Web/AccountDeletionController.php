@@ -21,8 +21,6 @@ use Illuminate\View\View;
  */
 class AccountDeletionController extends Controller
 {
-    private const GENERIC_FAILURE = 'We could not delete an account with those details. Check your email and password and try again, or contact support.';
-
     public function __construct(
         private readonly AccountDeletionService $deletion,
         private readonly LoginService $login,
@@ -45,7 +43,7 @@ class AccountDeletionController extends Controller
             'password' => ['required', 'string', 'max:255'],
             'confirm' => ['accepted'],
         ], [
-            'confirm.accepted' => 'Tick the box to confirm that you want to permanently delete your account.',
+            'confirm.accepted' => __('Tick the box to confirm that you want to permanently delete your account.'),
         ]);
 
         $email = strtolower(trim($input['email']));
@@ -73,7 +71,7 @@ class AccountDeletionController extends Controller
         } catch (ApiException $e) {
             if (in_array($e->errorCode, ['account_deletion_blocked_relationship', 'account_deletion_blocked_pending_payment'], true)) {
                 return back()->withInput(['email' => $email])->withErrors([
-                    'account' => 'Your account cannot be deleted automatically right now. Please contact support and we will help you.',
+                    'account' => __('Your account cannot be deleted automatically right now. Please contact support and we will help you.'),
                 ]);
             }
 
@@ -95,6 +93,6 @@ class AccountDeletionController extends Controller
 
     private function failure(string $email): RedirectResponse
     {
-        return back()->withInput(['email' => $email])->withErrors(['account' => self::GENERIC_FAILURE]);
+        return back()->withInput(['email' => $email])->withErrors(['account' => __('We could not delete an account with those details. Check your email and password and try again, or contact support.')]);
     }
 }

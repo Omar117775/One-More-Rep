@@ -16,10 +16,14 @@ class FoodLogEntryResource extends JsonResource
             'meal' => $this->meal->value,
             'food_id' => $this->food_id,
             'food_name' => $this->food_name_snapshot,
+            // Display-only Arabic names of the referenced catalogue food / portion (the English snapshots stay the
+            // record). Null when the relation was not eager-loaded (FoodLogEntry::ARABIC_NAME_RELATIONS) or has no Arabic name.
+            'food_name_ar' => $this->relationLoaded('food') ? ($this->food?->name_ar ?: null) : null,
             'quantity' => $this->quantity,
             'unit' => $this->unit,
             'portion_id' => $this->portion_id,
             'portion_name' => $this->portion_name_snapshot,
+            'portion_name_ar' => $this->relationLoaded('portion') ? ($this->portion?->name_ar ?: null) : null,
             'grams' => $this->grams,
             'nutrients' => $this->nutrients(),
             'data_quality' => $this->data_quality->value,

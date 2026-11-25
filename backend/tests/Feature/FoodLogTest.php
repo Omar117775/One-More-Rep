@@ -81,6 +81,36 @@ class FoodLogTest extends FeatureTestCase
             ->assertJsonPath('data.nutrients.kcal', 308);
     }
 
+    public function test_entries_carry_display_only_arabic_names_next_to_the_english_snapshots(): void
+    {
+        $this->rice->forceFill(['name_ar' => 'أرز أبيض، مطبوخ'])->save();
+        $cup = $this->makePortion($this->rice, '1 cup', 158, true);
+        $cup->forceFill(['name_ar' => '1 كوب'])->save();
+        $plain = $this->makeFood(['name_en' => 'Plain food without Arabic']);
+
+        $this->add(['grams' => null, 'portion_id' => $cup->id, 'count' => 1])->assertCreated()
+            ->assertJsonPath('data.food_name', 'Rice, white, cooked')
+            ->assertJsonPath('data.food_name_ar', 'أرز أبيض، مطبوخ')
+            ->assertJsonPath('data.portion_name', '1 cup')
+            ->assertJsonPath('data.portion_name_ar', '1 كوب');
+        $this->add(['food_id' => $plain->id])->assertCreated()
+            ->assertJsonPath('data.food_name_ar', null)
+            ->assertJsonPath('data.portion_name_ar', null);
+
+        $entries = collect($this->getJson('/api/v1/trainee/food-log?date=2026-11-04')->assertOk()->json('data.entries'));
+        $this->assertSame(['أرز أبيض، مطبوخ', null], $entries->pluck('food_name_ar')->all());
+        $this->assertSame(['Rice, white, cooked', 'Plain food without Arabic'], $entries->pluck('food_name')->all(), 'the English snapshot stays the record');
+
+        // Intended: after the catalogue food/portion is deactivated or soft deleted, the trainee's OWN past entry keeps
+        // showing the Arabic name of the food they logged (same item as the English snapshot; no other user's data).
+        $this->rice->forceFill(['is_active' => false])->save();
+        $this->rice->delete();
+        $cup->delete();
+        $entries = collect($this->getJson('/api/v1/trainee/food-log?date=2026-11-04')->assertOk()->json('data.entries'));
+        $this->assertSame('أرز أبيض، مطبوخ', $entries->first()['food_name_ar']);
+        $this->assertSame('1 كوب', $entries->first()['portion_name_ar']);
+    }
+
     public function test_estimate_foods_give_medium_confidence(): void
     {
         $estimate = $this->makeFood(['data_quality' => 'estimate']);

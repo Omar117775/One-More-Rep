@@ -162,7 +162,7 @@ class ReceiptService
                 Receipt::query()->lockForUpdate()->findOrFail($receipt->id);
 
                 if (ReceiptVoid::query()->where('receipt_id', $receipt->id)->exists()) {
-                    throw new ConflictHttpException('This receipt is already voided.');
+                    throw new ConflictHttpException(__('This receipt is already voided.'));
                 }
 
                 $void = new ReceiptVoid;
@@ -181,7 +181,7 @@ class ReceiptService
                 return $void;
             });
         } catch (UniqueConstraintViolationException) {
-            throw new ConflictHttpException('This receipt is already voided.');
+            throw new ConflictHttpException(__('This receipt is already voided.'));
         }
     }
 

@@ -124,11 +124,11 @@ class DiscountVoucherService
             $code = isset($data['code']) && trim((string) $data['code']) !== '' ? self::normalizeCode((string) $data['code']) : $this->generateCode();
 
             if (! preg_match('/^[A-Z0-9-]{8,32}$/', $code)) {
-                throw ValidationException::withMessages(['code' => 'The code must be 8-32 characters: letters, digits and dashes.']);
+                throw ValidationException::withMessages(['code' => __('The code must be 8-32 characters: letters, digits and dashes.')]);
             }
 
             if (DiscountVoucher::query()->where('code', $code)->exists()) {
-                throw ValidationException::withMessages(['code' => 'This voucher code is already in use.']);
+                throw ValidationException::withMessages(['code' => __('This voucher code is already in use.')]);
             }
 
             $this->assertPercent((int) $data['percent_bp']);
@@ -168,7 +168,7 @@ class DiscountVoucherService
 
             foreach (['percent_bp', 'trainee_id', 'plan_id'] as $frozen) {
                 if ($used && array_key_exists($frozen, $data) && (($data[$frozen] === '' ? null : $data[$frozen]) != $locked->{$frozen})) {
-                    throw ValidationException::withMessages([$frozen => 'This voucher was already used or reserved; its value, assignee and plan can no longer change.']);
+                    throw ValidationException::withMessages([$frozen => __('This voucher was already used or reserved; its value, assignee and plan can no longer change.')]);
                 }
             }
 
@@ -185,7 +185,7 @@ class DiscountVoucherService
 
             if (array_key_exists('max_redemptions', $data)) {
                 if ((int) $data['max_redemptions'] < max(1, $locked->redeemed_count)) {
-                    throw ValidationException::withMessages(['max_redemptions' => 'The limit cannot be below the number of redemptions already used or reserved.']);
+                    throw ValidationException::withMessages(['max_redemptions' => __('The limit cannot be below the number of redemptions already used or reserved.')]);
                 }
                 $locked->max_redemptions = (int) $data['max_redemptions'];
             }
@@ -215,11 +215,11 @@ class DiscountVoucherService
             $locked = DiscountVoucher::query()->lockForUpdate()->findOrFail($voucher->id);
 
             if ($locked->is_active === $active) {
-                throw ValidationException::withMessages(['voucher' => $active ? 'This voucher is already active.' : 'This voucher is already deactivated.']);
+                throw ValidationException::withMessages(['voucher' => $active ? __('This voucher is already active.') : __('This voucher is already deactivated.')]);
             }
 
             if (! $active && trim((string) $reason) === '') {
-                throw ValidationException::withMessages(['reason' => 'A reason is required to deactivate a voucher.']);
+                throw ValidationException::withMessages(['reason' => __('A reason is required to deactivate a voucher.')]);
             }
 
             $locked->is_active = $active;
@@ -407,14 +407,14 @@ class DiscountVoucherService
     private function assertPercent(int $percentBp): void
     {
         if ($percentBp < self::MIN_PERCENT_BP || $percentBp > self::MAX_PERCENT_BP) {
-            throw ValidationException::withMessages(['percent_bp' => 'The discount must be between 15% and 100%.']);
+            throw ValidationException::withMessages(['percent_bp' => __('The discount must be between 15% and 100%.')]);
         }
     }
 
     private function assertWindow(mixed $from, mixed $until): void
     {
         if ($from !== null && $until !== null && CarbonImmutable::parse($until)->lessThanOrEqualTo(CarbonImmutable::parse($from))) {
-            throw ValidationException::withMessages(['valid_until' => 'The end of the validity window must be after its start.']);
+            throw ValidationException::withMessages(['valid_until' => __('The end of the validity window must be after its start.')]);
         }
     }
 
@@ -429,7 +429,7 @@ class DiscountVoucherService
             $trainee = User::query()->find((int) $data['trainee_id']);
 
             if ($trainee === null || $this->resolver->accountTypeFor($trainee) !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['trainee_id' => 'Vouchers can only be assigned to trainees.']);
+                throw ValidationException::withMessages(['trainee_id' => __('Vouchers can only be assigned to trainees.')]);
             }
             $traineeId = $trainee->id;
         }
@@ -439,7 +439,7 @@ class DiscountVoucherService
             $plan = SubscriptionPlan::query()->find((int) $data['plan_id']);
 
             if ($plan === null || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['plan_id' => 'A voucher can only be restricted to a trainee plan.']);
+                throw ValidationException::withMessages(['plan_id' => __('A voucher can only be restricted to a trainee plan.')]);
             }
             $planId = $plan->id;
         }
@@ -461,7 +461,7 @@ class DiscountVoucherService
             }
         }
 
-        throw new ApiException(500, 'A voucher code could not be generated. Try again.', 'code_generation_failed');
+        throw new ApiException(500, __('A voucher code could not be generated. Try again.'), 'code_generation_failed');
     }
 
     /** @return array<string, mixed> */

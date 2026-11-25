@@ -49,18 +49,18 @@ trait OwnProgramExerciseRules
                     }
 
                     if ($hasId === $hasCustom) {
-                        $validator->errors()->add("{$path}.exercise_id", 'Provide either exercise_id or custom_exercise.');
+                        $validator->errors()->add("{$path}.exercise_id", __('Provide either exercise_id or custom_exercise.'));
                     }
 
                     $reps = $exercise['target_reps'] ?? null;
                     if ($reps !== null && (($exercise['target_reps_min'] ?? null) !== null || ($exercise['target_reps_max'] ?? null) !== null)) {
-                        $validator->errors()->add("{$path}.target_reps", 'Use target_reps or target_reps_min/target_reps_max, not both.');
+                        $validator->errors()->add("{$path}.target_reps", __('Use target_reps or target_reps_min/target_reps_max, not both.'));
                     }
                 }
             }
 
             if (count($inlineNames) > self::MAX_INLINE_NEW) {
-                $validator->errors()->add('days', 'At most '.self::MAX_INLINE_NEW.' different custom exercises can be created in one request.');
+                $validator->errors()->add('days', __('At most :max different custom exercises can be created in one request.', ['max' => self::MAX_INLINE_NEW]));
             }
         });
     }

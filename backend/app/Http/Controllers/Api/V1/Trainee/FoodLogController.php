@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Trainee\StoreFoodLogEntryRequest;
 use App\Http\Requests\Trainee\UpdateFoodLogEntryRequest;
 use App\Http\Resources\FoodLogEntryResource;
+use App\Models\FoodLogEntry;
 use App\Services\Nutrition\Food\FoodLogService;
 use App\Services\Nutrition\Food\FoodLogSummary;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,7 @@ class FoodLogController extends Controller
     public function index(Request $request): JsonResponse
     {
         $date = $this->date($request);
-        $entries = $this->log->entriesOn($request->user(), $date);
+        $entries = $this->log->entriesOn($request->user(), $date)->loadMissing(FoodLogEntry::ARABIC_NAME_RELATIONS);
 
         return response()->json([
             'data' => [
@@ -43,12 +44,14 @@ class FoodLogController extends Controller
     {
         [$entry, $created] = $this->log->create($request->user(), $request->validated());
 
-        return (new FoodLogEntryResource($entry))->response()->setStatusCode($created ? 201 : 200);
+        return (new FoodLogEntryResource($entry->loadMissing(FoodLogEntry::ARABIC_NAME_RELATIONS)))->response()->setStatusCode($created ? 201 : 200);
     }
 
     public function update(UpdateFoodLogEntryRequest $request, int $entry): JsonResponse
     {
-        return (new FoodLogEntryResource($this->log->update($request->user(), $entry, $request->validated())))->response();
+        $updated = $this->log->update($request->user(), $entry, $request->validated());
+
+        return (new FoodLogEntryResource($updated->loadMissing(FoodLogEntry::ARABIC_NAME_RELATIONS)))->response();
     }
 
     public function destroy(Request $request, int $entry): JsonResponse

@@ -50,7 +50,7 @@ class PlanRequestController extends Controller
 
         $limit = (int) config('ai.plan_jobs.daily_limit', 10);
         if ($limit > 0 && AiPlanRequest::query()->ownedBy($user->id)->where('created_at', '>=', now('UTC')->startOfDay())->count() >= $limit) {
-            throw new ApiException(429, 'You have reached the daily limit of AI plan requests. Please try again tomorrow.', 'ai_plan_daily_limit');
+            throw new ApiException(429, __('You have reached the daily limit of AI plan requests. Please try again tomorrow.'), 'ai_plan_daily_limit');
         }
 
         try {
@@ -110,7 +110,7 @@ class PlanRequestController extends Controller
         $row = $this->owned($request, $planRequest);
 
         if ($changed === 0 && $row->status !== AiPlanRequest::STATUS_CANCELED) {
-            throw new ApiException(409, 'This plan request has already finished.', 'ai_plan_request_finished');
+            throw new ApiException(409, __('This plan request has already finished.'), 'ai_plan_request_finished');
         }
 
         return new AiPlanRequestResource($row);
@@ -150,6 +150,6 @@ class PlanRequestController extends Controller
 
     private function openConflict(?string $openId): ApiException
     {
-        return new ApiException(409, 'A plan is already being generated. Wait for it to finish or cancel it first.', 'ai_plan_request_open', ['open_request_id' => $openId]);
+        return new ApiException(409, __('A plan is already being generated. Wait for it to finish or cancel it first.'), 'ai_plan_request_open', ['open_request_id' => $openId]);
     }
 }

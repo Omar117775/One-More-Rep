@@ -91,7 +91,7 @@ class AdminActivationCodeController extends Controller
 
         $this->codes->revoke($request->user(), $code, $request->validated()['reason']);
 
-        return redirect()->route('admin.activation-codes')->with('success', 'Activation code revoked.');
+        return redirect()->route('admin.activation-codes')->with('success', __('Activation code revoked.'));
     }
 
     /** The replacement plaintext is rendered from this POST response only (no session, no redirect). */
@@ -145,6 +145,6 @@ class AdminActivationCodeController extends Controller
 
         $count = $this->batches->bulkRevoke($request->user(), $request->codeIds(), $request->batchId(), $request->validated()['reason']);
 
-        return redirect()->route('admin.activation-codes')->with('success', "Revoked {$count} activation code(s).");
+        return redirect()->route('admin.activation-codes')->with('success', __('Revoked :count activation code(s).', ['count' => $count]));
     }
 }

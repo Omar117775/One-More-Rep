@@ -36,6 +36,6 @@ class AdminUserActivationController extends Controller
 
         $this->activation->adminActivate($request->user(), User::query()->findOrFail($id), $request->validated()['reason']);
 
-        return redirect()->route('admin.users.activation', $id)->with('success', 'Account activated.');
+        return redirect()->route('admin.users.activation', $id)->with('success', __('Account activated.'));
     }
 }

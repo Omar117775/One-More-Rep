@@ -52,7 +52,7 @@ class AdminKnowledgeController extends Controller
         $this->authorize('manage', KnowledgeSource::class);
         $source = $this->sources->create($request->user(), $request->validated());
 
-        return redirect()->route('admin.knowledge.show', $source->id)->with('success', 'Source created as a draft. Approve it before indexing documents.');
+        return redirect()->route('admin.knowledge.show', $source->id)->with('success', __('Source created as a draft. Approve it before indexing documents.'));
     }
 
     public function show(int $id): View
@@ -85,7 +85,7 @@ class AdminKnowledgeController extends Controller
 
             return redirect()->route('admin.knowledge.documents.show', $document->id)->with(
                 $document->status->value === 'failed' ? 'error' : 'success',
-                $document->status->value === 'failed' ? 'Extraction failed: '.$document->error : 'Text extracted. Review the chunks, then approve.'
+                $document->status->value === 'failed' ? __('Extraction failed: :error', ['error' => $document->error]) : __('Text extracted. Review the chunks, then approve.')
             );
         }, null, route('admin.knowledge.show', $id));
     }
@@ -116,7 +116,7 @@ class AdminKnowledgeController extends Controller
         return $this->act(function () use ($request, $id) {
             $copy = $this->documents->reindex($request->user(), KnowledgeDocument::query()->findOrFail($id));
 
-            return redirect()->route('admin.knowledge.documents.show', $copy->id)->with('success', 'Re-index started as a new version; the current version stays active until it finishes.');
+            return redirect()->route('admin.knowledge.documents.show', $copy->id)->with('success', __('Re-index started as a new version; the current version stays active until it finishes.'));
         }, null, route('admin.knowledge.documents.show', $id));
     }
 
@@ -128,9 +128,9 @@ class AdminKnowledgeController extends Controller
         try {
             $result = $action();
         } catch (ApiException $e) {
-            return redirect($back)->withErrors(['knowledge' => $e->getMessage()]);
+            return redirect($back)->withErrors(['knowledge' => __($e->getMessage())]);
         }
 
-        return $result instanceof RedirectResponse ? $result : redirect($back)->with('success', $success);
+        return $result instanceof RedirectResponse ? $result : redirect($back)->with('success', $success === null ? null : __($success));
     }
 }

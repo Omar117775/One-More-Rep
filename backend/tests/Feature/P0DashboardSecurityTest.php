@@ -17,6 +17,8 @@ use App\Models\WorkoutAssignment;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
+use App\Services\Auth\LoginService;
+use Illuminate\Support\Facades\Hash;
 use Mockery\MockInterface;
 use RuntimeException;
 
@@ -102,7 +104,8 @@ class P0DashboardSecurityTest extends FeatureTestCase
         $response->assertOk();
         $response->assertSee($admin->name);
         $response->assertSee(AuditAction::USER_STATUS_CHANGED->value);
-        $response->assertSee('User #'.$target->id);
+        // Visible text (the id is wrapped in <bdi> so "#2" stays in order in the Arabic RTL layout).
+        $response->assertSeeText('User #'.$target->id);
     }
 
     public function test_admin_status_change_and_audit_are_committed_together(): void
@@ -266,6 +269,31 @@ class P0DashboardSecurityTest extends FeatureTestCase
             'email' => 'web-throttle@example.test',
             'password' => 'wrong-password',
         ])->assertStatus(429);
+    }
+
+    public function test_web_login_unknown_email_costs_one_hash_check_like_a_known_account(): void
+    {
+        // Security review 2026-11-23: Auth::attempt skipped bcrypt for unknown emails, so the response time revealed
+        // which staff emails exist. Every path now runs exactly one Hash::check (the dummy hash when unknown).
+        Hash::shouldReceive('make')->never();
+        Hash::shouldReceive('check')->once()->with('Whatever123', LoginService::DUMMY_HASH)->andReturn(false);
+
+        $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'Whatever123'])
+            ->assertStatus(302)
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_web_login_known_email_with_a_wrong_password_costs_one_hash_check(): void
+    {
+        $coach = $this->userWithRole('coach', ['email' => 'known-coach@example.test']);
+        Hash::shouldReceive('make')->never();
+        Hash::shouldReceive('check')->once()->with('Whatever123', $coach->password)->andReturn(false);
+
+        $this->post('/login', ['email' => 'Known-Coach@Example.test', 'password' => 'Whatever123'])
+            ->assertStatus(302)
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 
     private function userWithRole(string $role, array $attributes = []): User

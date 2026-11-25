@@ -72,7 +72,7 @@ class AdminRelationshipController extends Controller
             $data['reason'] ?? null,
         );
 
-        return redirect()->route('admin.relationships')->with('success', 'Trainee assigned to coach.');
+        return redirect()->route('admin.relationships')->with('success', __('Trainee assigned to coach.'));
     }
 
     public function grantService(GrantRelationshipServiceRequest $request, int $id): RedirectResponse
@@ -86,7 +86,7 @@ class AdminRelationshipController extends Controller
             $request->validated('reason'),
         );
 
-        return redirect()->back()->with('success', 'Service granted.');
+        return redirect()->back()->with('success', __('Service granted.'));
     }
 
     public function revokeService(RevokeRelationshipServiceRequest $request, int $id): RedirectResponse
@@ -97,7 +97,7 @@ class AdminRelationshipController extends Controller
             $request->validated('reason'),
         );
 
-        return redirect()->back()->with('success', 'Service revoked. History has been kept.');
+        return redirect()->back()->with('success', __('Service revoked. History has been kept.'));
     }
 
     public function end(Request $request, int $id): RedirectResponse
@@ -106,7 +106,7 @@ class AdminRelationshipController extends Controller
 
         $this->relationships->end($request->user(), $relationship);
 
-        return redirect()->back()->with('success', 'Assignment ended. History has been kept.');
+        return redirect()->back()->with('success', __('Assignment ended. History has been kept.'));
     }
 
     /**

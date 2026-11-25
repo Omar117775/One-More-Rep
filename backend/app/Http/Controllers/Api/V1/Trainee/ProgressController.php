@@ -72,7 +72,7 @@ class ProgressController extends Controller
 
         if (count(array_filter($merged, fn ($value) => $value !== null)) === 0) {
             throw ValidationException::withMessages([
-                'measurements' => 'At least one measurement value is required.',
+                'measurements' => __('At least one measurement value is required.'),
             ]);
         }
 

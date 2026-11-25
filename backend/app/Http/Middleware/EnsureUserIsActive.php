@@ -16,7 +16,7 @@ class EnsureUserIsActive
 
         if (! $user) {
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
+                return response()->json(['message' => __('Unauthenticated.'), 'code' => 'unauthenticated'], 401);
             }
 
             return redirect()->guest('/login');
@@ -29,7 +29,7 @@ class EnsureUserIsActive
             }
 
             if ($request->expectsJson() || $request->is('api/*')) {
-                return response()->json(['message' => 'Account is disabled.', 'code' => 'account_disabled'], 403);
+                return response()->json(['message' => __('Account is disabled.'), 'code' => 'account_disabled'], 403);
             }
 
             // Web: end the browser session immediately.
@@ -41,7 +41,7 @@ class EnsureUserIsActive
 
             return redirect()
                 ->route('login')
-                ->withErrors(['email' => 'Your account has been disabled.']);
+                ->withErrors(['email' => __('Your account has been disabled.')]);
         }
 
         return $next($request);

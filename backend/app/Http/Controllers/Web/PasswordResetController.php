@@ -29,7 +29,7 @@ class PasswordResetController extends Controller
         // Deferred and outcome ignored so neither the response nor its timing reveals whether the account exists.
         defer(fn () => Password::sendResetLink(['email' => $email]));
 
-        return back()->with('status', 'If the account exists, a password reset link has been sent.');
+        return back()->with('status', __('If the account exists, a password reset link has been sent.'));
     }
 
     public function showResetForm(Request $request, string $token): View
@@ -69,12 +69,12 @@ class PasswordResetController extends Controller
         if ($status !== Password::PASSWORD_RESET) {
             return redirect()
                 ->route('password.reset', ['token' => $data['token'], 'email' => $data['email']])
-                ->withErrors(['email' => 'This password reset link is invalid or has expired. Please request a new one.']);
+                ->withErrors(['email' => __('This password reset link is invalid or has expired. Please request a new one.')]);
         }
 
         return redirect()->route('login')->with(
             'status',
-            'Your password has been set. You can now sign in. Trainees should sign in through the One More Rep mobile app.'
+            __('Your password has been set. You can now sign in. Trainees should sign in through the One More Rep mobile app.')
         );
     }
 }

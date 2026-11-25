@@ -33,6 +33,6 @@ class EnsureLegacyFlowEnabled
             throw new ApiException(410, $message, $code);
         }
 
-        return back()->with('error', $message);
+        return back()->with('error', __($message));
     }
 }

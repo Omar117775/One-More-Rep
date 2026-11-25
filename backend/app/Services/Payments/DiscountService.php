@@ -68,7 +68,7 @@ class DiscountService
         $discount = Discount::query()->whereKey($discountId)->where('trainee_id', $trainee->id)->lockForUpdate()->first();
 
         if ($discount === null || ! $this->isUsable($discount, $plan, CarbonImmutable::now())) {
-            throw ValidationException::withMessages(['discount_id' => 'This discount cannot be applied.']);
+            throw ValidationException::withMessages(['discount_id' => __('This discount cannot be applied.')]);
         }
 
         return $discount;
@@ -103,7 +103,7 @@ class DiscountService
             $trainee = User::query()->whereKey((int) $data['trainee_id'])->lockForUpdate()->first();
 
             if ($trainee === null || $this->resolver->accountTypeFor($trainee) !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['trainee_id' => 'Discounts can only be issued to trainees.']);
+                throw ValidationException::withMessages(['trainee_id' => __('Discounts can only be issued to trainees.')]);
             }
 
             $plan = null;
@@ -111,7 +111,7 @@ class DiscountService
                 $plan = SubscriptionPlan::query()->find((int) $data['plan_id']);
 
                 if ($plan === null || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
-                    throw ValidationException::withMessages(['plan_id' => 'A discount can only be restricted to a trainee plan.']);
+                    throw ValidationException::withMessages(['plan_id' => __('A discount can only be restricted to a trainee plan.')]);
                 }
             }
 
@@ -146,11 +146,11 @@ class DiscountService
             $locked = Discount::query()->lockForUpdate()->findOrFail($discount->id);
 
             if ($locked->revoked_at !== null) {
-                throw ValidationException::withMessages(['discount' => 'This discount is already revoked.']);
+                throw ValidationException::withMessages(['discount' => __('This discount is already revoked.')]);
             }
 
             if ($locked->consumed_at !== null || $this->isReserved($locked)) {
-                throw ValidationException::withMessages(['discount' => 'This discount is used or reserved by a payment and cannot be revoked.']);
+                throw ValidationException::withMessages(['discount' => __('This discount is used or reserved by a payment and cannot be revoked.')]);
             }
 
             $locked->revoked_at = now();

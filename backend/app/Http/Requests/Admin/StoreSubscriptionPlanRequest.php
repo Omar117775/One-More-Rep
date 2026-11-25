@@ -55,7 +55,7 @@ class StoreSubscriptionPlanRequest extends FormRequest
             $this->validateDurationBounds($validator);
 
             if ($this->filled('service') && $this->input('account_type') !== 'trainee') {
-                $validator->errors()->add('service', 'A coaching service plan must be a trainee plan.');
+                $validator->errors()->add('service', __('A coaching service plan must be a trainee plan.'));
             }
         }];
     }
@@ -66,7 +66,7 @@ class StoreSubscriptionPlanRequest extends FormRequest
         $value = $this->input('duration_value');
 
         if ($unit !== null && is_numeric($value) && (int) $value > $unit->maxValue()) {
-            $validator->errors()->add('duration_value', "Duration must not exceed {$unit->maxValue()} {$unit->value}.");
+            $validator->errors()->add('duration_value', __('Duration must not exceed :maxValue :unit.', ['maxValue' => $unit->maxValue(), 'unit' => $unit->value]));
         }
     }
 

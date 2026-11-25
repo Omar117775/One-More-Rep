@@ -34,11 +34,11 @@ class AnalyticsOverviewRequest extends FormRequest
             $to = $this->toDate();
 
             if ($this->filled('from') && CarbonImmutable::parse($this->input('from'))->gt($to)) {
-                $validator->errors()->add('from', 'The start date must be before or equal to the end date.');
+                $validator->errors()->add('from', __('The start date must be before or equal to the end date.'));
             }
 
             if ($this->fromDate()->diffInDays($to) + 1 > 366) {
-                $validator->errors()->add('from', 'The analytics range cannot exceed 366 days.');
+                $validator->errors()->add('from', __('The analytics range cannot exceed 366 days.'));
             }
         });
     }

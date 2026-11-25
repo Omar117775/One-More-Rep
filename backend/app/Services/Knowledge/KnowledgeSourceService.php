@@ -46,7 +46,7 @@ class KnowledgeSourceService
     public function approve(User $actor, KnowledgeSource $source): KnowledgeSource
     {
         if ($source->status !== KnowledgeSourceStatus::DRAFT) {
-            throw new ApiException(409, 'Only a draft source can be approved.', 'knowledge_conflict');
+            throw new ApiException(409, __('Only a draft source can be approved.'), 'knowledge_conflict');
         }
 
         return DB::transaction(function () use ($actor, $source) {
@@ -82,7 +82,7 @@ class KnowledgeSourceService
     public function delete(User $actor, KnowledgeSource $source): void
     {
         if ($source->status !== KnowledgeSourceStatus::DRAFT || $source->documents()->exists()) {
-            throw new ApiException(409, 'Only a draft source without documents can be deleted. Retire it instead.', 'knowledge_conflict');
+            throw new ApiException(409, __('Only a draft source without documents can be deleted. Retire it instead.'), 'knowledge_conflict');
         }
 
         DB::transaction(function () use ($actor, $source) {
@@ -94,7 +94,7 @@ class KnowledgeSourceService
     private function assertNotRetired(KnowledgeSource $source): void
     {
         if ($source->status === KnowledgeSourceStatus::RETIRED) {
-            throw new ApiException(409, 'A retired source cannot be changed.', 'knowledge_conflict');
+            throw new ApiException(409, __('A retired source cannot be changed.'), 'knowledge_conflict');
         }
     }
 

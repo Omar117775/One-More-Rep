@@ -66,6 +66,17 @@ class DiscountVoucherTest extends FeatureTestCase
         $response->assertStatus(422)->assertJsonPath('code', 'voucher_invalid')->assertJsonPath('message', DiscountVoucherService::INVALID_MESSAGE);
     }
 
+    public function test_the_invalid_voucher_message_is_arabic_for_accept_language_ar(): void
+    {
+        $trainee = $this->createTrainee();
+        $this->as($trainee);
+
+        $response = $this->withHeader('Accept-Language', 'ar')
+            ->postJson('/api/v1/checkout/quote', ['plan_id' => $this->plan->id, 'voucher_code' => 'NOSUCH99']);
+
+        $response->assertStatus(422)->assertJsonPath('code', 'voucher_invalid')->assertJsonPath('message', 'لا يمكن تطبيق هذه القسيمة.');
+    }
+
     // ------------------------------------------------------------ management
 
     public function test_admin_creates_a_voucher_with_a_generated_normalized_code_and_audit(): void

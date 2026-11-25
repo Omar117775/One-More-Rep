@@ -61,11 +61,11 @@ class UpdateSubscriptionPlanRequest extends FormRequest
             $value = $this->input('duration_value', $plan?->duration_value);
 
             if ($this->filled('service') && $plan?->account_type?->value !== 'trainee') {
-                $validator->errors()->add('service', 'A coaching service plan must be a trainee plan.');
+                $validator->errors()->add('service', __('A coaching service plan must be a trainee plan.'));
             }
 
             if ($unit !== null && is_numeric($value) && (int) $value > $unit->maxValue()) {
-                $validator->errors()->add('duration_value', "Duration must not exceed {$unit->maxValue()} {$unit->value}.");
+                $validator->errors()->add('duration_value', __('Duration must not exceed :maxValue :unit.', ['maxValue' => $unit->maxValue(), 'unit' => $unit->value]));
             }
         }];
     }

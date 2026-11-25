@@ -31,7 +31,7 @@ class StoreMessageRequest extends FormRequest
         return [
             'content' => ['required', 'string', 'min:1', 'max:2000', function (string $attribute, mixed $value, \Closure $fail) {
                 if (is_string($value) && TextNormalizer::hasTagCharacters($value)) {
-                    $fail('The content contains unsupported hidden characters.');
+                    $fail(__('The content contains unsupported hidden characters.'));
                 }
             }],
             'intent' => ['sometimes', 'nullable', Rule::in(['chat', 'workout_plan', 'nutrition_plan'])],

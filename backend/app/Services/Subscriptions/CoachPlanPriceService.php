@@ -29,11 +29,11 @@ class CoachPlanPriceService
         }
 
         if (! $plan->isServicePlan() || $plan->account_type !== SubscriptionAccountType::TRAINEE) {
-            throw ValidationException::withMessages(['plan_id' => 'Only coaching service plans can have a coach-specific price.']);
+            throw ValidationException::withMessages(['plan_id' => __('Only coaching service plans can have a coach-specific price.')]);
         }
 
         if ($priceMinor < 0 || $priceMinor > (int) config('subscriptions.max_price_minor')) {
-            throw ValidationException::withMessages(['price_minor' => 'The price is out of range.']);
+            throw ValidationException::withMessages(['price_minor' => __('The price is out of range.')]);
         }
 
         try {
@@ -41,7 +41,7 @@ class CoachPlanPriceService
                 $lockedCoach = User::query()->whereKey($coach->id)->lockForUpdate()->firstOrFail();
 
                 if (! $lockedCoach->isCoach() || ! $lockedCoach->is_active) {
-                    throw ValidationException::withMessages(['coach_id' => 'The selected coach is not available.']);
+                    throw ValidationException::withMessages(['coach_id' => __('The selected coach is not available.')]);
                 }
 
                 $now = CarbonImmutable::now();
@@ -74,7 +74,7 @@ class CoachPlanPriceService
                 return $row;
             }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['plan_id' => 'The price was changed concurrently. Reload and try again.']);
+            throw ValidationException::withMessages(['plan_id' => __('The price was changed concurrently. Reload and try again.')]);
         }
     }
 
@@ -89,7 +89,7 @@ class CoachPlanPriceService
             $locked = CoachPlanPrice::query()->whereKey($price->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->deactivated_at !== null) {
-                throw ValidationException::withMessages(['price' => 'This price is already deactivated.']);
+                throw ValidationException::withMessages(['price' => __('This price is already deactivated.')]);
             }
 
             $locked->forceFill(['deactivated_at' => CarbonImmutable::now(), 'deactivated_by' => $admin->id])->save();

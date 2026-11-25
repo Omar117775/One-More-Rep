@@ -223,6 +223,20 @@ class ExerciseDetailContentTest extends FeatureTestCase
         Storage::disk('public')->assertMissing($old);
     }
 
+    public function test_image_upload_is_refused_when_the_server_has_no_persistent_storage(): void
+    {
+        // Hosted staging (Render free) wipes its disk on every spin-down and redeploy (QA 2026-11-23).
+        Storage::fake('public');
+        config(['filesystems.persistent' => false]);
+        $admin = $this->createSuperAdmin();
+        $exercise = $this->makeExercise();
+
+        $this->actingAs($admin)->put("/admin/exercises/{$exercise->id}", ['image' => $this->fakeImage('bench.png')])
+            ->assertSessionHasErrors(['image' => 'File uploads are disabled on this server because it has no persistent storage.']);
+        $this->assertNull($exercise->fresh()->image_path);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
     public function test_upload_validation_rejects_bad_files_and_client_review_fields(): void
     {
         Storage::fake('public');

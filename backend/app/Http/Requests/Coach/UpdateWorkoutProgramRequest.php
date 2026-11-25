@@ -47,7 +47,7 @@ class UpdateWorkoutProgramRequest extends StoreWorkoutProgramRequest
             $editable = ['name', 'description', 'is_active', 'days'];
 
             if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('program', 'At least one editable field is required.');
+                $validator->errors()->add('program', __('At least one editable field is required.'));
             }
         });
     }

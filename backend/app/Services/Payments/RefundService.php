@@ -50,7 +50,7 @@ class RefundService
     public function request(User $admin, Payment $payment, string $kind, ?int $amountMinor, string $reason, ?string $idempotencyKey = null): PaymentRefund
     {
         if (! $this->gateway->isConfigured()) {
-            throw new ApiException(503, 'Online payments are not available right now.', 'payments_unavailable');
+            throw new ApiException(503, __('Online payments are not available right now.'), 'payments_unavailable');
         }
 
         $reason = trim($reason);
@@ -210,7 +210,7 @@ class RefundService
             $refund = PaymentRefund::query()->where('payment_id', $locked->id)->lockForUpdate()->findOrFail($refundId);
 
             if (! in_array($refund->status, [PaymentRefund::REQUESTED, PaymentRefund::PENDING], true)) {
-                throw new ApiException(409, 'Only a refund that is still requested or pending can be resolved.', 'refund_not_resolvable');
+                throw new ApiException(409, __('Only a refund that is still requested or pending can be resolved.'), 'refund_not_resolvable');
             }
 
             // A refund the provider ACCEPTED may well have been executed (only its callback is missing): freeing its amount
@@ -222,14 +222,14 @@ class RefundService
                 $hours = max(1, (int) config('paymob.refund_accepted_resolve_grace_hours', 72));
 
                 if ($refund->updated_at->gt(now()->subHours($hours))) {
-                    throw new ApiException(409, "The provider accepted this refund; it can only be closed {$hours} hours after its last update. Check the Paymob dashboard.", 'refund_not_resolvable');
+                    throw new ApiException(409, __('The provider accepted this refund; it can only be closed :hours hours after its last update. Check the Paymob dashboard.', ['hours' => $hours]), 'refund_not_resolvable');
                 }
             }
 
             $grace = max(1, (int) config('paymob.refund_resolve_grace_minutes', 15));
 
             if ($refund->updated_at->gt(now()->subMinutes($grace))) {
-                throw new ApiException(422, "A refund can be resolved {$grace} minutes after its last update.", 'refund_resolve_too_early');
+                throw new ApiException(422, __('A refund can be resolved :grace minutes after its last update.', ['grace' => $grace]), 'refund_resolve_too_early');
             }
 
             $refund->status = PaymentRefund::FAILED;
@@ -255,34 +255,34 @@ class RefundService
 
         if ($key !== null && ($existing = PaymentRefund::query()->where('payment_id', $payment->id)->where('idempotency_key', $key)->first()) !== null) {
             if ($existing->kind !== $kind || $existing->amount_minor !== $amount) {
-                throw new ApiException(409, 'This idempotency key was already used for a different refund.', 'idempotency_key_reused');
+                throw new ApiException(409, __('This idempotency key was already used for a different refund.'), 'idempotency_key_reused');
             }
 
             return ['refund' => $existing, 'call' => false];
         }
 
         if ($payment->gateway === null || $payment->status !== PaymentStatus::PAID || $payment->final_minor <= 0 || $payment->gateway_transaction_id === null) {
-            throw new ApiException(422, 'Only paid online payments can be refunded. Zero-value and legacy manual payments cannot.', 'payment_not_refundable');
+            throw new ApiException(422, __('Only paid online payments can be refunded. Zero-value and legacy manual payments cannot.'), 'payment_not_refundable');
         }
 
         if ($amount <= 0) {
-            throw new ApiException(422, 'The refund amount must be greater than zero.', 'refund_amount_invalid');
+            throw new ApiException(422, __('The refund amount must be greater than zero.'), 'refund_amount_invalid');
         }
 
         $active = PaymentRefund::query()->where('payment_id', $payment->id)->whereIn('status', PaymentRefund::ACTIVE)->get(['status', 'amount_minor']);
 
         if ($active->contains(fn (PaymentRefund $r) => $r->status === PaymentRefund::REQUESTED)) {
-            throw new ApiException(409, 'Another refund of this payment is still being sent to the gateway.', 'refund_in_progress');
+            throw new ApiException(409, __('Another refund of this payment is still being sent to the gateway.'), 'refund_in_progress');
         }
 
         if ($void && $active->isNotEmpty()) {
-            throw new ApiException(422, 'A payment that already has a refund cannot be voided.', 'refund_amount_exceeds_remaining');
+            throw new ApiException(422, __('A payment that already has a refund cannot be voided.'), 'refund_amount_exceeds_remaining');
         }
 
         $remaining = $payment->final_minor - (int) $active->sum('amount_minor');
 
         if ($amount > $remaining) {
-            throw new ApiException(422, 'The refund exceeds the amount that can still be refunded.', 'refund_amount_exceeds_remaining', ['remaining_minor' => max(0, $remaining)]);
+            throw new ApiException(422, __('The refund exceeds the amount that can still be refunded.'), 'refund_amount_exceeds_remaining', ['remaining_minor' => max(0, $remaining)]);
         }
 
         $refund = new PaymentRefund;
@@ -329,7 +329,7 @@ class RefundService
                 $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_PROVIDER_ERROR->value, $p, $this->meta($p, $r) + ['ambiguous' => false]);
             });
 
-            throw new ApiException(502, 'The payment gateway refused the refund. Nothing was changed.', 'gateway_error');
+            throw new ApiException(502, __('The payment gateway refused the refund. Nothing was changed.'), 'gateway_error');
         }
 
         return $this->settle($refund, function (PaymentRefund $r, Payment $p) use ($result): void {

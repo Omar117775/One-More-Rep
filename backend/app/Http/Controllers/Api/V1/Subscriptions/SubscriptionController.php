@@ -64,7 +64,7 @@ class SubscriptionController extends Controller
     {
         if ($this->subscriptions->resolution($user) === SubscriptionAccountResolution::AMBIGUOUS) {
             abort(response()->json([
-                'message' => SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE,
+                'message' => __(SubscriptionAccountTypeResolver::AMBIGUOUS_MESSAGE),
                 'code' => SubscriptionAccountTypeResolver::AMBIGUOUS_CODE,
             ], 409));
         }

@@ -40,7 +40,7 @@ class StoreBodyMeasurementRequest extends FormRequest
                 }
             }
 
-            $validator->errors()->add('measurements', 'At least one measurement value is required.');
+            $validator->errors()->add('measurements', __('At least one measurement value is required.'));
         });
     }
 }

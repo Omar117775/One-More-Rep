@@ -33,7 +33,7 @@ class ScheduleRangeRequest extends FormRequest
             $to = CarbonImmutable::parse($this->input('to'));
 
             if ($from->diffInDays($to) + 1 > ScheduleService::MAX_RANGE_DAYS) {
-                $validator->errors()->add('to', 'The range cannot exceed '.ScheduleService::MAX_RANGE_DAYS.' days.');
+                $validator->errors()->add('to', __('The range cannot exceed :days days.', ['days' => ScheduleService::MAX_RANGE_DAYS]));
             }
         });
     }

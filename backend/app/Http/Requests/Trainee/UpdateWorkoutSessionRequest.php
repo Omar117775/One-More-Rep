@@ -54,7 +54,7 @@ class UpdateWorkoutSessionRequest extends StoreWorkoutSessionRequest
             if ($startedAt && $completedAt) {
                 try {
                     if (CarbonImmutable::parse($completedAt)->lt(CarbonImmutable::parse($startedAt))) {
-                        $validator->errors()->add('completed_at', 'The completion time must be after the start time.');
+                        $validator->errors()->add('completed_at', __('The completion time must be after the start time.'));
                     }
                 } catch (\Throwable) {
                     // Date validation reports malformed values.
@@ -64,7 +64,7 @@ class UpdateWorkoutSessionRequest extends StoreWorkoutSessionRequest
             $editable = ['started_at', 'completed_at', 'notes', 'sets'];
 
             if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('session', 'At least one editable field is required.');
+                $validator->errors()->add('session', __('At least one editable field is required.'));
             }
         });
     }

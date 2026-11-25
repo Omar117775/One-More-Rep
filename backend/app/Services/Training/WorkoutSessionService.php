@@ -80,19 +80,19 @@ class WorkoutSessionService
 
             if (! $assignment || $assignment->trainee_id !== $trainee->id) {
                 throw ValidationException::withMessages([
-                    'assignment_id' => 'The selected assignment is not available.',
+                    'assignment_id' => __('The selected assignment is not available.'),
                 ]);
             }
 
             if ($assignment->status !== WorkoutAssignmentStatus::ACTIVE) {
                 throw ValidationException::withMessages([
-                    'assignment_id' => 'Only active assignments can receive new sessions.',
+                    'assignment_id' => __('Only active assignments can receive new sessions.'),
                 ]);
             }
 
             if (! $assignment->program?->is_active) {
                 throw ValidationException::withMessages([
-                    'assignment_id' => 'The assigned program is inactive.',
+                    'assignment_id' => __('The assigned program is inactive.'),
                 ]);
             }
 
@@ -110,7 +110,7 @@ class WorkoutSessionService
 
             if (! $usable) {
                 throw ValidationException::withMessages([
-                    'assignment_id' => 'The coaching relationship for this assignment is no longer active.',
+                    'assignment_id' => __('The coaching relationship for this assignment is no longer active.'),
                 ]);
             }
 
@@ -160,13 +160,13 @@ class WorkoutSessionService
                 ->findOrFail($session->id);
 
             if ($locked->trainee_id !== $trainee->id) {
-                throw ValidationException::withMessages(['session' => 'This session is not available.']);
+                throw ValidationException::withMessages(['session' => __('This session is not available.')]);
             }
 
             $assignment = $locked->assignment;
 
             if (! $assignment) {
-                throw ValidationException::withMessages(['session' => 'This session has no assignment.']);
+                throw ValidationException::withMessages(['session' => __('This session has no assignment.')]);
             }
 
             $this->workoutFeature->assertForProgram($trainee, $assignment->program);
@@ -183,7 +183,7 @@ class WorkoutSessionService
 
             if ($completedAt !== null && $completedAt->lt($startedAt)) {
                 throw ValidationException::withMessages([
-                    'completed_at' => 'The completion time must be after the start time.',
+                    'completed_at' => __('The completion time must be after the start time.'),
                 ]);
             }
 
@@ -238,7 +238,7 @@ class WorkoutSessionService
             $locked = WorkoutSession::query()->lockForUpdate()->findOrFail($session->id);
 
             if ($locked->trainee_id !== $trainee->id) {
-                throw ValidationException::withMessages(['session' => 'This session is not available.']);
+                throw ValidationException::withMessages(['session' => __('This session is not available.')]);
             }
 
             $this->auditLogger->log($trainee, AuditAction::WORKOUT_SESSION_DELETED->value, $locked, [
@@ -263,13 +263,13 @@ class WorkoutSessionService
 
         if ($date < $assignment->starts_on->toDateString()) {
             throw ValidationException::withMessages([
-                'started_at' => 'The session cannot start before the assignment begins.',
+                'started_at' => __('The session cannot start before the assignment begins.'),
             ]);
         }
 
         if ($assignment->ends_on !== null && $date > $assignment->ends_on->toDateString()) {
             throw ValidationException::withMessages([
-                'started_at' => 'The session cannot start after the assignment ends.',
+                'started_at' => __('The session cannot start after the assignment ends.'),
             ]);
         }
     }
@@ -292,7 +292,7 @@ class WorkoutSessionService
         foreach ($sets as $index => $set) {
             if (! in_array((int) $set['exercise_id'], $allowedExerciseIds, true)) {
                 throw ValidationException::withMessages([
-                    "sets.{$index}.exercise_id" => 'This exercise is not part of the assigned program.',
+                    "sets.{$index}.exercise_id" => __('This exercise is not part of the assigned program.'),
                 ]);
             }
         }

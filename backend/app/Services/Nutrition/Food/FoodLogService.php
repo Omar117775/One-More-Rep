@@ -98,7 +98,7 @@ class FoodLogService
 
             $food = Food::query()->where('is_active', true)->find((int) $data['food_id']);
             if ($food === null) {
-                throw ValidationException::withMessages(['food_id' => 'The selected food is not available.']);
+                throw ValidationException::withMessages(['food_id' => __('The selected food is not available.')]);
             }
 
             $date = $this->assertDate($user, $data['date'] ?? $this->today($user));
@@ -108,7 +108,7 @@ class FoodLogService
             if (isset($data['portion_id'])) {
                 $portion = FoodPortion::query()->where('food_id', $food->id)->find((int) $data['portion_id']);
                 if ($portion === null) {
-                    throw ValidationException::withMessages(['portion_id' => 'The selected portion does not belong to this food.']);
+                    throw ValidationException::withMessages(['portion_id' => __('The selected portion does not belong to this food.')]);
                 }
                 $quantity = (float) $data['count'];
                 $grams = $this->engine->gramsForPortion($portion->grams, $quantity);
@@ -173,14 +173,14 @@ class FoodLogService
             } elseif (isset($data['portion_id'])) {
                 $portion = FoodPortion::query()->where('food_id', $entry->food_id)->find((int) $data['portion_id']);
                 if ($portion === null) {
-                    throw ValidationException::withMessages(['portion_id' => 'The selected portion does not belong to this food.']);
+                    throw ValidationException::withMessages(['portion_id' => __('The selected portion does not belong to this food.')]);
                 }
                 $quantity = (float) $data['count'];
                 $grams = $this->engine->gramsForPortion($portion->grams, $quantity);
                 $entry->forceFill(['unit' => 'portion', 'portion_id' => $portion->id, 'portion_name_snapshot' => $portion->name_en]);
             } elseif (isset($data['count'])) {
                 if ($entry->unit !== 'portion') {
-                    throw ValidationException::withMessages(['count' => 'Only an entry logged by portion has a count. Send grams instead.']);
+                    throw ValidationException::withMessages(['count' => __('Only an entry logged by portion has a count. Send grams instead.')]);
                 }
                 $quantity = (float) $data['count'];
                 $grams = $this->engine->gramsForPortion($entry->grams / $entry->quantity, $quantity);
@@ -231,7 +231,7 @@ class FoodLogService
         $day = CarbonImmutable::createFromFormat('Y-m-d', $date, $tz)->startOfDay();
 
         if ($day->lt($today->subDays(self::WINDOW_PAST_DAYS)) || $day->gt($today->addDay())) {
-            throw ValidationException::withMessages(['date' => 'The date must be within the last year and no later than tomorrow.']);
+            throw ValidationException::withMessages(['date' => __('The date must be within the last year and no later than tomorrow.')]);
         }
 
         return $day->toDateString();
@@ -240,14 +240,14 @@ class FoodLogService
     private function assertDayCapacity(User $user, string $date): void
     {
         if (FoodLogEntry::query()->where('user_id', $user->id)->whereDate('logged_on', $date)->count() >= self::MAX_ENTRIES_PER_DAY) {
-            throw ValidationException::withMessages(['date' => 'This day already has the maximum number of entries ('.self::MAX_ENTRIES_PER_DAY.').']);
+            throw ValidationException::withMessages(['date' => __('This day already has the maximum number of entries (:max).', ['max' => self::MAX_ENTRIES_PER_DAY])]);
         }
     }
 
     private function assertGrams(float $grams, string $field): void
     {
         if ($grams > self::MAX_GRAMS) {
-            throw ValidationException::withMessages([$field => 'The amount exceeds the maximum of '.self::MAX_GRAMS.' g per entry.']);
+            throw ValidationException::withMessages([$field => __('The amount exceeds the maximum of :max g per entry.', ['max' => self::MAX_GRAMS])]);
         }
     }
 

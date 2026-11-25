@@ -8,6 +8,7 @@ use App\Services\Auth\LoginService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -40,14 +41,21 @@ class AuthController extends Controller
 
         $this->loginService->assertNotLockedOut($credentials['email']);
 
-        if (Auth::attempt($credentials, $remember)) {
+        // Exactly one bcrypt check on every path (the constant dummy hash for an unknown email), so the response time
+        // never reveals which staff emails exist. Auth::attempt skipped the hash for unknown emails (security review
+        // 2026-11-23); the API login (LoginService::attempt) already works this way.
+        $account = User::query()->where('email', strtolower(trim($credentials['email'])))->first();
+        $passwordMatches = Hash::check($credentials['password'], $account !== null ? $account->password : LoginService::dummyHash());
+
+        if ($account !== null && $passwordMatches) {
+            Auth::login($account, $remember);
             $request->session()->regenerate();
-            $user = Auth::user();
+            $user = $account;
 
             if (! $user->is_active) {
                 Auth::logout();
 
-                return back()->withErrors(['email' => 'This account has been disabled.']);
+                return back()->withErrors(['email' => __('This account has been disabled.')]);
             }
 
             if (! $user->hasVerifiedEmail()) {
@@ -56,7 +64,7 @@ class AuthController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Verify your email address before accessing the web console.',
+                    'email' => __('Verify your email address before accessing the web console.'),
                 ])->onlyInput('email');
             }
 
@@ -72,15 +80,14 @@ class AuthController extends Controller
             Auth::logout();
 
             return back()->withErrors([
-                'email' => 'Trainee accounts access One More Rep via the mobile app.',
+                'email' => __('Trainee accounts access One More Rep via the mobile app.'),
             ]);
         }
 
-        $account = User::query()->where('email', strtolower(trim($credentials['email'])))->first();
         $this->loginService->recordFailure($credentials['email'], $account, 'web');
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => __('The provided credentials do not match our records.'),
         ])->onlyInput('email');
     }
 

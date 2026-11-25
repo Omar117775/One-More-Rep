@@ -42,7 +42,7 @@ class GenerateScheduleRequest extends FormRequest
             $horizon = CarbonImmutable::parse($schedule->todayFor($traineeId))->addDays(ScheduleService::MAX_RANGE_DAYS);
 
             if (CarbonImmutable::parse($this->input('to'))->gt($horizon)) {
-                $validator->errors()->add('to', 'Schedules can be generated at most '.ScheduleService::MAX_RANGE_DAYS.' days ahead.');
+                $validator->errors()->add('to', __('Schedules can be generated at most :days days ahead.', ['days' => ScheduleService::MAX_RANGE_DAYS]));
             }
         });
     }

@@ -42,6 +42,6 @@ class AdminActivationRequestController extends Controller
 
         $this->activation->cancelRequest($request->user(), $model, $request->validated()['reason']);
 
-        return redirect()->route('admin.activation-requests')->with('success', 'Activation request canceled.');
+        return redirect()->route('admin.activation-requests')->with('success', __('Activation request canceled.'));
     }
 }

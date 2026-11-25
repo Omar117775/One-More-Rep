@@ -47,7 +47,7 @@ class AdminCoachPriceController extends Controller
         $minor = Money::parseMajor($data['price']);
 
         if ($minor === null) {
-            throw ValidationException::withMessages(['price' => 'Enter the price like 150.00.']);
+            throw ValidationException::withMessages(['price' => __('Enter the price like 150.00.')]);
         }
 
         $this->prices->set(
@@ -59,7 +59,7 @@ class AdminCoachPriceController extends Controller
             $data['reason'] ?? null,
         );
 
-        return redirect()->route('admin.coach-prices')->with('success', 'Coach price saved.');
+        return redirect()->route('admin.coach-prices')->with('success', __('Coach price saved.'));
     }
 
     public function deactivate(Request $request, int $id): RedirectResponse
@@ -70,6 +70,6 @@ class AdminCoachPriceController extends Controller
         $reason = $request->validate(['reason' => ['nullable', 'string', 'max:500']])['reason'] ?? null;
         $this->prices->deactivate($request->user(), $price, $reason);
 
-        return redirect()->route('admin.coach-prices')->with('success', 'Coach price removed; the plan price applies again.');
+        return redirect()->route('admin.coach-prices')->with('success', __('Coach price removed; the plan price applies again.'));
     }
 }

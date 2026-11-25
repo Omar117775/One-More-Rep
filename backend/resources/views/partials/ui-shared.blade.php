@@ -27,6 +27,25 @@
     code, pre, .mono { font-family: var(--font-mono); }
     [hidden] { display: none !important; }
 
+    /* Arabic: system Arabic-capable fonts first (no downloads); joined letters must not be letter-spaced */
+    html:lang(ar) body, html:lang(ar) button, html:lang(ar) input, html:lang(ar) select, html:lang(ar) textarea {
+        font-family: "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+    }
+    html:lang(ar) * { letter-spacing: 0 !important; }
+    bdi, .ltr-text { unicode-bidi: isolate; }
+    .ltr-text { direction: ltr; display: inline-block; }
+
+    /* Directional glyphs (arrows) mirror in right-to-left layouts */
+    .dir-arrow { display: inline-block; }
+    [dir="rtl"] .dir-arrow { transform: scaleX(-1); }
+
+    /* Language switcher */
+    .locale-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); flex: none; }
+    .locale-switch-btn { appearance: none; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); cursor: pointer; min-height: 28px; }
+    .locale-switch-btn:hover { color: var(--color-text); background: var(--color-surface-subtle); }
+    .locale-switch-btn.is-active { background: var(--color-primary); color: var(--color-text-inverse); }
+    .locale-switch-floating { position: fixed; top: var(--space-4); inset-inline-end: var(--space-4); z-index: var(--z-sticky); }
+
     /* Focus: visible for keyboard users on every interactive element */
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
     textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {

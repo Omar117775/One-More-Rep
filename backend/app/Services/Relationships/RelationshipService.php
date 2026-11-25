@@ -51,13 +51,13 @@ class RelationshipService
 
         if ($coachId === $admin->id) {
             throw ValidationException::withMessages([
-                'coach_id' => 'You cannot assign yourself as a coach.',
+                'coach_id' => __('You cannot assign yourself as a coach.'),
             ]);
         }
 
         if ($coachId === $traineeId) {
             throw ValidationException::withMessages([
-                'coach_id' => 'A user cannot be assigned as their own coach.',
+                'coach_id' => __('A user cannot be assigned as their own coach.'),
             ]);
         }
 
@@ -73,7 +73,7 @@ class RelationshipService
 
                 if (! $trainee->is_active || ! $trainee->isTrainee()) {
                     throw ValidationException::withMessages([
-                        'trainee_id' => 'The selected trainee is not available.',
+                        'trainee_id' => __('The selected trainee is not available.'),
                     ]);
                 }
 
@@ -82,13 +82,13 @@ class RelationshipService
 
                 if (! $coach || ! $coach->isCoach() || ! $coach->is_active || $coach->email_verified_at === null) {
                     throw ValidationException::withMessages([
-                        'coach_id' => 'The selected coach is not available.',
+                        'coach_id' => __('The selected coach is not available.'),
                     ]);
                 }
 
                 if ($this->activeExists($coachId, $traineeId)) {
                     throw ValidationException::withMessages([
-                        'trainee_id' => 'This coach already has an active relationship with this trainee.',
+                        'trainee_id' => __('This coach already has an active relationship with this trainee.'),
                     ]);
                 }
 
@@ -137,7 +137,7 @@ class RelationshipService
 
             if (! $locked->isPending()) {
                 throw ValidationException::withMessages([
-                    'status' => 'Only pending requests can be rejected.',
+                    'status' => __('Only pending requests can be rejected.'),
                 ]);
             }
 
@@ -174,7 +174,7 @@ class RelationshipService
 
             if (! $locked->isActive()) {
                 throw ValidationException::withMessages([
-                    'status' => 'Only active assignments can be ended.',
+                    'status' => __('Only active assignments can be ended.'),
                 ]);
             }
 
@@ -218,7 +218,7 @@ class RelationshipService
                 $locked = $this->lockChain($relationship);
 
                 if (! $locked->isActive() || $locked->ended_at !== null) {
-                    throw ValidationException::withMessages(['relationship' => 'Services can only be granted on an active relationship.']);
+                    throw ValidationException::withMessages(['relationship' => __('Services can only be granted on an active relationship.')]);
                 }
 
                 return $this->insertEntitlement($admin, $locked, $service, $startsAt ?? now(), $endsAt, $reason, $source);
@@ -249,7 +249,7 @@ class RelationshipService
             $locked = ServiceEntitlement::query()->whereKey($entitlement->getKey())->lockForUpdate()->firstOrFail();
 
             if ($locked->revoked_at !== null) {
-                throw ValidationException::withMessages(['service' => 'This entitlement is already revoked.']);
+                throw ValidationException::withMessages(['service' => __('This entitlement is already revoked.')]);
             }
 
             $locked->forceFill([
@@ -289,19 +289,19 @@ class RelationshipService
                 $locked = ServiceEntitlement::query()->whereKey($entitlement->getKey())->lockForUpdate()->firstOrFail();
 
                 if ($locked->revoked_at !== null) {
-                    throw ValidationException::withMessages(['service' => 'A revoked entitlement cannot be extended.']);
+                    throw ValidationException::withMessages(['service' => __('A revoked entitlement cannot be extended.')]);
                 }
 
                 if (! $lockedRelationship->isActive() || $lockedRelationship->ended_at !== null) {
-                    throw ValidationException::withMessages(['relationship' => 'The relationship is not active.']);
+                    throw ValidationException::withMessages(['relationship' => __('The relationship is not active.')]);
                 }
 
                 if ($endsAt !== null && ($endsAt <= now() || $endsAt <= $locked->starts_at)) {
-                    throw ValidationException::withMessages(['ends_at' => 'The new end must be in the future and after the start.']);
+                    throw ValidationException::withMessages(['ends_at' => __('The new end must be in the future and after the start.')]);
                 }
 
                 if ($locked->ends_at === null || ($endsAt !== null && $endsAt <= $locked->ends_at)) {
-                    throw ValidationException::withMessages(['ends_at' => 'The new end must extend the current period.']);
+                    throw ValidationException::withMessages(['ends_at' => __('The new end must extend the current period.')]);
                 }
 
                 $this->assertNoOverlap($locked->relationship_id, $locked->service, $locked->starts_at, $endsAt, $locked->getKey());
@@ -470,14 +470,14 @@ class RelationshipService
     private function prepareStack(CoachTraineeRelationship $locked, int $traineeId, CoachService $service, string $durationUnit, int $durationValue): array
     {
         if ($locked->trainee_id !== $traineeId || ! $locked->isActive() || $locked->ended_at !== null) {
-            throw new ConflictHttpException('The coach relationship for this purchase is no longer active.');
+            throw new ConflictHttpException(__('The coach relationship for this purchase is no longer active.'));
         }
 
         // The coach row is locked by lockChain: the coach must still be an active account with the coach role.
         $coach = User::query()->find($locked->coach_id);
 
         if ($coach === null || ! $coach->is_active || ! $coach->isCoach()) {
-            throw new ConflictHttpException('The coach for this purchase is no longer available.');
+            throw new ConflictHttpException(__('The coach for this purchase is no longer available.'));
         }
 
         $open = ServiceEntitlement::query()
@@ -489,7 +489,7 @@ class RelationshipService
             ->exists();
 
         if ($open) {
-            throw new ConflictHttpException('An open-ended entitlement already exists for this service. End or revoke it before approving this purchase.');
+            throw new ConflictHttpException(__('An open-ended entitlement already exists for this service. End or revoke it before approving this purchase.'));
         }
 
         $now = CarbonImmutable::now();
@@ -530,7 +530,7 @@ class RelationshipService
         $reason = $this->requireReason((string) $reason);
 
         if ($endsAt !== null && $endsAt <= $startsAt) {
-            throw ValidationException::withMessages(['ends_at' => 'The end must be after the start.']);
+            throw ValidationException::withMessages(['ends_at' => __('The end must be after the start.')]);
         }
 
         $this->assertNoOverlap($relationship->id, $service, $startsAt, $endsAt, null);
@@ -574,7 +574,7 @@ class RelationshipService
             ->exists();
 
         if ($overlap) {
-            throw ValidationException::withMessages(['service' => 'An entitlement for this service already covers part of that period.']);
+            throw ValidationException::withMessages(['service' => __('An entitlement for this service already covers part of that period.')]);
         }
     }
 
@@ -583,7 +583,7 @@ class RelationshipService
         $reason = trim($reason);
 
         if ($reason === '' || mb_strlen($reason) > 1000) {
-            throw ValidationException::withMessages(['reason' => 'A reason (1 to 1000 characters) is required.']);
+            throw ValidationException::withMessages(['reason' => __('A reason (1 to 1000 characters) is required.')]);
         }
 
         return $reason;
@@ -596,7 +596,7 @@ class RelationshipService
             ->whereKey($traineeId)
             ->lockForUpdate()
             ->first() ?? throw ValidationException::withMessages([
-                'trainee_id' => 'The selected trainee is not available.',
+                'trainee_id' => __('The selected trainee is not available.'),
             ]);
     }
 
@@ -652,7 +652,7 @@ class RelationshipService
 
         if (str_contains($message, 'unique') || str_contains($message, 'duplicate key')) {
             throw ValidationException::withMessages([
-                $field => 'A conflicting assignment already exists.',
+                $field => __('A conflicting assignment already exists.'),
             ]);
         }
     }

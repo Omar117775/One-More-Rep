@@ -201,13 +201,13 @@ class SubscriptionPlanService
         }
 
         if (! $plan->includes_workout && ! $plan->includes_nutrition) {
-            throw ValidationException::withMessages(['includes_workout' => 'A plan must include at least one feature (workout or nutrition).']);
+            throw ValidationException::withMessages(['includes_workout' => __('A plan must include at least one feature (workout or nutrition).')]);
         }
 
         $durationTouched = $creating || array_key_exists('duration_unit', $data) || array_key_exists('duration_value', $data);
 
         if ($durationTouched && $plan->duration_unit === SubscriptionDurationUnit::DAYS && $plan->duration_value > self::MAX_PLATFORM_DAYS) {
-            throw ValidationException::withMessages(['duration_value' => 'A days-based plan may last at most '.self::MAX_PLATFORM_DAYS.' days.']);
+            throw ValidationException::withMessages(['duration_value' => __('A days-based plan may last at most :max days.', ['max' => self::MAX_PLATFORM_DAYS])]);
         }
     }
 
@@ -220,7 +220,7 @@ class SubscriptionPlanService
         if (Payment::query()->where('plan_id', $plan->id)->exists()
             || Subscription::query()->where('plan_id', $plan->id)->exists()
             || ActivationCode::query()->where('plan_id', $plan->id)->exists()) {
-            throw ValidationException::withMessages(['service' => 'The service of a plan that has payments, subscriptions or activation codes cannot be changed. Create a new plan instead.']);
+            throw ValidationException::withMessages(['service' => __('The service of a plan that has payments, subscriptions or activation codes cannot be changed. Create a new plan instead.')]);
         }
     }
 
@@ -233,7 +233,7 @@ class SubscriptionPlanService
             ->exists();
 
         if ($exists) {
-            throw ValidationException::withMessages(['name' => 'A plan with this name already exists for this account type.']);
+            throw ValidationException::withMessages(['name' => __('A plan with this name already exists for this account type.')]);
         }
     }
 

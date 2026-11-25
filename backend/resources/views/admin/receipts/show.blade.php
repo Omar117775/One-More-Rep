@@ -1,31 +1,31 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Receipt '.$receipt->number)
+@section('title', __('Receipt :number', ['number' => $receipt->number]))
 
 @section('content')
     <x-form-errors />
 
     <x-card class="mb-lg">
         <div class="table-header">
-            <div class="table-title">Receipt {{ $receipt->number }} @if ($receipt->void) — VOID @endif</div>
+            <div class="table-title">{{ __('Receipt :number', ['number' => $receipt->number]) }} @if ($receipt->void) {{ __('— VOID') }} @endif</div>
             <div class="no-print flex gap-compact">
-                <a href="{{ route('admin.receipts') }}" class="btn-outline">Back</a>
-                <button type="button" class="btn-gold btn-compact" data-action="print">Print</button>
+                <a href="{{ route('admin.receipts') }}" class="btn-outline">{{ __('Back') }}</a>
+                <button type="button" class="btn-gold btn-compact" data-action="print">{{ __('Print') }}</button>
             </div>
         </div>
         <x-table>
             <tbody>
-                <tr><th>Issued</th><td>{{ $receipt->issued_at->utc()->format('Y-m-d H:i') }} UTC</td></tr>
-                <tr><th>Customer</th><td>{{ $receipt->customer_name }} ({{ $receipt->customer_email }})</td></tr>
-                <tr><th>Plan</th><td>{{ $receipt->plan_name }} ({{ $receipt->duration_value }} {{ $receipt->duration_unit }})</td></tr>
+                <tr><th>{{ __('Issued') }}</th><td>{{ __(':utc UTC', ['utc' => $receipt->issued_at->utc()->format('Y-m-d H:i')]) }}</td></tr>
+                <tr><th>{{ __('Customer') }}</th><td>{{ $receipt->customer_name }} ({{ $receipt->customer_email }})</td></tr>
+                <tr><th>{{ __('Plan') }}</th><td>{{ $receipt->plan_name }} ({{ $receipt->duration_value }} {{ $receipt->duration_unit }})</td></tr>
                 @if ($receipt->payment?->service)
-                    <tr><th>Service / coach</th><td>{{ ucfirst($receipt->payment->service->value) }} coaching — {{ $receipt->payment->coachDisplayName() ?? '—' }}</td></tr>
+                    <tr><th>{{ __('Service / coach') }}</th><td>{{ __(':service coaching — :coachDisplayName', ['service' => Label::of($receipt->payment->service->value), 'coachDisplayName' => $receipt->payment->coachDisplayName() ?? '—']) }}</td></tr>
                 @endif
-                <tr><th>Payment method</th><td>{{ $receipt->method ? ucwords(str_replace('_', ' ', $receipt->method)) : 'Not required' }}</td></tr>
+                <tr><th>{{ __('Payment method') }}</th><td>{{ $receipt->method ? Label::words($receipt->method) : __('Not required') }}</td></tr>
             </tbody>
         </x-table>
         <x-table>
-            <thead><tr><th>Description</th><th class="text-end">Amount</th></tr></thead>
+            <thead><tr><th>{{ __('Description') }}</th><th class="text-end">{{ __('Amount') }}</th></tr></thead>
             <tbody>
                 @foreach ($receipt->lines as $line)
                     <tr>
@@ -34,27 +34,26 @@
                     </tr>
                 @endforeach
                 <tr>
-                    <td><strong>Total</strong></td>
+                    <td><strong>{{ __('Total') }}</strong></td>
                     <td class="text-end"><strong>{{ \App\Support\Money::format($receipt->total_minor, $receipt->currency) }}</strong></td>
                 </tr>
             </tbody>
         </x-table>
         @if ($receipt->void)
             <div class="p-row">
-                <strong>Voided</strong> {{ $receipt->void->voided_at->utc()->format('Y-m-d H:i') }} UTC by {{ $receipt->void->voider?->name }}.
-                Reason: {{ $receipt->void->reason }}.
-                <div class="text-muted fs-label mt-xs">The original receipt is preserved unchanged. Any subscription or activation code is not affected automatically.</div>
+                <strong>{{ __('Voided') }}</strong> {{ __(':utc UTC by :name. Reason: :reason.', ['utc' => $receipt->void->voided_at->utc()->format('Y-m-d H:i'), 'name' => $receipt->void->voider?->name, 'reason' => $receipt->void->reason]) }}
+                <div class="text-muted fs-label mt-xs">{{ __('The original receipt is preserved unchanged. Any subscription or activation code is not affected automatically.') }}</div>
             </div>
         @endif
     </x-card>
 
     @unless ($receipt->void)
-        <x-card title="Void receipt" class="no-print">
+        <x-card :title="__('Void receipt')" class="no-print">
             <div class="p-lg">
                 <form class="flex gap-sm flex-wrap" action="{{ route('admin.receipts.void', $receipt->id) }}" method="POST">
                     @csrf
-                    <input aria-label="Reason (required)" class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="Reason (required)">
-                    <button type="submit" class="btn-outline">Void</button>
+                    <input aria-label="{{ __('Reason (required)') }}" class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="{{ __('Reason (required)') }}">
+                    <button type="submit" class="btn-outline">{{ __('Void') }}</button>
                 </form>
             </div>
         </x-card>

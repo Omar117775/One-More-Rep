@@ -187,7 +187,7 @@ class PerformanceProgressService
      */
     public function summary(User $trainee, string $period): array
     {
-        $days = self::PERIODS[$period] ?? throw ValidationException::withMessages(['period' => 'The period must be week, month or 90d.']);
+        $days = self::PERIODS[$period] ?? throw ValidationException::withMessages(['period' => __('The period must be week, month or 90d.')]);
         $now = CarbonImmutable::now();
         $from = $now->subDays($days);
 
@@ -315,7 +315,7 @@ class PerformanceProgressService
      */
     private function decodeCursor(string $cursor): array
     {
-        $invalid = ValidationException::withMessages(['cursor' => 'The cursor is invalid.']);
+        $invalid = ValidationException::withMessages(['cursor' => __('The cursor is invalid.')]);
 
         if (preg_match('/^[A-Za-z0-9_-]{1,200}$/', $cursor) !== 1) {
             throw $invalid;

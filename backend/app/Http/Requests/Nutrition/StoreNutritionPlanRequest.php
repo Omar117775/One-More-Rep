@@ -83,7 +83,7 @@ class StoreNutritionPlanRequest extends FormRequest
             }
 
             if ($this->itemCount($days) > self::MAX_ITEMS_PER_PLAN) {
-                $validator->errors()->add('days', 'A plan may contain at most '.self::MAX_ITEMS_PER_PLAN.' food items in total.');
+                $validator->errors()->add('days', __('A plan may contain at most :max food items in total.', ['max' => self::MAX_ITEMS_PER_PLAN]));
             }
 
             $values = array_map(fn ($day) => is_array($day) ? ($day['day_of_week'] ?? null) : null, $days);
@@ -91,7 +91,7 @@ class StoreNutritionPlanRequest extends FormRequest
             $specific = array_filter($values, fn ($v) => $v !== null);
 
             if (($everyDay > 0 && count($values) > 1) || count($specific) !== count(array_unique($specific))) {
-                $validator->errors()->add('days', 'Use either one every-day row, or distinct days of the week, not both.');
+                $validator->errors()->add('days', __('Use either one every-day row, or distinct days of the week, not both.'));
             }
         });
     }

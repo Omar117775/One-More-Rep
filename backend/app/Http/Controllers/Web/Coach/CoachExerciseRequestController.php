@@ -18,6 +18,6 @@ class CoachExerciseRequestController extends Controller
 
         $this->requests->submit($request->user(), $request->validated());
 
-        return redirect()->route('coach.exercises')->with('success', 'Your exercise request was submitted for review.');
+        return redirect()->route('coach.exercises')->with('success', __('Your exercise request was submitted for review.'));
     }
 }

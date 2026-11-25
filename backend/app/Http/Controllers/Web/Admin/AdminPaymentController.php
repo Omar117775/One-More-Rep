@@ -16,6 +16,7 @@ use App\Models\PaymentRefund;
 use App\Services\Audit\AuditLogger;
 use App\Services\Payments\PaymentService;
 use App\Services\Payments\RefundService;
+use App\Support\Localization\Label;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -107,7 +108,7 @@ class AdminPaymentController extends Controller
             return redirect()->route('admin.payments.show', $id)->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.payments.show', $id)->with('success', 'Payment rejected.');
+        return redirect()->route('admin.payments.show', $id)->with('success', __('Payment rejected.'));
     }
 
     /** Refund or void a paid online payment (reason required; the refund is only final once Paymob confirms it). */
@@ -121,7 +122,7 @@ class AdminPaymentController extends Controller
         $amount = $kind === PaymentRefund::KIND_VOID ? null : Money::parseMajor((string) $data['amount']);
 
         if ($kind === PaymentRefund::KIND_REFUND && ($amount === null || $amount <= 0)) {
-            return redirect()->route('admin.payments.show', $id)->with('error', 'Enter a refund amount greater than zero.');
+            return redirect()->route('admin.payments.show', $id)->with('error', __('Enter a refund amount greater than zero.'));
         }
 
         try {
@@ -131,8 +132,8 @@ class AdminPaymentController extends Controller
         }
 
         return redirect()->route('admin.payments.show', $id)->with('success', $refund->status === PaymentRefund::PENDING
-            ? ucfirst($kind).' requested. It is final only after Paymob confirms it.'
-            : ucfirst($kind).' recorded.');
+            ? __(':kind requested. It is final only after Paymob confirms it.', ['kind' => Label::of($kind)])
+            : __(':kind recorded.', ['kind' => Label::of($kind)]));
     }
 
     /** Close a refund stuck requested/pending (after the grace period) as failed; the reason is required and audited. */
@@ -147,7 +148,7 @@ class AdminPaymentController extends Controller
             return redirect()->route('admin.payments.show', $id)->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.payments.show', $id)->with('success', 'The stuck refund was closed as failed.');
+        return redirect()->route('admin.payments.show', $id)->with('success', __('The stuck refund was closed as failed.'));
     }
 
     public function evidence(Request $request, int $id): StreamedResponse

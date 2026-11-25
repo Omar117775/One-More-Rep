@@ -81,7 +81,7 @@ class CardioSessionController extends Controller
             }
 
             throw ValidationException::withMessages([
-                'workout_day_cardio_item_id' => 'This planned cardio item has already been completed for this schedule entry.',
+                'workout_day_cardio_item_id' => __('This planned cardio item has already been completed for this schedule entry.'),
             ]);
         }
 
@@ -160,13 +160,13 @@ class CardioSessionController extends Controller
 
         if ($from->gt($to)) {
             throw ValidationException::withMessages([
-                'from' => 'The start date must be before or equal to the end date.',
+                'from' => __('The start date must be before or equal to the end date.'),
             ]);
         }
 
         if ($from->diffInDays($to) + 1 > 366) {
             throw ValidationException::withMessages([
-                'from' => 'The cardio range cannot exceed 366 days.',
+                'from' => __('The cardio range cannot exceed 366 days.'),
             ]);
         }
 

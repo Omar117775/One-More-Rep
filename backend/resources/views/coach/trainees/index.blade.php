@@ -1,25 +1,25 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Trainees Roster')
+@section('title', __('Trainees Roster'))
 
 @section('content')
-    <x-card title="All Assigned Trainees">
+    <x-card :title="__('All Assigned Trainees')">
         <x-slot:actions>
             <x-filter-bar :action="route('coach.trainees')" class="gap-sm">
-                <input aria-label="Search by name..." class="field" type="text" name="search" value="{{ $search }}" placeholder="Search by name...">
-                <button type="submit" class="btn-gold btn-compact">Filter</button>
+                <input aria-label="{{ __('Search by name...') }}" class="field" type="text" name="search" value="{{ $search }}" placeholder="{{ __('Search by name...') }}">
+                <button type="submit" class="btn-gold btn-compact">{{ __('Filter') }}</button>
             </x-filter-bar>
         
         </x-slot:actions>
         <x-table>
             <thead>
                 <tr>
-                    <th>Trainee</th>
-                    <th>Services</th>
-                    <th>Current Active Program</th>
-                    <th>Assigned Since</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th>{{ __('Trainee') }}</th>
+                    <th>{{ __('Services') }}</th>
+                    <th>{{ __('Current Active Program') }}</th>
+                    <th>{{ __('Assigned Since') }}</th>
+                    <th>{{ __('Status') }}</th>
+                    <th>{{ __('Action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -28,9 +28,9 @@
                         <td><strong>{{ $rel->trainee->name }}</strong></td>
                         <td>
                             @forelse($rel->services->pluck('service.value')->unique() as $svc)
-                                <span class="badge badge-gold">{{ ucfirst($svc) }}</span>
+                                <span class="badge badge-gold">{{ Label::of($svc) }}</span>
                             @empty
-                                <span class="text-muted">No active service</span>
+                                <span class="text-muted">{{ __('No active service') }}</span>
                             @endforelse
                         </td>
                         <td>
@@ -40,19 +40,19 @@
                             @if($activeAssignment && $activeAssignment->program)
                                 <span class="badge badge-gold">{{ $activeAssignment->program->name }}</span>
                             @else
-                                <span class="text-muted">None Assigned</span>
+                                <span class="text-muted">{{ __('None Assigned') }}</span>
                             @endif
                         </td>
-                        <td>{{ $rel->started_at ? \Illuminate\Support\Carbon::parse($rel->started_at)->toFormattedDateString() : 'N/A' }}</td>
-                        <td><span class="badge badge-active">{{ $rel->status?->value }}</span></td>
+                        <td>{{ $rel->started_at ? \Illuminate\Support\Carbon::parse($rel->started_at)->translatedFormat('M j, Y') : __('N/A') }}</td>
+                        <td><span class="badge badge-active">{{ Label::lower($rel->status?->value) }}</span></td>
                         <td>
                             @if($rel->services->isNotEmpty())
-                                <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">Review Profile</a>
+                                <a href="{{ route('coach.trainees.show', $rel->trainee->id) }}" class="btn-outline btn-xs">{{ __('Review Profile') }}</a>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <x-table-empty :cols="6">No trainees matched your filter.</x-table-empty>
+                    <x-table-empty :cols="6">{{ __('No trainees matched your filter.') }}</x-table-empty>
                 @endforelse
             </tbody>
         </x-table>

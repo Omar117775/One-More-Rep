@@ -31,9 +31,9 @@ class ResetPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return response()->json(['message' => 'Password has been reset.']);
+            return response()->json(['message' => __('Password has been reset.')]);
         }
 
-        throw ValidationException::withMessages(['email' => 'Invalid or expired reset token.']);
+        throw ValidationException::withMessages(['email' => __('Invalid or expired reset token.')]);
     }
 }

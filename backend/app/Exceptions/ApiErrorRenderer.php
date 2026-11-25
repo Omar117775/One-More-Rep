@@ -55,22 +55,26 @@ class ApiErrorRenderer
         }
 
         if ($e instanceof AuthenticationException) {
-            return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
+            return response()->json(['message' => __('Unauthenticated.'), 'code' => 'unauthenticated'], 401);
         }
 
         if ($e instanceof QueryException && in_array($e->errorInfo[0] ?? null, self::RETRYABLE_SQLSTATES, true)) {
-            return response()->json(['message' => 'The request conflicted with another update. Please retry.', 'code' => 'conflict_retry'], 409);
+            return response()->json(['message' => __('The request conflicted with another update. Please retry.'), 'code' => 'conflict_retry'], 409);
         }
 
         // ModelNotFoundException is converted to NotFoundHttpException before render callbacks run; its message
         // (model class name) must never reach the client.
         if ($e instanceof NotFoundHttpException) {
-            return response()->json(['message' => 'Not found.', 'code' => 'not_found'], 404, $e->getHeaders());
+            return response()->json(['message' => __('Not found.'), 'code' => 'not_found'], 404, $e->getHeaders());
         }
 
         if ($e instanceof HttpExceptionInterface) {
             $status = $e->getStatusCode();
-            $message = $e->getMessage() !== '' ? $e->getMessage() : (Response::$statusTexts[$status] ?? 'Error');
+            $text = $e->getMessage() !== '' ? $e->getMessage() : (Response::$statusTexts[$status] ?? 'Error');
+            // Messages are normally translated where they are thrown; this also localizes framework texts. A text that
+            // happens to name a PHP lang group (e.g. "validation") would translate to an array: keep the original.
+            $translated = __($text);
+            $message = is_string($translated) ? $translated : $text;
             $code = $e instanceof ApiException ? $e->errorCode : (self::STATUS_CODES[$status] ?? ($status >= 500 ? 'server_error' : 'error'));
 
             return response()->json(['message' => $message, 'code' => $code] + ($e instanceof ApiException ? $e->extra : []), $status, $e->getHeaders());

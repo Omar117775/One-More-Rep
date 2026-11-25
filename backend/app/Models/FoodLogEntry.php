@@ -42,6 +42,14 @@ class FoodLogEntry extends Model
         return $this->belongsTo(Food::class)->withTrashed();
     }
 
+    public function portion(): BelongsTo
+    {
+        return $this->belongsTo(FoodPortion::class, 'portion_id')->withTrashed();
+    }
+
+    /** Relations FoodLogEntryResource reads for the display-only Arabic names (eager-load them; lazy loading is off). */
+    public const ARABIC_NAME_RELATIONS = ['food:id,name_ar', 'portion:id,name_ar'];
+
     /** @return array<string, int|float|null> the snapshot nutrients as the engine sums them */
     public function nutrients(): array
     {

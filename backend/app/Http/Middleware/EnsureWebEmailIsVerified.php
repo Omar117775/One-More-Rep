@@ -22,7 +22,7 @@ class EnsureWebEmailIsVerified
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'email' => 'Verify your email address before accessing the web console.',
+                    'email' => __('Verify your email address before accessing the web console.'),
                 ]);
         }
 

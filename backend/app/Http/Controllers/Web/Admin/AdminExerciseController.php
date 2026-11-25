@@ -90,7 +90,7 @@ class AdminExerciseController extends Controller
 
         $exercise = $this->exercises->create($request->user(), $request->validated());
 
-        return redirect()->route('admin.exercises')->with('success', "Exercise {$exercise->name} was created and published.");
+        return redirect()->route('admin.exercises')->with('success', __('Exercise :exercise was created and published.', ['exercise' => $exercise->name]));
     }
 
     public function edit(int $id): View
@@ -115,7 +115,7 @@ class AdminExerciseController extends Controller
 
         $updated = $this->exercises->update($request->user(), $exercise, $request->validated());
 
-        return redirect()->route('admin.exercises')->with('success', "Exercise {$updated->name} was updated.");
+        return redirect()->route('admin.exercises')->with('success', __('Exercise :updated was updated.', ['updated' => $updated->name]));
     }
 
     public function review(Request $request, int $id): RedirectResponse
@@ -125,6 +125,6 @@ class AdminExerciseController extends Controller
 
         $this->exercises->markReviewed($request->user(), $exercise);
 
-        return redirect()->route('admin.exercises.edit', $exercise->id)->with('success', "Content for {$exercise->name} was marked as reviewed.");
+        return redirect()->route('admin.exercises.edit', $exercise->id)->with('success', __('Content for :exercise was marked as reviewed.', ['exercise' => $exercise->name]));
     }
 }

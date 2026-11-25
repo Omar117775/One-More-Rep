@@ -45,6 +45,6 @@ class AdminFoodAliasController extends Controller
 
         $count = $this->foods->approveAliases($request->user(), array_map('intval', $data['ids']));
 
-        return back()->with('success', $count === 1 ? '1 alias approved.' : "{$count} aliases approved.");
+        return back()->with('success', $count === 1 ? __('1 alias approved.') : __(':count aliases approved.', ['count' => $count]));
     }
 }

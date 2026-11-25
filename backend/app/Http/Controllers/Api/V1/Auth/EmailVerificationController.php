@@ -22,11 +22,11 @@ class EmailVerificationController extends Controller
         $user = User::query()->find($id);
 
         if ($user === null || ! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
-            abort(403, 'Invalid verification link.');
+            abort(403, __('Invalid verification link.'));
         }
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified.']);
+            return response()->json(['message' => __('Email already verified.')]);
         }
 
         if ($user->markEmailAsVerified()) {
@@ -34,7 +34,7 @@ class EmailVerificationController extends Controller
             $audit->log(null, AuditAction::USER_EMAIL_VERIFIED->value, $user, ['target_user_id' => $user->id]);
         }
 
-        return response()->json(['message' => 'Email verified successfully.']);
+        return response()->json(['message' => __('Email verified successfully.')]);
     }
 
     public function send(Request $request): JsonResponse
@@ -42,12 +42,12 @@ class EmailVerificationController extends Controller
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified.']);
+            return response()->json(['message' => __('Email already verified.')]);
         }
 
         // Q-L9: deferred until after the response so mail latency is not on the request path.
         defer(fn () => $user->sendEmailVerificationNotification());
 
-        return response()->json(['message' => 'Verification notification sent.']);
+        return response()->json(['message' => __('Verification notification sent.')]);
     }
 }

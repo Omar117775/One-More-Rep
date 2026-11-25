@@ -12,6 +12,8 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureWebEmailIsVerified;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetApiLocale;
+use App\Http\Middleware\SetWebLocale;
 use App\Http\Middleware\TrustHostsFromConfig;
 use App\Http\Middleware\TrustProxiesFromConfig;
 use Illuminate\Database\QueryException;
@@ -89,6 +91,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Global so unmatched routes (404), errors and /up also get the headers, on both web and api.
         $middleware->append(SecurityHeaders::class);
+
+        // Locale: Arabic-default web cookie (not encrypted: it holds only ar|en) and Accept-Language for the API.
+        $middleware->encryptCookies(except: [SetWebLocale::COOKIE]);
+        $middleware->append(SetWebLocale::class);
+        $middleware->append(SetApiLocale::class);
         $middleware->append(EnableRequestMemo::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

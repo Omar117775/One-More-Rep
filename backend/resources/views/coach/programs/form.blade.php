@@ -1,16 +1,16 @@
 @extends('layouts.dashboard')
 
-@section('title', $program ? 'Edit Program' : 'New Program')
+@section('title', $program ? __('Edit Program') : __('New Program'))
 
 @section('content')
     @include('coach.partials.errors')
 
     @unless($coachCanManage)
-        <x-alert type="warning">Saving is disabled while your coach subscription is expired.</x-alert>
+        <x-alert type="warning">{{ __('Saving is disabled while your coach subscription is expired.') }}</x-alert>
     @endunless
 
     <div class="mb-md">
-        <a href="{{ $program ? route('coach.programs.show', $program->id) : route('coach.programs') }}" class="btn-outline btn-small">← Back</a>
+        <a href="{{ $program ? route('coach.programs.show', $program->id) : route('coach.programs') }}" class="btn-outline btn-small"><span class="dir-arrow" aria-hidden="true">←</span> {{ __('Back') }}</a>
     </div>
 
     <form action="{{ $program ? route('coach.programs.update', $program->id) : route('coach.programs.store') }}" method="POST" id="program-form">
@@ -19,53 +19,89 @@
             @method('PUT')
         @endif
 
-        <x-card title="Program details">
+        <x-card :title="__('Program details')">
             <div class="panel-body stack">
                 <div>
-                    <label class="form-label" for="name">Name</label>
+                    <label class="form-label" for="name">{{ __('Name') }}</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $program?->name) }}" class="form-field" required minlength="2" maxlength="120">
                 </div>
                 <div>
-                    <label class="form-label" for="description">Description</label>
+                    <label class="form-label" for="description">{{ __('Description') }}</label>
                     <textarea id="description" name="description" rows="3" maxlength="5000" class="form-field">{{ old('description', $program?->description) }}</textarea>
                 </div>
                 <label class="muted">
                     <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $program?->is_active ?? true))> Active (can be assigned)
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $program?->is_active ?? true))> {{ __('Active (can be assigned)') }}
                 </label>
             </div>
         </x-card>
 
         @if($daysLocked)
             <x-alert type="warning">
-                This program has assignment history, so its training days can no longer be replaced. Only the name, description and status can change.
-                Create a new program to change the days.
+                {{ __('This program has assignment history, so its training days can no longer be replaced. Only the name, description and status can change. Create a new program to change the days.') }}
             </x-alert>
         @else
-            <x-card title="Training days">
+            <x-card :title="__('Training days')">
         <x-slot:actions>
-                    <button type="button" class="btn-outline btn-small" id="add-day">Add day</button>
+                    <button type="button" class="btn-outline btn-small" id="add-day">{{ __('Add day') }}</button>
                 
         </x-slot:actions>
                 <div class="panel-body">
-                    <p class="muted mb-md">Each day maps to a weekday (1 = Monday ... 7 = Sunday). Pick exercises from the shared catalog; the targets shown depend on the exercise type.</p>
+                    <p class="muted mb-md">{{ __('Each day maps to a weekday (1 = Monday ... 7 = Sunday). Pick exercises from the shared catalog; the targets shown depend on the exercise type.') }}</p>
                     <div id="days"></div>
                 </div>
             </x-card>
         @endif
 
-        <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ $program ? 'Save changes' : 'Create program' }}</button>
+        <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ $program ? __('Save changes') : __('Create program') }}</button>
     </form>
 
     @unless($daysLocked)
         @php
+            $valueLabels = collect(\App\Enums\Enums\ExerciseMetricType::cases())->merge(\App\Enums\Enums\CardioActivityType::cases())->mapWithKeys(fn ($c) => [$c->value => Label::of($c->value)])->all();
             $builderData = ['catalog' => $catalog, 'categories' => $categories, 'cardioTypes' => $cardioTypes, 'days' => $initialDays];
         @endphp
         <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
         <script nonce="{{ $cspNonce ?? '' }}">
             (function () {
+                const T = {{ Js::from([
+                    'Monday' => __('Monday'),
+                    'Tuesday' => __('Tuesday'),
+                    'Wednesday' => __('Wednesday'),
+                    'Thursday' => __('Thursday'),
+                    'Friday' => __('Friday'),
+                    'Saturday' => __('Saturday'),
+                    'Sunday' => __('Sunday'),
+                    'Sets' => __('Sets'),
+                    'Reps min' => __('Reps min'),
+                    'Reps max' => __('Reps max'),
+                    'Weight (kg)' => __('Weight (kg)'),
+                    'Duration (s)' => __('Duration (s)'),
+                    'Distance (km)' => __('Distance (km)'),
+                    'Rest (s)' => __('Rest (s)'),
+                    'Choose an exercise' => __('Choose an exercise'),
+                    'Select exercise...' => __('Select exercise...'),
+                    'All categories' => __('All categories'),
+                    'Search exercises' => __('Search exercises'),
+                    'Remove' => __('Remove'),
+                    'Add exercise' => __('Add exercise'),
+                    'Add cardio' => __('Add cardio'),
+                    'Remove day' => __('Remove day'),
+                    'Category' => __('Category'),
+                    'Search' => __('Search'),
+                    'Exercise' => __('Exercise'),
+                    'Cardio activity' => __('Cardio activity'),
+                    'Notes' => __('Notes'),
+                    'Weekday' => __('Weekday'),
+                    'Day name' => __('Day name'),
+                    'Exercises' => __('Exercises'),
+                    'Planned cardio' => __('Planned cardio'),
+                    'Type: :type' => __('Type: :type'),
+                ]) }};
+                const V = {{ Js::from($valueLabels) }};
+                const vl = (v) => V[v] || String(v).replace('_', ' ');
                 const data = JSON.parse(document.getElementById('builder-data').textContent);
-                const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                const weekdays = [T['Monday'], T['Tuesday'], T['Wednesday'], T['Thursday'], T['Friday'], T['Saturday'], T['Sunday']];
                 const metricFields = {
                     weight_reps: ['target_reps_min', 'target_reps_max', 'target_weight_kg'],
                     bodyweight_reps: ['target_reps_min', 'target_reps_max'],
@@ -73,8 +109,8 @@
                     distance_duration: ['target_duration_seconds', 'target_distance_km'],
                 };
                 const labels = {
-                    target_sets: 'Sets', target_reps_min: 'Reps min', target_reps_max: 'Reps max', target_weight_kg: 'Weight (kg)',
-                    target_duration_seconds: 'Duration (s)', target_distance_km: 'Distance (km)', rest_seconds: 'Rest (s)',
+                    target_sets: T['Sets'], target_reps_min: T['Reps min'], target_reps_max: T['Reps max'], target_weight_kg: T['Weight (kg)'],
+                    target_duration_seconds: T['Duration (s)'], target_distance_km: T['Distance (km)'], rest_seconds: T['Rest (s)'],
                 };
                 const daysEl = document.getElementById('days');
 
@@ -120,7 +156,7 @@
                         wrap.querySelector('input').disabled = !visible;
                     });
                     const hint = row.querySelector('.metric-hint');
-                    hint.textContent = exercise ? 'Type: ' + exercise.metric_type.replace('_', ' ') : 'Choose an exercise';
+                    hint.textContent = exercise ? T['Type: :type'].replace(':type', vl(exercise.metric_type)) : T['Choose an exercise'];
                 }
 
                 function fillOptions(row, selectedId) {
@@ -129,7 +165,7 @@
                     const query = row.querySelector('[data-role=search]').value.trim().toLowerCase();
                     const current = selectedId !== undefined ? String(selectedId) : select.value;
                     select.textContent = '';
-                    select.appendChild(option('', 'Select exercise...', false));
+                    select.appendChild(option('', T['Select exercise...'], false));
                     data.catalog
                         .filter((e) => String(e.id) === current
                             || ((!category || e.categories.includes(category)) && (!query || e.name.toLowerCase().includes(query))))
@@ -140,21 +176,21 @@
 
                 function exerciseRow(values) {
                     const categorySelect = el('select', { class: 'form-field', 'data-role': 'category' },
-                        [option('', 'All categories', true)].concat(data.categories.map((c) => option(c.slug, c.name, false))));
-                    const search = el('input', { type: 'search', class: 'form-field', placeholder: 'Search exercises', 'data-role': 'search' });
+                        [option('', T['All categories'], true)].concat(data.categories.map((c) => option(c.slug, c.name, false))));
+                    const search = el('input', { type: 'search', class: 'form-field', placeholder: T['Search exercises'], 'data-role': 'search' });
                     const picker = el('select', { class: 'form-field', 'data-f': 'exercise_id', required: 'required' });
                     const grid = el('div', { class: 'form-grid' });
-                    grid.appendChild(field('Sets', input('target_sets', 'number', values.target_sets === undefined ? 3 : values.target_sets, { min: 1, max: 20, required: 'required' })));
+                    grid.appendChild(field(T['Sets'], input('target_sets', 'number', values.target_sets === undefined ? 3 : values.target_sets, { min: 1, max: 20, required: 'required' })));
                     ['target_reps_min', 'target_reps_max', 'target_weight_kg', 'target_duration_seconds', 'target_distance_km'].forEach((f) => {
                         const wrap = field(labels[f], input(f, 'number', values[f], { min: 0, step: f.endsWith('_kg') ? '0.01' : '1' }));
                         wrap.dataset.metric = f;
                         grid.appendChild(wrap);
                     });
-                    grid.appendChild(field('Rest (s)', input('rest_seconds', 'number', values.rest_seconds, { min: 0, max: 3600 })));
+                    grid.appendChild(field(T['Rest (s)'], input('rest_seconds', 'number', values.rest_seconds, { min: 0, max: 3600 })));
 
-                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove' });
+                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove'] });
                     const row = el('div', { class: 'builder-item', 'data-kind': 'exercise' }, [
-                        el('div', { class: 'form-grid' }, [field('Category', categorySelect), field('Search', search), field('Exercise', picker)]),
+                        el('div', { class: 'form-grid' }, [field(T['Category'], categorySelect), field(T['Search'], search), field(T['Exercise'], picker)]),
                         el('div', { class: 'muted metric-hint', style: 'margin: 8px 0;' }),
                         grid,
                         el('div', { style: 'margin-top: 8px;' }, [remove]),
@@ -169,14 +205,14 @@
 
                 function cardioRow(values) {
                     const types = el('select', { class: 'form-field', 'data-f': 'activity_type' },
-                        data.cardioTypes.map((t) => option(t, t.replace('_', ' '), t === values.activity_type)));
-                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove' });
+                        data.cardioTypes.map((t) => option(t, vl(t), t === values.activity_type)));
+                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove'] });
                     const row = el('div', { class: 'builder-item', 'data-kind': 'cardio' }, [
                         el('div', { class: 'form-grid' }, [
-                            field('Cardio activity', types),
-                            field('Duration (s)', input('target_duration_seconds', 'number', values.target_duration_seconds, { min: 1 })),
-                            field('Distance (km)', input('target_distance_km', 'number', values.target_distance_km, { min: 0, step: '0.01' })),
-                            field('Notes', input('notes', 'text', values.notes, { maxlength: 1000 })),
+                            field(T['Cardio activity'], types),
+                            field(T['Duration (s)'], input('target_duration_seconds', 'number', values.target_duration_seconds, { min: 1 })),
+                            field(T['Distance (km)'], input('target_distance_km', 'number', values.target_distance_km, { min: 0, step: '0.01' })),
+                            field(T['Notes'], input('notes', 'text', values.notes, { maxlength: 1000 })),
                         ]),
                         el('div', { style: 'margin-top: 8px;' }, [remove]),
                     ]);
@@ -189,14 +225,14 @@
                         weekdays.map((w, i) => option(i + 1, (i + 1) + ' - ' + w, Number(values.day_number) === i + 1)));
                     const exercises = el('div', { 'data-role': 'exercises' });
                     const cardio = el('div', { 'data-role': 'cardio' });
-                    const addExercise = el('button', { type: 'button', class: 'btn-outline btn-small', text: 'Add exercise' });
-                    const addCardio = el('button', { type: 'button', class: 'btn-outline btn-small', text: 'Add cardio' });
-                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: 'Remove day' });
+                    const addExercise = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add exercise'] });
+                    const addCardio = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add cardio'] });
+                    const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove day'] });
                     const block = el('div', { class: 'builder-day', 'data-kind': 'day' }, [
-                        el('div', { class: 'form-grid' }, [field('Weekday', dayNumber), field('Day name', input('name', 'text', values.name, { required: 'required', minlength: 2, maxlength: 100 }))]),
-                        el('div', { class: 'builder-title', text: 'Exercises', style: 'margin-top: 14px;' }),
+                        el('div', { class: 'form-grid' }, [field(T['Weekday'], dayNumber), field(T['Day name'], input('name', 'text', values.name, { required: 'required', minlength: 2, maxlength: 100 }))]),
+                        el('div', { class: 'builder-title', text: T['Exercises'], style: 'margin-top: 14px;' }),
                         exercises,
-                        el('div', { class: 'builder-title', text: 'Planned cardio' }),
+                        el('div', { class: 'builder-title', text: T['Planned cardio'] }),
                         cardio,
                         el('div', { class: 'row-actions' }, [addExercise, addCardio, remove]),
                     ]);

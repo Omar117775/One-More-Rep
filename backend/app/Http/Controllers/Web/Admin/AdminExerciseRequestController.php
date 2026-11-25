@@ -55,7 +55,7 @@ class AdminExerciseRequestController extends Controller
             return redirect()->route('admin.exercise-requests')->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('admin.exercise-requests')->with('success', 'Request approved and exercise published to the library.');
+        return redirect()->route('admin.exercise-requests')->with('success', __('Request approved and exercise published to the library.'));
     }
 
     public function reject(RejectExerciseRequestRequest $request, int $id): RedirectResponse
@@ -69,6 +69,6 @@ class AdminExerciseRequestController extends Controller
             return redirect()->route('admin.exercise-requests')->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('admin.exercise-requests')->with('success', 'Request rejected.');
+        return redirect()->route('admin.exercise-requests')->with('success', __('Request rejected.'));
     }
 }

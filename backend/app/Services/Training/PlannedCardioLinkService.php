@@ -32,7 +32,7 @@ class PlannedCardioLinkService
     public function assertLinkable(User $trainee, int $itemId, int $entryId): void
     {
         $unavailable = fn (string $field) => ValidationException::withMessages([
-            $field => 'The selected planned cardio item is not available.',
+            $field => __('The selected planned cardio item is not available.'),
         ]);
 
         $entry = ScheduleEntry::query()->lockForUpdate()->with('assignment')->find($entryId);
@@ -60,7 +60,7 @@ class PlannedCardioLinkService
 
         if ($alreadyDone) {
             throw ValidationException::withMessages([
-                'workout_day_cardio_item_id' => 'This planned cardio item has already been completed for this schedule entry.',
+                'workout_day_cardio_item_id' => __('This planned cardio item has already been completed for this schedule entry.'),
             ]);
         }
     }

@@ -87,7 +87,7 @@ class CheckoutService
             $existing = $this->findByKey($user, $key) ?? $this->findPending($user, (int) $data['plan_id'], $this->relationshipId($data));
 
             if ($existing === null) {
-                throw new ApiException(409, 'The checkout could not be started. Please try again.', 'checkout_conflict');
+                throw new ApiException(409, __('The checkout could not be started. Please try again.'), 'checkout_conflict');
             }
 
             return $this->replay($existing, $data);
@@ -135,7 +135,7 @@ class CheckoutService
             $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
 
             if ($locked->gateway === null || $locked->status !== PaymentStatus::PENDING) {
-                throw new ApiException(409, 'Only a pending online checkout can be canceled.', 'payment_not_cancelable');
+                throw new ApiException(409, __('Only a pending online checkout can be canceled.'), 'payment_not_cancelable');
             }
 
             $locked->status = PaymentStatus::CANCELED;
@@ -215,7 +215,7 @@ class CheckoutService
         $locked = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
         if (! $locked->is_active || $locked->account_deleted_at !== null) {
-            throw new ApiException(403, 'Account is disabled.', 'account_disabled');
+            throw new ApiException(403, __('Account is disabled.'), 'account_disabled');
         }
 
         if (($existing = $this->findByKey($user, $key)) !== null) {
@@ -235,13 +235,13 @@ class CheckoutService
         }
 
         if (! $this->gateway->isConfigured()) {
-            throw new ApiException(503, 'Online payments are not available right now.', 'payments_unavailable');
+            throw new ApiException(503, __('Online payments are not available right now.'), 'payments_unavailable');
         }
 
         $method = (string) ($data['method'] ?? '');
 
         if (! in_array($method, $this->gateway->availableMethods(), true)) {
-            throw ValidationException::withMessages(['method' => 'Choose an available payment method.']);
+            throw ValidationException::withMessages(['method' => __('Choose an available payment method.')]);
         }
 
         $payment = $this->newPayment($user, $context, $key);
@@ -355,7 +355,7 @@ class CheckoutService
                 ]);
             });
 
-            throw new ApiException(502, 'The payment gateway is unavailable. Please try again.', 'gateway_error');
+            throw new ApiException(502, __('The payment gateway is unavailable. Please try again.'), 'gateway_error');
         }
 
         DB::transaction(function () use ($payment, $checkout): void {
@@ -398,24 +398,24 @@ class CheckoutService
         $accountType = $this->resolver->accountTypeFor($user);
 
         if ($accountType === null) {
-            throw ValidationException::withMessages(['plan_id' => 'This account cannot purchase a subscription.']);
+            throw ValidationException::withMessages(['plan_id' => __('This account cannot purchase a subscription.')]);
         }
 
         $plan = SubscriptionPlan::query()->when($lock, fn (Builder $q) => $q->lockForUpdate())->find($data['plan_id'] ?? 0);
 
         if ($plan === null || ! $plan->is_active || $plan->account_type !== $accountType) {
-            throw ValidationException::withMessages(['plan_id' => 'This plan is not available for your account type.']);
+            throw ValidationException::withMessages(['plan_id' => __('This plan is not available for your account type.')]);
         }
 
         if (! empty($data['service']) && $plan->service?->value !== $data['service']) {
-            throw ValidationException::withMessages(['service' => 'The service does not match the selected plan.']);
+            throw ValidationException::withMessages(['service' => __('The service does not match the selected plan.')]);
         }
 
         $relationship = $this->payments->resolveServiceRelationship($user, $plan, $data['relationship_id'] ?? null);
         $resolved = $this->prices->resolve($plan, $relationship?->coach_id);
 
         if (! $resolved['is_available']) {
-            throw ValidationException::withMessages(['plan_id' => 'This plan is not available for your account type.']);
+            throw ValidationException::withMessages(['plan_id' => __('This plan is not available for your account type.')]);
         }
 
         $voucher = null;
@@ -476,7 +476,7 @@ class CheckoutService
     private function assertSamePurchase(Payment $payment, array $data): void
     {
         if ($payment->plan_id !== (int) ($data['plan_id'] ?? 0) || $payment->relationship_id !== $this->relationshipId($data)) {
-            throw new ApiException(409, 'This idempotency key was already used for a different purchase.', 'idempotency_key_reused');
+            throw new ApiException(409, __('This idempotency key was already used for a different purchase.'), 'idempotency_key_reused');
         }
     }
 

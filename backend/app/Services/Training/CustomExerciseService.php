@@ -49,7 +49,7 @@ class CustomExerciseService
 
             $existing = $this->findByName($locked, $name);
             if ($existing !== null && $existing->archived_at === null) {
-                throw ValidationException::withMessages(['name' => 'You already have an exercise with this name.']);
+                throw ValidationException::withMessages(['name' => __('You already have an exercise with this name.')]);
             }
 
             if ($existing !== null) {
@@ -82,7 +82,7 @@ class CustomExerciseService
                 $name = trim((string) $data['name']);
                 $clash = $this->findByName($locked, $name);
                 if ($clash !== null && $clash->id !== $row->id) {
-                    throw ValidationException::withMessages(['name' => 'You already have an exercise with this name.']);
+                    throw ValidationException::withMessages(['name' => __('You already have an exercise with this name.')]);
                 }
                 $row->name = $name;
             }
@@ -99,7 +99,7 @@ class CustomExerciseService
             // Logged sets snapshot the metric type; changing it afterwards would misread them.
             if ($row->isDirty('metric_type') && ($row->workoutSets()->exists() || $row->dayExercises()->exists())) {
                 throw ValidationException::withMessages([
-                    'metric_type' => 'The metric type cannot be changed once this exercise is used in a plan or a workout.',
+                    'metric_type' => __('The metric type cannot be changed once this exercise is used in a plan or a workout.'),
                 ]);
             }
 
@@ -206,7 +206,7 @@ class CustomExerciseService
         // @phpstan-ignore larastan.noUnnecessaryCollectionCall
         if ($query->pluck('id')->count() !== count($unique)) {
             throw ValidationException::withMessages([
-                'days' => 'One or more exercises are not available to you.',
+                'days' => __('One or more exercises are not available to you.'),
             ]);
         }
     }
@@ -233,7 +233,7 @@ class CustomExerciseService
     {
         if ($requested !== null && $this->metric($requested) !== $existing->metric_type) {
             throw ValidationException::withMessages([
-                $errorKey => 'You already have an exercise with this name and a different metric type.',
+                $errorKey => __('You already have an exercise with this name and a different metric type.'),
             ]);
         }
     }
@@ -262,7 +262,7 @@ class CustomExerciseService
     {
         if (Exercise::query()->customOf($trainee->id)->whereNull('archived_at')->count() >= self::MAX_ACTIVE) {
             throw ValidationException::withMessages([
-                $errorKey => 'You can have at most '.self::MAX_ACTIVE.' custom exercises. Delete one first.',
+                $errorKey => __('You can have at most :max custom exercises. Delete one first.', ['max' => self::MAX_ACTIVE]),
             ]);
         }
     }
@@ -273,7 +273,7 @@ class CustomExerciseService
 
         if (Exercise::query()->customOf($trainee->id)->count() >= self::MAX_TOTAL) {
             throw ValidationException::withMessages([
-                $errorKey => 'You can have at most '.self::MAX_ACTIVE.' custom exercises. Delete one first.',
+                $errorKey => __('You can have at most :max custom exercises. Delete one first.', ['max' => self::MAX_ACTIVE]),
             ]);
         }
 

@@ -78,13 +78,13 @@ class AdminUserController extends Controller
         if (! $this->accounts->resetLinkSent()) {
             return redirect()->route('admin.users')->with(
                 'error',
-                "Account {$user->email} was created, but the set-password email could not be sent. Ask the user to use the password reset flow."
+                __('Account :email was created, but the set-password email could not be sent. Ask the user to use the password reset flow.', ['email' => $user->email])
             );
         }
 
         return redirect()->route('admin.users')->with(
             'success',
-            "Account {$user->email} was created. A set-password link has been emailed."
+            __('Account :email was created. A set-password link has been emailed.', ['email' => $user->email])
         );
     }
 }

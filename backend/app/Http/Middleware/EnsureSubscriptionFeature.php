@@ -24,7 +24,7 @@ class EnsureSubscriptionFeature
         $user = $request->user();
 
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.', 'code' => 'unauthenticated'], 401);
+            return response()->json(['message' => __('Unauthenticated.'), 'code' => 'unauthenticated'], 401);
         }
 
         if ($this->subscriptions->hasFeature($user, $feature, SubscriptionAccountType::TRAINEE)) {
@@ -32,7 +32,7 @@ class EnsureSubscriptionFeature
         }
 
         return response()->json([
-            'message' => "Your subscription plan does not include the {$feature} feature.",
+            'message' => __('Your subscription plan does not include the :feature feature.', ['feature' => $feature]),
             'code' => self::CODE,
             'feature' => $feature,
         ], 403);

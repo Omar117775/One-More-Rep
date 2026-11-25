@@ -164,7 +164,7 @@ class SubscriptionService
         RequestMemo::flushAfterWrite('sub:');
         if ($this->resolver->isAmbiguous($target)) {
             throw ValidationException::withMessages([
-                'user' => 'Multi-role accounts cannot hold subscriptions.',
+                'user' => __('Multi-role accounts cannot hold subscriptions.'),
             ]);
         }
 
@@ -172,7 +172,7 @@ class SubscriptionService
 
         if ($accountType === null || $accountType !== $plan->account_type) {
             throw ValidationException::withMessages([
-                'plan_id' => 'This plan is not available for the selected user\'s account type.',
+                'plan_id' => __('This plan is not available for the selected user\'s account type.'),
             ]);
         }
 
@@ -184,11 +184,11 @@ class SubscriptionService
 
             // A coaching service plan can never become a platform subscription (D-5).
             if ($freshPlan->isServicePlan()) {
-                throw ValidationException::withMessages(['plan_id' => 'A coaching service plan cannot be granted as a platform subscription.']);
+                throw ValidationException::withMessages(['plan_id' => __('A coaching service plan cannot be granted as a platform subscription.')]);
             }
 
             if (! $freshPlan->is_active) {
-                throw ValidationException::withMessages(['plan_id' => 'This plan is not active.']);
+                throw ValidationException::withMessages(['plan_id' => __('This plan is not active.')]);
             }
 
             $this->syncUser($target->id);
@@ -264,7 +264,7 @@ class SubscriptionService
             // Defence in depth: the purchased account type must match the payer's unambiguous role.
             if ($this->accountTypeFor($target) !== $payment->account_type) {
                 throw ValidationException::withMessages([
-                    'user' => 'The account type of this purchase does not match the account role.',
+                    'user' => __('The account type of this purchase does not match the account role.'),
                 ]);
             }
 
@@ -331,7 +331,7 @@ class SubscriptionService
             $target = User::query()->findOrFail($user->id);
 
             if ($this->accountTypeFor($target) !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['user' => 'The account type of this purchase does not match the account role.']);
+                throw ValidationException::withMessages(['user' => __('The account type of this purchase does not match the account role.')]);
             }
 
             $now = CarbonImmutable::now();
@@ -394,7 +394,7 @@ class SubscriptionService
             $batch = ActivationCodeBatch::query()->findOrFail($code->batch_id);
 
             if (! $plan->isPlatformTraineePlan() || $this->accountTypeFor($target) !== SubscriptionAccountType::TRAINEE) {
-                throw ValidationException::withMessages(['plan_id' => 'This code cannot be applied to this account.']);
+                throw ValidationException::withMessages(['plan_id' => __('This code cannot be applied to this account.')]);
             }
 
             $now = CarbonImmutable::now();
@@ -509,7 +509,7 @@ class SubscriptionService
             $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->id);
 
             if (! in_array($locked->status, [SubscriptionStatus::ACTIVE, SubscriptionStatus::SCHEDULED], true)) {
-                throw ValidationException::withMessages(['subscription' => 'Only active or scheduled subscriptions can be canceled.']);
+                throw ValidationException::withMessages(['subscription' => __('Only active or scheduled subscriptions can be canceled.')]);
             }
 
             $previous = $locked->status;

@@ -95,6 +95,7 @@ enum AuditAction: string
     case FOOD_ALIAS_REJECTED = 'food.alias_rejected';
     case FOOD_ALIASES_BULK_APPROVED = 'food_aliases.bulk_approved';
     case FOOD_ALIASES_IMPORTED = 'food_aliases.imported';
+    case FOOD_ARABIC_NAMES_IMPORTED = 'foods.arabic_names_imported';
     case FOOD_PORTION_SAVED = 'food.portion_saved';
     case FOOD_PORTION_REMOVED = 'food.portion_removed';
     case FOOD_RECIPE_RECOMPUTED = 'food.recipe_recomputed';

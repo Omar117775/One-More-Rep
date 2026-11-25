@@ -35,7 +35,7 @@ class UpdateCardioSessionRequest extends FormRequest
             $editable = ['activity_type', 'duration_seconds', 'distance_km', 'average_heart_rate', 'performed_at'];
 
             if (array_intersect($editable, array_keys($this->all())) === []) {
-                $validator->errors()->add('cardio', 'At least one editable field is required.');
+                $validator->errors()->add('cardio', __('At least one editable field is required.'));
             }
         });
     }

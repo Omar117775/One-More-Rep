@@ -22,7 +22,7 @@ class EnsureApiEmailIsVerified extends EnsureEmailIsVerified
         $user = $request->user();
 
         if ($user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail() && $this->isApi($request)) {
-            throw new ApiException(403, 'Your email address is not verified.', self::CODE);
+            throw new ApiException(403, __('Your email address is not verified.'), self::CODE);
         }
 
         return parent::handle($request, $next, $redirectToRoute);

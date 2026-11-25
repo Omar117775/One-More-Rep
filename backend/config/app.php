@@ -104,6 +104,10 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    // Default language of the Blade dashboards when the visitor has not chosen one (ar|en). The API keeps
+    // 'locale' above and negotiates from Accept-Language.
+    'dashboard_locale' => env('DASHBOARD_DEFAULT_LOCALE', 'ar'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

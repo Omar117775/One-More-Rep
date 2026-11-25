@@ -98,11 +98,11 @@ class AccountDeletionService
             $locked->load('roles');
 
             if ($locked->isSuperAdmin()) {
-                throw new ApiException(403, 'Super admin accounts cannot be deleted.', 'account_deletion_forbidden');
+                throw new ApiException(403, __('Super admin accounts cannot be deleted.'), 'account_deletion_forbidden');
             }
 
             if ($locked->account_deleted_at !== null) {
-                throw new ApiException(409, 'This account has already been deleted.', 'account_already_deleted');
+                throw new ApiException(409, __('This account has already been deleted.'), 'account_already_deleted');
             }
 
             $id = $locked->id;
@@ -114,12 +114,12 @@ class AccountDeletionService
                 ->exists();
 
             if ($hasActiveLink) {
-                throw new ApiException(409, 'An active coaching relationship must be ended by an administrator before the account can be deleted.', 'account_deletion_blocked_relationship');
+                throw new ApiException(409, __('An active coaching relationship must be ended by an administrator before the account can be deleted.'), 'account_deletion_blocked_relationship');
             }
 
             // A manual payment awaiting review, or an online checkout still open (it could be paid after deletion).
             if (DB::table('payments')->where('user_id', $id)->whereIn('status', [PaymentStatus::SUBMITTED->value, PaymentStatus::PENDING->value])->exists()) {
-                throw new ApiException(409, 'A payment awaiting review or completion must be resolved before the account can be deleted.', 'account_deletion_blocked_pending_payment');
+                throw new ApiException(409, __('A payment awaiting review or completion must be resolved before the account can be deleted.'), 'account_deletion_blocked_pending_payment');
             }
 
             $this->releaseVoucherReservations($id);

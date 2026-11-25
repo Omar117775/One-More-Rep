@@ -167,7 +167,7 @@ class PaymentService
             try {
                 return $this->submitOnce($user, $data, $evidence, true);
             } catch (UniqueConstraintViolationException) {
-                throw ValidationException::withMessages(['transaction_reference' => 'This payment could not be submitted. Please try again.']);
+                throw ValidationException::withMessages(['transaction_reference' => __('This payment could not be submitted. Please try again.')]);
             }
         }
     }
@@ -178,7 +178,7 @@ class PaymentService
         $accountType = $this->subscriptions->accountTypeFor($user);
 
         if ($accountType === null) {
-            throw ValidationException::withMessages(['plan_id' => 'This account cannot purchase a subscription.']);
+            throw ValidationException::withMessages(['plan_id' => __('This account cannot purchase a subscription.')]);
         }
 
         $storedPath = null;
@@ -189,14 +189,14 @@ class PaymentService
 
                 // A deleted or disabled account (e.g. deleted while this request was in flight) can no longer submit.
                 if (! $locked->is_active || $locked->account_deleted_at !== null) {
-                    throw new ApiException(403, 'Account is disabled.', 'account_disabled');
+                    throw new ApiException(403, __('Account is disabled.'), 'account_disabled');
                 }
 
                 // Lock order user -> plan: a concurrent plan edit (e.g. service change) serialises with this submit.
                 $plan = SubscriptionPlan::query()->lockForUpdate()->find($data['plan_id']);
 
                 if ($plan === null || ! $plan->is_active || $plan->account_type !== $accountType) {
-                    throw ValidationException::withMessages(['plan_id' => 'This plan is not available for your account type.']);
+                    throw ValidationException::withMessages(['plan_id' => __('This plan is not available for your account type.')]);
                 }
 
                 $relationship = $this->resolveServiceRelationship($user, $plan, $data['relationship_id'] ?? null);
@@ -204,7 +204,7 @@ class PaymentService
                 $discount = null;
                 if (! empty($data['discount_id'])) {
                     if ($accountType !== SubscriptionAccountType::TRAINEE) {
-                        throw ValidationException::withMessages(['discount_id' => 'Discounts are only available to trainees.']);
+                        throw ValidationException::withMessages(['discount_id' => __('Discounts are only available to trainees.')]);
                     }
                     $discount = $this->discounts->lockEligible($user, (int) $data['discount_id'], $plan);
                 }
@@ -213,7 +213,7 @@ class PaymentService
                 $resolved = $this->prices->resolve($plan, $relationship?->coach_id);
 
                 if (! $resolved['is_available']) {
-                    throw ValidationException::withMessages(['plan_id' => 'This plan is not available for your account type.']);
+                    throw ValidationException::withMessages(['plan_id' => __('This plan is not available for your account type.')]);
                 }
 
                 $priceMinor = $resolved['price_minor'];
@@ -226,7 +226,7 @@ class PaymentService
                     ->where('status', PaymentStatus::SUBMITTED->value)
                     ->when($relationship === null, fn (Builder $q) => $q->whereNull('relationship_id'), fn (Builder $q) => $q->where('relationship_id', $relationship->id))
                     ->exists()) {
-                    throw ValidationException::withMessages(['plan_id' => 'You already have a pending payment for this plan.']);
+                    throw ValidationException::withMessages(['plan_id' => __('You already have a pending payment for this plan.')]);
                 }
 
                 $payment = new Payment;
@@ -313,14 +313,14 @@ class PaymentService
     {
         if (! $plan->isServicePlan()) {
             if ($relationshipId !== null && $relationshipId !== '') {
-                throw ValidationException::withMessages(['relationship_id' => 'A coach relationship can only be given for a coaching service plan.']);
+                throw ValidationException::withMessages(['relationship_id' => __('A coach relationship can only be given for a coaching service plan.')]);
             }
 
             return null;
         }
 
         if (! is_numeric($relationshipId)) {
-            throw ValidationException::withMessages(['relationship_id' => 'A coach relationship is required for a coaching service plan.']);
+            throw ValidationException::withMessages(['relationship_id' => __('A coach relationship is required for a coaching service plan.')]);
         }
 
         $relationship = CoachTraineeRelationship::query()
@@ -331,7 +331,7 @@ class PaymentService
             ->first();
 
         if ($relationship === null) {
-            throw ValidationException::withMessages(['relationship_id' => 'The selected coach relationship is not available.']);
+            throw ValidationException::withMessages(['relationship_id' => __('The selected coach relationship is not available.')]);
         }
 
         $open = ServiceEntitlement::query()
@@ -342,7 +342,7 @@ class PaymentService
             ->exists();
 
         if ($open) {
-            throw ValidationException::withMessages(['plan_id' => 'You already have an open-ended '.$plan->service->value.' coaching service with this coach, so there is nothing to buy.']);
+            throw ValidationException::withMessages(['plan_id' => __('You already have an open-ended :service coaching service with this coach, so there is nothing to buy.', ['service' => $plan->service->value])]);
         }
 
         return $relationship;
@@ -358,7 +358,7 @@ class PaymentService
         $normalized = self::normalizeReference($reference);
 
         if ($amount === null || $method === null || $payer === '' || $normalized === '' || empty($data['transaction_date'])) {
-            throw ValidationException::withMessages(['method' => 'Payment details are incomplete.']);
+            throw ValidationException::withMessages(['method' => __('Payment details are incomplete.')]);
         }
 
         // S-M1: a duplicate reference is accepted, never rejected with a distinct message (that would reveal
@@ -401,7 +401,7 @@ class PaymentService
         try {
             [$bytes, $extension] = ImageMetadataStripper::strip((string) file_get_contents($evidence->getRealPath()));
         } catch (InvalidArgumentException) {
-            throw ValidationException::withMessages(['evidence' => 'The evidence image could not be processed.']);
+            throw ValidationException::withMessages(['evidence' => __('The evidence image could not be processed.')]);
         }
 
         $path = self::EVIDENCE_DIR.'/'.Str::random(40).'.'.$extension;
@@ -438,14 +438,14 @@ class PaymentService
             $payment = Payment::query()->lockForUpdate()->findOrFail($paymentId);
 
             if ($payment->status !== PaymentStatus::SUBMITTED) {
-                throw new ConflictHttpException('This payment was already reviewed.');
+                throw new ConflictHttpException(__('This payment was already reviewed.'));
             }
 
             // Under the payer's row lock: the account must still be active and hold the purchased role.
             $payer = User::query()->whereKey($payment->user_id)->lockForUpdate()->firstOrFail();
 
             if (! $payer->is_active || $this->subscriptions->accountTypeFor($payer) !== $payment->account_type) {
-                throw new ConflictHttpException('The payer account is inactive or no longer has the purchased role. The payment stays submitted.');
+                throw new ConflictHttpException(__('The payer account is inactive or no longer has the purchased role. The payment stays submitted.'));
             }
 
             // A service purchase needs its relationship to be the payer's, active and not ended, and a
@@ -460,7 +460,7 @@ class PaymentService
             // Another payment for the same transfer is already approved: never overridable. It has to be
             // rejected, voided or refunded first.
             if ($payment->conflictsWithApprovedId !== null) {
-                throw new ApiException(409, 'Another payment with this reference was already approved. Resolve that payment first.', 'reference_already_approved');
+                throw new ApiException(409, __('Another payment with this reference was already approved. Resolve that payment first.'), 'reference_already_approved');
             }
 
             $siblings = $base === null ? collect() : Payment::query()
@@ -472,14 +472,14 @@ class PaymentService
                 ->get(['id']);
 
             if ($payment->referenceConflict && (! $confirmConflict || trim((string) $conflictReason) === '')) {
-                throw ValidationException::withMessages(['confirm_conflict' => 'Reference conflict - verify payer. Confirm with confirm_conflict=true and a conflict_reason to approve.']);
+                throw ValidationException::withMessages(['confirm_conflict' => __('Reference conflict - verify payer. Confirm with confirm_conflict=true and a conflict_reason to approve.')]);
             }
 
             if ($payment->final_minor > 0) {
                 $confirmed = Money::parseMajor((string) $confirmedAmount);
 
                 if ($confirmed === null || $confirmed !== $payment->final_minor) {
-                    throw ValidationException::withMessages(['amount' => 'The confirmed amount must equal the amount due.']);
+                    throw ValidationException::withMessages(['amount' => __('The confirmed amount must equal the amount due.')]);
                 }
             }
 
@@ -496,7 +496,7 @@ class PaymentService
                     ->update(['consumed_at' => now(), 'updated_at' => now()]);
 
                 if ($consumed !== 1) {
-                    throw new ConflictHttpException('The discount on this payment is no longer valid.');
+                    throw new ConflictHttpException(__('The discount on this payment is no longer valid.'));
                 }
 
                 $this->auditLogger->log($admin, AuditAction::DISCOUNT_CONSUMED->value, Discount::query()->findOrFail($payment->discount_id), [
@@ -559,7 +559,7 @@ class PaymentService
             $payment = Payment::query()->lockForUpdate()->findOrFail($paymentId);
 
             if ($payment->status !== PaymentStatus::SUBMITTED) {
-                throw new ConflictHttpException('This payment was already reviewed.');
+                throw new ConflictHttpException(__('This payment was already reviewed.'));
             }
 
             // Leaving "submitted" releases the discount reservation, the reference and the pending slot.

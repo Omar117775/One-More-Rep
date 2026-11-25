@@ -26,7 +26,7 @@ class AdminUserSubscriptionController extends Controller
 
         return redirect()->route('admin.users.show', $user->id)->with(
             'success',
-            "Subscription granted ({$subscription->plan_name}), {$subscription->starts_at->utc()->format('Y-m-d')} to {$subscription->ends_at->utc()->format('Y-m-d')} UTC."
+            __('Subscription granted (:plan_name), :format to :format2 UTC.', ['plan_name' => $subscription->plan_name, 'format' => $subscription->starts_at->utc()->format('Y-m-d'), 'format2' => $subscription->ends_at->utc()->format('Y-m-d')])
         );
     }
 
@@ -37,6 +37,6 @@ class AdminUserSubscriptionController extends Controller
 
         $canceled = $this->subscriptions->cancel($request->user(), $subscription, $request->validated()['reason']);
 
-        return redirect()->route('admin.users.show', $canceled->user_id)->with('success', 'Subscription canceled.');
+        return redirect()->route('admin.users.show', $canceled->user_id)->with('success', __('Subscription canceled.'));
     }
 }
