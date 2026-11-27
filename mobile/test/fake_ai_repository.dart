@@ -159,6 +159,24 @@ class FakeAiRepository implements AiRepository {
     return aiPlanRequest(id, 'canceled', errorCode: 'canceled');
   }
 
+  /// Errors thrown by the next reports (consumed in order).
+  final List<Object> reportErrors = [];
+
+  /// When set, reports wait for it (double-tap tests).
+  Completer<void>? reportGate;
+  final List<Map<String, Object?>> reports = [];
+
+  @override
+  Future<void> reportMessage(
+    Object? messageId, {
+    required AiReportReason reason,
+    String? note,
+  }) async {
+    reports.add({'id': messageId, 'reason': reason, 'note': note});
+    if (reportGate != null) await reportGate!.future;
+    if (reportErrors.isNotEmpty) throw reportErrors.removeAt(0);
+  }
+
   @override
   Future<AiAdoption<WorkoutProgram>> adoptWorkout(Object? messageId) async {
     if (adoptError != null) throw adoptError!;

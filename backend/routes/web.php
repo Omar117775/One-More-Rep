@@ -29,6 +29,7 @@ use App\Http\Controllers\Web\Coach\CoachNutritionController;
 use App\Http\Controllers\Web\Coach\CoachProgramController;
 use App\Http\Controllers\Web\Coach\CoachSubscriptionController;
 use App\Http\Controllers\Web\Coach\CoachTraineeScheduleController;
+use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\PaymobReturnController;
@@ -57,6 +58,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password')->name('password.update');
 });
+
+// Public legal pages (store listings). No auth, no data.
+Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
+Route::get('/terms', [LegalController::class, 'terms'])->name('legal.terms');
 
 // Public account deletion (Google Play data-deletion URL). Not behind guest/auth; the POST verifies email + password itself.
 Route::get('/account/delete', [AccountDeletionController::class, 'show'])->name('account.delete');

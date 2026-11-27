@@ -6,9 +6,8 @@ import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
-import '../checkout/checkout_models.dart';
+import '../checkout/checkout_preview.dart';
 import '../checkout/checkout_panel.dart';
-import '../checkout/checkout_repository.dart';
 import '../subscriptions/subscription.dart';
 import '../subscriptions/subscription_labels.dart';
 import '../subscriptions/subscription_repository.dart';
@@ -19,8 +18,8 @@ import 'coach_repository.dart';
 import '../../design/app_icons.dart';
 
 /// The service plans one coach's [service] can be bought with. Plans and
-/// prices come from the server; choosing one opens the reference-only
-/// payment form with the plan and relationship pre-selected.
+/// prices come from the server; choosing one opens the preview-only
+/// checkout (no payment processing).
 class CoachServicePlansScreen extends StatefulWidget {
   const CoachServicePlansScreen({
     required this.coachId,
@@ -28,7 +27,6 @@ class CoachServicePlansScreen extends StatefulWidget {
     required this.service,
     this.repository,
     this.coaches,
-    this.checkout,
     super.key,
   });
 
@@ -39,7 +37,6 @@ class CoachServicePlansScreen extends StatefulWidget {
   /// Injection points for tests; default to the controller's repositories.
   final SubscriptionRepository? repository;
   final CoachRepository? coaches;
-  final CheckoutRepository? checkout;
 
   static Future<void> push(
     BuildContext context, {
@@ -86,13 +83,6 @@ class _CoachServicePlansScreenState extends State<CoachServicePlansScreen> {
   void dispose() {
     _viewModel?.dispose();
     super.dispose();
-  }
-
-  /// The backend confirmed the purchase: re-read the (server-owned)
-  /// subscription and coach entitlements.
-  void _onPurchased() {
-    _viewModel?.load();
-    AppScope.of(context).coachDataChanged();
   }
 
   Future<void> _load() async {
@@ -170,14 +160,10 @@ class _CoachServicePlansScreenState extends State<CoachServicePlansScreen> {
                             MaterialPageRoute<void>(
                               builder: (_) => CheckoutScreen(
                                 title: widget.coachName,
-                                subtitle: plan.name,
-                                target: CheckoutTarget(
-                                  planId: plan.id,
-                                  relationshipId: catalog.relationshipId,
-                                  service: widget.service,
+                                plan: CheckoutPlanPreview.fromSubscriptionPlan(
+                                  strings,
+                                  plan,
                                 ),
-                                repository: widget.checkout,
-                                onSuccess: _onPurchased,
                               ),
                             ),
                           ),

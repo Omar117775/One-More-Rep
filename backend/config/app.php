@@ -108,6 +108,9 @@ return [
     // 'locale' above and negotiates from Accept-Language.
     'dashboard_locale' => env('DASHBOARD_DEFAULT_LOCALE', 'ar'),
 
+    // Support contact shown on the public privacy and terms pages. Empty means the pages point to the store listing.
+    'support_email' => env('SUPPORT_EMAIL', ''),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

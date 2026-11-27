@@ -50,7 +50,7 @@ class ProductionHardeningTest extends TestCase
 
     public function test_private_subnets_trust_uses_the_ip_appended_by_the_platform_proxy(): void
     {
-        // Render (hosted staging): TRUSTED_PROXIES=PRIVATE_SUBNETS. A client-forged leftmost X-Forwarded-For entry must
+        // Hosted staging: TRUSTED_PROXIES=PRIVATE_SUBNETS. A client-forged leftmost X-Forwarded-For entry must
         // never become the client IP (it would bypass every per-IP rate limiter). Security review 2026-11-23.
         config(['security.trusted_proxies' => 'PRIVATE_SUBNETS']);
         foreach (['198.51.100.66', '198.51.100.67'] as $forged) {
@@ -289,13 +289,13 @@ class ProductionHardeningTest extends TestCase
 
     public function test_health_check_answers_a_platform_probe_whose_host_is_outside_the_allow_list(): void
     {
-        // Render's health checker calls the container by its internal address (Host `localhost:10000` or an internal
+        // A platform health checker calls the container by its internal address (Host `localhost:10000` or an internal
         // host:port), never the public host in TRUSTED_HOSTS. Laravel's TrustProxies resolves the Host on every request,
         // so without the exemption the health check got 400 and the first deploy could never go live.
         $this->forceTrustedHostsCheck();
-        config(['security.trusted_hosts' => 'one-more-rep-staging.onrender.com']);
+        config(['security.trusted_hosts' => 'api.example.com']);
 
-        foreach (['http://localhost:10000', 'http://10.214.3.7:10000', 'https://one-more-rep-staging.onrender.com'] as $origin) {
+        foreach (['http://localhost:10000', 'http://10.214.3.7:10000', 'https://api.example.com'] as $origin) {
             $this->getJson($origin.TrustHostsFromConfig::HEALTH_PATH)
                 ->assertOk()
                 ->assertExactJson(['status' => 'ok', 'service' => 'one-more-rep', 'api' => 'v1']);
@@ -306,9 +306,9 @@ class ProductionHardeningTest extends TestCase
     public function test_every_other_request_keeps_the_strict_host_allow_list(): void
     {
         $this->forceTrustedHostsCheck();
-        config(['security.trusted_hosts' => 'one-more-rep-staging.onrender.com']);
+        config(['security.trusted_hosts' => 'api.example.com']);
 
-        $this->getJson('https://one-more-rep-staging.onrender.com/api/_test/json')->assertOk();
+        $this->getJson('https://api.example.com/api/_test/json')->assertOk();
         foreach (['http://localhost:10000/api/_test/json', 'https://evil.example/api/_test/json', 'https://evil.example/login'] as $url) {
             $this->get($url)->assertStatus(400);
         }

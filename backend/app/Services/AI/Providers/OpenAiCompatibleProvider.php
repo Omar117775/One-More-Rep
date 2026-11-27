@@ -29,7 +29,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
 
     public function chat(array $messages, array $options = []): AiResult
     {
-        return $this->send($this->payload($messages, $options), $this->timeoutFor($options));
+        return $this->send($this->payload($messages, $options), $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true);
     }
 
     public function structured(array $messages, array $jsonSchema, array $options = []): AiResult
@@ -44,7 +44,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
             ],
         ];
 
-        $result = $this->send($payload, $this->timeoutFor($options));
+        $result = $this->send($payload, $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true);
 
         if ($result->finishReason === 'length') {
             throw new AiInvalidOutputException('Spartan AI returned an incomplete answer. Please try again.', reason: 'truncated');
@@ -74,6 +74,9 @@ abstract class OpenAiCompatibleProvider implements AiProvider
             'stream' => false,
         ] + (array) ($options['extra'] ?? []);
     }
+
+    /** A retry needs at least this many seconds left in the call budget. */
+    private const MIN_RETRY_SECONDS = 3;
 
     /** Size keywords some OpenAI-compatible APIs reject in strict mode; the Ollama provider keeps them (grammar-enforced). */
     private const SIZE_KEYWORDS = ['maxItems', 'minItems', 'maxLength', 'minLength'];
@@ -125,21 +128,70 @@ abstract class OpenAiCompatibleProvider implements AiProvider
         return ($this->apiKey !== null && $this->apiKey !== '') ? $client->withToken($this->apiKey) : $client;
     }
 
-    private function send(array $payload, int $timeout): AiResult
+    /** Extra attempts after a 429/5xx (0 or 1). Local runtimes override this: a retry there only adds latency. */
+    protected function maxRetries(): int
+    {
+        return min(1, max(0, (int) config('ai.retry.max', 1)));
+    }
+
+    /** Pause before the retry in ms: the provider's Retry-After (seconds) when larger than the configured backoff; never above 2 s. */
+    private function backoffMs(?string $retryAfter): int
+    {
+        $ms = (int) config('ai.retry.backoff_ms', 400);
+        if ($retryAfter !== null && ctype_digit($retryAfter)) {
+            $ms = max($ms, (int) $retryAfter * 1000);
+        }
+
+        return max(0, min($ms, 2000));
+    }
+
+    private function send(array $payload, int $timeout, bool $longTimeout = false): AiResult
     {
         $started = microtime(true);
 
-        try {
-            $response = $this->client($timeout)->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
-        } catch (ConnectionException $e) {
-            $timedOut = str_contains($e->getMessage(), 'cURL error 28') || stripos($e->getMessage(), 'timed out') !== false;
-            Log::warning('AI provider connection failed.', ['provider' => $this->name(), 'timed_out' => $timedOut]);
+        $attempt = 0;
 
-            throw new AiConnectionFailedException($timedOut);
+        while (true) {
+            try {
+                $response = $this->client($timeout)->post(rtrim($this->baseUrl, '/').'/chat/completions', $payload);
+            } catch (ConnectionException $e) {
+                $timedOut = str_contains($e->getMessage(), 'cURL error 28') || stripos($e->getMessage(), 'timed out') !== false;
+                Log::warning('AI provider connection failed.', ['provider' => $this->name(), 'timed_out' => $timedOut]);
+
+                throw new AiConnectionFailedException($timedOut);
+            }
+
+            $status = $response->status();
+
+            // One bounded retry, only for rate limiting (429) and provider-side 5xx. Never for 4xx (bad key, bad request) or
+            // timeouts, never for plan jobs, and only when the retry still fits in what is left of THIS call's budget
+            // (`$timeout` is already capped by the turn deadline): a slow failure never earns a second full-length call.
+            if (! $response->successful() && ($status === 429 || $status >= 500) && $attempt < $this->maxRetries() && ! $longTimeout) {
+                $backoffMs = $this->backoffMs($response->header('Retry-After'));
+                $remaining = (int) floor($timeout - (microtime(true) - $started) - $backoffMs / 1000);
+
+                if ($remaining >= self::MIN_RETRY_SECONDS) {
+                    $attempt++;
+                    $timeout = $remaining;
+                    Log::info('AI provider transient error, retrying once.', ['provider' => $this->name(), 'status' => $status]);
+                    if ($backoffMs > 0) {
+                        usleep($backoffMs * 1000);
+                    }
+
+                    continue;
+                }
+            }
+
+            break;
         }
 
         if (! $response->successful()) { // includes 3xx: redirects are never followed
             Log::warning('AI provider returned an error.', ['provider' => $this->name(), 'status' => $response->status()]);
+
+            // Rate limit / quota still exceeded after the retry: the same safe "capacity" answer as the daily budget.
+            if ($response->status() === 429) {
+                throw new AiProviderException(__('Spartan AI has reached its daily capacity. Please try again tomorrow.'), 503, 'ai_quota_exhausted');
+            }
 
             throw new AiProviderException;
         }

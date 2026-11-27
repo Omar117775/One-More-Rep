@@ -66,9 +66,22 @@ class AiIdentityHeader extends StatelessWidget {
 /// One message bubble. User: graphite with silver text. Assistant: deep
 /// surface with a subtle antique-gold edge. Refusal: warning edge and icon.
 class AiBubble extends StatelessWidget {
-  const AiBubble({required this.entry, this.footer, super.key});
+  const AiBubble({
+    required this.entry,
+    this.footer,
+    this.onReport,
+    this.reported = false,
+    super.key,
+  });
 
   final ChatEntry entry;
+
+  /// Opens the report sheet; null hides the action (user bubbles, messages
+  /// the server does not know).
+  final VoidCallback? onReport;
+
+  /// This response was already reported (flag shown filled, tap disabled).
+  final bool reported;
 
   /// Plan card or failure area rendered under the text, inside the column.
   final Widget? footer;
@@ -182,6 +195,28 @@ class AiBubble extends StatelessWidget {
                   label: isUser ? strings.aiYou : strings.navSpartanAi,
                   child: bubble,
                 ),
+                if (!isUser && onReport != null)
+                  Semantics(
+                    container: true,
+                    label: reported
+                        ? strings.aiReportedLabel
+                        : strings.aiReportAction,
+                    button: !reported,
+                    excludeSemantics: true,
+                    child: IconButton(
+                      key: ValueKey('ai-report-${entry.localId}'),
+                      tooltip: reported
+                          ? strings.aiReportedLabel
+                          : strings.aiReportAction,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: AppIconSizes.sm,
+                      onPressed: reported ? null : onReport,
+                      icon: Icon(
+                        reported ? AppIcons.flagActive : AppIcons.flag,
+                        color: reported ? AppColors.warning : AppColors.muted,
+                      ),
+                    ),
+                  ),
                 if (footer != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   isUser

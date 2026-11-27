@@ -11,7 +11,7 @@ Run `php artisan app:production-check` after every deploy; it is read-only, prin
 | APP_KEY | set | Never rotate without a plan (encrypted data, sessions). |
 | APP_URL | `https://...` | Used for reset links (not the Host header). |
 | TRUSTED_PROXIES | explicit LB IPs/CIDRs. `*` only if the app is reachable solely via the LB (production-check WARNs/FAILs on `*`) | Read via `config/security.php` at request time (safe with `config:cache`). Unset = X-Forwarded-* ignored. Required for correct per-IP rate limits behind a proxy (login, password reset, **registration** `register` limiter, activation redeem). Without it every client shares the proxy's address, so the 5/hour registration limit would lock all users out together; with `*`, a client can spoof X-Forwarded-For and evade it. `app:production-check` FAILs on a wildcard or empty list. With `*`, any direct client can spoof X-Forwarded-For and evade per-IP limits. |
-| TRUSTED_HOSTS | exact hostnames, comma list | Unset = no host restriction (production-check WARNs). Not applied in local/test environments. A request with any other Host gets 400, except `GET`/`HEAD /api/v1/health` (fixed body): platform health checkers call the container by an internal Host (Render: `localhost:10000`), and Laravel resolves the Host on every request. |
+| TRUSTED_HOSTS | exact hostnames, comma list | Unset = no host restriction (production-check WARNs). Not applied in local/test environments. A request with any other Host gets 400, except `GET`/`HEAD /api/v1/health` (fixed body): platform health checkers call the container by an internal Host (for example `localhost:10000`), and Laravel resolves the Host on every request. |
 | SECURITY_CSP_MODE | `enforce` | `report-only` / `off` for debugging (production-check WARNs when not enforce). Nonce-based, no `unsafe-inline`; inline event handlers and `javascript:` URLs are forbidden (guard test). |
 | SECURITY_CSP_REPORT_URI | unset | Optional violation report endpoint, appended as `report-uri`. |
 | SECURITY_HSTS_INCLUDE_SUBDOMAINS | `false` | HSTS is sent only on secure production requests. Enable `includeSubDomains` only when every subdomain is HTTPS-only; it is hard to undo once browsers cache it. |
@@ -50,7 +50,7 @@ Unused plan activation codes keep a Laravel-encrypted copy of the code (`activat
 - **Trusted proxies:** `TRUSTED_PROXIES` must be an explicit IP/CIDR list (the check fails when empty, `*` or `**`); behind a load balancer every client would otherwise share one IP and the per-IP limits would be wrong.
 - **Legacy flags (PM-12):** `LEGACY_MANUAL_PAYMENTS_ENABLED` and `LEGACY_CODE_ISSUANCE_ENABLED` must be `false` in production; `app:production-check` FAILS when either is true.
 - **Payments:** run `php artisan payments:reconcile` daily (exit 1 = needs attention). Refund endpoints answer 503 `payments_unavailable` until the Paymob credentials are set.
-- **Template:** `docs/operations/env.production.template` lists every value that must differ in production. It contains placeholders only.
+- **Template:** `backend/.env.example` lists every setting with placeholders only. No hosting provider is configured yet; production values are chosen when hosting is purchased.
 
 ## Uploaded exercise images (`/storage`)
 

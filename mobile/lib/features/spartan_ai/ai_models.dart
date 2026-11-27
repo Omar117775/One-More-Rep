@@ -27,6 +27,21 @@ enum AiIntent {
 
 enum AiRole { user, assistant }
 
+/// Why a user reports an assistant response (`reason` on report).
+enum AiReportReason {
+  offensive('offensive'),
+  harmful('harmful'),
+  inaccurate('inaccurate'),
+  other('other');
+
+  const AiReportReason(this.wire);
+
+  final String wire;
+}
+
+/// Maximum length of the optional report note (server limit).
+const aiMaxReportNoteLength = 500;
+
 enum AiMessageKind {
   text,
   workoutPlan,

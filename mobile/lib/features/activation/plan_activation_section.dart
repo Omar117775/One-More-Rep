@@ -15,7 +15,7 @@ import '../../design/tokens.dart';
 import '../../localization/activation_strings.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/plan_strings.dart';
-import '../checkout/checkout_models.dart';
+import '../checkout/checkout_preview.dart';
 import '../checkout/checkout_panel.dart';
 import 'plan_widgets.dart';
 
@@ -179,8 +179,7 @@ class _VerifyEmailCardState extends State<VerifyEmailCard> {
   }
 }
 
-/// Selected plan and its online checkout (voucher, method, Paymob page,
-/// status). A collapsed secondary entry still redeems an EXISTING activation
+/// Selected plan and its preview-only checkout (no payment processing). A collapsed secondary entry still redeems an EXISTING activation
 /// code (legacy): the code plus the selected `plan_id` go to the server.
 class PlanActivationSection extends StatefulWidget {
   const PlanActivationSection({
@@ -263,7 +262,6 @@ class _PlanActivationSectionState extends State<PlanActivationSection> {
     final strings = AppStrings.of(context);
     final plan = widget.plan;
     final success = _success;
-    final controller = AppScope.of(context);
     if (success != null) {
       return PlanRedeemSuccess(result: success, onDone: widget.onDone);
     }
@@ -331,12 +329,7 @@ class _PlanActivationSectionState extends State<PlanActivationSection> {
         ],
         CheckoutPanel(
           key: ValueKey('checkout-plan-${plan.id}'),
-          target: CheckoutTarget(planId: plan.id),
-          onSuccess: () =>
-              controller.refreshAfterPayment(celebrate: widget.celebrate),
-          onDone:
-              widget.onDone ??
-              () => controller.refreshAfterPayment(celebrate: widget.celebrate),
+          plan: CheckoutPlanPreview.fromActivationPlan(strings, plan),
         ),
         const SizedBox(height: AppSpacing.md),
         LegacyCodeEntry(

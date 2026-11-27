@@ -20,9 +20,21 @@ return [
     'turn_deadline' => (int) env('AI_TURN_DEADLINE', 40),
     'max_tokens' => (int) env('AI_MAX_TOKENS', 2500),
 
+    // Transient provider errors: at most ONE retry, only on 429/5xx, after a short backoff (ms, capped at 2000). Never on 4xx auth/validation errors.
+    'retry' => [
+        'max' => (int) env('AI_RETRY_MAX', 1),
+        'backoff_ms' => (int) env('AI_RETRY_BACKOFF_MS', 400),
+    ],
+
+    // Library-grounded chat (exercise library + food database facts retrieved by the backend before the model answers).
+    'grounding' => [
+        'enabled' => filter_var(env('AI_LIBRARY_GROUNDING_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'exercise_alternatives' => (int) env('AI_GROUNDING_ALTERNATIVES', 3),
+    ],
+
     'groq' => [
         'key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-20b'),
         'base_url' => 'https://api.groq.com/openai/v1',
     ],
 

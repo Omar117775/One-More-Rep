@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/buttons.dart';
 import '../../components/overlays.dart';
@@ -373,6 +374,156 @@ class _HistoryRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Report a response
+// ---------------------------------------------------------------------------
+
+/// Reports an assistant [message]. Resolves true once the server accepted the
+/// report, null/false when dismissed. Failures stay inside the sheet so the
+/// user can retry; the conversation behind it is never touched.
+Future<bool?> showAiReportSheet(
+  BuildContext context,
+  SpartanAiViewModel viewModel,
+  AiMessage message,
+) {
+  final strings = AppStrings.of(context);
+  return showOmrBottomSheet<bool>(
+    context: context,
+    title: strings.aiReportTitle,
+    builder: (_) => _ReportForm(viewModel: viewModel, message: message),
+  );
+}
+
+class _ReportForm extends StatefulWidget {
+  const _ReportForm({required this.viewModel, required this.message});
+
+  final SpartanAiViewModel viewModel;
+  final AiMessage message;
+
+  @override
+  State<_ReportForm> createState() => _ReportFormState();
+}
+
+class _ReportFormState extends State<_ReportForm> {
+  final TextEditingController _note = TextEditingController();
+  AiReportReason? _reason;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final reason = _reason;
+    if (reason == null || _sending) return;
+    final strings = AppStrings.of(context);
+    final navigator = Navigator.of(context);
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final ok = await widget.viewModel.reportMessage(
+      widget.message,
+      reason: reason,
+      note: _note.text,
+    );
+    if (!mounted) return;
+    if (ok) {
+      navigator.pop(true);
+      return;
+    }
+    final failure = widget.viewModel.reportFailure;
+    setState(() {
+      _sending = false;
+      _error = failure == null
+          ? strings.errorGeneric
+          : strings.aiFailureText(failure);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final locale = strings.localeName;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(strings.aiReportBody, style: AppText.secondary),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final reason in AiReportReason.values)
+              ChoiceChip(
+                key: ValueKey('ai-report-reason-${reason.wire}'),
+                label: Text(strings.aiReportReasonLabel(reason)),
+                selected: _reason == reason,
+                onSelected: _sending
+                    ? null
+                    : (_) => setState(() => _reason = reason),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          key: const ValueKey('ai-report-note'),
+          controller: _note,
+          enabled: !_sending,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: aiMaxReportNoteLength,
+          textCapitalization: TextCapitalization.sentences,
+          keyboardType: TextInputType.multiline,
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(aiMaxReportNoteLength),
+          ],
+          onChanged: (_) => setState(() {}),
+          buildCounter:
+              (
+                context, {
+                required currentLength,
+                required isFocused,
+                required maxLength,
+              }) => Text(
+                strings.aiCounter(
+                  localizedDigits(currentLength, locale: locale),
+                  localizedDigits(
+                    maxLength ?? aiMaxReportNoteLength,
+                    locale: locale,
+                  ),
+                ),
+                key: const ValueKey('ai-report-counter'),
+                style: AppText.caption.copyWith(color: AppColors.muted),
+              ),
+          decoration: InputDecoration(hintText: strings.aiReportNoteHint),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          ErrorBanner(key: const ValueKey('ai-report-error'), text: _error!),
+        ],
+        const SizedBox(height: AppSpacing.md),
+        OmrButton(
+          key: const ValueKey('ai-report-submit'),
+          label: strings.aiReportSubmit,
+          loading: _sending,
+          onPressed: _reason == null || _sending ? null : _submit,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        OmrButton(
+          key: const ValueKey('ai-report-cancel'),
+          label: strings.cancel,
+          variant: OmrButtonVariant.ghost,
+          onPressed: _sending ? null : () => Navigator.of(context).pop(false),
+        ),
+      ],
     );
   }
 }

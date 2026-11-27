@@ -165,6 +165,32 @@ extension AiStrings on AppStrings {
       _t('Spartan is drafting your plan…', 'سبارتان يُعدّ خطتك…');
   String get aiDraftingCancel => _t('Cancel', 'إلغاء');
 
+  // Reporting a response (Google Play AI-generated content policy).
+  String get aiReportAction => _t('Report response', 'الإبلاغ عن الرد');
+  String get aiReportedLabel => _t('Response reported', 'تم الإبلاغ عن الرد');
+  String get aiReportTitle => _t('Report this response', 'الإبلاغ عن هذا الرد');
+  String get aiReportBody => _t(
+    'Tell us what is wrong with this answer. Our team will review it.',
+    'أخبرنا بما يزعجك في هذه الإجابة. سيراجعها فريقنا.',
+  );
+  String aiReportReasonLabel(AiReportReason reason) => switch (reason) {
+    AiReportReason.offensive => _t(
+      'Offensive or inappropriate',
+      'مسيء أو غير لائق',
+    ),
+    AiReportReason.harmful => _t('Harmful or unsafe', 'ضار أو غير آمن'),
+    AiReportReason.inaccurate => _t(
+      'Inaccurate or misleading',
+      'غير دقيق أو مضلل',
+    ),
+    AiReportReason.other => _t('Other', 'سبب آخر'),
+  };
+  String get aiReportNoteHint =>
+      _t('Add details (optional)', 'أضف تفاصيل (اختياري)');
+  String get aiReportSubmit => _t('Submit report', 'إرسال البلاغ');
+  String get aiReportThanks =>
+      _t("Thanks — we'll review this response", 'شكرًا لك — سنراجع هذا الرد');
+
   // Failures.
   String aiFailureText(AiFailure failure) => switch (failure.kind) {
     AiFailureKind.network => networkBody(

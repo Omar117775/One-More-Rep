@@ -1,5 +1,7 @@
 # One More Rep - Payments, Vouchers, Receipts and Activation (online checkout with Paymob)
 
+> **Status 2026-11-27 (owner decision): payments are disabled and the app's payment screens are a visual preview.** This document describes the dormant Paymob design kept in the code: no credentials are configured, payable checkout answers `payments_unavailable`, and the app never calls checkout. A public release with paid digital subscriptions needs Apple In-App Purchase / Google Play Billing instead (`docs/release/STORE_COMPLIANCE_REPORT.md`). See `docs/operations/LOCAL_DEVELOPMENT.md`.
+
 > **Current flow (2026-11-19): online checkout with Paymob.** Everything from "Legacy manual payments" down describes the
 > retired manual flow (M5). Those endpoints answer 410 for new submissions and issuance, but existing submitted payments,
 > receipts, codes and discounts are kept and honoured. See `PAYMOB_PAYMENT_MIGRATION_PLAN.md` for the decisions.

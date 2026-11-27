@@ -11,8 +11,6 @@ import 'package:mobile/core/formatters.dart';
 import 'package:mobile/design/app_theme.dart';
 import 'package:mobile/features/coach/coach_models.dart';
 import 'package:mobile/features/coach/coach_repository.dart';
-import 'package:mobile/features/checkout/checkout_models.dart';
-import 'package:mobile/features/checkout/checkout_repository.dart';
 import 'package:mobile/features/coach/coach_service_actions.dart';
 import 'package:mobile/features/nutrition/nutrition.dart';
 import 'package:mobile/features/nutrition/nutrition_ui.dart';
@@ -165,55 +163,7 @@ void main() {
     });
   });
 
-  group('service purchase payload', () {
-    Future<Map<String, dynamic>> checkout(CheckoutTarget target) async {
-      http.Request? captured;
-      final repo = ApiCheckoutRepository(
-        _client((request) {
-          captured = request;
-          return _json({
-            'data': {
-              'status': 'pending',
-              'payment_id': 1,
-              'checkout_url': 'https://pay.example/c/1',
-            },
-          }, 201);
-        }),
-      );
-      final response = await repo.checkout(
-        target,
-        method: PaymentMethod.card,
-        idempotencyKey: 'key-1',
-      );
-      expect(response, isA<CheckoutPending>());
-      expect(captured!.url.path, '/api/v1/checkout');
-      return jsonDecode(captured!.body) as Map<String, dynamic>;
-    }
-
-    test(
-      'includes relationship_id, service and plan_id, never prices',
-      () async {
-        final body = await checkout(
-          const CheckoutTarget(
-            planId: 21,
-            relationshipId: 31,
-            service: CoachService.workout,
-          ),
-        );
-        expect(body['relationship_id'], 31);
-        expect(body['service'], 'workout');
-        expect(body['plan_id'], 21);
-        expect(body['idempotency_key'], 'key-1');
-        expect(body.keys.any((k) => k.contains('minor')), isFalse);
-      },
-    );
-
-    test('omits relationship_id for a platform purchase', () async {
-      final body = await checkout(const CheckoutTarget(planId: 7));
-      expect(body.containsKey('relationship_id'), isFalse);
-      expect(body.containsKey('service'), isFalse);
-    });
-
+  group('service receipts', () {
     test('receipt parses service and coach when present', () {
       final receipt = Receipt.fromJson({
         'id': 2,

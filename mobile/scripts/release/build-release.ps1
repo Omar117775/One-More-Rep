@@ -15,8 +15,8 @@ param(
     [switch]$AllowUnpinned,
     # Where Dart debug symbols are written (default build\symbols\android\<version>).
     [string]$SymbolsDir = '',
-    # Per-request timeout compiled into the app (API_TIMEOUT_SECONDS; app default 20). The local staging server
-    # (single-threaded php -S + remote Neon) needs more, e.g. 90. 0 = keep the app default.
+    # Per-request timeout compiled into the app (API_TIMEOUT_SECONDS; app default 20). A slow server may need more,
+    # e.g. 90. 0 = keep the app default.
     [ValidateRange(0, 300)][int]$ApiTimeoutSeconds = 0,
     # Skip the pre-build check that ApiBaseUrl answers as the One More Rep API (only for a host that is not up yet).
     [switch]$SkipApiHealthCheck
@@ -30,8 +30,8 @@ foreach ($u in @($ApiBaseUrl, $TermsUrl, $PrivacyUrl)) {
 }
 if (-not (Test-Path 'android\key.properties')) { throw 'android\key.properties is missing. Run scripts\release\new-upload-keystore.ps1 first.' }
 
-# The API URL is compiled in. Never bake in a dead or foreign host: a quick-tunnel URL dies when its tunnel stops and is
-# never reused (incident 2026-11-23: the staging APK pointed at an expired *.trycloudflare.com host, NXDOMAIN).
+# The API URL is compiled in. Never bake in a dead or foreign host: a release APK that points at a host that no longer
+# answers cannot reach the API at all (incident 2026-11-23: a temporary host expired, NXDOMAIN).
 if (-not $SkipApiHealthCheck) {
     $healthUrl = "$($ApiBaseUrl.TrimEnd('/'))/health"
     try {

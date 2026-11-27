@@ -247,7 +247,9 @@ class AiHardeningTest extends FeatureTestCase
     {
         $id = $this->conversation();
 
-        $this->fakeGroq(['status' => 500, 'body' => ['error' => 'boom']]);
+        // A 5xx is retried once (bounded retry), so the second reply is the retry's.
+        config(['ai.retry.backoff_ms' => 0]);
+        $this->fakeGroq(['status' => 500, 'body' => ['error' => 'boom']], ['status' => 500, 'body' => ['error' => 'boom']]);
         $this->send($id, 'Plan my workout')->assertStatus(502)->assertJsonPath('code', 'ai_provider_error');
 
         $this->fakeGroq($this->completion('not json at all'));

@@ -100,7 +100,7 @@ class AiProviderTest extends FeatureTestCase
 
             return $request->url() === 'https://api.groq.com/openai/v1/chat/completions'
                 && $request->hasHeader('Authorization', 'Bearer '.self::FAKE_KEY)
-                && $body['model'] === 'openai/gpt-oss-120b'
+                && $body['model'] === 'openai/gpt-oss-20b'
                 && $body['response_format']['type'] === 'json_schema'
                 && $body['response_format']['json_schema']['strict'] === true
                 && $body['response_format']['json_schema']['schema']['additionalProperties'] === false
@@ -292,7 +292,8 @@ class AiProviderTest extends FeatureTestCase
         $this->enableGroq();
         $trainee = $this->createTrainee();
         Sanctum::actingAs($trainee);
-        $this->fakeGroq(['status' => 500, 'body' => ['error' => 'boom '.self::FAKE_KEY]]);
+        config(['ai.retry.backoff_ms' => 0]);
+        $this->fakeGroq(['status' => 500, 'body' => ['error' => 'boom '.self::FAKE_KEY]], ['status' => 500, 'body' => ['error' => 'boom '.self::FAKE_KEY]]);
 
         $conversation = $this->postJson('/api/v1/ai/conversations', [])->assertCreated()->json('data.id');
         $response = $this->postJson("/api/v1/ai/conversations/{$conversation}/messages", ['content' => 'Plan my workout split'])

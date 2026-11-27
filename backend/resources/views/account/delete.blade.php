@@ -15,11 +15,12 @@
         </ul>
         <h2>{{ __('What is kept') }}</h2>
         <ul>
-            <li>{{ __('Payment, receipt, subscription and activation-code records, which we must keep for accounting and fraud prevention. They are no longer linked to your name or email.') }}</li>
+            <li>{{ __('Payment, receipt, subscription and activation-code records, which we must keep for accounting and fraud prevention. They are no longer linked to your profile, but issued receipts keep the name and email printed on them.') }}</li>
             <li>{{ __('Security audit records and the history of coaching relationships, without your personal details.') }}</li>
             <li>{{ __('Programs and plans written by a coach, which other trainees may depend on.') }}</li>
         </ul>
         <p class="muted">{{ __('An account with an active coaching relationship or a payment awaiting review cannot be deleted automatically. Contact support and we will help.') }}</p>
+        <p class="muted"><a href="{{ route('legal.privacy') }}">{{ __('Privacy Policy') }}</a> · <a href="{{ route('legal.terms') }}">{{ __('Terms of Service') }}</a></p>
     </div>
 
     <div class="card">

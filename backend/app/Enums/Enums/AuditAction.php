@@ -107,6 +107,7 @@ enum AuditAction: string
     case ADMIN_NUTRITION_VIEWED = 'admin.nutrition_viewed';
     case AI_CONVERSATION_CREATED = 'ai.conversation_created';
     case AI_PLAN_ADOPTED = 'ai.plan_adopted';
+    case AI_MESSAGE_REPORTED = 'ai.message_reported';
     case ADMIN_USER_VIEWED = 'admin.user_viewed';
     case ADMIN_AUDIT_LOGS_VIEWED = 'admin.audit_logs_viewed';
     case USER_ACTIVATED = 'user.activated';

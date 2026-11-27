@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Ai\AdoptionController as AiAdoptionController;
 use App\Http\Controllers\Api\V1\Ai\ConversationController as AiConversationController;
 use App\Http\Controllers\Api\V1\Ai\MessageController as AiMessageController;
 use App\Http\Controllers\Api\V1\Ai\PlanRequestController as AiPlanRequestController;
+use App\Http\Controllers\Api\V1\Ai\ReportController as AiReportController;
 use App\Http\Controllers\Api\V1\Ai\SuggestionController as AiSuggestionController;
 use App\Http\Controllers\Api\V1\Auth\AccountDeletionController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
@@ -79,8 +80,8 @@ use App\Http\Middleware\AssignRequestId;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Public connectivity probe for the mobile app (before and after login) and the platform health check
-    // (render.yaml). No internals: a fixed body whose `service` marker lets the client tell this API apart
+    // Public connectivity probe for the mobile app (before and after login) and platform health checks
+    // No internals: a fixed body whose `service` marker lets the client tell this API apart
     // from a captive portal or another server that happens to answer with 200. The handler reads no data, but
     // `throttle:api` counts in the cache store (database on staging), so the probe also needs the database.
     // TrustHostsFromConfig exempts exactly GET/HEAD of this path from the host allow-list: keep the handler
@@ -271,6 +272,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/plan-requests', [AiPlanRequestController::class, 'store'])->middleware(['subscription.active:trainee', 'throttle:ai-plan-requests']);
         Route::get('/plan-requests/{planRequest}', [AiPlanRequestController::class, 'show']);
         Route::post('/plan-requests/{planRequest}/cancel', [AiPlanRequestController::class, 'cancel']);
+        Route::post('/messages/{message}/report', [AiReportController::class, 'store'])->whereNumber('message')->middleware('throttle:10,1');
         Route::post('/messages/{message}/adopt-workout', [AiAdoptionController::class, 'workout'])->whereNumber('message')->middleware(['subscription.active:trainee', 'subscription.feature:workout', 'throttle:trainee-program-writes']);
         Route::post('/messages/{message}/adopt-nutrition', [AiAdoptionController::class, 'nutrition'])->whereNumber('message')->middleware(['subscription.active:trainee', 'subscription.feature:nutrition', 'throttle:nutrition-writes']);
     });

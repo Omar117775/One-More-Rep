@@ -53,6 +53,13 @@ abstract class AiRepository {
 
   /// `POST /ai/messages/{id}/adopt-nutrition` (201 saved, 200 already saved).
   Future<AiAdoption<NutritionPlan>> adoptNutrition(Object? messageId);
+
+  /// `POST /ai/messages/{id}/report` (200, repeat reports also 200).
+  Future<void> reportMessage(
+    Object? messageId, {
+    required AiReportReason reason,
+    String? note,
+  });
 }
 
 /// A model answer takes two provider calls; allow more than the default 20 s.
@@ -162,6 +169,19 @@ class ApiAiRepository implements AiRepository {
     return AiAdoption(
       plan: NutritionPlan.fromJson(response.body),
       alreadySaved: response.statusCode == 200,
+    );
+  }
+
+  @override
+  Future<void> reportMessage(
+    Object? messageId, {
+    required AiReportReason reason,
+    String? note,
+  }) async {
+    final trimmed = note?.trim() ?? '';
+    await _client.post(
+      '/ai/messages/$messageId/report',
+      body: {'reason': reason.wire, if (trimmed.isNotEmpty) 'note': trimmed},
     );
   }
 }

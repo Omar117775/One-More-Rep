@@ -5,6 +5,12 @@ namespace App\Services\AI\Providers;
 /** Local development provider (Ollama, OpenAI-compatible /v1). No credentials. */
 class OllamaProvider extends OpenAiCompatibleProvider
 {
+    /** Local runtime: a retry only adds CPU-inference latency. */
+    protected function maxRetries(): int
+    {
+        return 0;
+    }
+
     public function name(): string
     {
         return 'ollama';

@@ -43,7 +43,10 @@ class DomainGuard
 
         // Scope is never relaxed because a conversation exists: every message must itself be about fitness or nutrition.
         // Only an explicit plan intent may omit the vocabulary (the classifier still decides).
-        $vocabulary = TextNormalizer::containsAny($n, Lexicon::ALLOW);
+        // A quantity with a weight unit ("150 جرام رز", "150g rice") is a food-amount cue; the unit must be a whole word
+        // so unrelated Arabic words that merely contain it (e.g. اجرام) do not pass. The classifier still decides scope.
+        $vocabulary = TextNormalizer::containsAny($n, Lexicon::ALLOW)
+            || preg_match('/(?<![\p{L}\p{N}])\d+(?:\.\d+)?\s*(?:جرام|جرامات|gm|gms|g|grams?)(?![\p{L}\p{N}])/u', $n) === 1;
 
         if (! $vocabulary && ! $planIntent) {
             return new GuardVerdict('out_of_scope', 'no_fitness_terms', $language);

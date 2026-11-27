@@ -10,6 +10,9 @@ use App\Exceptions\ApiException;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Services\AI\Contracts\AiProvider;
+use App\Services\AI\Grounding\ExerciseGrounding;
+use App\Services\AI\Grounding\LibraryContext;
+use App\Services\AI\Grounding\NutritionGrounding;
 use App\Services\AI\Guard\DomainGuard;
 use App\Services\AI\Guard\GuardVerdict;
 use App\Services\AI\Guard\OutputGuard;
@@ -66,6 +69,8 @@ class SpartanAssistant
         private readonly NutritionPlanParser $nutritionParser,
         private readonly NutritionPlanResolver $nutritionResolver,
         private readonly KnowledgeGrounding $grounding,
+        private readonly ExerciseGrounding $exerciseGrounding,
+        private readonly NutritionGrounding $nutritionGrounding,
     ) {}
 
     /**
@@ -163,11 +168,14 @@ class SpartanAssistant
             ? $this->grounding->prepare($content, $this->callTimeout((int) config('ai.knowledge.query_timeout', 8)))
             : null;
 
+        // Exercise-library / food-database facts computed by the backend (chat only; at most one block per question).
+        $library = $intent === self::INTENT_CHAT ? $this->libraryContext($content, (int) $conversation->user_id, $context) : null;
+
         try {
             $answer = match ($intent) {
                 self::INTENT_WORKOUT => $this->workoutPlan($provider, $content, $history, $context, $language),
                 self::INTENT_NUTRITION => $this->nutritionPlan($provider, $content, $history, $context, $language),
-                default => $this->chat($provider, $content, $history, $context, $language, $grounded),
+                default => $this->chat($provider, $content, $history, $context, $language, $grounded, $library),
             };
         } catch (AiSafetyViolationException $e) {
             $this->countRefusal('output_'.$e->reason);
@@ -254,9 +262,10 @@ class SpartanAssistant
     }
 
     /** @return array{kind: string, content: string, structured: ?array, tokens: int, model: ?string} */
-    private function chat(AiProvider $provider, string $content, array $history, array $context, string $language, ?GroundedContext $grounded = null): array
+    private function chat(AiProvider $provider, string $content, array $history, array $context, string $language, ?GroundedContext $grounded = null, ?LibraryContext $library = null): array
     {
-        $result = $provider->chat($this->prompts->chat($content, $history, $context, $language, $grounded?->promptSources() ?? []), ['temperature' => 0.4, 'timeout' => $this->callTimeout((int) config('ai.timeout'))]);
+        $libraryData = $library === null ? null : ['kind' => $library->kind, 'text' => $library->text, 'clarification' => $library->clarification];
+        $result = $provider->chat($this->prompts->chat($content, $history, $context, $language, $grounded?->promptSources() ?? [], $libraryData), ['temperature' => 0.4, 'timeout' => $this->callTimeout((int) config('ai.timeout'))]);
         $this->answerTokens = $result->totalTokens();
         $text = self::stripEchoedWrappers($result->content);
 
@@ -277,6 +286,14 @@ class SpartanAssistant
             $knowledge = $final['knowledge'];
         }
 
+        // Computed nutrition values: the backend's own numbers are always shown, whatever the model wrote.
+        $line = $library?->authoritativeLine($language);
+        if ($line !== null) {
+            $text = mb_substr($text, 0, 8000 - mb_strlen($line) - 2).'
+
+'.$line;
+        }
+
         return [
             'kind' => AiMessage::KIND_TEXT,
             'content' => mb_substr($text, 0, 8000),
@@ -285,6 +302,28 @@ class SpartanAssistant
             'tokens' => $result->totalTokens(),
             'model' => $result->model,
         ];
+    }
+
+    /**
+     * Nutrition question with a food first (computed values or a clarification), otherwise an exercise question.
+     * Never fails the turn: any retrieval problem simply means no library block. Only the question text, the user's
+     * own id (for their custom exercises) and the sanitized equipment list are used.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private function libraryContext(string $content, int $userId, array $context): ?LibraryContext
+    {
+        if (! config('ai.grounding.enabled', true)) {
+            return null;
+        }
+
+        try {
+            return $this->nutritionGrounding->prepare($content) ?? $this->exerciseGrounding->prepare($content, $userId, $context);
+        } catch (\Throwable $e) {
+            Log::warning('Spartan AI library grounding failed.', ['exception' => $e::class]);
+
+            return null;
+        }
     }
 
     private function workoutPlan(AiProvider $provider, string $content, array $history, array $context, string $language): array

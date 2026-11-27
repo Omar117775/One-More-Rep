@@ -340,7 +340,18 @@ class _SpartanAiScreenState extends State<SpartanAiScreen> {
       key: ValueKey('ai-entry-${entry.localId}'),
       entry: entry,
       footer: footer,
+      reported: message != null && vm.isReported(message),
+      onReport: message != null && vm.canReport(entry)
+          ? () => _report(message)
+          : null,
     );
+  }
+
+  Future<void> _report(AiMessage message) async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = await showAiReportSheet(context, _viewModel!, message);
+    if (sent == true) showOmrSuccess(messenger, strings.aiReportThanks);
   }
 }
 

@@ -36,7 +36,6 @@ import '../features/records/personal_records_repository.dart';
 import '../features/schedule/schedule_repository.dart';
 import '../features/subscriptions/api_subscription_repository.dart';
 import '../features/subscriptions/subscription_repository.dart';
-import '../features/checkout/checkout_repository.dart';
 import '../localization/app_strings.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
@@ -65,7 +64,6 @@ class AppController extends ChangeNotifier {
     CustomExerciseRepository? customExercises,
     ProfileRepository? profile,
     SubscriptionRepository? subscriptions,
-    CheckoutRepository? checkout,
     ProgramRepository? programs,
     ScheduleRepository? schedule,
     PersonalRecordsRepository? personalRecords,
@@ -126,7 +124,6 @@ class AppController extends ChangeNotifier {
     this.customExercises = customExercises ?? ApiCustomExerciseRepository(api);
     this.profile = profile ?? ApiProfileRepository(api);
     this.subscriptions = subscriptions ?? ApiSubscriptionRepository(api);
-    this.checkout = checkout ?? ApiCheckoutRepository(api);
     this.programs = programs ?? ApiProgramRepository(api);
     this.schedule = schedule ?? ApiScheduleRepository(api);
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
@@ -171,7 +168,6 @@ class AppController extends ChangeNotifier {
   late final CustomExerciseRepository customExercises;
   late final ProfileRepository profile;
   late final SubscriptionRepository subscriptions;
-  late final CheckoutRepository checkout;
   late final ProgramRepository programs;
   late final ScheduleRepository schedule;
   late final PersonalRecordsRepository personalRecords;
@@ -433,24 +429,6 @@ class AppController extends ChangeNotifier {
     }
     lastPlanRedeem = response.plan;
     _activationCelebrating = celebrate;
-    user = fresh;
-    notifyListeners();
-  }
-
-  /// Re-reads /auth/me after the BACKEND confirmed an online checkout (paid or
-  /// activated). With [celebrate] the activation screen holds the success
-  /// moment until [acknowledgeActivation]. Never called on a browser return.
-  Future<void> refreshAfterPayment({bool celebrate = false}) async {
-    final wasActive = !(user?.needsActivation ?? false);
-    User? fresh;
-    try {
-      fresh = await auth.me();
-    } catch (_) {
-      // Keep the cached user; the next /auth/me or 403 gate corrects it.
-    }
-    if (fresh == null) return;
-    lastPlanRedeem = null;
-    _activationCelebrating = celebrate && !wasActive;
     user = fresh;
     notifyListeners();
   }

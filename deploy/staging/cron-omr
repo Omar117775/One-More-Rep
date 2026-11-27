@@ -1,4 +1,0 @@
-# /etc/cron.d/omr — Laravel scheduler (subscription sync, checkout expiry, webhook retries, sweeps)
-* * * * * www-data cd /var/www/one-more-rep/backend && php artisan schedule:run >> storage/logs/schedule.log 2>&1
-# Nightly database backup (see backup.sh)
-30 2 * * * postgres /var/www/one-more-rep/deploy/staging/backup.sh >> /var/log/omr-backup.log 2>&1

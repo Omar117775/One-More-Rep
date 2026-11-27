@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /** Reads security.trusted_hosts at request time. Unset means no host restriction. */
 class TrustHostsFromConfig extends TrustHosts
 {
-    /** The static health route (render.yaml healthCheckPath). */
+    /** The static health route (platform health-check path). */
     public const HEALTH_PATH = '/api/v1/health';
 
     public function hosts()
@@ -18,8 +18,8 @@ class TrustHostsFromConfig extends TrustHosts
     }
 
     /**
-     * Platform health checkers call the container by its internal address (Render: `localhost:10000` or an internal
-     * host:port, never the public host), so a strict TRUSTED_HOSTS list would fail every health check and the deploy
+     * Platform health checkers call the container by its internal address (for example `localhost:10000` or an
+     * internal host:port, never the public host), so a strict TRUSTED_HOSTS list would fail every health check and the deploy
      * would never go live. Only GET/HEAD of the static health route skips the list: it builds no URL, reads no input
      * and returns a fixed body. Every other request keeps the strict allow-list.
      */

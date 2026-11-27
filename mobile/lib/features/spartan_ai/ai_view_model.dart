@@ -580,6 +580,49 @@ class SpartanAiViewModel extends ChangeNotifier {
     }
   }
 
+  // ------------------------------------------------------------------- report
+
+  final Set<String> _reported = {};
+  final Set<String> _reporting = {};
+  AiFailure? _reportFailure;
+
+  /// Reporting is only offered for assistant messages the server knows.
+  bool canReport(ChatEntry entry) =>
+      entry.role == AiRole.assistant && entry.message?.id != null;
+
+  /// The user already reported this message in this session.
+  bool isReported(AiMessage message) => _reported.contains('${message.id}');
+
+  bool isReporting(AiMessage message) => _reporting.contains('${message.id}');
+
+  /// Failure of the last report attempt (cleared by the next attempt).
+  AiFailure? get reportFailure => _reportFailure;
+
+  /// Sends a report. Returns true when the server accepted it; false on
+  /// failure ([reportFailure]) or when one is already in flight.
+  Future<bool> reportMessage(
+    AiMessage message, {
+    required AiReportReason reason,
+    String? note,
+  }) async {
+    final key = '${message.id}';
+    if (message.id == null || _reporting.contains(key)) return false;
+    _reporting.add(key);
+    _reportFailure = null;
+    _notify();
+    try {
+      await repository.reportMessage(message.id, reason: reason, note: note);
+      _reported.add(key);
+      return true;
+    } catch (error) {
+      _reportFailure = AiFailure.from(error);
+      return false;
+    } finally {
+      _reporting.remove(key);
+      _notify();
+    }
+  }
+
   // ----------------------------------------------------------------- adoption
 
   final Map<String, AiAdoptionState> _adoptions = {};
