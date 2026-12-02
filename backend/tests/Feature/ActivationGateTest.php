@@ -32,9 +32,8 @@ class ActivationGateTest extends FeatureTestCase
         'api/v1/auth/account/delete', // Google Play: an unactivated trainee must be able to delete their account
         'api/v1/activation', 'api/v1/activation/requests', 'api/v1/activation-codes/redeem',
         'api/v1/activation/plans', // PLAN_CODES decision 8: the plan list a trainee needs BEFORE activation
-        // Paymob: an unactivated trainee pays (or redeems a 100 % voucher) to get activated and polls the payment.
-        'api/v1/checkout/quote', 'api/v1/checkout', 'api/v1/payments/{payment}', 'api/v1/payments/{payment}/cancel',
-        'api/v1/webhooks/paymob', // gateway callback, authenticated by its HMAC only
+        // Payment: an unactivated trainee pays (or redeems a 100 % voucher) to get activated and polls the payment.
+        'api/v1/checkout/quote', 'api/v1/checkout', 'api/v1/payments/{payment}', 'api/v1/payments/{payment}/cancel', 'api/v1/payments/{payment}/mock/complete',
     ];
 
     /** @return list<Route> */
@@ -69,7 +68,7 @@ class ActivationGateTest extends FeatureTestCase
 
     public function test_unactivated_trainee_is_blocked_on_every_gated_route_including_ai_and_trainee_routes(): void
     {
-        config(['ai.provider' => 'ollama']);
+        config(['ai.provider' => 'groq', 'ai.groq.key' => 'gsk_test_key']);
         $this->withoutMiddleware(ThrottleRequests::class);
         $trainee = $this->unactivatedTrainee();
         Sanctum::actingAs($trainee);

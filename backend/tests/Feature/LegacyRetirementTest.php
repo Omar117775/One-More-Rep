@@ -10,22 +10,23 @@ use App\Models\Receipt;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
-use Illuminate\Support\Facades\Http;
+use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\UnavailablePaymentGateway;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesActivationData;
 use Tests\Concerns\CreatesPayments;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesPaymob;
+use Tests\Concerns\FakesPaymentGateway;
 
 /** The manual flows are retired (410) while existing submitted payments and unexpired codes are still honoured. */
-class PaymobLegacyRetirementTest extends FeatureTestCase
+class LegacyRetirementTest extends FeatureTestCase
 {
     use CreatesActivationData;
     use CreatesPayments;
     use CreatesTrainingData;
     use CreatesUsers;
-    use FakesPaymob;
+    use FakesPaymentGateway;
 
     protected bool $autoSubscribe = false;
 
@@ -41,18 +42,18 @@ class PaymobLegacyRetirementTest extends FeatureTestCase
         $this->admin = $this->createSuperAdmin();
         $this->traineePlan = $this->makePlan('trainee', ['created_by' => $this->admin->id]);
         $this->coachPlan = $this->makePlan('coach', ['created_by' => $this->admin->id, 'price_minor' => 100000]);
-        $this->configurePaymob();
+        $this->useFakeGateway();
     }
 
     private function retire(): void
     {
-        config(['paymob.legacy_manual_payments' => false, 'paymob.legacy_code_issuance' => false]);
+        config(['payments.legacy_manual_payments' => false, 'payments.legacy_code_issuance' => false]);
     }
 
     public function test_the_flags_default_to_retired(): void
     {
-        $this->assertFalse((bool) (require base_path('config/paymob.php'))['legacy_manual_payments']);
-        $this->assertFalse((bool) (require base_path('config/paymob.php'))['legacy_code_issuance']);
+        $this->assertFalse((bool) (require base_path('config/payments.php'))['legacy_manual_payments']);
+        $this->assertFalse((bool) (require base_path('config/payments.php'))['legacy_code_issuance']);
     }
 
     public function test_new_manual_payments_answer_410_for_trainees_and_coaches(): void
@@ -158,12 +159,11 @@ class PaymobLegacyRetirementTest extends FeatureTestCase
 
     // ------------------------------------------------------------ coach web
 
-    public function test_the_coach_page_shows_pay_with_paymob_and_hands_over_to_the_hosted_checkout(): void
+    public function test_the_coach_page_shows_pay_online_and_hands_over_to_the_hosted_checkout(): void
     {
-        $this->fakePaymobIntentions();
         $coach = $this->createCoach();
 
-        $this->actingAs($coach)->get(route('coach.subscription'))->assertOk()->assertSee('Pay with Paymob')->assertDontSee('Submit a payment');
+        $this->actingAs($coach)->get(route('coach.subscription'))->assertOk()->assertSee('Pay online')->assertDontSee('Submit a payment');
 
         $response = $this->actingAs($coach)->post(route('coach.subscription.checkout'), [
             'plan_id' => $this->coachPlan->id,
@@ -176,7 +176,7 @@ class PaymobLegacyRetirementTest extends FeatureTestCase
         $this->assertSame(100000, $payment->final_minor);
 
         $this->actingAs($coach)->get(route('coach.subscription.checkout.continue', $payment->id))->assertRedirect($payment->checkout_url);
-        $this->assertStringStartsWith('https://paymob.test/unifiedcheckout/', $payment->checkout_url);
+        $this->assertStringStartsWith('https://checkout.example.test/pay/', $payment->checkout_url);
 
         // Another user cannot continue it; the hand-over is closed once the checkout expired.
         $this->actingAs($this->createCoach())->get(route('coach.subscription.checkout.continue', $payment->id))->assertNotFound();
@@ -186,8 +186,7 @@ class PaymobLegacyRetirementTest extends FeatureTestCase
 
     public function test_the_coach_web_checkout_shows_payments_unavailable_when_not_configured(): void
     {
-        Http::fake();
-        $this->configurePaymob(['secret_key' => '', 'hmac_secret' => '']);
+        $this->app->bind(PaymentGateway::class, UnavailablePaymentGateway::class);
         $coach = $this->createCoach();
 
         $this->actingAs($coach)->get(route('coach.subscription'))->assertOk()->assertSee('Online payments are not available right now');
@@ -197,7 +196,6 @@ class PaymobLegacyRetirementTest extends FeatureTestCase
             'idempotency_key' => '6f1c9a0e-8d3b-4a57-9c1e-2b7d4f5a6c80',
         ])->assertRedirect(route('coach.subscription'))->assertSessionHas('error');
 
-        Http::assertNothingSent();
         $this->assertSame(0, Payment::query()->count());
     }
 

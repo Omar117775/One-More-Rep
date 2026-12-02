@@ -30,7 +30,7 @@ abstract class IntegrationTestCase extends TestCase
         $this->seed(RoleSeeder::class);
 
         // Same as FeatureTestCase: the retired manual flows stay switchable so these tests keep covering the legacy
-        // approve, redeem and history paths (the retirement itself is tested in PaymobLegacyRetirementTest).
-        config(['paymob.legacy_manual_payments' => true, 'paymob.legacy_code_issuance' => true]);
+        // approve, redeem and history paths (the retirement itself is tested in LegacyRetirementTest).
+        config(['payments.legacy_manual_payments' => true, 'payments.legacy_code_issuance' => true]);
     }
 }

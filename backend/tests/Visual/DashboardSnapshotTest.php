@@ -175,7 +175,7 @@ class DashboardSnapshotTest extends FeatureTestCase
             return [];
         }
 
-        // Routes added after this harness was written (e.g. Paymob checkout pages) have no synthetic record yet:
+        // Routes added after this harness was written (e.g. the mock checkout pages) have no synthetic record yet:
         // they are listed in _unmapped-routes.txt instead of aborting the whole run.
         return $byName[$name] ?? throw new \OutOfBoundsException($name);
     }

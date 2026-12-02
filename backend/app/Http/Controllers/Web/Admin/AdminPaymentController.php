@@ -111,7 +111,7 @@ class AdminPaymentController extends Controller
         return redirect()->route('admin.payments.show', $id)->with('success', __('Payment rejected.'));
     }
 
-    /** Refund or void a paid online payment (reason required; the refund is only final once Paymob confirms it). */
+    /** Refund or void a paid online payment (reason required; the refund is only final once the provider confirms it). */
     public function refund(RefundPaymentRequest $request, RefundService $refunds, int $id): RedirectResponse
     {
         $payment = Payment::query()->findOrFail($id);
@@ -132,7 +132,7 @@ class AdminPaymentController extends Controller
         }
 
         return redirect()->route('admin.payments.show', $id)->with('success', $refund->status === PaymentRefund::PENDING
-            ? __(':kind requested. It is final only after Paymob confirms it.', ['kind' => Label::of($kind)])
+            ? __(':kind requested. It is final only after the provider confirms it.', ['kind' => Label::of($kind)])
             : __(':kind recorded.', ['kind' => Label::of($kind)]));
     }
 

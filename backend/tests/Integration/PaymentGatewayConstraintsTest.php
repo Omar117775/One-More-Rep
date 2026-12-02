@@ -7,11 +7,11 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * PostgreSQL-only checks for the Paymob migration constraints (vouchers, gateway columns and widened payment
+ * PostgreSQL-only checks for the payment gateway constraints (vouchers, gateway columns and widened payment
  * CHECKs, gateway events, receipt snapshot columns). Not run on SQLite. Run with `composer test:pgsql` against the
  * isolated test database after migrations 2026_11_22_100001..100005 are applied there.
  */
-class PaymobConstraintsTest extends IntegrationTestCase
+class PaymentGatewayConstraintsTest extends IntegrationTestCase
 {
     private function user(string $email, string $role = 'trainee'): User
     {
@@ -59,7 +59,7 @@ class PaymobConstraintsTest extends IntegrationTestCase
         return DB::table('payments')->insertGetId($this->row(array_merge([
             'user_id' => $user->id, 'account_type' => 'trainee', 'plan_id' => $plan, 'plan_name' => 'P',
             'duration_unit' => 'months', 'duration_value' => 1, 'price_minor' => 50000, 'discount_minor' => 0,
-            'final_minor' => 50000, 'currency' => 'EGP', 'method' => 'card', 'status' => 'pending', 'gateway' => 'paymob',
+            'final_minor' => 50000, 'currency' => 'EGP', 'method' => 'card', 'status' => 'pending', 'gateway' => 'mock',
             'reference' => 'PAY-'.strtoupper(substr(uniqid('', true), -20)), 'submitted_at' => now(),
             'checkout_expires_at' => now()->addMinutes(30),
         ], $overrides)));
@@ -148,7 +148,7 @@ class PaymobConstraintsTest extends IntegrationTestCase
 
         $this->gatewayPayment($user, $this->plan($admin), $free);
 
-        $this->assertRejected(fn () => $this->gatewayPayment($user, $this->plan($admin), ['gateway' => 'paymob'] + $free));
+        $this->assertRejected(fn () => $this->gatewayPayment($user, $this->plan($admin), ['gateway' => 'mock'] + $free));
         $this->assertRejected(fn () => $this->gatewayPayment($user, $this->plan($admin), ['final_minor' => 10000, 'discount_minor' => 40000] + $free));
         $this->assertRejected(fn () => $this->gatewayPayment($user, $this->plan($admin), ['method' => 'card'] + $free));
     }
@@ -191,7 +191,7 @@ class PaymobConstraintsTest extends IntegrationTestCase
     public function test_gateway_events_are_idempotent_and_the_outcome_is_checked(): void
     {
         $event = fn (array $o = []) => DB::table('payment_gateway_events')->insertGetId($this->row(array_merge([
-            'gateway' => 'paymob', 'event_type' => 'TRANSACTION:success', 'gateway_transaction_id' => 'T-100',
+            'gateway' => 'mock', 'event_type' => 'TRANSACTION:success', 'gateway_transaction_id' => 'T-100',
             'hmac_valid' => true, 'outcome' => 'applied', 'payload' => '{}', 'received_at' => now(),
         ], $o)));
 
@@ -282,7 +282,7 @@ class PaymobConstraintsTest extends IntegrationTestCase
         $this->assertRejected(fn () => $this->voucher($admin, ['code' => 'SEVEN77']));
 
         DB::table('payment_gateway_events')->insert($this->row([
-            'gateway' => 'paymob', 'event_type' => 'TRANSACTION:success', 'gateway_transaction_id' => 'T-ord',
+            'gateway' => 'mock', 'event_type' => 'TRANSACTION:success', 'gateway_transaction_id' => 'T-ord',
             'hmac_valid' => true, 'outcome' => 'rejected_order', 'payload' => '{}', 'received_at' => now(),
         ]));
         $this->assertSame(1, DB::table('payment_gateway_events')->where('outcome', 'rejected_order')->count());

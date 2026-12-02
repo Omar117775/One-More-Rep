@@ -9,15 +9,15 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Retired purchase flows (Paymob migration): manual payment submission and new activation-code issuance answer
- * 410 Gone ({code: manual_payments_retired | issuance_retired}) unless the matching flag in config/paymob.php is on.
+ * Retired purchase flows (payment migration): manual payment submission and new activation-code issuance answer
+ * 410 Gone ({code: manual_payments_retired | issuance_retired}) unless the matching flag in config/payments.php is on.
  * Reads of history, admin approve/reject of already submitted payments and redemption of existing codes are not
  * behind this middleware. On the web dashboards the request is sent back with an error message instead.
  */
 class EnsureLegacyFlowEnabled
 {
     private const FLOWS = [
-        'manual_payments' => ['legacy_manual_payments', 'manual_payments_retired', 'Manual payments are retired. Pay online with Paymob instead.'],
+        'manual_payments' => ['legacy_manual_payments', 'manual_payments_retired', 'Manual payments are retired. Online payment is not available.'],
         'code_issuance' => ['legacy_code_issuance', 'issuance_retired', 'Activation codes are no longer issued. Subscriptions are activated by an online payment or a voucher.'],
     ];
 
@@ -25,7 +25,7 @@ class EnsureLegacyFlowEnabled
     {
         [$flag, $code, $message] = self::FLOWS[$flow];
 
-        if ((bool) config('paymob.'.$flag, false)) {
+        if ((bool) config('payments.'.$flag, false)) {
             return $next($request);
         }
 

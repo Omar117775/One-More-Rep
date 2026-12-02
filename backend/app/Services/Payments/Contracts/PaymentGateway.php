@@ -4,49 +4,27 @@ namespace App\Services\Payments\Contracts;
 
 use App\Models\Payment;
 use App\Services\Payments\Gateway\GatewayCheckout;
-use App\Services\Payments\Gateway\GatewayEvent;
 use App\Services\Payments\Gateway\GatewayRefundResult;
 use App\Services\Payments\Gateway\PaymentAttempt;
 
-/** A hosted-checkout payment gateway. Only the Paymob implementation exists; tests fake its HTTP client. */
+/** A hosted-checkout payment gateway: UnavailablePaymentGateway (none) or MockPaymentGateway (test environments). */
 interface PaymentGateway
 {
     /** Name stored in payments.gateway. */
     public function name(): string;
 
-    /** True when every credential needed to create a checkout and verify callbacks is configured. */
+    /** True when the gateway can create a checkout. */
     public function isConfigured(): bool;
 
-    /** @return list<string> methods (card, wallet) that have an integration id configured */
+    /** @return list<string> payment methods (card, wallet) the gateway offers */
     public function availableMethods(): array;
 
-    /** Create a hosted checkout for the attempt. Throws GatewayException when the gateway refuses or is unreachable. */
+    /** Create a hosted checkout for the attempt. Throws GatewayException when the gateway refuses or is unavailable. */
     public function createCheckout(PaymentAttempt $attempt): GatewayCheckout;
 
-    /**
-     * Verify the callback signature and parse it. Throws InvalidWebhookSignature when the HMAC does not match.
-     *
-     * @param  array<string, mixed>  $payload
-     */
-    public function verifyWebhook(array $payload, string $hmac): GatewayEvent;
-
-    /**
-     * Normalise an already verified callback body (re-processing of a stored event). Never verifies a signature.
-     *
-     * @param  array<string, mixed>  $payload
-     */
-    public function parseWebhook(array $payload): GatewayEvent;
-
-    /**
-     * Ask the provider to refund part (or all) of a paid payment. Success means "request accepted", NOT "money
-     * returned": only a verified callback confirms. Throws GatewayException (definite refusal) or
-     * GatewayAmbiguousException (outcome unknown, e.g. timeout).
-     */
+    /** Ask the provider to refund part (or all) of a paid payment. Throws GatewayException. */
     public function refund(Payment $payment, int $amountMinor): GatewayRefundResult;
 
-    /** Ask the provider to void (cancel before settlement) a paid payment. Same contract as refund(). */
+    /** Ask the provider to void a paid payment. Same contract as refund(). */
     public function void(Payment $payment): GatewayRefundResult;
-
-    /** @return list<string> integration ids this gateway accepts callbacks for */
-    public function integrationIds(): array;
 }

@@ -49,7 +49,7 @@ class PaymentRefundConstraintsTest extends IntegrationTestCase
         $payment = DB::table('payments')->insertGetId($this->row(array_merge([
             'user_id' => $user->id, 'account_type' => 'trainee', 'plan_id' => $plan, 'plan_name' => 'P',
             'duration_unit' => 'months', 'duration_value' => 1, 'price_minor' => 50000, 'discount_minor' => 0,
-            'final_minor' => 50000, 'currency' => 'EGP', 'method' => 'card', 'status' => 'paid', 'gateway' => 'paymob',
+            'final_minor' => 50000, 'currency' => 'EGP', 'method' => 'card', 'status' => 'paid', 'gateway' => 'mock',
             'gateway_transaction_id' => 'tx-'.$tag, 'paid_at' => now(),
             'reference' => 'PAY-'.strtoupper(substr(uniqid('', true), -20)), 'submitted_at' => now(),
         ], $overrides)));
@@ -61,7 +61,7 @@ class PaymentRefundConstraintsTest extends IntegrationTestCase
     {
         return DB::table('payment_refunds')->insertGetId($this->row(array_merge([
             'payment_id' => $payment, 'amount_minor' => 10000, 'currency' => 'EGP', 'kind' => 'refund', 'status' => 'requested',
-            'gateway' => 'paymob', 'reason' => 'Customer request', 'requested_by' => $admin->id,
+            'gateway' => 'mock', 'reason' => 'Customer request', 'requested_by' => $admin->id,
         ], $overrides)));
     }
 
@@ -117,7 +117,7 @@ class PaymentRefundConstraintsTest extends IntegrationTestCase
     public function test_gateway_event_processing_columns_and_dedupe_key(): void
     {
         $event = fn (array $o = []) => DB::table('payment_gateway_events')->insertGetId($this->row(array_merge([
-            'gateway' => 'paymob', 'event_type' => 'TRANSACTION:success', 'outcome' => 'received', 'received_at' => now(),
+            'gateway' => 'mock', 'event_type' => 'TRANSACTION:success', 'outcome' => 'received', 'received_at' => now(),
         ], $o)));
 
         $this->assertSame('processed', DB::table('payment_gateway_events')->where('id', $event())->value('processing_status'));

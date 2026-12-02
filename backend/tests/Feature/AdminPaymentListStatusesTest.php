@@ -12,8 +12,7 @@ use Tests\Concerns\CreatesActivationData;
 use Tests\Concerns\CreatesPayments;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesPaymob;
-use Tests\Concerns\PaymobPaymentFlows;
+use Tests\Concerns\FakesPaymentGateway;
 
 /**
  * Regression (final release QA 2026-11-20): /admin/payments returned HTTP 500 ("Undefined array key
@@ -26,8 +25,7 @@ class AdminPaymentListStatusesTest extends FeatureTestCase
     use CreatesPayments;
     use CreatesTrainingData;
     use CreatesUsers;
-    use FakesPaymob;
-    use PaymobPaymentFlows;
+    use FakesPaymentGateway;
 
     protected bool $autoSubscribe = false;
 
@@ -40,8 +38,7 @@ class AdminPaymentListStatusesTest extends FeatureTestCase
         parent::setUp();
         $this->admin = $this->createSuperAdmin();
         $this->plan = $this->makePlan('trainee', ['price_minor' => 50000, 'created_by' => $this->admin->id]);
-        $this->configurePaymob();
-        $this->fakePaymobIntentions();
+        $this->useFakeGateway();
     }
 
     private function fullyDiscounted(): Payment
@@ -62,7 +59,7 @@ class AdminPaymentListStatusesTest extends FeatureTestCase
     public function test_admin_payment_list_and_detail_render_every_online_payment_status(): void
     {
         $zero = $this->fullyDiscounted();
-        $paid = $this->paidCheckout($this->unactivatedTrainee(), $this->plan);
+        $paid = $this->markPaidForHistory($this->checkoutFor($this->unactivatedTrainee(), $this->plan));
         $pending = $this->checkoutFor($this->unactivatedTrainee(), $this->plan);
         $expired = $this->checkoutFor($this->unactivatedTrainee(), $this->plan);
         $expired->forceFill(['status' => PaymentStatus::EXPIRED, 'checkout_url' => null])->save();

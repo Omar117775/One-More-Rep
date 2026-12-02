@@ -38,7 +38,7 @@ class CoachSubscriptionWebTest extends FeatureTestCase
             ->assertOk()
             ->assertSee('Current subscription')
             ->assertSee('Coach Monthly')
-            ->assertSee('Pay with Paymob')
+            ->assertSee('Pay online')
             ->assertDontSee('Send to', false)
             ->assertDontSee('Payment instructions')
             ->assertDontSee('wa.me')
@@ -54,7 +54,7 @@ class CoachSubscriptionWebTest extends FeatureTestCase
         $this->actingAs($coach)->get(route('coach.subscription'))
             ->assertOk()
             ->assertSee('No active subscription')
-            ->assertSee('Pay with Paymob')
+            ->assertSee('Pay online')
             ->assertDontSee('Submit a payment');
 
         $this->actingAs($coach)->get(route('coach.dashboard'))

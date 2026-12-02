@@ -23,8 +23,8 @@ class J13AuthorizationMatrixTest extends JourneyTestCase
         'api/v1/auth/reset-password',
     ];
 
-    /** Signature-authenticated routes (mail link, Paymob callback): anyone without a valid signature gets 403. */
-    private const SIGNED = ['api/v1/auth/email/verify/{id}/{hash}', 'api/v1/webhooks/paymob'];
+    /** Signature-authenticated routes (mail link): anyone without a valid signature gets 403. */
+    private const SIGNED = ['api/v1/auth/email/verify/{id}/{hash}'];
 
     /**
      * Role gate per URI prefix: which roles pass the role middleware. First match wins.
@@ -111,7 +111,7 @@ class J13AuthorizationMatrixTest extends JourneyTestCase
     public function test_route_authorization_for_every_role(string $method, string $uri, array $middleware): void
     {
         // Spartan AI endpoints answer 503 ai_unavailable without a provider; give the matrix one (no network is used).
-        config(['ai.provider' => 'ollama']);
+        config(['ai.provider' => 'groq', 'ai.groq.key' => 'gsk_test_key']);
         $trainee = $this->createTrainee();
         $coach = $this->createCoach();
         $noService = $this->createCoach();

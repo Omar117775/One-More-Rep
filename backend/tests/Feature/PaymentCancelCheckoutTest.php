@@ -6,15 +6,13 @@ use App\Enums\Enums\PaymentStatus;
 use App\Models\AuditLog;
 use App\Models\DiscountVoucher;
 use App\Models\DiscountVoucherRedemption;
-use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesActivationData;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesPaymob;
-use Tests\Concerns\PaymobPaymentFlows;
+use Tests\Concerns\FakesPaymentGateway;
 
 /** PM-08: an abandoned checkout can be canceled by its owner; its voucher is released and deletion is unblocked. */
 class PaymentCancelCheckoutTest extends FeatureTestCase
@@ -22,8 +20,7 @@ class PaymentCancelCheckoutTest extends FeatureTestCase
     use CreatesActivationData;
     use CreatesTrainingData;
     use CreatesUsers;
-    use FakesPaymob;
-    use PaymobPaymentFlows;
+    use FakesPaymentGateway;
 
     protected bool $autoSubscribe = false;
 
@@ -36,8 +33,7 @@ class PaymentCancelCheckoutTest extends FeatureTestCase
         parent::setUp();
         $this->admin = $this->createSuperAdmin();
         $this->plan = $this->makePlan('trainee', ['price_minor' => 50000, 'created_by' => $this->admin->id]);
-        $this->configurePaymob();
-        $this->fakePaymobIntentions();
+        $this->useFakeGateway();
     }
 
     private function voucher(): DiscountVoucher
@@ -102,29 +98,15 @@ class PaymentCancelCheckoutTest extends FeatureTestCase
         $this->assertSame(PaymentStatus::PENDING, $payment->fresh()->status);
 
         // Paid: final, 409.
-        $this->postPaymobWebhook($this->paymobPayload($payment))->assertOk()->assertJsonPath('outcome', 'applied');
+        $this->markPaidForHistory($payment);
         Sanctum::actingAs($owner->refresh());
         $this->postJson("/api/v1/payments/{$payment->id}/cancel")->assertStatus(409)->assertJsonPath('code', 'payment_not_cancelable');
         $this->assertSame(PaymentStatus::PAID, $payment->fresh()->status);
-        $this->assertSame(1, Subscription::query()->where('user_id', $owner->id)->count());
 
         // Canceling twice is a 409 as well.
         $second = $this->checkoutFor($this->unactivatedTrainee(), $this->plan);
         $this->postJson("/api/v1/payments/{$second->id}/cancel")->assertOk();
         $this->postJson("/api/v1/payments/{$second->id}/cancel")->assertStatus(409);
-    }
-
-    public function test_a_payment_after_cancel_is_never_delivered_and_is_flagged(): void
-    {
-        $trainee = $this->unactivatedTrainee();
-        $payment = $this->checkoutFor($trainee, $this->plan);
-        $this->postJson("/api/v1/payments/{$payment->id}/cancel")->assertOk();
-
-        $this->postPaymobWebhook($this->paymobPayload($payment))->assertOk()->assertJsonPath('outcome', 'ignored');
-
-        $this->assertSame(PaymentStatus::CANCELED, $payment->fresh()->status);
-        $this->assertSame(0, Subscription::query()->count());
-        $this->assertSame(1, AuditLog::query()->where('action', 'payment.gateway_late_success')->count());
     }
 
     public function test_a_coach_cancels_a_pending_checkout_from_the_web_dashboard(): void
