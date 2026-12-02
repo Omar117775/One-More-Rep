@@ -12,6 +12,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Database\LikeEscaper;
 use App\Support\Media\ImageMetadataStripper;
+use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -137,9 +138,9 @@ class ExerciseService
     private function storeImage(UploadedFile $file): string
     {
         // Ephemeral hosting (Render free): a stored file would vanish at the next spin-down or redeploy while the
-        // database kept pointing at it, so refuse explicitly (config filesystems.persistent).
-        if (! config('filesystems.persistent', true)) {
-            throw ValidationException::withMessages(['image' => __('File uploads are disabled on this server because it has no persistent storage.')]);
+        // database kept pointing at it, so refuse explicitly (config uploads.enabled). Runs before any write.
+        if (! Uploads::enabled()) {
+            throw ValidationException::withMessages(['image' => __('Image uploads are temporarily disabled on this server.')]);
         }
 
         // Re-write the bytes without EXIF/GPS/XMP/IPTC metadata; the extension comes from the

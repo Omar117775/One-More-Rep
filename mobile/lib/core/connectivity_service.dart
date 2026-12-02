@@ -58,6 +58,8 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
     this.initialBackoff = const Duration(seconds: 5),
     this.maxBackoff = const Duration(seconds: 60),
     this.reportDebounce = const Duration(seconds: 1),
+    this.wakeProbeTimeout = Duration.zero,
+    this.wakeWindow = Duration.zero,
   });
 
   final http.Client client;
@@ -67,6 +69,15 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   final Duration initialBackoff;
   final Duration maxBackoff;
   final Duration reportDebounce;
+
+  /// Cold start (sleeping free-tier host): while the wake window is open and
+  /// the backend never answered, health probes wait this long instead of
+  /// [healthTimeout]. Zero disables the wake behaviour (tests, tools).
+  final Duration wakeProbeTimeout;
+
+  /// How long failures are treated as "server waking up": retries run
+  /// silently and the UI offers no manual Retry until it ends.
+  final Duration wakeWindow;
 
   ConnectivityState _state = ConnectivityState.online;
   NetworkFailureKind? _lastFailure;
@@ -78,6 +89,9 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _reportTimer;
   StreamSubscription<bool>? _interfaceSub;
   Future<void>? _inFlight;
+  Timer? _wakeTimer;
+  bool _everOnline = false;
+  bool _wakeWindowOver = false;
 
   ConnectivityState get state => _state;
 
@@ -88,6 +102,26 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   bool? get interfaceUp => _interfaceUp;
 
   bool get isOnline => _state == ConnectivityState.online;
+
+  bool get _wakeOpen =>
+      wakeWindow > Duration.zero && !_everOnline && !_wakeWindowOver;
+
+  /// True during the cold-start window while the backend has not answered
+  /// yet: the app shows the friendly "getting ready" state with automatic
+  /// retries and no manual Retry button. Never for a down network interface
+  /// or a host that cannot exist (DNS / TLS failures).
+  bool get isWaking {
+    if (!_started || !_wakeOpen || _state == ConnectivityState.online) {
+      return false;
+    }
+    if (_state == ConnectivityState.noNetwork) return false;
+    return switch (_lastFailure) {
+      NetworkFailureKind.noNetwork ||
+      NetworkFailureKind.dnsFailure ||
+      NetworkFailureKind.tls => false,
+      _ => true,
+    };
+  }
 
   /// True once [start] ran (before that the service reports online).
   bool get isMonitoring => _started;
@@ -100,6 +134,13 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
     if (_started || _disposed) return;
     _started = true;
     WidgetsBinding.instance.addObserver(this);
+    if (_wakeOpen) {
+      _wakeTimer = Timer(wakeWindow, () {
+        if (_disposed) return;
+        _wakeWindowOver = true;
+        notifyListeners();
+      });
+    }
     _setState(ConnectivityState.checking);
     final monitor = this.monitor;
     if (monitor != null) {
@@ -201,7 +242,7 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
             Uri.parse('${baseUrl()}/health'),
             headers: const {'Accept': 'application/json'},
           )
-          .timeout(healthTimeout);
+          .timeout(_wakeOpen ? wakeProbeTimeout : healthTimeout);
       if (response.statusCode == 200) {
         try {
           final body = jsonDecode(response.body);
@@ -223,6 +264,8 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
 
   void _markOnline() {
     _backoffTimer?.cancel();
+    _wakeTimer?.cancel();
+    _everOnline = true;
     _attempt = 0;
     _lastFailure = null;
     _setState(ConnectivityState.online);
@@ -247,6 +290,7 @@ class ConnectivityService extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     _disposed = true;
     _backoffTimer?.cancel();
+    _wakeTimer?.cancel();
     _reportTimer?.cancel();
     _interfaceSub?.cancel();
     if (_started) WidgetsBinding.instance.removeObserver(this);

@@ -1,0 +1,104 @@
+# Render Blueprint - One More Rep TESTING phase (free web service, Frankfurt) + Neon PostgreSQL (Frankfurt).
+# Secrets are NOT in this file: every `sync: false` value is entered once in the Render dashboard.
+# Full steps: docs/deployment/RENDER_NEON_TESTING.md. Launch plan (DigitalOcean): docs/deployment/DIGITALOCEAN_LAUNCH.md.
+services:
+  - type: web
+    name: one-more-rep-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: false
+    envVars:
+      # --- application
+      - key: APP_NAME
+        value: One More Rep
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false            # php artisan key:generate --show (locally), paste the base64:... value
+      - key: APP_URL
+        sync: false            # https://one-more-rep-api.onrender.com (your service URL)
+      - key: TRUSTED_HOSTS
+        sync: false            # one-more-rep-api.onrender.com
+      - key: TRUSTED_PROXIES
+        value: "*"             # Render's edge is the only hop in front of the container
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+
+      # --- database: Neon (Frankfurt), SSL required. Use the POOLED host (…-pooler…) from the Neon dashboard.
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        sync: false            # ep-xxxx-pooler.eu-central-1.aws.neon.tech
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        sync: false            # neondb
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+
+      # --- no Redis on the free tier. IMPORTANT for Neon's free compute (100 CU-hours/month, scales to zero after
+      # 5 idle minutes): nothing may touch the database on a timer, otherwise Neon never sleeps (~186 CU-h/month).
+      # So: file cache (rate limits and the health probe never query Neon), sync queue (no polling worker) and no
+      # in-container scheduler. Sessions stay in the database (only dashboard requests touch them).
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: RUN_SCHEDULER
+        value: "false"
+      - key: RUN_QUEUE_WORKER
+        value: "false"
+      # Schema changes need owner approval: switch to "true" for ONE deploy after approving pending migrations.
+      - key: RUN_MIGRATIONS
+        value: "false"
+      - key: FRANKENPHP_THREADS
+        value: "4"
+
+      # --- uploads are OFF while testing: Render's disk is wiped on every deploy and restart.
+      - key: UPLOADS_ENABLED
+        value: "false"
+      - key: FILESYSTEM_DISK
+        value: local
+
+      # --- payments: mock gateway (test mode, no real money). Never "mock" in production.
+      - key: PAYMENTS_GATEWAY
+        value: mock
+
+      # --- AI: xAI Grok primary, Groq free plan fallback (docs/architecture/AI_PROVIDER_EVALUATION.md)
+      - key: AI_PROVIDER
+        value: groq            # free, no card. Switch to xai once xAI prepaid credits exist.
+      - key: XAI_API_KEY
+        sync: false
+      - key: XAI_MODEL
+        value: grok-4.20-0309-non-reasoning
+      - key: AI_FALLBACK_PROVIDER
+        value: ""              # set to groq when AI_PROVIDER=xai
+      - key: GROQ_API_KEY
+        sync: false
+
+      # --- legacy flows must stay off
+      - key: LEGACY_MANUAL_PAYMENTS_ENABLED
+        value: "false"
+      - key: LEGACY_CODE_ISSUANCE_ENABLED
+        value: "false"
+
+      # --- mail: log only while testing (no SMTP account yet)
+      - key: MAIL_MAILER
+        value: log

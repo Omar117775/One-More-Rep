@@ -17,6 +17,8 @@ class ConnectionStrings {
     required this.retry,
     required this.checking,
     required this.recovering,
+    required this.wakeTitle,
+    required this.wakeHint,
     required this.devEmulatorHint,
     required this.noInternet,
     required this.serverUnavailable,
@@ -42,6 +44,11 @@ class ConnectionStrings {
   final String retry;
   final String checking;
   final String recovering;
+
+  /// Cold-start (server waking) copy: friendly first line, and a second line
+  /// shown after a few seconds.
+  final String wakeTitle;
+  final String wakeHint;
   final String devEmulatorHint;
 
   final String noInternet;
@@ -83,6 +90,9 @@ class ConnectionStrings {
     retry: 'Retry Connection',
     checking: 'Checking connection',
     recovering: 'Reconnecting',
+    wakeTitle: 'Getting your account ready...',
+    wakeHint:
+        'Waking up the server, this can take up to a minute the first time.',
     devEmulatorHint: 'Debug build is using the emulator address 10.0.2.2. Run with --dart-define=API_BASE_URL=http://<your-PC-LAN-IP>:8000/api/v1',
     noInternet: 'No internet connection. Turn on Wi-Fi or mobile data.',
     serverUnavailable: 'One More Rep server is unavailable. Try again shortly.',
@@ -111,6 +121,8 @@ class ConnectionStrings {
     retry: 'إعادة محاولة الاتصال',
     checking: 'جارٍ فحص الاتصال',
     recovering: 'جارٍ إعادة الاتصال',
+    wakeTitle: 'بنجهّز حسابك...',
+    wakeHint: 'بنصحّي السيرفر، وممكن ياخد لحد دقيقة أول مرة.',
     devEmulatorHint: 'نسخة التطوير تستخدم عنوان المحاكي 10.0.2.2. شغّل التطبيق مع --dart-define=API_BASE_URL=http://<your-PC-LAN-IP>:8000/api/v1',
     noInternet: 'لا يوجد اتصال بالإنترنت. فعّل الواي فاي أو بيانات الجوال.',
     serverUnavailable: 'خادم One More Rep غير متاح. حاول مرة أخرى بعد قليل.',

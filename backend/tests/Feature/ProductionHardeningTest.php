@@ -145,7 +145,7 @@ class ProductionHardeningTest extends TestCase
             'queue.default' => 'database', 'cache.default' => 'database', 'session.secure' => true, 'session.http_only' => true,
             'sanctum.expiration' => 10080, 'logging.channels.single.level' => 'warning',
             'session.driver' => 'database', 'hashing.bcrypt.rounds' => 12,
-            'cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => [],
+            'cors.allowed_origins' => [], 'cors.allowed_origins_patterns' => [], 'uploads.enabled' => false,
         ]);
         config(['security.trusted_proxies' => '10.0.0.1', 'security.trusted_hosts' => 'api.example.com', 'security.csp_mode' => 'enforce']);
 
@@ -182,7 +182,7 @@ class ProductionHardeningTest extends TestCase
     /** PM-12: the retired manual flows must be closed in production. */
     public function test_production_check_fails_when_a_legacy_payment_flag_is_enabled(): void
     {
-        foreach (['paymob.legacy_manual_payments' => 'LEGACY_MANUAL_PAYMENTS_ENABLED', 'paymob.legacy_code_issuance' => 'LEGACY_CODE_ISSUANCE_ENABLED'] as $key => $label) {
+        foreach (['payments.legacy_manual_payments' => 'LEGACY_MANUAL_PAYMENTS_ENABLED', 'payments.legacy_code_issuance' => 'LEGACY_CODE_ISSUANCE_ENABLED'] as $key => $label) {
             config([$key => false]);
             Artisan::call('app:production-check');
             $this->assertStringContainsString("[PASS] {$label} is false", Artisan::output());
@@ -197,7 +197,7 @@ class ProductionHardeningTest extends TestCase
     public function test_production_check_requires_the_payment_scheduler_commands(): void
     {
         Artisan::call('app:production-check');
-        $this->assertStringContainsString('[PASS] Payment scheduler commands registered', Artisan::output());
+        $this->assertStringContainsString('[PASS] Payment scheduler command registered', Artisan::output());
     }
 
     public function test_production_check_warns_when_the_session_driver_is_not_database(): void
@@ -210,6 +210,8 @@ class ProductionHardeningTest extends TestCase
     /** PM-10: rate limits and voucher counters need a cache every instance sees. */
     public function test_production_check_fails_when_the_cache_store_is_not_shared(): void
     {
+        $this->app['env'] = 'production';
+
         foreach (['array', 'null', 'file'] as $store) {
             config(['cache.default' => $store]);
             $this->assertSame(1, Artisan::call('app:production-check'));
@@ -219,6 +221,22 @@ class ProductionHardeningTest extends TestCase
         config(['cache.default' => 'redis']);
         Artisan::call('app:production-check');
         $this->assertStringContainsString('[PASS] Cache store is shared', Artisan::output());
+    }
+
+    /** The staging/test instance keeps its file cache on purpose (the database must be able to sleep): a warning, not a failure. */
+    public function test_production_check_only_warns_about_the_file_cache_outside_production(): void
+    {
+        $this->app['env'] = 'staging';
+
+        config(['cache.default' => 'file']);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[WARN] Cache store is shared', Artisan::output());
+
+        foreach (['array', 'null'] as $store) {
+            config(['cache.default' => $store]);
+            Artisan::call('app:production-check');
+            $this->assertStringContainsString('[FAIL] Cache store is shared', Artisan::output(), $store);
+        }
     }
 
     public function test_production_check_warns_on_wildcard_proxies_empty_hosts_and_non_enforced_csp(): void
@@ -394,37 +412,49 @@ class ProductionHardeningTest extends TestCase
         $this->assertSame([], $offenders, 'Log calls referencing sensitive request data');
     }
 
-    /** F7: a configured Paymob gateway must be https and verifiable. */
-    public function test_production_check_validates_the_paymob_configuration_when_it_is_in_use(): void
+    public function test_production_check_fails_on_the_mock_payment_gateway_in_production_and_only_warns_elsewhere(): void
     {
-        config(['app.url' => 'https://api.example.com', 'paymob' => array_replace(config('paymob'), [
-            'secret_key' => 'sk', 'public_key' => 'pk', 'hmac_secret' => 'hm', 'card_integration_id' => '1',
-            'base_url' => 'https://accept.paymob.com', 'notification_url' => null, 'redirection_url' => null,
-        ])]);
-
+        config(['payments.gateway' => 'none']);
         Artisan::call('app:production-check');
-        $out = Artisan::output();
-        $this->assertStringContainsString('[PASS] PAYMOB_HMAC_SECRET is set', $out);
-        $this->assertStringContainsString('[PASS] PAYMOB_BASE_URL uses https', $out);
-        $this->assertStringContainsString('[PASS] Paymob notification and redirection URLs use https', $out);
-        $this->assertStringContainsString('[WARN] Monitor `php artisan payments:reconcile`', $out);
+        $this->assertStringContainsString('[PASS] PAYMENTS_GATEWAY is not mock', Artisan::output());
 
-        config(['paymob.hmac_secret' => '']);
-        $this->assertSame(1, Artisan::call('app:production-check'));
-        $this->assertStringContainsString('[FAIL] PAYMOB_HMAC_SECRET is set', Artisan::output());
-        config(['paymob.hmac_secret' => 'hm', 'paymob.base_url' => 'http://accept.paymob.com']);
-        $this->assertSame(1, Artisan::call('app:production-check'));
-        $this->assertStringContainsString('[FAIL] PAYMOB_BASE_URL uses https', Artisan::output());
-        config(['paymob.base_url' => 'https://accept.paymob.com', 'paymob.notification_url' => 'http://api.example.com/hook']);
-        $this->assertSame(1, Artisan::call('app:production-check'));
-        $this->assertStringContainsString('[FAIL] Paymob notification and redirection URLs use https', Artisan::output());
-        config(['paymob.notification_url' => null, 'paymob.redirection_url' => 'http://api.example.com/return']);
-        $this->assertSame(1, Artisan::call('app:production-check'));
-        $this->assertStringContainsString('[FAIL] Paymob notification and redirection URLs use https', Artisan::output());
+        config(['payments.gateway' => 'mock']);
 
-        // An unused gateway has nothing to protect.
-        config(['paymob' => array_replace(config('paymob'), ['secret_key' => null, 'public_key' => null, 'hmac_secret' => null, 'card_integration_id' => null, 'wallet_integration_id' => null, 'base_url' => 'http://x.test', 'redirection_url' => null])]);
+        $this->app['env'] = 'production';
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] PAYMENTS_GATEWAY is not mock', Artisan::output());
+
+        $this->app['env'] = 'staging';
         Artisan::call('app:production-check');
-        $this->assertStringContainsString('[PASS] PAYMOB_BASE_URL uses https', Artisan::output());
+        $this->assertStringContainsString('[WARN] PAYMENTS_GATEWAY is not mock', Artisan::output());
+    }
+
+    public function test_production_check_requires_tls_for_a_remote_postgres_host(): void
+    {
+        config(['database.default' => 'pgsql', 'database.connections.pgsql.host' => 'ep-xxxx-pooler.eu-central-1.aws.neon.tech', 'database.connections.pgsql.sslmode' => 'prefer']);
+        $this->assertSame(1, Artisan::call('app:production-check'));
+        $this->assertStringContainsString('[FAIL] DB_SSLMODE is require', Artisan::output());
+
+        foreach (['require', 'verify-full'] as $mode) {
+            config(['database.connections.pgsql.sslmode' => $mode]);
+            Artisan::call('app:production-check');
+            $this->assertStringContainsString('[PASS] DB_SSLMODE is require', Artisan::output());
+        }
+
+        // A local host (or a non-PostgreSQL connection) needs no TLS.
+        config(['database.connections.pgsql.host' => '127.0.0.1', 'database.connections.pgsql.sslmode' => 'prefer']);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] DB_SSLMODE is require', Artisan::output());
+    }
+
+    public function test_production_check_warns_when_uploads_are_enabled_because_the_disk_must_be_persistent(): void
+    {
+        config(['uploads.enabled' => true]);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[WARN] UPLOADS_ENABLED=true needs a persistent disk', Artisan::output());
+
+        config(['uploads.enabled' => false]);
+        Artisan::call('app:production-check');
+        $this->assertStringContainsString('[PASS] UPLOADS_ENABLED=true needs a persistent disk', Artisan::output());
     }
 }

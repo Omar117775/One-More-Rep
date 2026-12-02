@@ -227,12 +227,12 @@ class ExerciseDetailContentTest extends FeatureTestCase
     {
         // Hosted staging (Render free) wipes its disk on every spin-down and redeploy (QA 2026-11-23).
         Storage::fake('public');
-        config(['filesystems.persistent' => false]);
+        config(['uploads.enabled' => false]);
         $admin = $this->createSuperAdmin();
         $exercise = $this->makeExercise();
 
         $this->actingAs($admin)->put("/admin/exercises/{$exercise->id}", ['image' => $this->fakeImage('bench.png')])
-            ->assertSessionHasErrors(['image' => 'File uploads are disabled on this server because it has no persistent storage.']);
+            ->assertSessionHasErrors(['image' => 'Image uploads are temporarily disabled on this server.']);
         $this->assertNull($exercise->fresh()->image_path);
         $this->assertSame([], Storage::disk('public')->allFiles());
     }

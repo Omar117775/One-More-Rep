@@ -24,6 +24,7 @@ use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Media\ImageMetadataStripper;
 use App\Support\Money;
 use App\Support\Payments\PriceCalculator;
+use App\Support\Uploads;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -159,6 +160,11 @@ class PaymentService
      */
     public function submit(User $user, array $data, ?UploadedFile $evidence = null): Payment
     {
+        // Evidence is a stored upload: refused (nothing saved) while uploads are disabled on this server.
+        if ($evidence !== null && ! Uploads::enabled()) {
+            throw ValidationException::withMessages(['evidence' => __('File uploads are temporarily disabled on this server.')]);
+        }
+
         try {
             return $this->submitOnce($user, $data, $evidence, false);
         } catch (UniqueConstraintViolationException) {

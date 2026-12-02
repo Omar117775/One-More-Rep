@@ -16,14 +16,6 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
-    | Whether uploaded files survive restarts and redeploys. Hosted staging on a free Render web service has an
-    | ephemeral disk (wiped on every spin-down, restart and redeploy), so it sets FILESYSTEM_PERSISTENT=false and
-    | uploads are refused with a clear message instead of silently disappearing later (QA 2026-11-23).
-    */
-
-    'persistent' => filter_var(env('FILESYSTEM_PERSISTENT', true), FILTER_VALIDATE_BOOLEAN),
-
-    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------

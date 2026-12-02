@@ -15,6 +15,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Knowledge\Extraction\DocumentTextExtractor;
 use App\Services\Knowledge\Extraction\KnowledgeExtractionException;
 use App\Services\Knowledge\Retrieval\QueryTerms;
+use App\Support\Uploads;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
@@ -55,8 +56,8 @@ class KnowledgeDocumentService
         }
 
         // Ephemeral hosting (Render free): the stored file would be lost at the next spin-down or redeploy.
-        if (! config('filesystems.persistent', true)) {
-            throw ValidationException::withMessages(['file' => __('File uploads are disabled on this server because it has no persistent storage.')]);
+        if (! Uploads::enabled()) {
+            throw ValidationException::withMessages(['file' => __('Document uploads are temporarily disabled on this server.')]);
         }
 
         $extension = strtolower((string) $file->getClientOriginalExtension());

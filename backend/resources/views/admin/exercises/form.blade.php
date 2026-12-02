@@ -80,8 +80,12 @@
                 @if ($exercise?->image_path)
                     <img class="exercise-thumb" src="{{ $exercise->imageUrl() }}" alt="{{ $exercise->name }}">
                 @endif
-                <label class="fs-label text-muted" for="exercise-image">{{ __('Image (JPEG, PNG or WebP, max 2 MB; licensed or commissioned only)') }}</label>
-                <input class="field" id="exercise-image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+                @if (\App\Support\Uploads::enabled())
+                    <label class="fs-label text-muted" for="exercise-image">{{ __('Image (JPEG, PNG or WebP, max 2 MB; licensed or commissioned only)') }}</label>
+                    <input class="field" id="exercise-image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+                @else
+                    <p class="fs-secondary text-muted" role="status">{{ __('Image uploads are temporarily disabled on this server.') }}</p>
+                @endif
                 <input aria-label="{{ __('Image credit / licence') }}" class="field" type="text" name="image_credit" value="{{ old('image_credit', $exercise?->image_credit) }}" maxlength="255" placeholder="{{ __('Image credit / licence') }}">
                 @if ($exercise)
                     <input type="hidden" name="is_public" value="0">

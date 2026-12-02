@@ -24,6 +24,13 @@ class ApiClient {
   /// Total per-request budget (connect + response).
   Duration timeout = apiRequestTimeout;
 
+  /// Longer budget for requests sent before the backend has answered even once
+  /// (sleeping free-tier host: cold start 30-60 s). Null = no special case.
+  /// Ends with the first HTTP response; [timeout] applies afterwards. An
+  /// explicit per-call timeout always wins.
+  Duration? wakeTimeout;
+  bool _reached = false;
+
   /// Pause before the single automatic retry of a failed idempotent GET.
   Duration retryBackoff = apiRetryBackoff;
 
@@ -136,7 +143,10 @@ class ApiClient {
     final sentToken = hasToken ? authToken : null;
     http.Response response;
     try {
-      response = await send().timeout(timeout ?? this.timeout);
+      final wake = wakeTimeout;
+      final budget =
+          timeout ?? ((!_reached && wake != null) ? wake : this.timeout);
+      response = await send().timeout(budget);
     } on TimeoutException {
       throw _transportFailure(NetworkFailureKind.receiveTimeout);
     } catch (e) {
@@ -144,6 +154,7 @@ class ApiClient {
         classifyTransportError(e, interfaceUp: interfaceUp?.call()),
       );
     }
+    _reached = true;
     onReachable?.call();
 
     dynamic decoded;

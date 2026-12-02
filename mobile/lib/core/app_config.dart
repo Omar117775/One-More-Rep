@@ -38,6 +38,20 @@ const privacyUrl = String.fromEnvironment('PRIVACY_URL');
 /// Pause before the single automatic retry of an idempotent GET.
 const apiRetryBackoff = Duration(milliseconds: 600);
 
+/// Cold start (free-tier hosting sleeps; waking takes 30-60 s). ONE place for
+/// every duration of the wake-up experience.
+///
+/// Budget of the health probe(s) and of the first API request(s) while the
+/// server is still waking. Normal timeouts apply afterwards.
+const apiWakeTimeout = Duration(seconds: 75);
+
+/// Splash/loading shows the second "Waking up the server..." line after this.
+const apiWakeHintAfter = Duration(seconds: 8);
+
+/// Automatic retries run silently for this long; only then does the
+/// connection-lost screen offer a manual Retry button.
+const apiWakeGiveUpAfter = Duration(seconds: 90);
+
 /// Thrown when the build configuration is unusable (e.g. a release build
 /// without an https API base URL).
 class ApiConfigException implements Exception {

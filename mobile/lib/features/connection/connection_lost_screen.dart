@@ -6,6 +6,7 @@ import '../../core/app_config.dart';
 import '../../core/connectivity_service.dart';
 import '../../design/tokens.dart';
 import '../../localization/connection_strings.dart';
+import 'waking_status.dart';
 
 /// Full-screen "Connection Lost" state (see ConnectionGate).
 class ConnectionLostScreen extends StatelessWidget {
@@ -25,6 +26,26 @@ class ConnectionLostScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: service,
       builder: (context, _) {
+        // Cold start: friendly automatic-retry state, no Retry button yet.
+        if (service.isWaking) {
+          return Scaffold(
+            key: const ValueKey('connection-waking'),
+            backgroundColor: AppColors.background,
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoints.contentMax / 1.6,
+                    ),
+                    child: const WakingStatus(),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
         final recovering = service.state == ConnectivityState.recovering;
         final busy = recovering || service.state == ConnectivityState.checking;
         return Scaffold(

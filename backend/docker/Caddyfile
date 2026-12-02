@@ -1,0 +1,33 @@
+# FrankenPHP / Caddy config for the One More Rep image.
+# Listens on plain HTTP on $PORT (Render injects PORT; default 8080). TLS is terminated in front of the container
+# (Render edge, Cloudflare, or a host reverse proxy). Automatic HTTPS is therefore disabled here.
+{
+	auto_https off
+	admin off
+	frankenphp {
+		# Classic mode (one PHP request per thread). Keep threads low on small instances (Render free: 512 MB).
+		num_threads {$FRANKENPHP_THREADS:4}
+	}
+}
+
+:{$PORT:8080} {
+	root * /app/public
+	encode zstd gzip
+
+	# Request bodies above this are refused before PHP (exercise images are max 2 MB, knowledge PDFs max 20 MB).
+	request_body {
+		max_size {$MAX_BODY_SIZE:25MB}
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# Never serve dotfiles or anything outside public/.
+	@hidden path */.*
+	respond @hidden 404
+
+	php_server
+}

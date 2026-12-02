@@ -5,16 +5,26 @@ import 'package:flutter/material.dart';
 import '../../components/buttons.dart';
 import '../../components/language_toggle_button.dart';
 import '../../components/metal_text.dart';
+import '../../core/connectivity_service.dart';
 import '../../design/brand/animated_spartan_mark.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../connection/waking_status.dart';
 
 /// Premium splash: metallic Spartan emblem over a black ember wash, the
 /// "ONE MORE REP" wordmark in the display face, tagline and CTA into sign-in.
 /// Motion is a single restrained staged entrance; reduced motion shows the
 /// final state immediately. Hand-off to auth/home is the gate's fade.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({required this.onEnterArena, super.key});
+  const SplashScreen({
+    required this.onEnterArena,
+    this.connectivity,
+    super.key,
+  });
+
+  /// While the first health check runs (a sleeping server can take a minute)
+  /// the splash shows the "Getting your account ready..." status.
+  final ConnectivityService? connectivity;
 
   /// The root widget owns the auth gate; the splash only asks to show sign-in.
   final VoidCallback onEnterArena;
@@ -161,6 +171,20 @@ class _SplashScreenState extends State<SplashScreen>
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.md),
+                                  if (widget.connectivity != null)
+                                    ListenableBuilder(
+                                      listenable: widget.connectivity!,
+                                      builder: (context, _) =>
+                                          widget.connectivity!.state ==
+                                              ConnectivityState.checking
+                                          ? const Padding(
+                                              padding: EdgeInsets.only(
+                                                bottom: AppSpacing.md,
+                                              ),
+                                              child: WakingStatus(),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
                                   Text(
                                     strings.splashMotto,
                                     textAlign: TextAlign.center,

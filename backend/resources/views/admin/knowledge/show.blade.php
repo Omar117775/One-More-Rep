@@ -39,12 +39,16 @@
     @if ($source->status->value !== 'retired')
         <x-card :title="__('Upload a document version')">
             <div class="p-lg">
-                <form class="flex flex-wrap gap-sm" action="{{ route('admin.knowledge.upload', $source->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <input class="field" type="file" name="file" required accept=".pdf,.txt,.md,.markdown,.html,.htm">
-                    <button type="submit" class="btn-gold btn-compact">{{ __('Upload and extract') }}</button>
-                </form>
-                <p class="fs-secondary text-muted">{{ __('PDF, TXT, Markdown or HTML, up to :maxMb MB. Text is extracted and split into chunks for your review; nothing is used until you approve it.', ['maxMb' => $maxMb]) }}</p>
+                @if (\App\Support\Uploads::enabled())
+                    <form class="flex flex-wrap gap-sm" action="{{ route('admin.knowledge.upload', $source->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input class="field" type="file" name="file" required accept=".pdf,.txt,.md,.markdown,.html,.htm">
+                        <button type="submit" class="btn-gold btn-compact">{{ __('Upload and extract') }}</button>
+                    </form>
+                    <p class="fs-secondary text-muted">{{ __('PDF, TXT, Markdown or HTML, up to :maxMb MB. Text is extracted and split into chunks for your review; nothing is used until you approve it.', ['maxMb' => $maxMb]) }}</p>
+                @else
+                    <p class="fs-secondary text-muted" role="status">{{ __('Document uploads are temporarily disabled on this server.') }}</p>
+                @endif
             </div>
         </x-card>
     @endif
@@ -57,10 +61,10 @@
                     <tr>
                         <td>{{ __('v:version', ['version' => $document->version]) }}</td>
                         <td dir="auto">{{ $document->original_filename }}</td>
-                        <td>{{ $document->page_count ?? 'n/a' }}</td>
+                        <td>{{ $document->page_count ?? __('N/A') }}</td>
                         <td>{{ $document->chunks_count }}</td>
                         <td>
-                            <span class="badge {{ $document->status->value === 'indexed' ? 'badge-active' : ($document->status->value === 'failed' ? 'badge-inactive' : 'badge-gold') }}">{{ str_replace('_', ' ', Label::of($document->status->value)) }}</span>
+                            <span class="badge {{ $document->status->value === 'indexed' ? 'badge-active' : ($document->status->value === 'failed' ? 'badge-inactive' : 'badge-gold') }}">{{ Label::of($document->status->value) }}</span>
                             @if ($document->error)<span class="fs-secondary text-muted">{{ $document->error }}</span>@endif
                         </td>
                         <td>{{ $document->embedding_model ? $document->embedding_model.' / '.$document->embedding_dims : '' }}</td>

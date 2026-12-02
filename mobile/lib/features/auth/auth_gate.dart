@@ -151,6 +151,7 @@ class _AuthGateState extends State<AuthGate> {
       screen = SplashScreen(
         key: const ValueKey('splash'),
         onEnterArena: _enterArena,
+        connectivity: controller.connectivity,
       );
     }
 

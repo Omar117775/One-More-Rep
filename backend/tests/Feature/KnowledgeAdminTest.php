@@ -76,10 +76,10 @@ class KnowledgeAdminTest extends FeatureTestCase
     public function test_document_upload_is_refused_when_the_server_has_no_persistent_storage(): void
     {
         // Hosted staging (Render free) wipes its disk on every spin-down and redeploy (QA 2026-11-23).
-        config(['filesystems.persistent' => false]);
+        config(['uploads.enabled' => false]);
         $source = $this->createSource();
 
-        $this->upload($source)->assertStatus(422)->assertJsonPath('errors.file.0', 'File uploads are disabled on this server because it has no persistent storage.');
+        $this->upload($source)->assertStatus(422)->assertJsonPath('errors.file.0', 'Document uploads are temporarily disabled on this server.');
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 

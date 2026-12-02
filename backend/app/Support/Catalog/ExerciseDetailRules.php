@@ -4,6 +4,7 @@ namespace App\Support\Catalog;
 
 use App\Enums\Enums\ExerciseDifficulty;
 use App\Enums\Enums\ExerciseMuscle;
+use App\Support\Uploads;
 use Illuminate\Validation\Rule;
 
 /** Validation rules and input normalisation for exercise detail metadata (admin form, API and importer). */
@@ -27,13 +28,23 @@ class ExerciseDetailRules
             'safety_notes.*' => ['string', 'min:2', 'max:300'],
             'image_credit' => ['nullable', 'string', 'max:255'],
             'video_url' => ['nullable', 'string', 'max:255', 'url:https'],
-            'image' => ['sometimes', 'file', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=4000,max_height=4000', 'max:'.self::IMAGE_MAX_KB],
+            'image' => ['sometimes', self::uploadsGate(), 'file', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'dimensions:max_width=4000,max_height=4000', 'max:'.self::IMAGE_MAX_KB],
 
             'image_path' => ['prohibited'],
             'content_status' => ['prohibited'],
             'content_reviewed_by' => ['prohibited'],
             'content_reviewed_at' => ['prohibited'],
         ];
+    }
+
+    /** Refuses any image while uploads are disabled (422, before anything is written). */
+    private static function uploadsGate(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if (! Uploads::enabled()) {
+                $fail(__('Image uploads are temporarily disabled on this server.'));
+            }
+        };
     }
 
     /**
