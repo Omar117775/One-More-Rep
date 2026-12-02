@@ -18,6 +18,7 @@ use App\Models\WorkoutProgram;
 use App\Models\WorkoutSession;
 use App\Services\Audit\AuditLogger;
 use App\Services\Auth\LoginService;
+use App\Support\Localization\Label;
 use Illuminate\Support\Facades\Hash;
 use Mockery\MockInterface;
 use RuntimeException;
@@ -103,7 +104,8 @@ class P0DashboardSecurityTest extends FeatureTestCase
 
         $response->assertOk();
         $response->assertSee($admin->name);
-        $response->assertSee(AuditAction::USER_STATUS_CHANGED->value);
+        // The dashboard shows the localized audit label (dashboard default locale is en in tests), never the raw id.
+        $response->assertSee(Label::action(AuditAction::USER_STATUS_CHANGED->value));
         // Visible text (the id is wrapped in <bdi> so "#2" stays in order in the Arabic RTL layout).
         $response->assertSeeText('User #'.$target->id);
     }

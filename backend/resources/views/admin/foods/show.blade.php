@@ -108,7 +108,7 @@
             <tbody>
                 @forelse ($food->aliases as $alias)
                     <tr>
-                        <td dir="auto">{{ $alias->alias }}</td><td>{{ $alias->locale->value }}</td>
+                        <td dir="auto">{{ $alias->alias }}</td><td>{{ \App\Support\Localization\Label::locale($alias->locale->value) }}</td>
                         <td><span class="badge {{ match ($alias->status->value) { 'approved' => 'badge-active', 'rejected' => 'badge-danger', default => 'badge-gold' } }}">{{ Label::of($alias->status->value) }}</span></td>
                         <td class="fs-secondary"><span title="{{ $alias->source->value }}">{{ \App\Support\Localization\Label::of($alias->source) }}</span>@if ($alias->source_note) <span class="text-muted" dir="auto">{{ $alias->source_note }}</span>@endif</td>
                         <td>
@@ -138,7 +138,7 @@
                 <input aria-label="{{ __('Alias') }}" class="field" type="text" name="alias" required maxlength="200" placeholder="{{ __('Alias') }}" dir="auto">
                 <select aria-label="{{ __('Locale') }}" class="field" name="locale" required>
                     @foreach ($locales as $locale)
-                        <option value="{{ $locale }}">{{ $locale }}</option>
+                        <option value="{{ $locale }}">{{ \App\Support\Localization\Label::locale($locale) }}</option>
                     @endforeach
                 </select>
                 <button type="submit" class="btn-gold btn-compact">{{ __('Add alias') }}</button>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Enums\AuditAction;
 use App\Support\Localization\Label;
 use BackedEnum;
 use Illuminate\Support\Str;
@@ -90,6 +91,8 @@ class LocalizationCompletenessTest extends TestCase
             if (is_subclass_of($class, BackedEnum::class)) {
                 foreach ($class::cases() as $case) {
                     $terms[] = str_replace('_', ' ', (string) $case->value);
+                    // Audit action ids ("payment.refund_confirmed") render through Label::action as "Payment refund confirmed".
+                    $terms[] = str_replace(['.', '_'], ' ', (string) $case->value);
                 }
             }
         }
@@ -172,7 +175,7 @@ class LocalizationCompletenessTest extends TestCase
         'Users cannot be deleted; deactivate instead.', // UserDeletionNotAllowedException: model guard, no client path.
         // Embedding service internals (knowledge indexing jobs, surfaced only in operator logs and failed-job status).
         'Embeddings are not available.', 'Embeddings are recovering.', 'Embedding timed out.', 'Embedding service returned an invalid answer.',
-        // Paymob gateway failures are caught by CheckoutService/RefundService and replaced by their own translated messages.
+        // Gateway failures are caught by CheckoutService/RefundService and replaced by their own translated messages.
         'The payment gateway is not configured for this method.', 'The payment gateway could not be reached.',
         'The payment gateway request failed.', 'The payment gateway refused the checkout.',
         'The payment gateway returned an unexpected response.', 'Missing signature or body.',
@@ -344,5 +347,20 @@ class LocalizationCompletenessTest extends TestCase
             $ar = require dirname(__DIR__, 2)."/lang/ar/{$group}.php";
             $this->assertSame([], array_diff(array_keys($en), array_keys($ar)), "lang/ar/{$group}.php lacks keys of lang/en/{$group}.php");
         }
+    }
+
+    public function test_every_audit_action_has_an_arabic_label(): void
+    {
+        $missing = [];
+
+        foreach (AuditAction::cases() as $case) {
+            $text = ucfirst(str_replace(['.', '_'], ' ', $case->value));
+
+            if (! array_key_exists($text, $this->catalogue)) {
+                $missing[] = $case->value.' => '.$text;
+            }
+        }
+
+        $this->assertSame([], $missing, "Audit actions without an Arabic label (Label::action):\n".implode("\n", $missing));
     }
 }

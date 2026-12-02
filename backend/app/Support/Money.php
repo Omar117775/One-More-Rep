@@ -40,6 +40,20 @@ final class Money
     }
 
     /**
+     * Human display for dashboards and receipts: thousands separators, two decimals and a translated currency label
+     * (EGP renders as ج.م in Arabic). Never parse this back; use format()/parseMajor() for machine values.
+     */
+    public static function display(int $minor, string $currency = 'EGP'): string
+    {
+        $sign = $minor < 0 ? '-' : '';
+        $abs = abs($minor);
+        $number = number_format(intdiv($abs, self::MINOR_PER_MAJOR), 0, '.', ',').'.'.str_pad((string) ($abs % self::MINOR_PER_MAJOR), 2, '0', STR_PAD_LEFT);
+        $label = $currency === 'EGP' ? __('EGP') : $currency;
+
+        return $sign.$number.' '.$label;
+    }
+
+    /**
      * Percentage of an amount, rounded half-up (away from zero on .5) to a whole minor unit.
      * 12.5% of 1001 minor = 125.125 -> 125; 15% of 1003 = 150.45 -> 150; 50% of 3 = 1.5 -> 2.
      */

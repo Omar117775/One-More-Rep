@@ -25,7 +25,7 @@
                         <td>{{ $receipt->customer_name }}</td>
                         <td>{{ $receipt->plan_name }}</td>
                         <td>{{ $receipt->payment?->service ? Label::of($receipt->payment->service->value).' — '.($receipt->payment->coachDisplayName() ?? '—') : __('Platform') }}</td>
-                        <td>{{ \App\Support\Money::format($receipt->total_minor, $receipt->currency) }}</td>
+                        <td>{{ \App\Support\Money::display($receipt->total_minor, $receipt->currency) }}</td>
                         <td><span class="badge {{ $receipt->void ? 'badge-inactive' : 'badge-active' }}">{{ $receipt->void ? __('Void') : __('Valid') }}</span></td>
                         <td><a href="{{ route('admin.receipts.show', $receipt->id) }}" class="btn-outline btn-xs">{{ __('View') }}</a></td>
                     </tr>

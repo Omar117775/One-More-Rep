@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\Localization\Label;
+use App\Support\Money;
 use Tests\Concerns\CreatesUsers;
 
 class LocalizationWebTest extends FeatureTestCase
@@ -164,6 +165,69 @@ class LocalizationWebTest extends FeatureTestCase
                 $this->actingAs($admin)->get($page)->assertOk()->assertSee('lang="'.$locale.'"', false);
             }
 
+            auth()->logout();
+        }
+    }
+
+    public function test_root_redirects_to_login_and_dashboards_keep_the_language(): void
+    {
+        $this->get('/')->assertRedirect(route('login'));
+
+        // A signed-in coach or admin who opens "/" is forwarded to their own dashboard (no redirect loop with the guest middleware).
+        $this->actingAs($this->createCoach())->get('/')->assertRedirect('/coach/dashboard');
+        auth()->logout();
+        $this->actingAs($this->createSuperAdmin())->get('/')->assertRedirect('/admin/dashboard');
+    }
+
+    public function test_language_switch_works_from_every_layout_and_keeps_the_page(): void
+    {
+        $admin = $this->createSuperAdmin();
+
+        foreach (['/login', '/account/delete', '/admin/dashboard', '/admin/payments'] as $page) {
+            $this->actingAs($admin)->from($page)->post('/locale', ['locale' => 'en'])
+                ->assertRedirect(url($page))->assertCookie('omr_locale', 'en', false);
+        }
+        auth()->logout();
+
+        $this->actingAs($this->createCoach())->from('/coach/trainees')->post('/locale', ['locale' => 'ar'])
+            ->assertRedirect(url('/coach/trainees'))->assertCookie('omr_locale', 'ar', false);
+    }
+
+    public function test_audit_actions_and_money_render_localized(): void
+    {
+        app()->setLocale('ar');
+        $this->assertSame('تأكيد استرداد دفعة', Label::action('payment.refund_confirmed'));
+        $this->assertSame('1,234.50 ج.م', Money::display(123450));
+        $this->assertSame('1,234.50 USD', Money::display(123450, 'USD'));
+        $this->assertSame('العربية', Label::locale('ar'));
+        app()->setLocale('en');
+        $this->assertSame('Payment refund confirmed', Label::action('payment.refund_confirmed'));
+        $this->assertSame('1,234.50 EGP', Money::display(123450));
+        $this->assertSame('-0.05 EGP', Money::display(-5));
+        $this->assertSame('Some future action', Label::action('some.future_action'));
+    }
+
+    public function test_arabic_dashboards_show_no_common_english_ui_words(): void
+    {
+        config(['app.dashboard_locale' => 'ar']);
+        $words = ['Dashboard', 'Trainees', 'Save', 'Cancel', 'Search', 'Payments', 'Filter', 'Actions', 'Delete', 'Edit', 'Status'];
+
+        $pages = [
+            [$this->createSuperAdmin(), ['/admin/dashboard', '/admin/users', '/admin/payments', '/admin/audit', '/admin/vouchers', '/admin/foods', '/admin/subscription-plans', '/admin/receipts']],
+            [$this->createCoach(), ['/coach/dashboard', '/coach/trainees', '/coach/programs', '/coach/exercises', '/coach/subscription']],
+        ];
+
+        foreach ($pages as [$user, $urls]) {
+            foreach ($urls as $url) {
+                $response = $this->actingAs($user)->get($url)->assertOk();
+                // Only visible text: drop tags (attributes, class names, URLs) and scripts/styles.
+                $html = (string) preg_replace(['/<script\b.*?<\/script>/is', '/<style\b.*?<\/style>/is'], '', $response->getContent());
+                $visible = html_entity_decode(strip_tags($html));
+
+                foreach ($words as $word) {
+                    $this->assertDoesNotMatchRegularExpression('/\b'.$word.'\b/', $visible, "English \"{$word}\" shown on {$url} in Arabic");
+                }
+            }
             auth()->logout();
         }
     }

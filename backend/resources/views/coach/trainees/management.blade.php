@@ -50,7 +50,7 @@
             <tbody>
                 @forelse($entries as $entry)
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse(substr((string) $entry->getRawOriginal('scheduled_date'), 0, 10))->format('D, M j, Y') }}</td>
+                        <td>{{ \Carbon\Carbon::parse(substr((string) $entry->getRawOriginal('scheduled_date'), 0, 10))->translatedFormat('D, M j, Y') }}</td>
                         <td>{{ $entry->assignment?->program?->name ?? '—' }}</td>
                         <td>{{ $entry->day?->name ?? __('Rest day') }}</td>
                         <td><span class="badge {{ $statusBadge[$entry->status->value] ?? 'badge-gold' }}">{{ Label::of($entry->status->value) }}</span></td>

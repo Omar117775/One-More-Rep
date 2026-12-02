@@ -47,6 +47,34 @@ final class Label
         return $base === '' ? __('Entity') : self::of(Str::snake($base));
     }
 
+    /**
+     * Audit action identifier ("payment.refund_confirmed" or an AuditAction case) => translated "Payment refund
+     * confirmed". Filtering and storage keep the raw value; only the display is localised. Unknown ids render in English.
+     */
+    public static function action(mixed $value): string
+    {
+        $text = trim(str_replace(['.', '_'], ' ', self::rawValue($value)));
+
+        return $text === '' ? '' : self::translate(ucfirst($text));
+    }
+
+    /** UI language code ("ar", "en") => translated language name. */
+    public static function locale(mixed $value): string
+    {
+        $code = strtolower(self::rawValue($value));
+
+        return match ($code) {
+            'ar' => __('Arabic'),
+            'en' => __('English'),
+            default => $code,
+        };
+    }
+
+    private static function rawValue(mixed $value): string
+    {
+        return $value instanceof BackedEnum ? (string) $value->value : trim((string) $value);
+    }
+
     /** A value that happens to name a PHP lang group ("validation") would translate to an array: keep the text. */
     private static function translate(string $text): string
     {

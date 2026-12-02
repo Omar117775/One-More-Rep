@@ -11,7 +11,7 @@
                 <select aria-label="{{ __('Action') }}" class="field" name="action">
                     <option value="">{{ __('All actions') }}</option>
                     @foreach ($actions as $action)
-                        <option value="{{ $action->value }}" {{ ($filters['action'] ?? '') === $action->value ? 'selected' : '' }}>{{ $action->value }}</option>
+                        <option value="{{ $action->value }}" {{ ($filters['action'] ?? '') === $action->value ? 'selected' : '' }}>{{ \App\Support\Localization\Label::action($action) }}</option>
                     @endforeach
                 </select>
                 <input aria-label="{{ __('Actor user id') }}" class="field w-md" type="number" name="actor_id" min="1" value="{{ $filters['actor_id'] ?? '' }}" placeholder="{{ __('Actor user id') }}">
@@ -31,7 +31,7 @@
                     <tr>
                         <td>{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
                         <td>{{ $log->actor?->name ?? ($log->actor_user_id ? '#'.$log->actor_user_id : __('System')) }}</td>
-                        <td><span class="badge badge-gold">{{ $log->action }}</span></td>
+                        <td><span class="badge badge-gold">{{ \App\Support\Localization\Label::action($log->action) }}</span></td>
                         <td>{{ \App\Support\Localization\Label::entity((string) $log->entity_type) }} <bdi>#{{ $log->entity_id }}</bdi></td>
                         <td>@include('admin.partials.audit-metadata', ['metadata' => $log->metadata])</td>
                     </tr>

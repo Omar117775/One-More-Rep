@@ -37,7 +37,7 @@
                         @endif
                         <td><a href="{{ route('admin.foods.show', $alias->food_id) }}">{{ $alias->food?->name_en }}</a>@if ($alias->food?->source_ref) <span class="text-muted">#{{ $alias->food->source_ref }}</span>@endif</td>
                         <td dir="auto"><strong>{{ $alias->alias }}</strong></td>
-                        <td>{{ $alias->locale->value }}</td>
+                        <td>{{ \App\Support\Localization\Label::locale($alias->locale->value) }}</td>
                         <td><span class="badge badge-gold" title="{{ $alias->source->value }}">{{ \App\Support\Localization\Label::of($alias->source) }}</span></td>
                         <td class="fs-secondary" dir="auto">{{ $alias->source_note }}</td>
                         <td><span class="badge {{ match ($alias->status->value) { 'approved' => 'badge-active', 'rejected' => 'badge-danger', default => 'badge-gold' } }}">{{ Label::of($alias->status->value) }}</span></td>

@@ -45,7 +45,7 @@
                         <td><span class="badge badge-gold">{{ Label::of($plan->account_type->value) }}</span></td>
                         <td>{{ $plan->service ? Label::of($plan->service->value).' coaching' : __('Platform') }}</td>
                         <td>{{ $plan->duration_value }} {{ Label::lower($plan->duration_unit->value) }}</td>
-                        <td>{{ \App\Support\Money::format($plan->price_minor, $plan->currency) }}</td>
+                        <td>{{ \App\Support\Money::display($plan->price_minor, $plan->currency) }}</td>
                         <td>
                             @if ($plan->isPlatformTraineePlan())
                                 {{ collect([$plan->includes_workout ? __('Workout') : null, $plan->includes_nutrition ? __('Nutrition') : null])->filter()->implode(' + ') }}

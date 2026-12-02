@@ -14,7 +14,7 @@
         <div class="p-lg flex flex-col gap-xs">
             <div><span class="text-muted">{{ __('Status:') }}</span> <span class="badge {{ $plan->is_active ? 'badge-active' : 'badge-inactive' }}">{{ $plan->is_active ? __('Active') : __('Inactive') }}</span></div>
             <div><span class="text-muted">{{ __('Duration:') }}</span> {{ $plan->duration_value }} {{ Label::lower($plan->duration_unit->value) }}</div>
-            <div><span class="text-muted">{{ __('Price:') }}</span> {{ \App\Support\Money::format($plan->price_minor, $plan->currency) }}</div>
+            <div><span class="text-muted">{{ __('Price:') }}</span> {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }}</div>
             @if ($plan->isPlatformTraineePlan())
                 <div><span class="text-muted">{{ __('Features:') }}</span> {{ collect([$plan->includes_workout ? __('Workout') : null, $plan->includes_nutrition ? __('Nutrition') : null])->filter()->implode(' + ') }}</div>
                 @if ($plan->payment_instructions)

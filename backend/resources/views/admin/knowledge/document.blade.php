@@ -33,11 +33,11 @@
         </div>
         <div class="p-lg">
             <p>
-                <span class="badge {{ $status === 'indexed' ? 'badge-active' : ($status === 'failed' ? 'badge-inactive' : 'badge-gold') }}">{{ str_replace('_', ' ', Label::of($status)) }}</span>
+                <span class="badge {{ $status === 'indexed' ? 'badge-active' : ($status === 'failed' ? 'badge-inactive' : 'badge-gold') }}">{{ Label::of($status) }}</span>
                 @if ($document->error)<span class="fs-secondary">{{ __('Error: :error', ['error' => $document->error]) }}</span>@endif
             </p>
             <p class="fs-secondary text-muted" dir="auto">
-                {{ __('File: :original_filename | :byte_size bytes | Pages: :page_count | Chunks: :chunks_count | Embedding: :embedding_dims', ['original_filename' => $document->original_filename, 'byte_size' => number_format($document->byte_size), 'page_count' => $document->page_count ?? 'n/a', 'chunks_count' => $document->chunks_count, 'embedding_dims' => $document->embedding_model ? $document->embedding_model.' / '.$document->embedding_dims : 'not yet']) }}
+                {{ __('File: :original_filename | :byte_size bytes | Pages: :page_count | Chunks: :chunks_count | Embedding: :embedding_dims', ['original_filename' => $document->original_filename, 'byte_size' => number_format($document->byte_size, 0, '.', app()->getLocale() === 'ar' ? '٬' : ','), 'page_count' => $document->page_count ?? __('N/A'), 'chunks_count' => $document->chunks_count, 'embedding_dims' => $document->embedding_model ? $document->embedding_model.' / '.$document->embedding_dims : __('Not yet')]) }}
             </p>
             <p class="fs-secondary text-muted">{{ __('Check the extracted text against the original before approving. Page numbers shown come from the PDF itself.') }}</p>
         </div>
@@ -50,7 +50,7 @@
                 @forelse ($chunks as $chunk)
                     <tr>
                         <td>{{ $chunk->ordinal + 1 }}</td>
-                        <td>{{ $chunk->page_start === null ? 'n/a' : ($chunk->page_start === $chunk->page_end ? $chunk->page_start : $chunk->page_start.'-'.$chunk->page_end) }}</td>
+                        <td>{{ $chunk->page_start === null ? __('N/A') : ($chunk->page_start === $chunk->page_end ? $chunk->page_start : $chunk->page_start.'-'.$chunk->page_end) }}</td>
                         <td dir="auto">{{ $chunk->heading }}</td>
                         <td dir="auto" class="pre-wrap">{{ $chunk->content }}</td>
                         <td>{{ $chunk->embedding !== null ? __('Yes') : __('No') }}</td>

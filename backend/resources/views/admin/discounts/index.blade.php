@@ -61,7 +61,7 @@
                         <td>{{ $discount->trainee?->name }}</td>
                         <td>
                             @if ($discount->type === \App\Enums\Enums\DiscountType::FIXED)
-                                {{ \App\Support\Money::format($discount->amount_minor, $discount->currency) }}
+                                {{ \App\Support\Money::display($discount->amount_minor, $discount->currency) }}
                             @else
                                 {{ rtrim(rtrim(number_format($discount->percent_bp / 100, 2, '.', ''), '0'), '.') }}%
                             @endif

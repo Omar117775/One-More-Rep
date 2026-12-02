@@ -122,7 +122,7 @@
                         <tr>
                             <td><strong>{{ $sub->plan_name }}</strong>@if ($sub->grant_reason)<div class="text-muted fs-label">{{ __('Reason: :grant_reason', ['grant_reason' => $sub->grant_reason]) }}</div>@endif</td>
                             <td>{{ $sub->duration_value }} {{ Label::lower($sub->duration_unit->value) }}</td>
-                            <td>{{ \App\Support\Money::format($sub->price_minor, $sub->currency) }}</td>
+                            <td>{{ \App\Support\Money::display($sub->price_minor, $sub->currency) }}</td>
                             <td>{{ __(':utc to :utc2', ['utc' => $sub->starts_at->utc()->format('Y-m-d H:i'), 'utc2' => $sub->ends_at->utc()->format('Y-m-d H:i')]) }}</td>
                             <td>
                                 <span class="badge {{ $effective === 'active' ? 'badge-active' : ($effective === 'canceled' ? 'badge-danger' : 'badge-inactive') }}">{{ Label::of($effective) }}</span>
@@ -153,7 +153,7 @@
                         <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
                             <option value="">{{ __('Select plan') }}</option>
                             @foreach ($grantablePlans as $plan)
-                                <option value="{{ $plan->id }}">{{ $plan->name }} ({{ $plan->duration_value }} {{ Label::lower($plan->duration_unit->value) }}, {{ \App\Support\Money::format($plan->price_minor, $plan->currency) }})</option>
+                                <option value="{{ $plan->id }}">{{ $plan->name }} ({{ $plan->duration_value }} {{ Label::lower($plan->duration_unit->value) }}, {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }})</option>
                             @endforeach
                         </select>
                         <input aria-label="{{ __('Reason for grant') }}" class="field minw-sm" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="{{ __('Reason for grant') }}">

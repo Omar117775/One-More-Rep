@@ -83,7 +83,7 @@
                     <tr>
                         <td>{{ $log->created_at ? $log->created_at->translatedFormat('M d, H:i:s') : __('N/A') }}</td>
                         <td>{{ $log->actor?->name ?? __('System') }}</td>
-                        <td><span class="badge badge-gold">{{ $log->action }}</span></td>
+                        <td><span class="badge badge-gold">{{ \App\Support\Localization\Label::action($log->action) }}</span></td>
                         <td>{{ \App\Support\Localization\Label::entity($log->entity_type) }} <bdi>#{{ $log->entity_id ?? '—' }}</bdi></td>
                     </tr>
                 @empty

@@ -30,12 +30,12 @@
                 @foreach ($receipt->lines as $line)
                     <tr>
                         <td>{{ $line->description }}</td>
-                        <td class="text-end">{{ \App\Support\Money::format($line->amount_minor, $receipt->currency) }}</td>
+                        <td class="text-end">{{ \App\Support\Money::display($line->amount_minor, $receipt->currency) }}</td>
                     </tr>
                 @endforeach
                 <tr>
                     <td><strong>{{ __('Total') }}</strong></td>
-                    <td class="text-end"><strong>{{ \App\Support\Money::format($receipt->total_minor, $receipt->currency) }}</strong></td>
+                    <td class="text-end"><strong>{{ \App\Support\Money::display($receipt->total_minor, $receipt->currency) }}</strong></td>
                 </tr>
             </tbody>
         </x-table>

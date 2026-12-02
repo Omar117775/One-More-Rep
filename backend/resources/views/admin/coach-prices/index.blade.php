@@ -21,7 +21,7 @@
                 <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
                     <option value="">{{ __('Select service plan') }}</option>
                     @foreach ($plans as $plan)
-                        <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>{{ $plan->name }} ({{ Label::lower($plan->service->value) }}, {{ \App\Support\Money::format($plan->price_minor, $plan->currency) }})</option>
+                        <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>{{ $plan->name }} ({{ Label::lower($plan->service->value) }}, {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }})</option>
                     @endforeach
                 </select>
                 <input aria-label="{{ __('Price, e.g. 150.00') }}" class="field" type="text" name="price" value="{{ old('price') }}" inputmode="decimal" placeholder="{{ __('Price, e.g. 150.00') }}" required>
@@ -43,8 +43,8 @@
                         <td>{{ $row->id }}</td>
                         <td>{{ $row->coach?->name }}</td>
                         <td>{{ $row->plan?->name }} ({{ Label::lower($row->plan?->service?->value) }})</td>
-                        <td>{{ $row->plan ? \App\Support\Money::format($row->plan->price_minor, $row->plan->currency) : '' }}</td>
-                        <td>{{ $row->plan ? \App\Support\Money::format($row->price_minor, $row->plan->currency) : $row->price_minor }}</td>
+                        <td>{{ $row->plan ? \App\Support\Money::display($row->plan->price_minor, $row->plan->currency) : '' }}</td>
+                        <td>{{ $row->plan ? \App\Support\Money::display($row->price_minor, $row->plan->currency) : $row->price_minor }}</td>
                         <td>{{ $row->is_available ? __('Yes') : __('No') }}</td>
                         <td><span class="badge {{ $row->deactivated_at ? 'badge-inactive' : 'badge-active' }}">{{ $row->deactivated_at ? __('History') : __('Active') }}</span></td>
                         <td>
