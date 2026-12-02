@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_activation_repository.dart';
 import 'fake_ai_repository.dart';
 import 'fake_auth_repository.dart';
+import 'fake_checkout_repository.dart';
 import 'fakes.dart';
 
 const _plansJson = {
@@ -86,11 +87,13 @@ AppController _controller({
   FakeActivationRepository? activation,
   FakeAuthRepository? auth,
   http.Client? httpClient,
+  FakeCheckoutRepository? checkout,
 }) {
   final controller = AppController(
     initialLanguageCode: 'en',
     tokenStore: MemoryTokenStore(),
     auth: auth ?? FakeAuthRepository(),
+    checkout: checkout ?? FakeCheckoutRepository(),
     activation: activation ?? FakeActivationRepository(),
     train: FakeTrainRepository(),
     analytics: FakeAnalyticsRepository(),
@@ -590,27 +593,31 @@ void main() {
       expect(find.text('Monthly Pro'), findsOneWidget);
     });
 
-    testWidgets('plan detail: preview checkout replaces payment instructions', (
-      tester,
-    ) async {
-      final repo = FakeActivationRepository()..plansToReturn = _plans();
-      final controller = _controller(
-        user: _user(activation: ActivationInfo.none),
-        activation: repo,
-      );
-      await _pumpApp(tester, controller);
-      await _tap(tester, find.text(en.planChoose).last);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('plan-summary')), findsOneWidget);
-      expect(find.byKey(const ValueKey('checkout-summary')), findsOneWidget);
-      expect(find.byKey(const ValueKey('preview-badge')), findsOneWidget);
-      expect(find.byKey(const ValueKey('checkout-review')), findsOneWidget);
-      expect(find.byKey(const ValueKey('plan-instructions')), findsNothing);
-      expect(find.text(en.planPayOutside), findsNothing);
-      // The legacy code form is collapsed behind a secondary entry.
-      expect(find.byKey(const ValueKey('plan-code')), findsNothing);
-      expect(find.text(en.legacyCodeEntry), findsOneWidget);
-    });
+    testWidgets(
+      'plan detail: server-priced checkout replaces payment instructions',
+      (tester) async {
+        final repo = FakeActivationRepository()..plansToReturn = _plans();
+        final controller = _controller(
+          user: _user(activation: ActivationInfo.none),
+          activation: repo,
+        );
+        await _pumpApp(tester, controller);
+        await _tap(tester, find.text(en.planChoose).last);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('plan-summary')), findsOneWidget);
+        expect(find.byKey(const ValueKey('checkout-summary')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('checkout-voucher-field')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('checkout-continue')), findsOneWidget);
+        expect(find.byKey(const ValueKey('plan-instructions')), findsNothing);
+        expect(find.text(en.planPayOutside), findsNothing);
+        // The legacy code form is collapsed behind a secondary entry.
+        expect(find.byKey(const ValueKey('plan-code')), findsNothing);
+        expect(find.text(en.legacyCodeEntry), findsOneWidget);
+      },
+    );
 
     testWidgets('redeem sends plan_id and shows ends_at and services', (
       tester,
@@ -703,45 +710,35 @@ void main() {
       expect(find.byKey(const ValueKey('plan-1')), findsOneWidget);
     });
 
-    testWidgets('Pay shows the preview notice, makes zero HTTP calls and '
-        'changes nothing', (tester) async {
-      var requests = 0;
+    testWidgets('checkout: a 100% voucher activates through the server and '
+        'shows the activation success moment', (tester) async {
+      final checkout = FakeCheckoutRepository();
       final controller = _controller(
         user: _user(activation: ActivationInfo.none),
         activation: FakeActivationRepository()..plansToReturn = _plans(),
-        httpClient: MockClient((request) async {
-          requests++;
-          return http.Response('{}', 500);
-        }),
+        checkout: checkout,
       );
       await _pumpApp(tester, controller);
       await _tap(tester, find.text(en.planChoose).first);
       await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(const ValueKey('checkout-review')));
-      await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(const ValueKey('checkout-pay')));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('preview-dialog-message')))
-            .data,
-        en.previewPaymentMessage,
+      // The quote came from the (fake) server; nothing is priced locally.
+      expect(checkout.quoteCalls, [null]);
+      expect(find.byKey(const ValueKey('checkout-continue')), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('checkout-voucher-field')),
+          matching: find.byType(TextField),
+        ),
+        'FREE100',
       );
-      expect(
-        en.previewPaymentMessage,
-        'Payment functionality is not available yet. This is a preview of '
-        'the upcoming subscription experience.',
-      );
-
-      await _tap(tester, find.byKey(const ValueKey('preview-dialog-success')));
+      await _tap(tester, find.byKey(const ValueKey('checkout-voucher-apply')));
       await tester.pumpAndSettle();
-      expect(find.text(en.previewBanner), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('preview-result-back')));
+      await _tap(tester, find.byKey(const ValueKey('checkout-activate-free')));
       await tester.pumpAndSettle();
-
-      expect(requests, 0);
-      expect(controller.user!.needsActivation, isTrue);
-      expect(find.byKey(const ValueKey('checkout-pay')), findsOneWidget);
+      expect(checkout.checkoutBodies.single['voucher_code'], 'FREE100');
+      expect(checkout.checkoutBodies.single['method'], isNull);
+      expect(checkout.mockOutcomes, isEmpty);
+      expect(controller.activationCelebrating, isTrue);
     });
 
     testWidgets('no request-activation action and no external contact', (
@@ -827,7 +824,7 @@ void main() {
         await _tap(tester, find.text(strings.planChoose).first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.byKey(const ValueKey('checkout-review')), findsOneWidget);
+        expect(find.byKey(const ValueKey('checkout-continue')), findsOneWidget);
         await _openLegacy(tester);
         await tester.ensureVisible(find.byKey(const ValueKey('plan-code')));
         await tester.enterText(

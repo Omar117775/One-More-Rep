@@ -56,8 +56,8 @@
                         <td>{{ $payment->plan_name }}</td>
                         <td>{{ $payment->service ? Label::of($payment->service->value).' — '.($payment->coachDisplayName() ?? '—') : __('Platform') }}</td>
                         <td>{{ $payment->method ? Label::words($payment->method->value) : __('Not required') }}</td>
-                        <td>{{ \App\Support\Money::format($payment->final_minor, $payment->currency) }}</td>
-                        <td><span class="badge {{ $badge[$payment->status->value] ?? 'badge-gold' }}">{{ Label::of($payment->status->value) }}</span>@if ($payment->referenceConflict) <span class="badge badge-inactive">{{ __('Reference conflict - verify payer') }}</span>@endif</td>
+                        <td>{{ \App\Support\Money::display($payment->final_minor, $payment->currency) }}</td>
+                        <td><span class="badge {{ $badge[$payment->status->value] ?? 'badge-gold' }}">{{ Label::of($payment->status->value) }}</span>@if ($payment->gateway === 'mock') <span class="badge badge-gold">{{ __('Test payment') }}</span>@endif @if ($payment->referenceConflict) <span class="badge badge-inactive">{{ __('Reference conflict - verify payer') }}</span>@endif</td>
                         <td>{{ $payment->receipt?->number ?? '—' }}</td>
                         <td><a href="{{ route('admin.payments.show', $payment->id) }}" class="btn-outline btn-xs">{{ __('Review') }}</a></td>
                     </tr>

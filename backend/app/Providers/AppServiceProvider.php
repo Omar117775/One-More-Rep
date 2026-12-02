@@ -8,11 +8,12 @@ use App\Models\User;
 use App\Services\Knowledge\Contracts\Embedder;
 use App\Services\Knowledge\Contracts\KnowledgeRetriever;
 use App\Services\Knowledge\Contracts\VectorStore;
-use App\Services\Knowledge\OllamaEmbedder;
+use App\Services\Knowledge\NullEmbedder;
 use App\Services\Knowledge\Retrieval\HybridKnowledgeRetriever;
 use App\Services\Knowledge\Retrieval\PhpVectorStore;
 use App\Services\Payments\Contracts\PaymentGateway;
-use App\Services\Payments\Paymob\PaymobGateway;
+use App\Services\Payments\Mock\MockPaymentGateway;
+use App\Services\Payments\UnavailablePaymentGateway;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Localization\Label;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -40,12 +41,16 @@ class AppServiceProvider extends ServiceProvider
         AliasLoader::getInstance()->alias('Label', Label::class);
 
         // Nutrition Knowledge Base: swap these bindings (for example a pgvector store) without touching the retriever.
-        $this->app->bind(Embedder::class, OllamaEmbedder::class);
+        $this->app->bind(Embedder::class, NullEmbedder::class);
         $this->app->bind(VectorStore::class, PhpVectorStore::class);
         $this->app->bind(KnowledgeRetriever::class, HybridKnowledgeRetriever::class);
 
-        // Payments: the gateway is resolved from the container so tests fake its HTTP client (Http::fake).
-        $this->app->bind(PaymentGateway::class, PaymobGateway::class);
+        // Payments: `none` (default) offers no online payment; `mock` is the test-environment gateway (no real money).
+        // Defence in depth: the mock gateway is NEVER bound in production, whatever the (cached) config says
+        // (app:production-check also fails on it). Production then behaves like `none`.
+        $this->app->bind(PaymentGateway::class, fn () => config('payments.gateway') === 'mock' && ! $this->app->isProduction()
+            ? new MockPaymentGateway
+            : new UnavailablePaymentGateway);
     }
 
     /**
@@ -222,14 +227,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by('coach-web-writes:'.($request->user()?->id ?: $request->ip()));
         });
 
-        // Paymob checkout: quote and checkout per user (a quote may be repeated while typing a voucher code).
+        // Checkout: quote and checkout per user (a quote may be repeated while typing a voucher code).
         RateLimiter::for('checkout', function (Request $request) {
             return Limit::perMinute(30)->by('checkout:'.($request->user()?->id ?: $request->ip()));
         });
 
-        // Paymob callbacks come from the gateway, not a user: per IP.
-        RateLimiter::for('paymob-webhook', function (Request $request) {
-            return Limit::perMinute(max(1, (int) config('paymob.webhook_per_minute', 120)))->by('paymob-webhook:'.$request->ip());
+        // Mock payment completion (test mode): per user.
+        RateLimiter::for('mock-payments', function (Request $request) {
+            return Limit::perMinute(20)->by('mock-payments:'.($request->user()?->id ?: $request->ip()));
         });
 
         RateLimiter::for('payments', function (Request $request) {

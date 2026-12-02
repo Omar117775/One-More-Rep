@@ -13,6 +13,7 @@ import '../data/repositories/cardio_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/train_repository.dart';
 import '../features/activation/activation_repository.dart';
+import '../features/checkout/checkout_repository.dart';
 import '../features/onboarding/onboarding_store.dart';
 import '../features/performance/performance_repository.dart';
 import '../features/train/rest_timer_controller.dart';
@@ -55,6 +56,7 @@ class AppController extends ChangeNotifier {
     http.Client? httpClient,
     AuthRepository? auth,
     ActivationRepository? activation,
+    CheckoutRepository? checkout,
     PerformanceRepository? performance,
     TrainRepository? train,
     CardioRepository? cardio,
@@ -93,6 +95,7 @@ class AppController extends ChangeNotifier {
     if (initialLanguageCode != null) _applyLocale(Locale(initialLanguageCode));
     api = ApiClient(client: _transport, baseUrl: baseUrl);
     api.languageCode = () => _locale.languageCode;
+    api.wakeTimeout = apiWakeTimeout;
     this.connectivity =
         connectivity ??
         ConnectivityService(
@@ -106,6 +109,10 @@ class AppController extends ChangeNotifier {
           // allow 90 s). Dead hosts are still detected fast: DNS and refused
           // fail at once, connects are capped by apiConnectTimeout.
           healthTimeout: apiRequestTimeout,
+          // Cold start of a sleeping free-tier host: the first probe(s) may
+          // take up to a minute; retries are silent for apiWakeGiveUpAfter.
+          wakeProbeTimeout: apiWakeTimeout,
+          wakeWindow: apiWakeGiveUpAfter,
         );
     api.interfaceUp = () => this.connectivity.interfaceUp;
     api.onNetworkFailure = this.connectivity.reportFailure;
@@ -114,6 +121,7 @@ class AppController extends ChangeNotifier {
     api.onUnauthorized = _handleUnauthorized;
     api.onActivationRequired = _handleActivationRequired;
     this.activation = activation ?? ApiActivationRepository(api);
+    this.checkout = checkout ?? ApiCheckoutRepository(api);
     this.performance = performance ?? ApiPerformanceRepository(api);
     this.auth = auth ?? ApiAuthRepository(api);
     this.train = train ?? ApiTrainRepository(api);
@@ -159,6 +167,7 @@ class AppController extends ChangeNotifier {
   late final ConnectivityService connectivity;
   late final AuthRepository auth;
   late final ActivationRepository activation;
+  late final CheckoutRepository checkout;
   late final PerformanceRepository performance;
   late final TrainRepository train;
   late final CardioRepository cardio;
@@ -429,6 +438,30 @@ class AppController extends ChangeNotifier {
     }
     lastPlanRedeem = response.plan;
     _activationCelebrating = celebrate;
+    user = fresh;
+    notifyListeners();
+  }
+
+  /// The server confirmed a checkout (activated / paid): refreshes /auth/me so
+  /// the backend's verdict drives access, like a code redemption. With
+  /// [celebrate] (not yet activated) the activation screen holds its success
+  /// moment until [acknowledgeActivation]. [serviceChanged] (a coach service
+  /// purchase) makes the coach screens re-fetch. Never throws.
+  Future<void> completeCheckout({
+    bool celebrate = true,
+    bool serviceChanged = false,
+    PlanRedeemResult? result,
+  }) async {
+    User? fresh;
+    try {
+      fresh = await auth.me();
+    } catch (_) {
+      // Access is re-evaluated on the next request; the purchase stands.
+    }
+    if (serviceChanged) coachDataChanged();
+    if (fresh == null) return;
+    lastPlanRedeem = result;
+    _activationCelebrating = celebrate && !fresh.isActivationExempt;
     user = fresh;
     notifyListeners();
   }

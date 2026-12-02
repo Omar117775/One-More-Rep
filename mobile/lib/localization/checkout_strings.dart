@@ -1,6 +1,6 @@
 import 'app_strings.dart';
 
-/// Copy for the preview-only subscription checkout, payment statuses,
+/// Copy for the server-priced checkout (voucher, test-mode payment), payment statuses,
 /// receipts and the legacy activation-code entry (EN/AR). Kept beside
 /// [AppStrings] so the large constructor table stays untouched.
 extension CheckoutStrings on AppStrings {
@@ -22,46 +22,69 @@ extension CheckoutStrings on AppStrings {
   String get checkoutVoucherApply => _t('Apply', 'تطبيق');
 
   // Method and actions.
-  String get checkoutMethodTitle => _t('Payment method', 'طريقة الدفع');
   String get checkoutMethodCard => _t('Card', 'بطاقة');
   String get checkoutMethodWallet => _t('Wallet', 'محفظة إلكترونية');
   String get checkoutMethodFullyDiscounted =>
       _t('Fully discounted', 'مخفّض بالكامل');
   String get checkoutMethodLegacy => _t('Manual payment', 'دفع يدوي');
-  String checkoutPay(String amount) => _t('Pay $amount', 'ادفع $amount');
 
-  // Preview-only subscription experience (no payment processing).
-  String get previewBadge => _t('Preview', 'معاينة');
-  String get previewDialogTitle => _t('Preview', 'معاينة');
-  String get previewPaymentMessage => _t(
-    'Payment functionality is not available yet. This is a preview of the upcoming subscription experience.',
-    'خاصية الدفع غير متاحة حاليًا. هذه معاينة لشكل نظام الاشتراكات القادم.',
+  // Checkout (server quote, voucher, test-mode payment).
+  String get checkoutReview => _t('Order summary', 'ملخص الطلب');
+  String get checkoutLoadFailed => _t(
+    'Could not load the price. Check your connection and try again.',
+    'تعذّر تحميل السعر. تحقق من اتصالك وحاول مرة أخرى.',
   );
-  String get previewDialogClose => _t('Close', 'إغلاق');
-  String get previewSuccessButton =>
-      _t('Preview success screen', 'معاينة شاشة النجاح');
-  String get previewFailureButton =>
-      _t('Preview failure screen', 'معاينة شاشة الفشل');
-  String get previewBanner => _t(
-    'Preview only — no payment was made and no subscription was changed',
-    'معاينة فقط — لم يتم أي دفع ولم يتغير أي اشتراك',
+  String get checkoutDiscount => _t('Discount', 'الخصم');
+  String get checkoutVoucherInvalid =>
+      _t('This voucher code is not valid', 'رمز القسيمة هذا غير صالح');
+  String checkoutVoucherApplied(String code) =>
+      _t('Voucher applied: $code', 'تم تطبيق القسيمة: $code');
+  String get checkoutVoucherRemove => _t('Remove voucher', 'إزالة القسيمة');
+  String get checkoutActivateFree => _t('Activate for free', 'فعّل مجانًا');
+  String get checkoutContinue =>
+      _t('Continue to test payment', 'المتابعة إلى الدفع التجريبي');
+  String get checkoutTestBanner => _t(
+    'Test mode — no real payment, no card needed',
+    'وضع تجريبي — لا يوجد دفع حقيقي ولا حاجة لبطاقة',
   );
-  String get previewReviewOrder => _t('Review order', 'مراجعة الطلب');
-  String get previewOrderSummary => _t('Order summary', 'ملخص الطلب');
-  String get previewPlanLabel => _t('Plan', 'الخطة');
-  String get previewDurationLabel => _t('Duration', 'المدة');
-  String get previewBackToDetails => _t('Back', 'رجوع');
-  String get previewSuccessTitle =>
-      _t('Payment successful', 'تمت عملية الدفع بنجاح');
-  String get previewSuccessBody => _t(
-    'This is how your confirmation will look once subscriptions are available.',
-    'هكذا ستظهر شاشة التأكيد عند توفر الاشتراكات.',
+  String get checkoutTestTitle => _t('Test payment', 'دفع تجريبي');
+  String get checkoutSimulateSuccess =>
+      _t('Simulate successful payment', 'محاكاة دفع ناجح');
+  String get checkoutSimulateDecline =>
+      _t('Simulate declined payment', 'محاكاة دفع مرفوض');
+  String get checkoutDeclined => _t(
+    'The test payment was declined. You can try again.',
+    'تم رفض الدفع التجريبي. يمكنك المحاولة مرة أخرى.',
   );
-  String get previewFailureTitle => _t('Payment failed', 'فشلت عملية الدفع');
-  String get previewFailureBody => _t(
-    'This is how a failed payment will look once subscriptions are available.',
-    'هكذا ستظهر شاشة فشل الدفع عند توفر الاشتراكات.',
+  String get checkoutUnavailable => _t(
+    'Payments are not available right now. Please try again later.',
+    'الدفع غير متاح حاليًا. يرجى المحاولة لاحقًا.',
   );
+  String get checkoutRateLimited => _t(
+    'Too many attempts. Please wait a moment and try again.',
+    'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+  );
+  String get checkoutConflict => _t(
+    'This order changed. Please try again.',
+    'تغيّر هذا الطلب. يرجى المحاولة مرة أخرى.',
+  );
+  String get checkoutGatewayError => _t(
+    'The payment service had a problem. Please try again.',
+    'حدثت مشكلة في خدمة الدفع. يرجى المحاولة مرة أخرى.',
+  );
+  String get checkoutNotFound => _t(
+    'This payment could not be found.',
+    'تعذّر العثور على عملية الدفع هذه.',
+  );
+  String get checkoutFailed => _t(
+    'The payment could not be completed. Please try again.',
+    'تعذّر إتمام الدفع. يرجى المحاولة مرة أخرى.',
+  );
+  String get checkoutSuccessTitle => _t('All set', 'تم بنجاح');
+  String get checkoutSuccessBody =>
+      _t('Your purchase is confirmed.', 'تم تأكيد عملية الشراء.');
+  String checkoutReceipt(String number) =>
+      _t('Receipt $number', 'الإيصال $number');
 
   // Payment statuses and receipt rows.
   String get paymentStatusPaid => _t('Paid', 'مدفوع');
@@ -93,8 +116,6 @@ extension CheckoutStrings on AppStrings {
     'Only codes you already received can be redeemed. New codes are no longer issued.',
     'يمكن استخدام الرموز التي حصلت عليها مسبقًا فقط. لم تعد رموز جديدة تُصدر.',
   );
-  String get checkoutActBody => _t(
-    'Choose a plan to explore the upcoming subscription experience. Payments are not available yet.',
-    'اختر خطة لاستكشاف نظام الاشتراكات القادم. الدفع غير متاح حاليًا.',
-  );
+  String get checkoutActBody =>
+      _t('Choose a plan to activate your account.', 'اختر خطة لتفعيل حسابك.');
 }

@@ -53,9 +53,10 @@ class PaymentResource extends JsonResource
             'reviewed_at' => $this->reviewed_at?->utc()->toIso8601String(),
             'rejection_reason' => $this->rejection_reason,
             'receipt_number' => $this->whenLoaded('receipt', fn () => $this->receipt?->number),
-            // Online checkout (Paymob). The checkout URL is only given to the owner, and only while it is still payable.
+            // Online checkout (historical gateway rows). The checkout URL is only given to the owner, and only while it is still payable.
             'reference' => $this->reference,
             'gateway' => $this->gateway,
+            'test_mode' => $this->gateway === 'mock',
             'paid_at' => $this->paid_at?->utc()->toIso8601String(),
             'checkout_expires_at' => $this->checkout_expires_at?->utc()->toIso8601String(),
             'failure_reason' => $this->failure_reason,

@@ -19,7 +19,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesActivationData;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesPaymob;
+use Tests\Concerns\FakesPaymentGateway;
 
 /** Super admin voucher management and the redemption rules enforced at checkout. */
 class DiscountVoucherTest extends FeatureTestCase
@@ -27,7 +27,7 @@ class DiscountVoucherTest extends FeatureTestCase
     use CreatesActivationData;
     use CreatesTrainingData;
     use CreatesUsers;
-    use FakesPaymob;
+    use FakesPaymentGateway;
 
     protected bool $autoSubscribe = false;
 
@@ -40,8 +40,7 @@ class DiscountVoucherTest extends FeatureTestCase
         parent::setUp();
         $this->admin = $this->createSuperAdmin();
         $this->plan = $this->makePlan('trainee', ['price_minor' => 50000, 'created_by' => $this->admin->id]);
-        $this->configurePaymob();
-        $this->fakePaymobIntentions();
+        $this->useFakeGateway();
     }
 
     private function as(User $user): static
@@ -322,7 +321,7 @@ class DiscountVoucherTest extends FeatureTestCase
         $payment->final_minor = 50000;
         $payment->currency = 'EGP';
         $payment->status = PaymentStatus::PENDING;
-        $payment->gateway = 'paymob';
+        $payment->gateway = 'fake';
         $payment->submitted_at = now();
         $payment->save();
 

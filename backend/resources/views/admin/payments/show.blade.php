@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $money = fn (?int $minor) => $minor === null ? '—' : \App\Support\Money::format($minor, $payment->currency);
+        $money = fn (?int $minor) => $minor === null ? '—' : \App\Support\Money::display($minor, $payment->currency);
     @endphp
 
     @include('admin.partials.one-time-code')
@@ -29,7 +29,7 @@
                     <tr><th>{{ __('Voucher') }}</th><td><code>{{ $payment->voucher_code }}</code> ({{ rtrim(rtrim(number_format($payment->voucher_percent_bp / 100, 2, '.', ''), '0'), '.') }}%) — − {{ $money($payment->discount_minor) }}</td></tr>
                 @endif
                 @if ($payment->gateway)
-                    <tr><th>{{ __('Gateway') }}</th><td>{{ __(':gateway — reference :reference, order :gateway_order_id, transaction :gateway_transaction_id', ['gateway' => Label::of($payment->gateway), 'reference' => $payment->reference, 'gateway_order_id' => $payment->gateway_order_id ?? '—', 'gateway_transaction_id' => $payment->gateway_transaction_id ?? '—']) }}@if ($payment->failure_reason) — {{ $payment->failure_reason }}@endif</td></tr>
+                    <tr><th>{{ __('Gateway') }}</th><td>@if ($payment->gateway === 'mock')<span class="badge badge-gold">{{ __('Test payment') }}</span> @endif{{ __(':gateway — reference :reference, order :gateway_order_id, transaction :gateway_transaction_id', ['gateway' => Label::of($payment->gateway), 'reference' => $payment->reference, 'gateway_order_id' => $payment->gateway_order_id ?? '—', 'gateway_transaction_id' => $payment->gateway_transaction_id ?? '—']) }}@if ($payment->failure_reason) — {{ $payment->failure_reason }}@endif</td></tr>
                 @endif
                 <tr><th>{{ __('Amount due') }}</th><td><strong>{{ $money($payment->final_minor) }}</strong></td></tr>
                 <tr><th>{{ __('Method') }}</th><td>{{ $payment->method ? Label::words($payment->method->value) : __('Not required (nothing to pay)') }}</td></tr>
@@ -73,8 +73,8 @@
                             <td>{{ __(':utc UTC', ['utc' => $refund->created_at?->utc()->format('Y-m-d H:i')]) }}</td>
                             <td>{{ $refund->confirmed_at?->utc()->format('Y-m-d H:i') ?? '—' }}</td>
                             <td>
-                                @if (in_array($refund->status, ['requested', 'pending'], true) && $refund->updated_at->lt(now()->subMinutes((int) config('paymob.refund_resolve_grace_minutes', 15))))
-                                    <form class="flex gap-sm" action="{{ route('admin.payments.refunds.resolve', [$payment->id, $refund->id]) }}" method="POST" data-confirm="{{ __('Close this stuck refund as failed? Check the Paymob dashboard first: if Paymob did refund it, nothing is changed here.') }}">
+                                @if (in_array($refund->status, ['requested', 'pending'], true) && $refund->updated_at->lt(now()->subMinutes((int) config('payments.refund_resolve_grace_minutes', 15))))
+                                    <form class="flex gap-sm" action="{{ route('admin.payments.refunds.resolve', [$payment->id, $refund->id]) }}" method="POST" data-confirm="{{ __('Close this stuck refund as failed? Check the provider records first: if the provider did refund it, nothing is changed here.') }}">
                                         @csrf
                                         <input aria-label="{{ __('Resolution reason (required)') }}" class="field" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="{{ __('Resolution reason') }}">
                                         <button type="submit" class="btn-outline btn-xs">{{ __('Resolve as failed') }}</button>
@@ -93,9 +93,9 @@
         <x-card :title="__('Refund or void')" class="mb-lg">
             <div class="p-lg">
                 <p class="text-muted fs-secondary mb-md">
-                    {{ __('The refund is sent to Paymob and stays pending until Paymob confirms it. A confirmed full refund cancels the subscription or service this payment bought; a partial refund keeps access. Receipts are never changed.') }}
+                    {{ __('The refund is sent to the provider and stays pending until the provider confirms it. A confirmed full refund cancels the subscription or service this payment bought; a partial refund keeps access. Receipts are never changed.') }}
                 </p>
-                <form class="flex gap-sm flex-wrap" action="{{ route('admin.payments.refunds.store', $payment->id) }}" method="POST" data-confirm="{{ __('Send this refund to Paymob? This cannot be undone.') }}">
+                <form class="flex gap-sm flex-wrap" action="{{ route('admin.payments.refunds.store', $payment->id) }}" method="POST" data-confirm="{{ __('Send this refund to the provider? This cannot be undone.') }}">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
                     <select aria-label="{{ __('Kind') }}" class="field" name="kind">

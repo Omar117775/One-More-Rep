@@ -15,6 +15,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Payments\Contracts\PaymentGateway;
 use App\Services\Payments\Gateway\GatewayException;
 use App\Services\Payments\Gateway\PaymentAttempt;
+use App\Services\Payments\Mock\MockPaymentGateway;
 use App\Services\Subscriptions\PlanPriceResolver;
 use App\Services\Subscriptions\SubscriptionAccountTypeResolver;
 use App\Support\Payments\PriceCalculator;
@@ -28,7 +29,7 @@ use Illuminate\Validation\ValidationException;
  * Online checkout (docs/architecture/PAYMENTS.md). The price, the voucher and the final amount are always resolved
  * here from server data; the client sends only the plan, an optional coach relationship, an optional voucher code,
  * the payment method and an idempotency key. Nothing is delivered here for a paid checkout: delivery happens only in
- * PaymentWebhookService after a signed, amount-checked callback. A zero-value checkout never calls the gateway.
+ * a verified gateway callback (none exists now: online payment is not implemented). A zero-value checkout never calls the gateway.
  */
 class CheckoutService
 {
@@ -63,6 +64,7 @@ class CheckoutService
             'currency' => $context['plan']->currency,
             'payment_required' => $payable,
             'methods' => $payable && $this->gateway->isConfigured() ? $this->gateway->availableMethods() : [],
+            'test_mode' => $this->testMode(),
         ];
     }
 
@@ -156,7 +158,7 @@ class CheckoutService
     }
 
     /** Expire one pending checkout that is past its expiry (locked, idempotent). True when it was expired here. */
-    private function expireOne(int $id): bool
+    public function expireOne(int $id): bool
     {
         return DB::transaction(function () use ($id): bool {
             $payment = Payment::query()->lockForUpdate()->find($id);
@@ -198,6 +200,7 @@ class CheckoutService
                 'status' => 'pending',
                 'payment_id' => $payment->id,
                 'checkout_url' => $payment->checkout_url,
+                'test_mode' => $payment->gateway === MockPaymentGateway::NAME,
             ],
             default => [
                 'status' => $payment->status->value,
@@ -205,6 +208,12 @@ class CheckoutService
                 'failure_reason' => $payment->failure_reason,
             ],
         };
+    }
+
+    /** True when the bound gateway is the mock gateway (no real money). */
+    public function testMode(): bool
+    {
+        return $this->gateway->name() === MockPaymentGateway::NAME;
     }
 
     // -------------------------------------------------------------- private
@@ -248,7 +257,7 @@ class CheckoutService
         $payment->status = PaymentStatus::PENDING;
         $payment->method = PaymentMethod::from($method);
         $payment->gateway = $this->gateway->name();
-        $payment->checkout_expires_at = now()->addMinutes(max(1, (int) config('paymob.checkout_ttl_minutes', 30)));
+        $payment->checkout_expires_at = now()->addMinutes(max(1, (int) config('payments.checkout_ttl_minutes', 30)));
         $payment->save();
 
         if ($context['voucher'] !== null) {
@@ -263,7 +272,7 @@ class CheckoutService
             itemName: $payment->plan_name,
             customerName: $user->name,
             customerEmail: $user->email,
-            ttlSeconds: max(1, (int) config('paymob.checkout_ttl_minutes', 30)) * 60,
+            ttlSeconds: max(1, (int) config('payments.checkout_ttl_minutes', 30)) * 60,
         )];
     }
 

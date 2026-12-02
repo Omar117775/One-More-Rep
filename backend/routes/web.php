@@ -31,8 +31,9 @@ use App\Http\Controllers\Web\Coach\CoachSubscriptionController;
 use App\Http\Controllers\Web\Coach\CoachTraineeScheduleController;
 use App\Http\Controllers\Web\LegalController;
 use App\Http\Controllers\Web\LocaleController;
+use App\Http\Controllers\Web\MockPaymentPageController;
 use App\Http\Controllers\Web\PasswordResetController;
-use App\Http\Controllers\Web\PaymobReturnController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,9 +42,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Home: guests go to the login page; a signed-in admin/coach is forwarded to their dashboard by the login action (a
+// signed-in trainee gets the login page too, never a redirect back to "/" because the guest middleware sends them here).
+Route::get('/', fn () => Auth::check()
+    ? app(AuthController::class)->showLoginForm()
+    : redirect()->route('login'));
 
 // Language switch (cookie only; validated ar|en, redirects to the previous same-host page)
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
@@ -68,8 +71,11 @@ Route::get('/account/delete', [AccountDeletionController::class, 'show'])->name(
 Route::post('/account/delete', [AccountDeletionController::class, 'destroy'])->middleware('throttle:account-deletion-web')->name('account.delete.destroy');
 Route::get('/account/deleted', [AccountDeletionController::class, 'done'])->name('account.delete.done');
 
-// Paymob redirect target. Read-only: it never changes a payment; activation happens only in the signed webhook.
-Route::get('/payments/paymob/return', PaymobReturnController::class)->middleware('throttle:60,1')->name('payments.paymob.return');
+// Mock gateway hosted page (test mode only; 404 unless PAYMENTS_GATEWAY=mock). Signed, expiring URLs; no login.
+Route::middleware(['signed', 'throttle:60,1'])->group(function () {
+    Route::get('/payments/mock/{payment}', [MockPaymentPageController::class, 'show'])->whereNumber('payment')->name('payments.mock.show');
+    Route::post('/payments/mock/{payment}/{outcome}', [MockPaymentPageController::class, 'complete'])->whereNumber('payment')->whereIn('outcome', ['success', 'decline'])->name('payments.mock.complete');
+});
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
@@ -88,7 +94,7 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:coach'])->prefix('coa
     // Renewal stays open to an expired coach (NOT behind `subscription.active`), like the API payment routes.
     Route::get('/subscription', [CoachSubscriptionController::class, 'show'])->name('subscription');
     Route::post('/subscription/payments', [CoachSubscriptionController::class, 'storePayment'])->middleware(['legacy:manual_payments', 'throttle:payments'])->name('subscription.payments.store');
-    // Online checkout (Paymob): the POST creates the checkout, the GET hands the browser over to the hosted page.
+    // Online checkout (unavailable gateway: only a 100 % voucher activates).
     Route::post('/subscription/checkout', [CoachSubscriptionController::class, 'checkout'])->middleware('throttle:checkout')->name('subscription.checkout');
     Route::get('/subscription/checkout/{payment}', [CoachSubscriptionController::class, 'continueCheckout'])->whereNumber('payment')->name('subscription.checkout.continue');
     Route::post('/subscription/checkout/{payment}/cancel', [CoachSubscriptionController::class, 'cancelCheckout'])->middleware('throttle:checkout')->whereNumber('payment')->name('subscription.checkout.cancel');

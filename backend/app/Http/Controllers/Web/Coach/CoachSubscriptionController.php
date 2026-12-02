@@ -22,7 +22,7 @@ use Illuminate\View\View;
 
 /**
  * Coach renewal page. Deliberately NOT behind `subscription.active`: an expired coach must be able to renew.
- * Renewal is an online Paymob checkout (CheckoutService: server-side price, no voucher for coaches, the
+ * Renewal is an online checkout (CheckoutService: server-side price, no voucher for coaches, the
  * subscription starts only after the signed gateway callback). The manual payment form is retired (410 / flash).
  */
 class CoachSubscriptionController extends Controller
@@ -50,6 +50,7 @@ class CoachSubscriptionController extends Controller
             'payments' => Payment::query()->with('receipt:id,payment_id,number')->where('user_id', $user->id)->orderByDesc('id')->limit(self::LIST_LIMIT)->get(),
             'methods' => $this->gateway->availableMethods(),
             'paymentsAvailable' => $this->gateway->isConfigured(),
+            'testMode' => $this->checkout->testMode(),
         ]);
     }
 
@@ -95,7 +96,7 @@ class CoachSubscriptionController extends Controller
         );
     }
 
-    /** GET hand-over to Paymob: a redirect after a GET is not blocked by the form-action CSP. Own pending payments only. */
+    /** GET hand-over to the hosted page: a redirect after a GET is not blocked by the form-action CSP. Own pending payments only. */
     public function continueCheckout(Request $request, int $payment): RedirectResponse
     {
         $user = $this->coach($request);

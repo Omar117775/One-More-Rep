@@ -179,7 +179,7 @@ class _VerifyEmailCardState extends State<VerifyEmailCard> {
   }
 }
 
-/// Selected plan and its preview-only checkout (no payment processing). A collapsed secondary entry still redeems an EXISTING activation
+/// Selected plan and its server-priced checkout (voucher, test-mode payment). A collapsed secondary entry still redeems an EXISTING activation
 /// code (legacy): the code plus the selected `plan_id` go to the server.
 class PlanActivationSection extends StatefulWidget {
   const PlanActivationSection({
@@ -330,6 +330,8 @@ class _PlanActivationSectionState extends State<PlanActivationSection> {
         CheckoutPanel(
           key: ValueKey('checkout-plan-${plan.id}'),
           plan: CheckoutPlanPreview.fromActivationPlan(strings, plan),
+          celebrate: widget.celebrate,
+          onDone: widget.onDone,
         ),
         const SizedBox(height: AppSpacing.md),
         LegacyCodeEntry(

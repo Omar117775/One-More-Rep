@@ -18,8 +18,8 @@ import 'coach_repository.dart';
 import '../../design/app_icons.dart';
 
 /// The service plans one coach's [service] can be bought with. Plans and
-/// prices come from the server; choosing one opens the preview-only
-/// checkout (no payment processing).
+/// prices come from the server; choosing one opens the server-priced
+/// checkout (voucher, test-mode payment).
 class CoachServicePlansScreen extends StatefulWidget {
   const CoachServicePlansScreen({
     required this.coachId,
@@ -163,6 +163,7 @@ class _CoachServicePlansScreenState extends State<CoachServicePlansScreen> {
                                 plan: CheckoutPlanPreview.fromSubscriptionPlan(
                                   strings,
                                   plan,
+                                  relationshipId: catalog.relationshipId,
                                 ),
                               ),
                             ),

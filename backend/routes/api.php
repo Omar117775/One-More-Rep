@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\V1\Directory\FoodController as FoodDirectoryControl
 use App\Http\Controllers\Api\V1\Payments\ActivationCodeController;
 use App\Http\Controllers\Api\V1\Payments\CheckoutController;
 use App\Http\Controllers\Api\V1\Payments\DiscountController;
+use App\Http\Controllers\Api\V1\Payments\MockPaymentController;
 use App\Http\Controllers\Api\V1\Payments\PaymentController;
 use App\Http\Controllers\Api\V1\Payments\ReceiptController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
@@ -75,15 +76,17 @@ use App\Http\Controllers\Api\V1\Trainee\ScheduleController as TraineeScheduleCon
 use App\Http\Controllers\Api\V1\Trainee\WorkoutAssignmentController as TraineeWorkoutAssignmentController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutProgramController as TraineeWorkoutProgramController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutSessionController as TraineeWorkoutSessionController;
-use App\Http\Controllers\Api\V1\Webhooks\PaymobWebhookController;
 use App\Http\Middleware\AssignRequestId;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // Public connectivity probe for the mobile app (before and after login) and platform health checks
     // No internals: a fixed body whose `service` marker lets the client tell this API apart
-    // from a captive portal or another server that happens to answer with 200. The handler reads no data, but
-    // `throttle:api` counts in the cache store (database on staging), so the probe also needs the database.
+    // from a captive portal or another server that happens to answer with 200. The handler reads no data and runs
+    // NO database query when CACHE_STORE is file/array/redis (`throttle:api` counts in the cache store only): it is
+    // pinged every 10 minutes and a serverless database (Neon) must be able to sleep. With CACHE_STORE=database the
+    // limiter would query the cache table, so keep the cache store off the database on such hosts (guard test:
+    // HealthEndpointTest).
     // TrustHostsFromConfig exempts exactly GET/HEAD of this path from the host allow-list: keep the handler
     // free of URLs, input and extra middleware (guard test in ProductionHardeningTest).
     Route::middleware(['throttle:api'])->get('/health', function () {
@@ -99,9 +102,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/forgot-password', [ForgotPasswordController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/reset-password', [ResetPasswordController::class, 'store']);
     // PUBLIC: opened from a mail client, so no bearer. Signed URL + constant-time hash check in the controller.
-    // Paymob transaction callback: no session or token and no CSRF (api routes), authenticated by its HMAC only.
-    Route::post('/webhooks/paymob', PaymobWebhookController::class)->middleware('throttle:paymob-webhook');
-
     Route::middleware(['signed', 'throttle:api'])->get('/auth/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->name('verification.verify');
 
     // Authenticated
@@ -157,13 +157,15 @@ Route::prefix('v1')->group(function () {
             Route::post('/activation-codes/redeem', [ActivationCodeController::class, 'redeem'])->middleware('throttle:activation-redeem');
         });
 
-        // Online checkout (Paymob). NOT behind `activated`: an unactivated trainee pays to activate, and polls the payment
+        // Online checkout. NOT behind `activated`: an unactivated trainee pays to activate, and polls the payment
         // until it is paid. NOT behind `subscription.active`: an expired user pays to renew. Own payments only (404 otherwise).
         Route::middleware(['verified', 'role:coach,trainee'])->group(function () {
             Route::post('/checkout/quote', [CheckoutController::class, 'quote'])->middleware('throttle:checkout');
             Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
             Route::get('/payments/{payment}', [PaymentController::class, 'show'])->whereNumber('payment');
             Route::post('/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->whereNumber('payment')->middleware('throttle:checkout');
+            // Test mode only (404 unless PAYMENTS_GATEWAY=mock): completes the caller's own pending mock payment.
+            Route::post('/payments/{payment}/mock/complete', [MockPaymentController::class, 'complete'])->whereNumber('payment')->middleware('throttle:mock-payments');
         });
 
         // Purchases (M5), email-verified like the other coach/trainee routes. Payment history before activation is blocked.
@@ -409,7 +411,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/discounts', [AdminDiscountController::class, 'store']);
         Route::post('/discounts/{discount}/revoke', [AdminDiscountController::class, 'revoke'])->whereNumber('discount');
 
-        // Code-based percentage vouchers (Paymob migration). Super admin only; every write is audited.
+        // Code-based percentage vouchers (payment migration). Super admin only; every write is audited.
         Route::get('/discount-vouchers', [AdminDiscountVoucherController::class, 'index']);
         Route::post('/discount-vouchers', [AdminDiscountVoucherController::class, 'store']);
         Route::get('/discount-vouchers/{voucher}', [AdminDiscountVoucherController::class, 'show'])->whereNumber('voucher');

@@ -1,266 +1,201 @@
-# One More Rep - Payments, Vouchers, Receipts and Activation (online checkout with Paymob)
+# One More Rep - Payments, Vouchers, Receipts and Activation (provider-agnostic checkout)
 
-> **Status 2026-11-27 (owner decision): payments are disabled and the app's payment screens are a visual preview.** This document describes the dormant Paymob design kept in the code: no credentials are configured, payable checkout answers `payments_unavailable`, and the app never calls checkout. A public release with paid digital subscriptions needs Apple In-App Purchase / Google Play Billing instead (`docs/release/STORE_COMPLIANCE_REPORT.md`). See `docs/operations/LOCAL_DEVELOPMENT.md`.
+> **Status 2026-12 (owner decision): the payment provider is not chosen and no real provider is integrated.** The backend
+> has a provider-agnostic gateway contract with two implementations: `none` (default, no online payment) and `mock`
+> (test environments only, no real money). The Paymob gateway was removed (see "History"). A real provider needs separate
+> owner approval. A public release with paid digital subscriptions needs Apple In-App Purchase / Google Play Billing
+> (`docs/release/STORE_COMPLIANCE_REPORT.md`). Everything from "Legacy manual payments" down describes the retired manual flow
+> (M5): those endpoints answer 410 for new submissions and issuance, but existing payments, receipts, codes and discounts stay.
 
-> **Current flow (2026-11-19): online checkout with Paymob.** Everything from "Legacy manual payments" down describes the
-> retired manual flow (M5). Those endpoints answer 410 for new submissions and issuance, but existing submitted payments,
-> receipts, codes and discounts are kept and honoured. See `PAYMOB_PAYMENT_MIGRATION_PLAN.md` for the decisions.
+## Gateway contract and configuration
 
-## Online checkout (Paymob)
+`App\Services\Payments\Contracts\PaymentGateway`: `name()`, `isConfigured()`, `availableMethods()`,
+`createCheckout(PaymentAttempt): GatewayCheckout{intentionId, orderId, checkoutUrl}`, `refund(Payment, amountMinor)` and
+`void(Payment)` returning `GatewayRefundResult{refundTransactionId, summary, confirmed}`. Failures throw `GatewayException`.
+`PAYMENTS_GATEWAY` (`config/payments.php`) selects the binding in `AppServiceProvider`:
+
+| Value | Class | Behaviour |
+|---|---|---|
+| `none` (default) | `UnavailablePaymentGateway` | Not configured, no methods. A payable checkout answers 503 `payments_unavailable`; quotes list no methods; refunds answer 503. A 100 % voucher (zero amount) still activates. |
+| `mock` | `Mock\MockPaymentGateway` | Test environments only. Methods `['card']` (stored as `card`; no new method value exists). Checkout URL is a temporary signed page of this app (`payments.mock.show`, 30 min); intention id `mock_int_<payment id>`, order id `mock_<payment id>`. Refund/void are accepted and confirmed immediately. |
+
+`php artisan app:production-check` FAILS when `PAYMENTS_GATEWAY=mock` and `APP_ENV=production` (a warning elsewhere), when the
+legacy flags are on, and when `DB_SSLMODE` is not `require`/`verify-ca`/`verify-full` for a non-local PostgreSQL host.
+
+## Online checkout
 
 ```
-client -- POST /api/v1/checkout/quote --> price, voucher %, discount, final   (nothing is stored)
+client -- POST /api/v1/checkout/quote --> price, voucher %, discount, final, test_mode   (nothing is stored)
 client -- POST /api/v1/checkout --------> final = 0  one transaction: voucher redeemed, payment fully_discounted,
                                                      receipt (price line + negative voucher line), subscription or
                                                      entitlement (source zero_value_voucher), account activated.
-                                                     The gateway is NEVER called.
+                                                     The gateway is NEVER called and no method is needed.
                                           final > 0  payment pending (reference PAY-..., expires in 30 min), voucher
-                                                     reserved, Paymob intention created, {checkout_url} returned.
-client -- opens checkout_url (Paymob Unified Checkout), polls GET /api/v1/payments/{id}
-Paymob -- POST /api/v1/webhooks/paymob?hmac=... --> verify HMAC-SHA512, match reference, check amount/currency/integration,
-                                                     idempotent on (gateway, transaction id, state) --> payment paid,
-                                                     voucher redeemed, receipt, subscription/entitlement
-                                                     (source gateway_payment, no activation code), account activated.
+                                                     reserved, gateway checkout created, {checkout_url, test_mode} returned.
+client -- opens checkout_url, polls GET /api/v1/payments/{id}
+mock   -- user (or test) completes the checkout, see "Mock completion"
+real   -- (future) a VERIFIED provider confirmation marks the payment paid exactly once, see "Plugging in a real provider"
 ```
 
-* **The server owns the price.** `CheckoutService` resolves the plan (active, account type must match the caller),
-  the coach override price for coaching services (`PlanPriceResolver`), the voucher and the final amount with
-  `PriceCalculator::quoteVoucher` (integer minor units, basis points, half-up). The client sends no price. Examples:
-  500.00 EGP at 20 % is 400.00 EGP; at 100 % it is 0.
-* **Nothing is delivered by the client or the redirect.** Only the signed webhook (or a zero-value checkout) delivers.
-  `GET /payments/paymob/return` is a read-only page: it ignores the query string, reads no payment and shows only a neutral
-  "payment received, return to the app" text (the app shows the real status).
-* **Roles.** Trainees buy platform plans and coaching services (their own live coach relationship); coaches buy coach
-  plans at full price (a voucher is refused with the same generic 422). Checkout is NOT behind the activation gate (an
-  unactivated trainee pays to activate) nor behind `subscription.active` (an expired user pays to renew). Unverified
-  email, super admins and role-less accounts are refused (403).
-* **Idempotency.** `idempotency_key` (UUID, unique per user) replays return the same payment and checkout URL without
-  a second gateway call (200 instead of 201). The same key for another purchase is 409 `idempotency_key_reused`. A second
-  checkout for the same user and purchase while one is pending returns the pending one (partial unique index).
-* **Expiry.** `payments:expire-checkouts` (every 5 minutes) moves pending checkouts past `checkout_expires_at` to
-  `expired`, releases their voucher slot and drops `checkout_url`. A pending checkout past its expiry is also closed
-  inline when the user retries the same key or starts the same purchase again, so an expired URL is never handed out.
-  A success callback that arrives after expiry is NOT activated; it is recorded as `payment.gateway_late_success` for
-  a manual refund.
-* **A declined card does not end the checkout.** Paymob lets the user retry inside the same checkout, so a declined
-  transaction is only recorded (`failure_reason = last_attempt_declined`): the payment stays `pending` and its voucher
-  stays reserved until a success arrives (then it is paid normally) or the checkout expires. `failed` is set only by a
-  gateway error when the checkout is created.
-* **No secret left behind.** `checkout_url` (it carries the client secret) is set to NULL as soon as a payment leaves
-  `pending`.
-* **Gateway not configured.** A paid checkout answers 503 `payments_unavailable`; quotes list no methods; a 100 %
-  voucher still activates.
+* **The server owns the price.** `CheckoutService` resolves the plan (active, account type must match the caller), the coach
+  override price for coaching services (`PlanPriceResolver`), the voucher and the final amount with
+  `PriceCalculator::quoteVoucher` (integer minor units, basis points, half-up). The client sends no price. 500.00 EGP at
+  20 % is 400.00 EGP; at 100 % it is 0. A voucher below 100 % can never produce a zero amount (floored at 1 minor unit).
+* **Nothing is delivered by the client or a browser redirect.** Only a verified confirmation (mock: `MockPaymentService`;
+  real provider: its verified callback) or a zero-value checkout delivers access.
+* **Roles.** Trainees buy platform plans and coaching services (own live coach relationship); coaches buy coach plans at full
+  price (a voucher is refused with the same generic 422). Checkout is NOT behind the activation gate nor `subscription.active`.
+  Unverified email, super admins and role-less accounts are refused (403).
+* **Idempotency.** `idempotency_key` (UUID, unique per user) replays return the same payment and checkout URL without a second
+  gateway call. The same key for another purchase is 409 `idempotency_key_reused`. A second checkout for the same purchase
+  while one is pending returns the pending one (partial unique index).
+* **Expiry.** `payments:expire-checkouts` (every 5 minutes) moves pending checkouts past `checkout_expires_at` to `expired`,
+  releases the voucher slot and drops `checkout_url`; a stale checkout is also closed inline.
+* **Cancel.** `POST /api/v1/payments/{id}/cancel` (own pending gateway checkout only): `canceled`, voucher released, audited.
+* **Amounts** are integer minor units, computed on the backend only; the client never sends an amount, percentage or status.
 
 ### Payment states
 
-`pending` -> `paid` | `failed` (gateway error at creation) | `expired` | `canceled`; `fully_discounted` (zero-value, terminal). The legacy
-`submitted`, `approved`, `rejected` stay for history. Only a `pending` payment changes state from a callback.
+`pending` -> `paid` | `failed` (gateway error at creation) | `expired` | `canceled`; `fully_discounted` (zero-value, terminal). The
+legacy `submitted`, `approved`, `rejected` stay for history. Only a `pending` payment changes state.
+
+### Mock completion (test mode only)
+
+One service method, `MockPaymentService::complete(Payment, 'success'|'decline')`, used by both entry points. Under a transaction
+with the payment row locked: only `gateway = mock` (else 404) and `pending` (else 409 `payment_not_pending`) and not past
+`checkout_expires_at` (else it is expired like `expireStale` and answers 409 `checkout_expired`).
+
+* `success`: `paid`, `paid_at`, `gateway_transaction_id = mock_txn_<id>`, voucher reservation redeemed, `PaymentFulfilmentService::fulfil`
+  (receipt, subscription/entitlement, activation), `checkout_url` nulled, audited `payment.gateway_paid`. A repeated success on
+  a paid payment returns it unchanged (never a second delivery). The amount is always the stored `final_minor`.
+* `decline`: stays `pending` with `failure_reason = last_attempt_declined` (the user may retry until expiry).
+
+Entry points:
+
+* `POST /api/v1/payments/{id}/mock/complete` body `{"outcome": "success"|"decline"}`: verified trainee or coach, OWN payment only
+  (404 otherwise), only while the bound gateway is `mock` (404 otherwise), throttle `mock-payments`; returns `{"data": PaymentResource}`.
+* Web: `GET /payments/mock/{payment}` (temporary signed URL, no login) shows only plan, amount, voucher line and
+  "TEST MODE - no real money, no card needed", with two POST buttons (signed URLs + CSRF) "Simulate success" / "Simulate decline".
+  404 unless the payment is a pending, unexpired mock payment and the bound gateway is `mock`. The coach dashboard checkout redirects
+  here. EN/AR, RTL.
+
+`test_mode` (true when the bound gateway is `mock`) is returned by the quote, the pending checkout response and the payment
+resource. The coach subscription page and the admin payment pages show a "Test payment" badge for `mock` payments.
+
+#### Hardening after the security review (2026-12-02)
+
+- The mock gateway is **never bound in production**: with `APP_ENV=production` the container binds
+  `UnavailablePaymentGateway` even if `PAYMENTS_GATEWAY=mock` (or a cached config) says otherwise. `app:production-check`
+  also fails on it.
+- Signed mock links expire at the earlier of `payments.mock_signed_url_minutes` and the checkout's `checkout_expires_at`;
+  a signature cannot be moved to another payment id. The page sends `Referrer-Policy: no-referrer` and shows only the
+  plan, the amounts and a generic "Discount" line (never the voucher code).
+- Audit: success is `payment.gateway_paid`, decline is `payment.gateway_failed`, both with `via: api|signed_page`.
+  Signed-page actions record **no actor** (the signed URL does not prove who clicked). A voucher reservation that is
+  missing at completion is audited as `payment.voucher_reservation_lost`.
+- Refunds: only the mock gateway may settle a refund synchronously. For any other gateway, a synchronous
+  "confirmed" answer leaves the refund `pending` until that provider's verified confirmation calls `confirm()`.
 
 ### Vouchers
 
 Code-based percentage vouchers (`discount_vouchers`), managed only by super admins (API `admin/discount-vouchers`, web
-`/admin/vouchers`). 15 % to 100 % (basis points 1500..10000, request validation and DB CHECK). Code optional on create
-(generated `OMR-XXXXXXXX`), normalized to upper case `[A-Z0-9-]`, unique, immutable. Optional assigned trainee, optional
-plan, `max_redemptions`, validity window, active flag. Eligibility: active, in window, assigned trainee matches (or
-unassigned), plan matches, free slot, and the user has no reserved/redeemed redemption of it. Every failure is the
-same 422 `voucher_invalid` (no oracle for other users' vouchers); failed attempts are rate limited (20/hour/user and
-60/hour/IP, and the IP limit only applies once failures came from at least 3 distinct accounts, so users behind one carrier NAT do not lock each other out; the per-IP key uses the client IP, so it depends on a correct `TRUSTED_PROXIES` behind a load balancer, see `docs/operations/PRODUCTION_READINESS.md`). Custom codes need 8-32 characters. A partial voucher never reaches a zero total: rounding is floored at
-1 minor unit, so only exactly 100 % (or a free plan) takes the zero-value path and the gateway is used for the rest.
+`/admin/vouchers`; coaches and trainees get 403). 15 % to 100 % (basis points 1500..10000, request validation and DB CHECK).
+Code optional on create (generated `OMR-XXXXXXXX`), 8-32 characters, normalized to upper case `[A-Z0-9-]`, unique, immutable.
+Optional assigned trainee, optional plan, `max_redemptions`, validity window, active flag. Eligibility: active, in window, assigned
+trainee matches (or unassigned), plan matches, free slot, and no reserved/redeemed redemption of it by the user. Every failure
+is the same 422 `voucher_invalid` (no oracle for other users' vouchers); failed attempts are rate limited (20/hour/user and
+60/hour/IP, the IP limit only once failures came from at least 3 distinct accounts; the per-IP key depends on a correct
+`TRUSTED_PROXIES`). Vouchers are trainee-only (coaches pay full price) and appear on receipts as a separate negative line.
 `redeemed_count` counts reserved + redeemed: a checkout reserves a slot (voucher row locked, conditional
-`UPDATE ... WHERE redeemed_count < max_redemptions`), payment success redeems it, failure/expiry releases it. Value,
-assignee and plan freeze once the voucher was used. Create/update/activate/deactivate/redeem/release are audited
-(`voucher.*`). Vouchers and activation codes are separate entities; the legacy id-based `discounts` are history only.
+`UPDATE ... WHERE redeemed_count < max_redemptions`, so two checkouts racing for the last slot cannot both win), payment success
+redeems it, failure/expiry/cancel releases it. Value, assignee and plan freeze once the voucher was used.
+Create/update/activate/deactivate/redeem/release are audited (`voucher.*`). The legacy id-based `discounts` are history only.
 
 ### Receipts
 
-One receipt per payment (existing unique). Price line, separate NEGATIVE voucher line ("Voucher CODE (20%)"), total =
-final. New snapshot columns `payment_method` (card | wallet | fully_discounted), `gateway_reference` (Paymob
-transaction id) and `paid_at`; the legacy `method` stays for manual receipts. `issued_by` of an online receipt is the
-payer (the column is NOT NULL); the audit log records `receipt.issued`. API fields: `method`, `gateway_reference`,
-`paid_at`, `payment_status`, `lines[]`, `total_minor`.
+One receipt per payment (existing unique). Price line, separate NEGATIVE voucher line ("Voucher CODE (20%)"), total = final.
+Snapshot columns `payment_method` (card | wallet | fully_discounted), `gateway_reference` (the gateway transaction id) and
+`paid_at`; the legacy `method` stays for manual receipts. Receipts and payment history are immutable (a refund never edits them).
 
-### Webhook security
+### Refunds and voids
 
-`POST /api/v1/webhooks/paymob` has no session and no CSRF (api routes) and is throttled per IP (default 120/min).
+Super admin only (API `admin/payments/{id}/refunds`, web payment page), reason required, audited. `RefundService::request`:
+under the payment row lock the amount cap is checked (SUM of requested + pending + succeeded refunds never exceeds `final_minor`)
+and a `requested` row is written; the gateway is called OUTSIDE the lock. Only a `paid` payment whose `gateway` is the bound
+gateway and that has a gateway transaction id is refundable (zero-value, pending and legacy manual payments answer 422
+`payment_not_refundable`; with `none` bound answers 503).
 
-1. HMAC-SHA512 over the documented field list (`PaymobGateway::HMAC_FIELDS`), booleans `true`/`false`, null or
-   missing as empty, `hash_equals`. Invalid or missing: event recorded as `rejected_signature` (no transaction id
-   stored, so a forgery cannot occupy the real event's key), response 403.
-2. Event claimed with `UNIQUE (gateway, gateway_transaction_id, event_type)` where the type carries the state
-   (`TRANSACTION:success`, `:pending`, `:failed`). A replay is a 200 `duplicate` with no side effects.
-3. Payment found by the SIGNED `obj.order.id` = `payments.gateway_order_id`. `merchant_order_id` (our reference) is
-   not part of the signature: it is only a fallback while `gateway_order_id` is still NULL, and when both are present
-   they must agree (else 422 `rejected_order`). Amount, currency and integration id must match (else 422
-   `rejected_*`, nothing changes); an unknown order is a 200 `unknown_order`.
-4. Paid only if `success && !pending && !is_voided && !is_refunded && !error_occured && !has_parent_transaction` and not
-   an uncaptured authorization (`is_auth && !is_capture`). `pending` and declined attempts leave the payment pending
-   (see above). Receipt, subscription and activation happen in the same transaction. If delivery fails after money was
-   taken (for example the coach relationship ended) the payment stays paid with its receipt,
-   `payment.gateway_fulfilment_failed` is audited and the callback is still acknowledged. A voucher reservation that
-   vanished never rolls the payment back: it is audited as `payment.voucher_reservation_lost`.
-5. Stored data: a bad-signature event keeps only `{keys, size, ip_hash}` (never the body); accepted events keep a
-   whitelist (ids, flags, amounts, the masked card number as given) without any billing name, email or phone.
-
-Secrets (`secret_key`, `hmac_secret`) live in `config/paymob.php` / `.env` only; they are never logged, stored,
-returned or sent to clients. Stored callback payloads contain no secrets. UNVERIFIED against the real sandbox: the
-checkout URL shape, the `hmac` query parameter, `billing_data.phone_number = "NA"`.
+* Gateway refused -> `failed`. Accepted and `confirmed` (mock) -> `succeeded` at once. Accepted but not confirmed (a real provider)
+  -> `pending` until that provider's VERIFIED confirmation calls `RefundService::confirm()` (idempotent).
+* A confirmed FULL refund cancels the subscription / service entitlement the payment bought (reason `refunded`); a partial refund
+  keeps access. `payments.refunded_minor` / `refund_status` (`none|partial|full`) are recomputed from succeeded refunds.
+* A refund stuck `requested`/`pending` can be closed as `failed` by a super admin after a grace period (`resolveStuck`; much longer
+  when the provider accepted it). It never marks anything succeeded.
+* Mock refunds: full -> access canceled, receipt untouched; partial -> access kept; void -> whole payment.
 
 ### Flutter API contract
 
-All bodies are JSON; errors use `{message, code, errors?}`. Auth: Bearer token, verified email, role trainee or coach.
-No activation needed.
+All bodies are JSON; errors use `{message, code, errors?}`. Auth: Bearer token, verified email, role trainee or coach. No activation needed.
 
 `POST /api/v1/checkout/quote`
 
 ```
 request : {"plan_id": 3, "relationship_id": 12, "service": "workout", "voucher_code": "SAVE20"}
-          relationship_id and service only for coaching-service plans; voucher_code optional (trainees only)
 200     : {"data": {"plan_id": 3, "price_minor": 50000, "voucher": {"code": "SAVE20", "percent_bp": 2000},
           "discount_minor": 10000, "final_minor": 40000, "currency": "EGP", "payment_required": true,
-          "methods": ["card", "wallet"]}}
-          voucher is null without a code; methods is [] when final_minor = 0 or the gateway is not configured
+          "methods": ["card"], "test_mode": true}}
+          methods is [] when final_minor = 0 or the gateway is `none`
 ```
 
 `POST /api/v1/checkout`
 
 ```
 request : {"plan_id": 3, "relationship_id": 12?, "service": "workout"?, "voucher_code": "SAVE20"?,
-           "method": "card" | "wallet" (required when final_minor > 0), "idempotency_key": "<uuid v4>"}
-201/200 : {"data": {"status": "pending", "payment_id": 41, "checkout_url": "https://.../unifiedcheckout/?..."}}
-          open checkout_url in the system browser, then poll GET /payments/41
+           "method": "card" (required when final_minor > 0), "idempotency_key": "<uuid v4>"}
+201/200 : {"data": {"status": "pending", "payment_id": 41, "checkout_url": "https://.../payments/mock/41?signature=...", "test_mode": true}}
 201/200 : {"data": {"status": "activated", "payment_id": 42, "receipt_number": "OMR-2026-000007"}}   (final = 0)
-200     : replay with the same key: same body. If that checkout is already closed:
-          {"data": {"status": "failed" | "expired" | "canceled", "payment_id": 41, "failure_reason": "..."}}
-          -> generate a new idempotency_key to start again
+200     : replay with the same key; a closed checkout answers {"status": "failed"|"expired"|"canceled", "failure_reason": "..."}
 ```
 
-`GET /api/v1/payments/{id}` (own payments only, 404 otherwise): `data.status` is one of `pending`, `paid`, `failed`,
-`expired`, `canceled`, `fully_discounted` (legacy `submitted`, `approved`, `rejected`), plus `gateway`, `method`,
-`final_minor`, `voucher {code, percent_bp}`, `paid_at`, `checkout_expires_at`, `failure_reason`, `receipt_number`
-and `checkout_url` (only while pending). A declined attempt keeps `status: pending` with `failure_reason:
-last_attempt_declined`: keep polling (the user may retry in the same checkout) until `paid` or `expired`.
-`/auth/me` then shows the activation.
+`GET /api/v1/payments/{id}` (own only, 404 otherwise): `status`, `gateway`, `test_mode`, `method`, `final_minor`,
+`voucher {code, percent_bp}`, `paid_at`, `checkout_expires_at`, `failure_reason`, `receipt_number`, `refund_status`,
+`refunded_minor`, `refunds[]`, and `checkout_url` (only while pending, only to the owner).
+`POST /api/v1/payments/{id}/mock/complete`: see "Mock completion".
 
-Error codes: 401 `unauthenticated`; 403 `forbidden` (role), `account_disabled`, email not verified; 404 `not_found`;
-409 `idempotency_key_reused`, `checkout_conflict`; 422 `validation_failed` (plan, relationship, service, method,
-idempotency_key), 422 `voucher_invalid` (any voucher problem); 429 `too_many_requests`; 502 `gateway_error` (the payment
-is marked failed and its voucher released; retry with a new key); 503 `payments_unavailable`.
+Error codes: 401 `unauthenticated`; 403 `forbidden`, `account_disabled`; 404 `not_found`; 409 `idempotency_key_reused`,
+`checkout_conflict`, `payment_not_cancelable`, `payment_not_pending`, `checkout_expired`; 422 `validation_failed`, `voucher_invalid`;
+429 `too_many_requests`; 502 `gateway_error` (payment marked failed, voucher released); 503 `payments_unavailable`.
+Admin-only: `payment_not_refundable`, `refund_amount_exceeds_remaining`, `refund_amount_invalid`, `refund_in_progress`.
 
-### Webhook retry and reconciliation (PM-06, PM-04)
+### Plugging in a real provider (requires owner approval)
 
-A signature-verified event is never lost:
+1. Implement `PaymentGateway` (a hosted checkout; create the checkout from the server-built `PaymentAttempt` only; never log
+   credentials; credentials only in server environment variables, never in Flutter, Git or logs). Add the value to
+   `PAYMENTS_GATEWAY` and the binding in `AppServiceProvider`.
+2. Add a public, rate-limited callback route authenticated by the provider's signature, checked before anything else. Match the
+   payment by the signed order id, validate amount, currency and integration, claim the event idempotently, move `pending` to
+   `paid` only (never double activation) and reuse `PaymentFulfilmentService::fulfil` and `DiscountVoucherService::redeemReserved`
+   under the payment row lock, like `MockPaymentService`. A browser redirect is never proof of payment.
+3. Return `confirmed = false` from refund/void and call `RefundService::confirm()` from the verified reversal confirmation.
+4. Never store card numbers or CVV values; a WhatsApp message is never proof of payment. Live credentials need separate approval.
+5. Extend the production check (credentials present, https URLs) and the tests; refresh this document.
 
-- Its payment cannot be found yet (`unknown_order`, the callback can beat the stored order id) or processing throws: the event is
-  stored in `payment_gateway_events` with `processing_status = retry`, `attempts`, `next_attempt_at` and a bounded `last_error`
-  (exception class only) and acknowledged **200** (`outcome: unknown_order` / `queued_for_retry`). An early event is stored without
-  its transaction id (it cannot occupy the idempotency key of a genuine callback); the key is taken when it is processed.
-- `payments:process-gateway-events` (every minute) replays the stored body through the same code: same unique claim
-  `UNIQUE(gateway, gateway_transaction_id, event_type)`, same payment row lock, so a payment is activated once however many
-  retries or provider re-sends happen. Back-off 1, 2, 5, 10, 30, 60, 120, 240, 360 min; after `PAYMOB_RETRY_MAX_ATTEMPTS`
-  (12, about 26 h) the event is `failed` and `payment.gateway_event_unresolved` is audited.
-- `payments:reconcile` reports unresolved events, pending payments past expiry, late successes and stuck refunds (exit 1 when any).
-- `processing_status`: `received | processed | retry | failed | ignored`.
-- Flood control: a verified-but-rejected callback (`rejected_order/amount/currency/integration`) is stored once per
-  (signed transaction id, outcome) and bad-signature callbacks once per (IP hash, minute); repeats and replays only increment
-  `occurrences`. Rows are bounded; rejections still never take the transaction key.
-
-### Refunds and voids (PM-09; owner approved)
-
-Super admin only (policy `PaymentPolicy::refund`); every action is audited. Only PAID gateway payments (not zero-value, not
-legacy manual, not pending): `422 payment_not_refundable`.
-
-1. `POST /api/v1/admin/payments/{id}/refunds` `{kind: "refund"|"void", amount: "150.00" (required for refund, major units),
-   reason (required, 3..1000), idempotency_key?: uuid}`. Under the payment row lock the service checks that
-   SUM(requested + pending + succeeded) never exceeds `final_minor` (422 `refund_amount_exceeds_remaining`, with
-   `remaining_minor`), blocks a second request while one is being sent (409 `refund_in_progress`) and replays a repeated
-   `idempotency_key` (409 `idempotency_key_reused` if it differs). A row is created `requested`, then the provider is called
-   outside the lock.
-2. Provider accepted -> `pending`. Provider refused -> `failed`, no state change, `502 gateway_error`. Timeout / 5xx (outcome
-   unknown) -> stays `pending` (`failure_reason: provider_unreachable`) and keeps its amount reserved, so it cannot be repeated
-   blindly; `payments:reconcile` reports it. Gateway not configured -> `503 payments_unavailable`.
-3. **Only a signature-verified child-transaction callback marks a refund `succeeded`**: `has_parent_transaction` and
-   `is_refunded` (refund) or `is_voided` (void), same signed order id as the payment, `success`, amount equal to the open
-   refund (matched by provider transaction id, else by order + kind + amount). The synchronous provider answer never confirms
-   a refund, even when it claims `is_refunded`. On confirmation: `confirmed_at`, `payments.refunded_minor` and `refund_status`
-   (`none | partial | full`) are updated. A mismatching amount is `rejected_amount` (422, key not burned), a parent id of another
-   transaction `rejected_order`, a child callback with no matching open refund is `ignored` and audited
-   `payment.refund_unmatched` (for example a refund made in the Paymob dashboard), a callback with `success=false` marks the
-   refund `failed`.
-4. A confirmed FULL refund cancels the subscription (`SubscriptionService::cancel`, reason `refunded`) or the service
-   entitlement (`RelationshipService::revokeService`, reason `refunded`) created by that payment; a PARTIAL refund keeps
-   access. A cancel failure is audited (`payment.refund_entitlement_cancel_failed`) and does not undo the confirmed refund.
-5. Receipts stay immutable. Refunds are separate records: `refund_status`, `refunded_minor`, `refunded_display` and `refunds[]`
-   on the payment resource, and `refund_status`, `refunded_minor`, `refunds[]` on the receipt resource (the owner sees
-   `id, kind, status, amount_minor, amount_display, currency, requested_at, confirmed_at`; admins also `reason, requested_by,
-   failure_reason, gateway_refund_transaction_id`).
-6. `GET /api/v1/admin/payments/{id}/refunds` lists them. The admin web payment page has the form (reason required, confirm
-   dialog) and the refund table.
-
-Audit actions: `payment.refund_requested`, `payment.refund_provider_error`, `payment.refund_confirmed`,
-`payment.refund_failed`, `payment.refund_unmatched`, `payment.refund_entitlement_cancel_failed`.
-
-**UNVERIFIED against the Paymob sandbox** (no sandbox yet): refund `POST {base}/api/acceptance/void_refund/refund`
-`{transaction_id, amount_cents}`, void `POST {base}/api/acceptance/void_refund/void` `{transaction_id}`, the authorization
-header (`Authorization: Token <key>`; scheme and key configurable via `PAYMOB_REFUND_AUTH_SCHEME` / `PAYMOB_REFUND_AUTH_KEY`,
-default the secret key; paths via `PAYMOB_REFUND_PATH` / `PAYMOB_VOID_PATH`), the response shape (`id`, `success`), whether the
-refund callback carries the refund transaction id as `obj.id` and the parent as `obj.parent_transaction`, and whether a void is
-still possible after settlement. Confirm all of them before enabling refunds in production.
-
-7. Event keys: a refund / void child has its own states under one transaction id, so the idempotency key carries the state
-   (`TRANSACTION:refunded_pending`, `TRANSACTION:refunded_success`, `TRANSACTION:voided_failed`, ...): the final callback is never
-   dropped as a duplicate of the pending one. A child (`has_parent_transaction`) whose refunded/voided flags are false (a
-   declined refund) is routed to the refund it matches (same order, amount, kind unknown) and marks it `failed`; a successful
-   child without a refunded/voided flag never confirms anything. The amount fallback only claims a refund whose provider
-   transaction id is still unknown; a refund that already has an id is only matched by that id.
-8. Stuck refunds: `POST /api/v1/admin/payments/{id}/refunds/{refund}/resolve` `{reason}` (and the "Resolve as failed" button on
-   the admin payment page) closes a refund that is `requested` / `pending` for longer than
-   `PAYMOB_REFUND_RESOLVE_GRACE_MINUTES` (15) as `failed` (`failure_reason: resolved_by_admin`, audited `payment.refund_failed`
-   with the resolution reason). Errors: 422 `refund_resolve_too_early`, 409 `refund_not_resolvable`. It never marks anything
-   succeeded; if Paymob did execute the refund, its late callback finds no open refund and is flagged `payment.refund_unmatched`:
-   check the Paymob dashboard before resolving.
-   Resolve rules: a refund the provider ACCEPTED (provider id or success in its answer) is refused with 409
-   `refund_not_resolvable` until `PAYMOB_REFUND_ACCEPTED_RESOLVE_GRACE_HOURS` (72) have passed, because freeing its amount could let
-   a second refund return up to twice the payment; only `requested` / ambiguous (timeout) rows resolve after the short grace. A
-   resolved refund stays reconcilable: its late success callback, matched by the EXACT provider transaction id only, marks it
-   `succeeded` (`payment.refund_resolved_then_confirmed`), recomputes `refunded_minor` / `refund_status` and cancels access when full.
-   If the total of succeeded refunds then exceeds `final_minor` it is audited `payment.refund_over_refunded` and listed by
-   `payments:reconcile` (the column itself stays bounded to `final_minor` by its CHECK; the true sum is in `payment_refunds`).
-   A declined child without reversal flags only fails a refund through an exact provider transaction id, never by amount.
-9. A confirmed full refund revokes the entitlement even if the requesting admin was deactivated or de-identified since (the
-   revoke is not re-authorized; if the requester row is gone, the oldest super admin or the payer is the system actor); a failure to cancel is audited `payment.refund_entitlement_cancel_failed`, never silent.
-
-### Cancel an abandoned checkout (PM-08)
-
-`POST /api/v1/payments/{id}/cancel` (verified, trainee or coach, own payment only: others 404). Only a PENDING gateway checkout:
-status `canceled`, `failure_reason: canceled_by_user`, `checkout_url` null, voucher released, audited `payment.canceled`;
-otherwise `409 payment_not_cancelable`. Response: the payment resource. A canceled payment no longer blocks account deletion.
-If the user still pays in the already open hosted page the callback finds a closed payment: it is never delivered and is audited
-`payment.gateway_late_success` (refund manually). The coach web subscription page has a "Cancel checkout" button.
-
-Cancel does NOT cancel or void the Paymob intention (no intention cancel endpoint is relied upon; UNVERIFIED whether the current
-Paymob API offers one). The hosted checkout therefore stays payable until Paymob's own expiry. If the customer pays after the
-cancel, the signed callback finds a closed payment, nothing is delivered, `payment.gateway_late_success` is audited and
-`payments:reconcile` lists it: refund it from the Paymob dashboard. See `docs/release/STAGING_RUNBOOK.md`.
-
-### API contract additions (Flutter)
-
-- New endpoint `POST /api/v1/payments/{id}/cancel` (above), throttled like checkout; not behind the activation gate.
-- Payment resource (`GET /payments`, `/payments/{id}`) adds `refund_status` (`none|partial|full`), `refunded_minor`,
-  `refunded_display`, and on `GET /payments/{id}` `refunds[]`. Receipt resource (`/receipts`, `/receipts/{id}`) adds
-  `refund_status`, `refunded_minor`, and on the detail `refunds[]`. `total_minor` and `lines` never change.
-- New error codes: `payment_not_cancelable` (409). Admin-only: `payment_not_refundable`, `refund_amount_exceeds_remaining`,
-  `refund_amount_invalid`, `refund_in_progress`, `idempotency_key_reused`, `gateway_error`, `payments_unavailable`.
-- The activation gate 403 message is now "Choose a plan to activate your account." (code `activation_required` unchanged).
-
-### Operations notes (PM-10, PM-12)
+### Operations notes
 
 `CACHE_STORE` must be shared (`database` or `redis`) and `TRUSTED_PROXIES` an explicit list, or per-IP limits and the voucher
-distinct-account counter (atomic: `Cache::add` marker per address, account and hour plus `Cache::increment`) are wrong.
-`LEGACY_MANUAL_PAYMENTS_ENABLED` and `LEGACY_CODE_ISSUANCE_ENABLED` must stay false. `app:production-check` fails on all of these.
-`app:production-check` additionally fails when a configured gateway has no `PAYMOB_HMAC_SECRET`, or `PAYMOB_BASE_URL` /
-the notification / redirection URLs (or the APP_URL they derive from) are not https, and warns that `payments:reconcile` must be
-monitored once Paymob is live.
-Migration convention for new constraints on existing tables: `docs/database/MIGRATION_CONVENTIONS.md` (NOT VALID, then VALIDATE).
+distinct-account counter are wrong (`/api/v1/health` itself runs no database query when the cache store is not `database`).
+`LEGACY_MANUAL_PAYMENTS_ENABLED` and `LEGACY_CODE_ISSUANCE_ENABLED` must stay false; `PAYMENTS_GATEWAY` must not be `mock` in
+production. `app:production-check` checks all of these. Migration convention for new constraints on existing tables:
+`docs/database/MIGRATION_CONVENTIONS.md` (NOT VALID, then VALIDATE).
+
+### History: Paymob (removed 2026-12)
+
+2026-11-19 to 2026-11-27 the checkout used Paymob (Unified Checkout intention API, HMAC-SHA512 verified webhook, redirect page,
+retry queue `payment_gateway_events` and `payments:process-gateway-events`, refund confirmation by signed child-transaction
+callbacks). It was never configured with real credentials and was removed in 2026-12 in favour of the provider-agnostic contract
+above. Kept as history: the payments, `payment_refunds` and `payment_gateway_events` tables and rows with `gateway = paymob`,
+`PAYMOB_PAYMENT_MIGRATION_PLAN.md`, and the QA evidence under `docs/qa`. The webhook route, return page, gateway class, event
+service and `config/paymob.php` no longer exist.
 
 ## Legacy manual payments (retired for new purchases)
 

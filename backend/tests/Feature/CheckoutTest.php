@@ -13,23 +13,22 @@ use App\Models\ServiceEntitlement;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
-use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesActivationData;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesPaymob;
+use Tests\Concerns\FakesPaymentGateway;
+use Tests\Support\FakePaymentGateway;
 
-/** Quote and checkout (Paymob migration): server-side price, vouchers, zero-value activation, idempotency. */
+/** Quote and checkout: server-side price, vouchers, zero-value activation, idempotency. */
 class CheckoutTest extends FeatureTestCase
 {
     use CreatesActivationData;
     use CreatesTrainingData;
     use CreatesUsers;
-    use FakesPaymob;
+    use FakesPaymentGateway;
 
     protected bool $autoSubscribe = false;
 
@@ -42,7 +41,7 @@ class CheckoutTest extends FeatureTestCase
         parent::setUp();
         $this->admin = $this->createSuperAdmin();
         $this->plan = $this->makePlan('trainee', ['price_minor' => 50000, 'created_by' => $this->admin->id]);
-        $this->configurePaymob();
+        $this->useFakeGateway();
     }
 
     private function voucher(int $percentBp, array $attributes = []): DiscountVoucher
@@ -92,6 +91,7 @@ class CheckoutTest extends FeatureTestCase
                 'currency' => 'EGP',
                 'payment_required' => true,
                 'methods' => ['card', 'wallet'],
+                'test_mode' => false,
             ]]);
     }
 
@@ -162,11 +162,9 @@ class CheckoutTest extends FeatureTestCase
         $this->postJson('/api/v1/checkout/quote', ['plan_id' => $coachPlan->id, 'voucher_code' => 'COACHFREE'])
             ->assertStatus(422)->assertJsonPath('code', 'voucher_invalid');
 
-        $this->fakePaymobIntentions();
         $this->postJson('/api/v1/checkout', $this->body($coachPlan, ['voucher_code' => 'COACHFREE', 'method' => 'card']))
             ->assertStatus(422)->assertJsonPath('code', 'voucher_invalid');
 
-        Http::assertNothingSent();
         $this->assertSame(0, Payment::query()->count());
     }
 
@@ -174,8 +172,7 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_a_100_percent_voucher_activates_without_any_gateway_call(): void
     {
-        Http::fake();
-        $this->configurePaymob(['secret_key' => '', 'public_key' => '', 'hmac_secret' => '', 'card_integration_id' => '', 'wallet_integration_id' => '']);
+        $this->useUnavailableGateway();
 
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(10000, ['code' => 'FREE100']);
@@ -183,8 +180,6 @@ class CheckoutTest extends FeatureTestCase
         $response = $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'free100']))
             ->assertCreated()
             ->assertJsonPath('data.status', 'activated');
-
-        Http::assertNothingSent();
 
         $payment = Payment::query()->findOrFail($response->json('data.payment_id'));
         $this->assertSame(PaymentStatus::FULLY_DISCOUNTED, $payment->status);
@@ -226,7 +221,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_a_zero_value_checkout_is_idempotent_and_never_double_redeems(): void
     {
-        Http::fake();
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(10000, ['code' => 'FREE100', 'max_redemptions' => 5]);
         $body = $this->body($this->plan, ['voucher_code' => 'FREE100']);
@@ -244,12 +238,10 @@ class CheckoutTest extends FeatureTestCase
         $other = $this->makePlan('trainee', ['created_by' => $this->admin->id]);
         $this->postJson('/api/v1/checkout', ['plan_id' => $other->id, 'idempotency_key' => $body['idempotency_key']])
             ->assertStatus(409)->assertJsonPath('code', 'idempotency_key_reused');
-        Http::assertNothingSent();
     }
 
     public function test_zero_value_service_purchase_creates_an_entitlement_not_a_subscription(): void
     {
-        Http::fake();
         $trainee = $this->unactivatedTrainee();
         $coach = $this->createCoach();
         $relationship = $this->liveRelationship($coach, $trainee);
@@ -263,14 +255,12 @@ class CheckoutTest extends FeatureTestCase
         $entitlement = ServiceEntitlement::query()->where('relationship_id', $relationship->id)->firstOrFail();
         $this->assertSame('zero_value_voucher', $entitlement->source->value);
         $this->assertNotNull($trainee->fresh()->activated_at);
-        Http::assertNothingSent();
     }
 
     // --------------------------------------------------------- partial / paid
 
-    public function test_partial_checkout_creates_one_intention_with_the_final_amount_and_delivers_nothing(): void
+    public function test_partial_checkout_creates_one_checkout_with_the_final_amount_and_delivers_nothing(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(2000, ['code' => 'SAVE20']);
 
@@ -280,31 +270,14 @@ class CheckoutTest extends FeatureTestCase
 
         $payment = Payment::query()->findOrFail($response->json('data.payment_id'));
 
-        $this->assertStringStartsWith('https://paymob.test/unifiedcheckout/?', $response->json('data.checkout_url'));
-        $this->assertStringContainsString('publicKey=pk_test_public_value', $response->json('data.checkout_url'));
-        $this->assertStringContainsString('clientSecret=cs_test_1', $response->json('data.checkout_url'));
-        $this->assertStringNotContainsString('sk_test_secret_value', $response->getContent());
-
-        Http::assertSentCount(1);
-        Http::assertSent(function (HttpRequest $request) use ($payment): bool {
-            $body = $request->data();
-
-            return $request->url() === 'https://paymob.test/v1/intention/'
-                && $request->hasHeader('Authorization', 'Token sk_test_secret_value')
-                && $body['amount'] === 40000
-                && $body['currency'] === 'EGP'
-                && $body['payment_methods'] === [111111]
-                && $body['special_reference'] === $payment->reference
-                && array_sum(array_column($body['items'], 'amount')) === 40000
-                && $body['notification_url'] === 'https://api.example.test/api/v1/webhooks/paymob'
-                && $body['expiration'] === 1800;
-        });
+        $this->assertStringStartsWith('https://checkout.example.test/pay/', $response->json('data.checkout_url'));
+        $this->assertSame(1, FakePaymentGateway::$created);
 
         $this->assertSame(PaymentStatus::PENDING, $payment->status);
         $this->assertSame(50000, $payment->price_minor);
         $this->assertSame(10000, $payment->discount_minor);
         $this->assertSame(40000, $payment->final_minor);
-        $this->assertSame('paymob', $payment->gateway);
+        $this->assertSame('fake', $payment->gateway);
         $this->assertSame('int_1', $payment->gateway_intention_id);
         $this->assertSame('7001', $payment->gateway_order_id);
         $this->assertNotNull($payment->checkout_expires_at);
@@ -321,7 +294,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_an_idempotent_retry_returns_the_same_checkout_and_sends_no_second_request(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
         $body = $this->body($this->plan, ['method' => 'wallet']);
 
@@ -329,28 +301,25 @@ class CheckoutTest extends FeatureTestCase
         $second = $this->postJson('/api/v1/checkout', $body)->assertOk();
 
         $this->assertSame($first->json('data'), $second->json('data'));
-        Http::assertSentCount(1);
-        Http::assertSent(fn (HttpRequest $request) => $request->data()['payment_methods'] === [222222]);
+        $this->assertSame(1, FakePaymentGateway::$created);
         $this->assertSame(1, Payment::query()->count());
     }
 
     public function test_a_second_checkout_for_the_same_purchase_returns_the_pending_one(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
 
         $first = $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'card']))->assertCreated();
         $second = $this->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'card']))->assertOk();
 
         $this->assertSame($first->json('data.payment_id'), $second->json('data.payment_id'));
-        Http::assertSentCount(1);
+        $this->assertSame(1, FakePaymentGateway::$created);
         $this->assertSame(1, Payment::query()->count());
     }
 
     public function test_paid_checkout_answers_503_when_the_gateway_is_not_configured(): void
     {
-        Http::fake();
-        $this->configurePaymob(['secret_key' => '', 'hmac_secret' => '']);
+        $this->useUnavailableGateway();
         $trainee = $this->unactivatedTrainee();
         $this->voucher(2000, ['code' => 'SAVE20']);
 
@@ -359,14 +328,12 @@ class CheckoutTest extends FeatureTestCase
 
         $this->postJson('/api/v1/checkout/quote', ['plan_id' => $this->plan->id])->assertOk()->assertJsonPath('data.methods', []);
 
-        Http::assertNothingSent();
         $this->assertSame(0, Payment::query()->count());
         $this->assertSame(0, DiscountVoucher::query()->sum('redeemed_count'));
     }
 
     public function test_a_paid_checkout_needs_an_available_method_and_a_uuid_key(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
 
         $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan))->assertStatus(422)->assertJsonValidationErrors('method');
@@ -374,22 +341,14 @@ class CheckoutTest extends FeatureTestCase
         $this->postJson('/api/v1/checkout', ['plan_id' => $this->plan->id, 'method' => 'card'])->assertStatus(422)->assertJsonValidationErrors('idempotency_key');
         $this->postJson('/api/v1/checkout', ['plan_id' => $this->plan->id, 'method' => 'card', 'idempotency_key' => 'not-a-uuid'])->assertStatus(422);
 
-        $this->configurePaymob(['wallet_integration_id' => '']);
+        FakePaymentGateway::$methods = ['card'];
         $this->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'wallet']))->assertStatus(422)->assertJsonValidationErrors('method');
 
-        Http::assertNothingSent();
     }
 
     public function test_a_gateway_failure_fails_the_payment_and_releases_the_voucher(): void
     {
-        $calls = 0;
-        Http::fake(['paymob.test/*' => function () use (&$calls) {
-            $calls++;
-
-            return $calls === 1
-                ? Http::response(['detail' => 'boom'], 500)
-                : Http::response(['id' => 'int_ok', 'intention_order_id' => 7777, 'client_secret' => 'cs_ok'], 201);
-        }]);
+        FakePaymentGateway::$failCheckout = true;
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(2000, ['code' => 'SAVE20']);
 
@@ -403,13 +362,13 @@ class CheckoutTest extends FeatureTestCase
         $this->assertSame(DiscountVoucherRedemption::RELEASED, DiscountVoucherRedemption::query()->value('status'));
 
         // The voucher is usable again and a new key starts a new checkout.
+        FakePaymentGateway::$failCheckout = false;
         $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))->assertCreated();
         $this->assertSame(1, $voucher->fresh()->redeemed_count);
     }
 
     public function test_coach_pays_the_full_price_online(): void
     {
-        $this->fakePaymobIntentions();
         $coach = $this->createCoach();
         $coachPlan = $this->makePlan('coach', ['created_by' => $this->admin->id, 'price_minor' => 100000]);
 
@@ -419,13 +378,11 @@ class CheckoutTest extends FeatureTestCase
         $this->assertSame('coach', $payment->account_type->value);
         $this->assertSame(100000, $payment->final_minor);
         $this->assertNull($payment->voucher_id);
-        Http::assertSent(fn (HttpRequest $request) => $request->data()['amount'] === 100000);
         $this->assertSame(0, Subscription::query()->where('user_id', $coach->id)->count());
     }
 
     public function test_service_purchase_uses_the_coach_price_override_and_needs_the_own_relationship(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
         $coach = $this->createCoach();
         $relationship = $this->liveRelationship($coach, $trainee);
@@ -453,14 +410,13 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_the_owner_polls_the_payment_even_before_activation_and_others_get_404(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
 
         $id = $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'card']))->json('data.payment_id');
 
         $this->getJson("/api/v1/payments/{$id}")->assertOk()
             ->assertJsonPath('data.status', 'pending')
-            ->assertJsonPath('data.gateway', 'paymob')
+            ->assertJsonPath('data.gateway', 'fake')
             ->assertJsonPath('data.final_minor', 50000)
             ->assertJsonPath('data.method', 'card')
             ->assertJsonPath('data.receipt_number', null);
@@ -476,7 +432,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_receipts_of_other_users_are_not_visible(): void
     {
-        Http::fake();
         $trainee = $this->unactivatedTrainee();
         $this->voucher(10000, ['code' => 'FREE100']);
         $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'FREE100']))->assertCreated();
@@ -495,7 +450,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_the_expiry_command_expires_stale_checkouts_and_releases_their_vouchers(): void
     {
-        $this->fakePaymobIntentions();
         $stale = $this->unactivatedTrainee();
         $fresh = $this->unactivatedTrainee();
         $voucher = $this->voucher(2000, ['code' => 'SAVE20', 'max_redemptions' => 2]);
@@ -522,7 +476,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_a_partial_voucher_never_rounds_down_to_a_free_purchase(): void
     {
-        $this->fakePaymobIntentions();
         $tiny = $this->makePlan('trainee', ['price_minor' => 50, 'created_by' => $this->admin->id]);
         $trainee = $this->unactivatedTrainee();
         $this->voucher(9999, ['code' => 'ALMOSTFREE']);
@@ -533,17 +486,16 @@ class CheckoutTest extends FeatureTestCase
             ->assertJsonPath('data.discount_minor', 49)
             ->assertJsonPath('data.payment_required', true);
 
-        // It goes through Paymob, not the zero-value path.
+        // It goes through the gateway, not the zero-value path.
         $this->postJson('/api/v1/checkout', $this->body($tiny, ['voucher_code' => 'ALMOSTFREE', 'method' => 'card']))
             ->assertCreated()->assertJsonPath('data.status', 'pending');
-        Http::assertSentCount(1);
-        Http::assertSent(fn (HttpRequest $request) => $request->data()['amount'] === 1);
+        $this->assertSame(1, FakePaymentGateway::$created);
+        $this->assertSame(1, Payment::query()->value('final_minor'));
         $this->assertSame(0, Subscription::query()->count());
     }
 
     public function test_a_pending_checkout_past_its_expiry_is_closed_inline_and_never_handed_out_again(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(2000, ['code' => 'SAVE20']);
         $key = (string) Str::uuid();
@@ -570,7 +522,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_another_user_replaying_an_idempotency_key_gets_their_own_checkout_and_nothing_of_the_first(): void
     {
-        $this->fakePaymobIntentions();
         $alice = $this->unactivatedTrainee();
         $bob = $this->unactivatedTrainee();
         $key = (string) Str::uuid();
@@ -592,7 +543,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_an_unactivated_trainee_reads_only_their_own_payment(): void
     {
-        $this->fakePaymobIntentions();
         $alice = $this->unactivatedTrainee();
         $bob = $this->unactivatedTrainee();
 
@@ -606,7 +556,6 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_an_account_with_an_open_checkout_cannot_be_deleted_until_it_is_closed(): void
     {
-        $this->fakePaymobIntentions();
         $trainee = $this->unactivatedTrainee();
         $voucher = $this->voucher(2000, ['code' => 'SAVE20']);
         $paymentId = $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))->json('data.payment_id');
@@ -646,12 +595,10 @@ class CheckoutTest extends FeatureTestCase
 
     public function test_a_payment_closed_while_the_gateway_call_was_in_flight_never_gets_a_checkout_url(): void
     {
-        Http::fake(['paymob.test/*' => function () {
+        FakePaymentGateway::$onCreate = function (): void {
             // The checkout closed (expired) between the commit and the gateway answer.
             Payment::query()->update(['status' => 'expired']);
-
-            return Http::response(['id' => 'int_x', 'intention_order_id' => 8123, 'client_secret' => 'cs_x'], 201);
-        }]);
+        };
         $trainee = $this->unactivatedTrainee();
 
         $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'card']))->assertCreated();
@@ -659,7 +606,7 @@ class CheckoutTest extends FeatureTestCase
         $payment = Payment::query()->sole();
         $this->assertSame(PaymentStatus::EXPIRED, $payment->status);
         $this->assertNull($payment->checkout_url);
-        $this->assertSame('8123', $payment->gateway_order_id);
+        $this->assertSame('7001', $payment->gateway_order_id);
         $this->assertFalse(AuditLog::query()->where('action', 'payment.gateway_checkout_created')->exists());
     }
 }

@@ -13,9 +13,8 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Services\Payments\Contracts\PaymentGateway;
-use App\Services\Payments\Gateway\GatewayAmbiguousException;
-use App\Services\Payments\Gateway\GatewayEvent;
 use App\Services\Payments\Gateway\GatewayException;
+use App\Services\Payments\Mock\MockPaymentGateway;
 use App\Services\Relationships\RelationshipService;
 use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Support\Facades\DB;
@@ -26,14 +25,15 @@ use Throwable;
  * Refunds and voids of PAID gateway payments (super admin only; docs/architecture/PAYMENTS.md).
  *
  *  1. request(): under the payment row lock the amount cap is checked (SUM of requested + pending + succeeded refunds
- *     never exceeds payments.final_minor) and a `requested` row is written; the provider is called OUTSIDE the lock.
- *  2. Provider accepted -> `pending`. Provider refused -> `failed` (no state change). Unknown outcome (timeout) ->
- *     stays `pending` and holds its amount, so it can neither be repeated nor lost; payments:reconcile reports it.
- *  3. A refund is `succeeded` ONLY when a signature-verified child-transaction callback (has_parent_transaction and
- *     is_refunded / is_voided, same order and amount, success) confirms it (applyReversal, called by the webhook
- *     service with the payment row locked). The provider's synchronous answer never confirms anything.
- *  4. A confirmed FULL refund cancels the subscription / service entitlement delivered by the payment (reason
+ *     never exceeds payments.final_minor) and a `requested` row is written; the gateway is called OUTSIDE the lock.
+ *  2. Gateway refused -> `failed` (no state change). Gateway accepted and CONFIRMED (the mock gateway settles
+ *     synchronously) -> `succeeded`. Accepted but not confirmed (a real provider) -> `pending` until that provider's
+ *     verified confirmation calls confirm(). A refund is never succeeded on the client's word.
+ *  3. A confirmed FULL refund cancels the subscription / service entitlement delivered by the payment (reason
  *     "refunded"); a partial refund keeps access. Receipts are never touched.
+ *  4. Only payments made through the currently bound gateway are refundable; anything else (including historical
+ *     Paymob payments, and every payment while the gateway is `none`) answers 422 `payment_not_refundable` and changes
+ *     nothing. Historical Paymob refunds left pending can only be closed with resolveStuck().
  */
 class RefundService
 {
@@ -62,145 +62,32 @@ class RefundService
             return $created['refund'];
         }
 
-        return $this->callProvider($admin, $created['refund']);
+        return $this->callProvider($created['refund']);
     }
 
     /**
-     * Match a verified reversal callback against this payment's open refunds. Called before the event is claimed, so a
-     * mismatching copy never burns the idempotency key of the genuine one.
-     *
-     * @return array{refund: ?PaymentRefund, rejection: ?string}
+     * Mark an open refund succeeded after the provider's VERIFIED confirmation (the hook a real provider integration
+     * calls; the mock gateway reaches it synchronously). Idempotent: a refund that is not requested / pending is
+     * returned unchanged.
      */
-    public function matchReversal(Payment $payment, GatewayEvent $event): array
+    public function confirm(PaymentRefund $refund, ?string $providerTransactionId = null): PaymentRefund
     {
-        // The parent id is not part of the signature: when present it must still agree with the payment.
-        if ($event->parentTransactionId !== null && $payment->gateway_transaction_id !== null && $event->parentTransactionId !== $payment->gateway_transaction_id) {
-            return ['refund' => null, 'rejection' => 'rejected_order'];
-        }
+        return DB::transaction(function () use ($refund, $providerTransactionId): PaymentRefund {
+            $payment = Payment::query()->lockForUpdate()->findOrFail($refund->payment_id);
+            $locked = PaymentRefund::query()->lockForUpdate()->findOrFail($refund->id);
 
-        // A child whose flags say nothing (e.g. a declined refund) may be of either kind.
-        $kind = $event->voided ? PaymentRefund::KIND_VOID : ($event->refunded ? PaymentRefund::KIND_REFUND : null);
-
-        // Open refunds, plus refunds an admin closed as stuck (resolved_by_admin): the provider may have executed those after
-        // all, so its callback can still reconcile them, but ONLY by their exact provider transaction id.
-        $candidates = PaymentRefund::query()
-            ->where('payment_id', $payment->id)
-            ->when($kind !== null, fn ($q) => $q->where('kind', $kind))
-            ->where(fn ($q) => $q
-                ->whereIn('status', [PaymentRefund::REQUESTED, PaymentRefund::PENDING])
-                ->orWhere(fn ($r) => $r->where('status', PaymentRefund::FAILED)->where('failure_reason', 'resolved_by_admin')))
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->get();
-
-        $open = $candidates->filter(fn (PaymentRefund $r) => in_array($r->status, [PaymentRefund::REQUESTED, PaymentRefund::PENDING], true));
-
-        $match = $candidates->first(fn (PaymentRefund $r) => $r->gateway_refund_transaction_id !== null && $r->gateway_refund_transaction_id === $event->transactionId)
-            // Fall back to order + kind + amount only for an OPEN refund whose provider id is not known yet, and only when
-            // the child says it is a refund / void: a declined child without flags matches by exact id alone.
-            ?? ($kind === null ? null : $open->first(fn (PaymentRefund $r) => $r->gateway_refund_transaction_id === null && $r->amount_minor === $event->amountMinor));
-
-        if ($match === null && $open->isNotEmpty()) {
-            return ['refund' => null, 'rejection' => 'rejected_amount'];
-        }
-
-        if ($match !== null && $match->amount_minor !== $event->amountMinor) {
-            return ['refund' => null, 'rejection' => 'rejected_amount'];
-        }
-
-        return ['refund' => $match, 'rejection' => null];
-    }
-
-    /**
-     * Apply a verified reversal callback. The payment row is locked by the caller (inside its transaction).
-     *
-     * @return string the event outcome: applied | pending | failed | ignored
-     */
-    public function applyReversal(Payment $payment, GatewayEvent $event, ?PaymentRefund $refund): string
-    {
-        if ($refund === null) {
-            // A genuine reversal nobody asked for here (e.g. made in the Paymob dashboard): never change money state
-            // silently, flag it for the operators.
-            $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_UNMATCHED->value, $payment, [
-                'payment_id' => $payment->id,
-                'target_user_id' => $payment->user_id,
-                'gateway_transaction_id' => $event->transactionId,
-                'amount_minor' => $event->amountMinor,
-                'kind' => $event->voided ? 'void' : ($event->refunded ? 'refund' : 'unknown'),
-            ]);
-
-            return 'ignored';
-        }
-
-        if ($event->pending) {
-            return 'pending';
-        }
-
-        $summary = ['callback_transaction_id' => $event->transactionId, 'success' => $event->success, 'is_refunded' => $event->refunded, 'is_voided' => $event->voided];
-
-        $resolved = $refund->status === PaymentRefund::FAILED;
-
-        if (! $event->success || $event->errorOccurred) {
-            if ($resolved) {
-                return 'ignored';
+            if (in_array($locked->status, [PaymentRefund::REQUESTED, PaymentRefund::PENDING], true)) {
+                $this->applyConfirmed($payment, $locked, $providerTransactionId);
             }
 
-            $refund->status = PaymentRefund::FAILED;
-            $refund->failure_reason = 'provider_declined';
-            $refund->provider_response = array_merge((array) $refund->provider_response, ['callback' => $summary]);
-            $refund->save();
-
-            $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_FAILED->value, $payment, $this->meta($payment, $refund) + ['reason' => 'provider_declined']);
-
-            return 'failed';
-        }
-
-        if (! $event->refunded && ! $event->voided) {
-            // A successful child that is neither a refund nor a void never confirms one.
-            return 'ignored';
-        }
-
-        $refund->status = PaymentRefund::SUCCEEDED;
-        $refund->confirmed_at = now();
-        $refund->failure_reason = null;
-        $refund->gateway_refund_transaction_id = $event->transactionId;
-        $refund->provider_response = array_merge((array) $refund->provider_response, ['callback' => $summary]);
-        $refund->save();
-
-        $refunded = (int) PaymentRefund::query()->where('payment_id', $payment->id)->where('status', PaymentRefund::SUCCEEDED)->sum('amount_minor');
-        // The column is CHECK-bounded to final_minor, so a (provider-side) over-refund cannot be stored: the true sum is
-        // always recomputable from payment_refunds and is flagged below and by payments:reconcile.
-        $payment->refunded_minor = min($refunded, $payment->final_minor);
-        $payment->refund_status = $refunded <= 0 ? 'none' : ($refunded >= $payment->final_minor ? 'full' : 'partial');
-        $payment->save();
-
-        if ($resolved) {
-            $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_RESOLVED_THEN_CONFIRMED->value, $payment, $this->meta($payment, $refund) + ['gateway_transaction_id' => $event->transactionId]);
-        }
-
-        if ($refunded > $payment->final_minor) {
-            $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_OVER_REFUNDED->value, $payment, $this->meta($payment, $refund) + [
-                'succeeded_total_minor' => $refunded,
-                'final_minor' => $payment->final_minor,
-            ]);
-        }
-
-        $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_CONFIRMED->value, $payment, $this->meta($payment, $refund) + [
-            'refunded_minor' => $payment->refunded_minor,
-            'refund_status' => $payment->refund_status,
-        ]);
-
-        if ($payment->refund_status === 'full') {
-            $this->cancelDelivery($payment, $refund);
-        }
-
-        return 'applied';
+            return $locked->refresh();
+        });
     }
 
     /**
-     * Close a refund that is stuck `requested` / `pending` (crash, timeout, a callback that never came) as FAILED, so its
+     * Close a refund that is stuck `requested` / `pending` (crash, timeout, a confirmation that never came) as FAILED, so its
      * amount is free again and later refunds are not blocked forever. Super admin only, reason required, audited. It never
-     * marks anything succeeded. If the provider did execute it after all, its late callback finds no open refund and is
+     * marks anything succeeded. If the provider did execute it after all, a later confirmation finds no open refund and is
      * flagged payment.refund_unmatched for manual follow-up.
      */
     public function resolveStuck(User $admin, Payment $payment, int $refundId, string $reason): PaymentRefund
@@ -219,14 +106,14 @@ class RefundService
             $accepted = $refund->gateway_refund_transaction_id !== null || (($response['success'] ?? false) === true && ! ($response['ambiguous'] ?? false));
 
             if ($accepted) {
-                $hours = max(1, (int) config('paymob.refund_accepted_resolve_grace_hours', 72));
+                $hours = max(1, (int) config('payments.refund_accepted_resolve_grace_hours', 72));
 
                 if ($refund->updated_at->gt(now()->subHours($hours))) {
-                    throw new ApiException(409, __('The provider accepted this refund; it can only be closed :hours hours after its last update. Check the Paymob dashboard.', ['hours' => $hours]), 'refund_not_resolvable');
+                    throw new ApiException(409, __('The provider accepted this refund; it can only be closed :hours hours after its last update. Check the provider records.', ['hours' => $hours]), 'refund_not_resolvable');
                 }
             }
 
-            $grace = max(1, (int) config('paymob.refund_resolve_grace_minutes', 15));
+            $grace = max(1, (int) config('payments.refund_resolve_grace_minutes', 15));
 
             if ($refund->updated_at->gt(now()->subMinutes($grace))) {
                 throw new ApiException(422, __('A refund can be resolved :grace minutes after its last update.', ['grace' => $grace]), 'refund_resolve_too_early');
@@ -261,7 +148,7 @@ class RefundService
             return ['refund' => $existing, 'call' => false];
         }
 
-        if ($payment->gateway === null || $payment->status !== PaymentStatus::PAID || $payment->final_minor <= 0 || $payment->gateway_transaction_id === null) {
+        if ($payment->gateway === null || $payment->status !== PaymentStatus::PAID || $payment->final_minor <= 0 || $payment->gateway_transaction_id === null || $payment->gateway !== $this->gateway->name()) {
             throw new ApiException(422, __('Only paid online payments can be refunded. Zero-value and legacy manual payments cannot.'), 'payment_not_refundable');
         }
 
@@ -302,7 +189,7 @@ class RefundService
         return ['refund' => $refund, 'call' => true];
     }
 
-    private function callProvider(User $admin, PaymentRefund $refund): PaymentRefund
+    private function callProvider(PaymentRefund $refund): PaymentRefund
     {
         $payment = Payment::query()->findOrFail($refund->payment_id);
 
@@ -310,16 +197,6 @@ class RefundService
             $result = $refund->kind === PaymentRefund::KIND_VOID
                 ? $this->gateway->void($payment)
                 : $this->gateway->refund($payment, $refund->amount_minor);
-        } catch (GatewayAmbiguousException) {
-            return $this->settle($refund, function (PaymentRefund $r, Payment $p): void {
-                // The provider may have executed it: keep the amount reserved and let the callback / reconcile decide.
-                $r->status = PaymentRefund::PENDING;
-                $r->failure_reason = 'provider_unreachable';
-                $r->provider_response = ['ambiguous' => true];
-                $r->save();
-
-                $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_PROVIDER_ERROR->value, $p, $this->meta($p, $r) + ['ambiguous' => true]);
-            });
         } catch (GatewayException) {
             $this->settle($refund, function (PaymentRefund $r, Payment $p): void {
                 $r->status = PaymentRefund::FAILED;
@@ -336,15 +213,60 @@ class RefundService
             $id = $result->refundTransactionId;
             $taken = $id !== null && PaymentRefund::query()->where('gateway', $r->gateway)->where('gateway_refund_transaction_id', $id)->whereKeyNot($r->id)->exists();
 
-            // Accepted, NOT confirmed: only the signed callback marks it succeeded.
-            $r->status = PaymentRefund::PENDING;
             $r->gateway_refund_transaction_id = $taken ? null : $id;
             $r->provider_response = $result->summary;
+
+            // Only the mock gateway may settle synchronously; a real provider's synchronous answer is never proof of a
+            // refund (its verified confirmation must call confirm()), even if it wrongly sets the flag.
+            if ($result->confirmed && $this->gateway->name() === MockPaymentGateway::NAME) {
+                $this->applyConfirmed($p, $r, $taken ? null : $id);
+
+                return;
+            }
+
+            // Accepted, NOT confirmed: only the provider's verified confirmation (confirm()) marks it succeeded.
+            $r->status = PaymentRefund::PENDING;
             $r->save();
         });
     }
 
-    /** Apply a provider answer to a refund that is still `requested` (a callback may have settled it already). */
+    /** Refund succeeded: totals on the payment, audit, and (full refund) cancellation of the purchased access. Rows are locked by the caller. */
+    private function applyConfirmed(Payment $payment, PaymentRefund $refund, ?string $providerTransactionId): void
+    {
+        $refund->status = PaymentRefund::SUCCEEDED;
+        $refund->confirmed_at = now();
+        $refund->failure_reason = null;
+
+        if ($providerTransactionId !== null) {
+            $refund->gateway_refund_transaction_id = $providerTransactionId;
+        }
+
+        $refund->save();
+
+        $refunded = (int) PaymentRefund::query()->where('payment_id', $payment->id)->where('status', PaymentRefund::SUCCEEDED)->sum('amount_minor');
+        // The column is CHECK-bounded to final_minor; the true sum is always recomputable from payment_refunds.
+        $payment->refunded_minor = min($refunded, $payment->final_minor);
+        $payment->refund_status = $refunded <= 0 ? 'none' : ($refunded >= $payment->final_minor ? 'full' : 'partial');
+        $payment->save();
+
+        if ($refunded > $payment->final_minor) {
+            $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_OVER_REFUNDED->value, $payment, $this->meta($payment, $refund) + [
+                'succeeded_total_minor' => $refunded,
+                'final_minor' => $payment->final_minor,
+            ]);
+        }
+
+        $this->auditLogger->log(null, AuditAction::PAYMENT_REFUND_CONFIRMED->value, $payment, $this->meta($payment, $refund) + [
+            'refunded_minor' => $payment->refunded_minor,
+            'refund_status' => $payment->refund_status,
+        ]);
+
+        if ($payment->refund_status === 'full') {
+            $this->cancelDelivery($payment, $refund);
+        }
+    }
+
+    /** Apply a provider answer to a refund that is still `requested`. */
     private function settle(PaymentRefund $refund, callable $apply): PaymentRefund
     {
         return DB::transaction(function () use ($refund, $apply): PaymentRefund {

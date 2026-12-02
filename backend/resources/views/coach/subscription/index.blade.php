@@ -29,7 +29,7 @@
                 <div class="mb-md">
                     <strong>{{ $plan->name }}</strong>
                     <div class="text-muted fs-secondary">
-                        {{ __(':currency for :duration_value :duration_unit', ['currency' => \App\Support\Money::format($plan->price_minor, $plan->currency), 'duration_value' => $plan->duration_value, 'duration_unit' => $plan->duration_unit->value]) }}
+                        {{ __(':currency for :duration_value :duration_unit', ['currency' => \App\Support\Money::display($plan->price_minor, $plan->currency), 'duration_value' => $plan->duration_value, 'duration_unit' => $plan->duration_unit->value]) }}
                         @if ($plan->includes_workout || $plan->includes_nutrition)
                             {{ __('— includes :implode', ['implode' => collect([$plan->includes_workout ? __('Workout') : null, $plan->includes_nutrition ? __('Nutrition') : null])->filter()->implode(' and ')]) }}
                         @endif
@@ -45,19 +45,22 @@
     </x-card>
 
     @if ($plans->isNotEmpty())
-        <x-card :title="__('Pay with Paymob')" class="mt-lg">
+        <x-card :title="__('Pay online')" class="mt-lg">
             <div class="p-lg">
                 <p class="text-muted fs-secondary mb-md">
-                    {{ __('Pay securely online with a card or mobile wallet. The price is set by the server and your subscription starts only after Paymob confirms the payment.') }}
+                    {{ __('Pay securely online with a card or mobile wallet. The price is set by the server and your subscription starts only after the provider confirms the payment.') }}
                 </p>
                 @if ($paymentsAvailable)
+                    @if ($testMode)
+                        <div class="alert alert-warning" role="status">{{ __('TEST MODE — no real money, no card needed') }}</div>
+                    @endif
                     <form class="flex flex-col gap-sm maxw-lg" action="{{ route('coach.subscription.checkout') }}" method="POST">
                         @csrf
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
                         <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
                             @foreach ($plans as $plan)
                                 <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>
-                                    {{ $plan->name }} — {{ \App\Support\Money::format($plan->price_minor, $plan->currency) }}
+                                    {{ $plan->name }} — {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }}
                                 </option>
                             @endforeach
                         </select>
@@ -66,7 +69,7 @@
                                 <option value="{{ $method }}">{{ $method === 'wallet' ? __('Mobile wallet') : __('Card') }}</option>
                             @endforeach
                         </select>
-                        <button type="submit" class="btn-gold">{{ __('Pay with Paymob') }}</button>
+                        <button type="submit" class="btn-gold">{{ __('Pay online') }}</button>
                     </form>
                 @else
                     <p class="text-muted" role="status">{{ __('Online payments are not available right now. Please try again later.') }}</p>
@@ -83,9 +86,12 @@
                     <tr>
                         <td>{{ $payment->submitted_at?->utc()->format('Y-m-d') }}</td>
                         <td>{{ $payment->plan_name }}</td>
-                        <td>{{ \App\Support\Money::format($payment->final_minor, $payment->currency) }}</td>
+                        <td>{{ \App\Support\Money::display($payment->final_minor, $payment->currency) }}</td>
                         <td>
                             {{ Label::of($payment->status->value) }}
+                            @if ($payment->gateway === 'mock')
+                                <span class="badge badge-gold">{{ __('Test payment') }}</span>
+                            @endif
                             @if ($payment->gateway && $payment->status === \App\Enums\Enums\PaymentStatus::PENDING)
                                 <form class="inline" action="{{ route('coach.subscription.checkout.cancel', $payment->id) }}" method="POST" data-confirm="{{ __('Cancel this pending checkout?') }}">
                                     @csrf
