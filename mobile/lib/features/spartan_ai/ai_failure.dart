@@ -126,11 +126,20 @@ class AiFailure {
         openRequestId: error.openRequestId,
       );
     }
-    if (status == 429 &&
-        (code == 'ai_plan_daily_limit' || code == 'ai_quota_exhausted')) {
+    // `ai_quota_exhausted` arrives as 503 (provider quota) or 429 (user
+    // allowance): both mean "today's allowance / quota is used up".
+    if (code == 'ai_plan_daily_limit' || code == 'ai_quota_exhausted') {
       return const AiFailure(AiFailureKind.dailyLimit);
     }
-    if (status == 429) return const AiFailure(AiFailureKind.rateLimited);
+    if (status == 429 || code == 'too_many_requests') {
+      return const AiFailure(AiFailureKind.rateLimited);
+    }
+    if (code == 'ai_invalid_output') {
+      return const AiFailure(AiFailureKind.invalidOutput);
+    }
+    if (code == 'ai_provider_error') {
+      return const AiFailure(AiFailureKind.providerError);
+    }
     if (status == 503 || code == 'ai_unavailable') {
       return const AiFailure(AiFailureKind.unavailable);
     }

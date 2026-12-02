@@ -50,9 +50,12 @@ final class Lexicon
         'warm up', 'warm-up', 'cool down', 'plateau', 'overload', 'deload', 'rest day', 'recovery', 'soreness', 'fitness', 'bodybuilding', 'powerlifting', 'calisthenic',
         'calorie', 'kcal', 'macro', 'protein', 'carb', 'fat loss', 'body fat', 'diet', 'meal', 'nutrition', 'food', 'eat', 'breakfast', 'lunch', 'dinner', 'snack',
         'bulk', 'cutting', 'lean', 'weight loss', 'lose weight', 'gain weight', 'weight gain', 'bmi', 'bmr', 'tdee', 'hydration', 'supplement', 'creatine', 'whey', 'fiber',
+        // Questions about the trainee's own plans (grounded by PlanGrounding); the model classifier still decides scope.
+        'my plan', 'my program', 'my schedule', 'my routine', 'my meals', 'my workout',
         'abs', 'chest', 'shoulder', 'biceps', 'triceps', 'glute', 'quad', 'hamstring', 'calves', 'legs', 'core',
         'تمرين', 'تمارين', 'رياضه', 'رياضي', 'جيم', 'نادي', 'عضل', 'بروتين', 'سعرات', 'سعر حراري', 'كارب', 'كربوهيدرات', 'دهون', 'نظام غذائي', 'حميه', 'دايت', 'وجبه', 'وجبات',
         'اكل', 'طعام', 'غذاء', 'تغذيه', 'وزن', 'تنشيف', 'تضخيم', 'تقسيم', 'مجموعات', 'تكرار', 'راحه', 'حرق', 'كارديو', 'جري', 'لياقه', 'اثقال', 'اوزان', 'صدر', 'ظهر', 'ارجل', 'كتف', 'بطن',
+        'خطتي', 'برنامجي', 'جدولي', 'وجباتي', 'خطه التمرين', 'خطه الاكل',
         'ماكرو', 'مكمل', 'كرياتين', 'تدريب', 'مدرب', 'سكوات', 'ديدلفت', 'بنش',
     ];
 

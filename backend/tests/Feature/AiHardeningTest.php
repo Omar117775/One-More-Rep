@@ -268,11 +268,9 @@ class AiHardeningTest extends FeatureTestCase
         $this->postJson('/api/v1/ai/conversations', [])->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
     }
 
-    // Owner decision O (2026-11-09): Ollama is the production runtime, but only on a private network.
-    public function test_ollama_on_a_public_address_is_refused_in_production(): void
+    public function test_a_removed_provider_name_is_unknown_and_disables_ai(): void
     {
-        config(['ai.provider' => 'ollama', 'ai.ollama.base_url' => 'http://203.0.113.10:11434', 'ai.ollama.allowed_hosts' => []]);
-        $this->app['env'] = 'production';
+        config(['ai.provider' => 'removed-runtime']);
 
         $this->postJson('/api/v1/ai/conversations', [])->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
     }

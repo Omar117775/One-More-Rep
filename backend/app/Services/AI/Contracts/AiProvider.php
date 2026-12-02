@@ -10,7 +10,7 @@ use App\Services\AI\AiResult;
  */
 interface AiProvider
 {
-    /** Stable provider name: groq | gemini | ollama | none. */
+    /** Stable provider name: xai | groq | gemini | none. */
     public function name(): string;
 
     /**

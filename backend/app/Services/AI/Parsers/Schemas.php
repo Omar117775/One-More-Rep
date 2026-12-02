@@ -29,9 +29,8 @@ final class Schemas
     /** @return array<string, mixed> */
     public static function workoutPlan(): array
     {
-        // Size bounds (maxItems / maxLength) are enforced by Ollama's grammar-constrained decoding: on CPU every output
-        // token costs ~0.17 s, so they cap generation time (2026-11-16 audit: 1,773 tokens / 288 s before). Providers
-        // that do not support these keywords get them stripped (OpenAiCompatibleProvider::prepareSchema).
+        // Size bounds (maxItems / maxLength) cap generation time. Providers that do not support these keywords get them
+        // stripped (OpenAiCompatibleProvider::prepareSchema).
         return self::object([
             'name' => self::str(60),
             'split' => self::str(40),

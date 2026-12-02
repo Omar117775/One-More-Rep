@@ -17,9 +17,9 @@ flowchart TD
     E --> R[status pending_review - admin previews chunks]
     R -- reject --> J[rejected]
     R -- approve, source must be approved --> I[status indexing - queued job]
-    I --> M[Embed chunks in batches with bge-m3 through the shared Ollama slot]
+    I --> M[Publish chunks without vectors - no embedding service since 2026-12-02]
     M -- any failure --> F2[failed - previous version stays active - retry resumes]
-    M -- all chunks embedded --> T[ONE transaction: previous indexed to superseded, this one to indexed]
+    M -- all chunks stored --> T[ONE transaction: previous indexed to superseded, this one to indexed]
 ```
 
 ```mermaid
@@ -89,12 +89,14 @@ Deterministic (`Chunker`): paragraph and heading units, flush at about `chunk_ta
 ## Retrieval and scoring (`HybridKnowledgeRetriever`, behind the `KnowledgeRetriever` interface)
 
 1. **Keyword candidates** (top 50): PostgreSQL `to_tsvector('simple', content_normalized) @@ to_tsquery('simple', ...)` ranked by `ts_rank`, using the GIN index; SQLite uses `LIKE`. The query is reduced to letters/digits terms (stop words removed, light stemming, Arabic `ال` stripped), joined with OR and prefix `:*`. *Deviation from the original design note:* `to_tsquery` over validated alphanumeric terms is used instead of `websearch_to_tsquery`, because websearch has no prefix operator and AND-by-default is too strict for natural-language questions. Terms contain no quotes or operators, so the query text cannot inject tsquery syntax.
-2. **Vector scores**: the query is embedded (bge-m3). While the active corpus has at most `vector_scan_limit` (5000) chunks, **every** embedding is scanned: this is what lets an Arabic question find an English passage, where keywords cannot match. Above the limit only keyword candidates are reranked (a pgvector index removes this limit, below). The scan streams rows and keeps only scores, so memory stays flat.
+2. **Vector scores** (only when a real `Embedder` is bound; with the default `NullEmbedder` this step is skipped and retrieval is keyword-only): the query is embedded. While the active corpus has at most `vector_scan_limit` (5000) chunks, **every** embedding is scanned: this is what lets an Arabic question find an English passage, where keywords cannot match. Above the limit only keyword candidates are reranked (a pgvector index removes this limit, below). The scan streams rows and keeps only scores, so memory stays flat.
 3. **Score** = `0.75 * cosine + 0.25 * keyword coverage` (ranking). A chunk is kept when its **cosine >= `min_score`** (default 0.45). Measured with bge-m3 on 2026-11-09 (synthetic fixtures): matching Arabic question vs English passage 0.49 and 0.57; unrelated or off-topic 0.28 to 0.42. The margin is thin: **recalibrate `min_score` with the real corpus** before relying on it. Chunks without a usable vector (other embedding model) are scored by keyword coverage and kept at `min_keyword_score` (0.35).
-4. Top `top_k` (default 4), then the chat prompt budget (`max_context_chars`, 3600) decides how many are actually given to the model (relevant because `OLLAMA_NUM_CTX` is 2048 tokens).
-5. **Degraded mode:** if embeddings are unavailable (Ollama down, breaker open, busy, timeout, invalid output) results are keyword-only and flagged `degraded: true`. Retrieval never fails the chat: any error becomes `used: false, reason: retrieval_error`.
+4. Top `top_k` (default 4), then the chat prompt budget (`max_context_chars`, 3600) decides how many are actually given to the model (keeps the prompt small).
+5. **Keyword-only mode:** with no embedder bound (the current runtime) results are keyword-only and not flagged degraded. If a real embedder is bound and its call fails (down, busy, timeout, invalid output), results are keyword-only and flagged `degraded: true`. Retrieval never fails the chat: any error becomes `used: false, reason: retrieval_error`.
 
-Embedding calls reuse the AI layer: base URL through `AiProviderFactory::ollamaBaseUrl()` (the same production private-host guard as chat), the shared `OllamaSlot` semaphore (extracted from the food parser; `OLLAMA_MAX_CONCURRENT`), and the shared circuit breaker (`FoodParseBreaker`, name kept to avoid churn). Embeddings use Ollama even if chat uses another provider. Texts and vectors are never logged.
+**Embeddings (changed 2026-12-02).** The local Ollama embedder (bge-m3) was removed together with the Ollama runtime. `Embedder` is bound to `NullEmbedder`: indexing publishes chunks **without vectors** (no embedding service is needed, so indexing cannot fail for that reason) and retrieval uses keyword search only. Binding another `Embedder` (and re-indexing) restores hybrid retrieval without changing callers. Texts and vectors are never logged.
+
+**Trade-off.** Keyword-only retrieval cannot match across languages: an Arabic question finds an English passage only through shared terms (numbers, Latin words, names), so cross-language recall is clearly weaker than with bge-m3, and paraphrases without shared words are missed. Mitigations: upload source texts in the languages the trainees ask in; keep `AI_KNOWLEDGE_MIN_KEYWORD_SCORE` low enough for short questions; the backend-computed food and exercise facts (see `AI_COACH.md`) do not depend on retrieval. A hosted embedding model can be added later behind the same interface.
 
 ## pgvector is not available: upgrade path
 
@@ -168,7 +170,7 @@ Web: `/admin/knowledge` (list, filter), `/admin/knowledge/create`, source page (
 
 ## Configuration (`config/ai.php` `knowledge`, `.env.example`; no secrets)
 
-`AI_KNOWLEDGE_ENABLED`, `OLLAMA_EMBED_MODEL` (bge-m3), `AI_KNOWLEDGE_DIMS` (1024), `AI_KNOWLEDGE_BATCH_SIZE` (16), `AI_KNOWLEDGE_TOP_K` (4), `AI_KNOWLEDGE_MIN_SCORE` (0.45), `AI_KNOWLEDGE_MIN_KEYWORD_SCORE` (0.35), `AI_KNOWLEDGE_MAX_UPLOAD_MB` (20). Chunk sizes, candidate count, vector weight, scan limit, prompt budget and timeouts are in the config file.
+`AI_KNOWLEDGE_ENABLED`, `AI_KNOWLEDGE_DIMS` (1024; only used with a real embedder, as is `ai.knowledge.embed_model`), `AI_KNOWLEDGE_BATCH_SIZE` (16), `AI_KNOWLEDGE_TOP_K` (4), `AI_KNOWLEDGE_MIN_SCORE` (0.45), `AI_KNOWLEDGE_MIN_KEYWORD_SCORE` (0.35), `AI_KNOWLEDGE_MAX_UPLOAD_MB` (20). Chunk sizes, candidate count, vector weight, scan limit, prompt budget and timeouts are in the config file.
 
 ## Content and licensing policy
 

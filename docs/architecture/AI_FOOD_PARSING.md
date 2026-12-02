@@ -2,7 +2,7 @@
 
 Trainees can describe a meal in English or Egyptian Arabic ("اكلت 200 جرام فراخ وطبق كشري"). The local model
 **only extracts foods and amounts**. Matching, grams and every nutrient are computed on the server from the food
-database. Nothing is saved until the trainee confirms. Related: `FOOD_DATABASE.md`, `SPARTAN_AI.md`, `OLLAMA_RUNTIME.md`.
+database. Nothing is saved until the trainee confirms. Related: `FOOD_DATABASE.md`, `SPARTAN_AI.md`, `AI_COACH.md`, `AI_PROVIDER_EVALUATION.md`.
 
 ## Never-invent rules
 
@@ -33,12 +33,12 @@ database. Nothing is saved until the trainee confirms. Related: `FOOD_DATABASE.m
 sequenceDiagram
     participant App as Flutter
     participant API as Laravel
-    participant Q as Cache (slot, breaker, parse)
-    participant M as Ollama qwen2.5:3b
+    participant Q as Cache (parse, provider breaker)
+    participant M as AI provider (xAI Grok, Groq fallback)
     participant DB as Food DB + NutritionEngine
     App->>API: POST /trainee/food-log/parse {text, meal?, date?}
     API->>API: auth, role, subscription.active, feature nutrition, limiter food-ai-parse
-    API->>Q: breaker open? take slot (2 s max)
+    API->>Q: primary breaker open? (fallback provider takes over)
     API->>M: fixed system prompt + user text (temperature 0, JSON schema)
     M-->>API: items JSON (retry once on invalid JSON)
     API->>API: sanitize, quantity/unit guard (QuantityExtractor)
@@ -159,21 +159,19 @@ Shape `{message, code, errors?}`.
 | 404 | `not_found` | confirm with unknown, expired or foreign `parse_id` |
 | 422 | `validation_failed` | bad input, line not in parse, inactive food, client-supplied nutrients/source |
 | 429 | `too_many_requests` | `food-ai-parse` / `food-log-writes` limiter |
-| 429 | `ai_busy` + `Retry-After` | no model slot within about 2 s |
 | 502 | `ai_invalid_output` | invalid JSON/shape twice (exactly 2 provider calls) |
 | 502 | `ai_provider_error` | model HTTP error |
-| 503 | `ai_unavailable` | AI disabled, provider not `ollama`, or model down (with `Retry-After`) and circuit breaker open |
-| 504 | `ai_timeout` | the model did not answer within `OLLAMA_TIMEOUT` (not retried) |
+| 503 | `ai_unavailable` | AI disabled, or the provider (and its fallback) is unreachable (with `Retry-After`) |
+| 504 | `ai_timeout` | the model did not answer within `AI_TIMEOUT` (not retried) |
 
 ## Reliability
 
-- **Concurrency**: a cache-lock semaphore (`OLLAMA_MAX_CONCURRENT`, default 1) wraps the model call; waiting is limited to `OLLAMA_QUEUE_WAIT_MS` (2 s), then `ai_busy`. The lock is always released.
-- **Timeout**: `OLLAMA_TIMEOUT` (default 45 s, CPU-sized).
-- **Request options**: temperature 0, `num_ctx` 2048, `keep_alive` (`OLLAMA_KEEP_ALIVE`, default 5m), `response_format` JSON schema. The OpenAI-compatible `/v1` endpoint may ignore `options`/`keep_alive`; the server-side Ollama settings then apply. The output is validated strictly regardless.
+- **Provider**: the configured chat provider through `AiProviderFactory` (xAI Grok primary, automatic Groq fallback; `AI_COACH.md`). No semaphore: hosted providers handle concurrency; per-user and global limiters apply.
+- **Timeout**: `AI_TIMEOUT` (default 30 s) per call.
+- **Request options**: temperature 0, `max_tokens` 600, strict `response_format` JSON schema. The output is validated strictly regardless.
 - **Retry**: at most one retry, only on invalid JSON or an unusable shape. Never on timeout or connection failure.
-- **Circuit breaker** (cache based): `OLLAMA_BREAKER_THRESHOLD` (3) consecutive connection failures within `OLLAMA_BREAKER_WINDOW` (60 s) open it for `OLLAMA_BREAKER_COOLDOWN` (30 s). While open the API answers 503 `ai_unavailable` immediately; it closes by itself. Timeouts do not count.
-- **Production host guard**: unchanged in `AiProviderFactory` (private/loopback or `OLLAMA_ALLOWED_HOSTS` only).
-- **Cache**: parses (and the semaphore/breaker) use the default cache store; use a shared store (database/redis) when running several PHP workers.
+- **Circuit breaker** (cache based, in the fallback provider): after `AI_BREAKER_THRESHOLD` (3) consecutive transient failures of the primary within `AI_BREAKER_WINDOW` (60 s) it is skipped for `AI_BREAKER_COOLDOWN` (60 s) and the fallback answers directly.
+- **Cache**: parses (and the breaker) use the default cache store; use a shared store (database/redis) when running several PHP workers.
 
 ## Privacy
 
@@ -183,25 +181,19 @@ names. The parse cache holds the user id, meal, date, the food names the model r
 
 ## Limitations
 
-- qwen2.5:3b quantity accuracy is about 62% and food recognition about 85% (`OLLAMA_RUNTIME.md`); the guard turns doubtful quantities into questions, so some meals need an extra answer.
-- Latency on CPU is 13-26 s per parse (live check: 25.8 s cold, 14.5 s warm). Production needs better hardware; the laptop is not a production host.
+- The earlier measurements (quantity accuracy about 62% and food recognition about 85%, 13-26 s per parse) were taken on the removed local `qwen2.5:3b` runtime; re-measure on the hosted provider. The guard turns doubtful quantities into questions, so some meals need an extra answer.
 - Only foods and portions already in the database can be matched; there is no density for `ml`; unusual dialect words need aliases.
 - A phrase that matches several foods exactly is not guessed; the user picks.
 - Arabic food words match only through reviewed aliases; none ship in code (owner decision), so until the reviewed-alias phase an Arabic food word without an alias gets the plain "which food" question. Arabic cooking-state words and prefixes (`ال`, `و`...) already work.
 
 ## Tests
 
-`QuantityExtractorTest`, `FoodStateTest`, `FoodQueryTest`, `FoodParseSanitizerTest`, `FoodUnitResolverTest`, `FoodParseBreakerTest` (unit), `FoodAiParseTest`, `FoodAiParseStateTest`
-(`Http::fake`, SQLite), `Integration/FoodLogFlowTest` (PostgreSQL). Opt-in live check against the real local model (skipped by
-default, in no suite): `OLLAMA_LIVE_TESTS=1 vendor/bin/phpunit tests/Live/OllamaFoodParseLiveTest.php` (in-memory SQLite, never the dev database).
+`QuantityExtractorTest`, `FoodStateTest`, `FoodQueryTest`, `FoodParseSanitizerTest`, `FoodUnitResolverTest`, `CircuitBreakerTest` (unit), `FoodAiParseTest`, `FoodAiParseStateTest`
+(`Http::fake`, SQLite), `Integration/FoodLogFlowTest` (PostgreSQL). The hosted provider is never called by the suites.
 
 ## Security hardening (2026-11-10)
 
-- **Shared model slot:** the slot is held for **one model call at a time**. It is released between the invalid-output retry and the second call, and the lock expires after `OLLAMA_TIMEOUT + 10` s. A web request's `max_execution_time` is raised (never imposed) so that a PHP timeout cannot skip the release.
 - **Global ceilings:** besides 6 per minute and 60 per day per user, all users together are limited to `AI_FOOD_PARSE_GLOBAL_PER_MINUTE` (20) and `AI_FOOD_PARSE_GLOBAL_PER_DAY` (1000). The answer is 429 `too_many_requests`.
-- **Private-host guard:** hostnames are lowercased and a trailing dot is stripped, in both `OLLAMA_ALLOWED_HOSTS` and the URL. IPv6 forms that embed an IPv4 address are judged by that IPv4 or refused:
-  - IPv4-mapped (`::ffff:a.b.c.d`) and IPv4-compatible (`::a.b.c.d`): judged by the embedded IPv4.
-  - NAT64, 6to4 and Teredo: refused.
 - **Redirects:** never followed. Any non-2xx answer, including 3xx, is a provider error.
 - **Clarification questions:** always the fixed app text. The model's free text is never shown.
 - **Residual risk:** if the process crashes between the database commit of a confirm and the cache write of its "lines confirmed" marker, one line could be saved again under a **new** `client_entry_id`. An unchanged retry still replays safely. A failed cache write is logged.

@@ -885,7 +885,12 @@ void main() {
       await _open(tester, ai: ai);
       await _send(tester, 'hello coach');
       expect(find.text('hello coach'), findsOneWidget);
-      expect(find.text(_en.aiNotConnectedTitle), findsOneWidget);
+      expect(
+        find.text(
+          _en.aiFailureText(const AiFailure(AiFailureKind.unavailable)),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Eat 1.6 g of protein per kg.'), findsNothing);
 
       await tester.tap(find.text(_en.retry));

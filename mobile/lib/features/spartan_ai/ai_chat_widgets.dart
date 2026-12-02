@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,6 +15,7 @@ import '../../design/tokens.dart';
 import '../../localization/ai_strings.dart';
 import '../../localization/app_strings.dart';
 import 'ai_failure.dart';
+import 'ai_grounding_widgets.dart';
 import 'ai_models.dart';
 import 'ai_source_widgets.dart';
 import 'ai_view_model.dart';
@@ -159,6 +162,8 @@ class AiBubble extends StatelessWidget {
                 ),
               ),
             if (!isUser && message != null)
+              AiGroundingSection(grounding: message.grounding),
+            if (!isUser && message != null)
               AiKnowledgeSection(message: message),
             if (!isUser && message?.disclaimer != null) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -232,10 +237,18 @@ class AiBubble extends StatelessWidget {
   }
 }
 
-/// Three pulsing dots in an assistant-styled bubble. Static under reduced
-/// motion (no running animation).
+/// Three pulsing dots plus a rotating friendly status line ("Reading your
+/// plan...") in an assistant-styled bubble. Answers arrive in one response
+/// (5-30 s), so this is the only progress signal. The dots are static under
+/// reduced motion (no running animation); the status text still rotates.
 class AiTypingIndicator extends StatefulWidget {
-  const AiTypingIndicator({super.key});
+  const AiTypingIndicator({
+    this.stepInterval = const Duration(seconds: 4),
+    super.key,
+  });
+
+  /// Time each status line stays before the next one.
+  final Duration stepInterval;
 
   @override
   State<AiTypingIndicator> createState() => _AiTypingIndicatorState();
@@ -247,6 +260,16 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
     vsync: this,
     duration: AppMotion.breathe,
   );
+  Timer? _stepTimer;
+  int _step = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _stepTimer = Timer.periodic(widget.stepInterval, (_) {
+      if (mounted) setState(() => _step++);
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -260,6 +283,7 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
 
   @override
   void dispose() {
+    _stepTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -267,11 +291,15 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final steps = strings.aiThinkingSteps;
+    // Stays on the last line ("Writing your answer...") instead of looping
+    // back, so a slow answer never reads as "restarted".
+    final status = steps[_step < steps.length ? _step : steps.length - 1];
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Semantics(
         liveRegion: true,
-        label: strings.aiTyping,
+        label: '${strings.aiTyping}. $status',
         child: ExcludeSemantics(
           child: DecoratedBox(
             key: const ValueKey('ai-typing'),
@@ -287,17 +315,35 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < 3; i++) ...[
-                      if (i > 0) const SizedBox(width: AppSpacing.xs),
-                      _Dot(opacity: _dotOpacity(i)),
-                    ],
-                  ],
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, _) => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < 3; i++) ...[
+                          if (i > 0) const SizedBox(width: AppSpacing.xs),
+                          _Dot(opacity: _dotOpacity(i)),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.reduced(context)
+                          ? Duration.zero
+                          : AppDurations.fast,
+                      child: Text(
+                        status,
+                        key: ValueKey('ai-thinking-$_step'),
+                        style: AppText.secondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -595,6 +641,10 @@ class AiEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    // The backend list wins; local quick prompts only when it sent none.
+    final suggestions = this.suggestions.isEmpty
+        ? defaultAiSuggestions
+        : this.suggestions;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),

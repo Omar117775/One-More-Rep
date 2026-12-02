@@ -13,6 +13,7 @@ use App\Services\AI\Contracts\AiProvider;
 use App\Services\AI\Grounding\ExerciseGrounding;
 use App\Services\AI\Grounding\LibraryContext;
 use App\Services\AI\Grounding\NutritionGrounding;
+use App\Services\AI\Grounding\PlanGrounding;
 use App\Services\AI\Guard\DomainGuard;
 use App\Services\AI\Guard\GuardVerdict;
 use App\Services\AI\Guard\OutputGuard;
@@ -24,6 +25,7 @@ use App\Services\AI\Parsers\WorkoutPlanParser;
 use App\Services\AI\Plans\NutritionPlanResolver;
 use App\Services\AI\Prompts\ClientContext;
 use App\Services\AI\Prompts\PromptManager;
+use App\Services\AI\Providers\FallbackProvider;
 use App\Services\AI\Providers\NullProvider;
 use App\Services\Knowledge\GroundedContext;
 use App\Services\Knowledge\KnowledgeGrounding;
@@ -71,6 +73,7 @@ class SpartanAssistant
         private readonly KnowledgeGrounding $grounding,
         private readonly ExerciseGrounding $exerciseGrounding,
         private readonly NutritionGrounding $nutritionGrounding,
+        private readonly PlanGrounding $planGrounding,
     ) {}
 
     /**
@@ -143,6 +146,7 @@ class SpartanAssistant
         $this->assertConversationHasRoom($conversation);
         $this->assertDailyTokenBudget();
         $this->deadlineAt = microtime(true) + max(0, (int) config('ai.turn_deadline'));
+        $this->bindDeadline($provider);
         $this->allowPhpToOutliveTheTurn();
 
         $context = ClientContext::sanitize($context);
@@ -169,7 +173,7 @@ class SpartanAssistant
             : null;
 
         // Exercise-library / food-database facts computed by the backend (chat only; at most one block per question).
-        $library = $intent === self::INTENT_CHAT ? $this->libraryContext($content, (int) $conversation->user_id, $context) : null;
+        $library = $intent === self::INTENT_CHAT ? $this->libraryContext($content, $conversation, $context) : null;
 
         try {
             $answer = match ($intent) {
@@ -218,6 +222,7 @@ class SpartanAssistant
         $this->assertConversationHasRoom($conversation);
         $this->assertDailyTokenBudget();
         $this->deadlineAt = microtime(true) + max(1, $budgetSeconds);
+        $this->bindDeadline($provider);
         $this->planCallCap = max(1, (int) config('ai.plan_jobs.call_timeout', 540));
 
         try {
@@ -286,12 +291,20 @@ class SpartanAssistant
             $knowledge = $final['knowledge'];
         }
 
-        // Computed nutrition values: the backend's own numbers are always shown, whatever the model wrote.
-        $line = $library?->authoritativeLine($language);
-        if ($line !== null) {
-            $text = mb_substr($text, 0, 8000 - mb_strlen($line) - 2).'
+        // Computed nutrition values: the backend's own numbers are always shown, whatever the model wrote; a food that is
+        // not in the library gets a fixed (never model-written) estimate notice.
+        foreach ([$library?->authoritativeLine($language), $library?->estimateNotice($language)] as $line) {
+            if ($line !== null) {
+                $text = mb_substr($text, 0, 8000 - mb_strlen($line) - 2).'
 
 '.$line;
+            }
+        }
+
+        // Grounding metadata comes from the database rows given to the model, never from the answer text.
+        $grounding = $library?->grounding($language);
+        if ($grounding !== null) {
+            $knowledge = ($knowledge ?? []) + ['grounding' => $grounding];
         }
 
         return [
@@ -311,14 +324,20 @@ class SpartanAssistant
      *
      * @param  array<string, mixed>  $context
      */
-    private function libraryContext(string $content, int $userId, array $context): ?LibraryContext
+    private function libraryContext(string $content, AiConversation $conversation, array $context): ?LibraryContext
     {
         if (! config('ai.grounding.enabled', true)) {
             return null;
         }
 
         try {
-            return $this->nutritionGrounding->prepare($content) ?? $this->exerciseGrounding->prepare($content, $userId, $context);
+            $userId = (int) $conversation->user_id;
+            $trainee = $conversation->user;
+
+            // The trainee's own plans first (only the conversation owner's rows), then foods, then the exercise library.
+            return ($trainee === null ? null : $this->planGrounding->prepare($content, $trainee, $context))
+                ?? $this->nutritionGrounding->prepare($content)
+                ?? $this->exerciseGrounding->prepare($content, $userId, $context);
         } catch (\Throwable $e) {
             Log::warning('Spartan AI library grounding failed.', ['exception' => $e::class]);
 
@@ -456,6 +475,14 @@ class SpartanAssistant
 
         if ($current > 0 && $current < $needed && function_exists('set_time_limit')) {
             @set_time_limit($needed);
+        }
+    }
+
+    /** A fallback provider's second call must fit in what is left of the turn. */
+    private function bindDeadline(AiProvider $provider): void
+    {
+        if ($provider instanceof FallbackProvider) {
+            $provider->withDeadline($this->deadlineAt);
         }
     }
 

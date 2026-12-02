@@ -109,7 +109,8 @@ class NutritionGrounding
                 return $this->clarify($result['state']['reason'] !== null ? 'food_state' : 'food_choice', $candidates, $amount, $unit);
             }
 
-            return $amount === null ? null : new LibraryContext(LibraryContext::NUTRITION, "NOT FOUND: no food matching \"{$phrase}\" exists in the app's food library. Do not state calories or macros for it; tell the user it was not found in the app's library and offer to log it with a known food instead.");
+            return $amount === null ? null : new LibraryContext(LibraryContext::NUTRITION, "NOT FOUND: no food matching \"{$phrase}\" exists in the app's food library. Say it was not found in the app's library. You may give ONLY a rough calorie/macro estimate from general knowledge, clearly labelled as an AI estimate (never as library data); the app adds its own estimate notice. Offer to log a known food instead.
+", false, null, [], true);
         }
 
         if ($amount === null) {
@@ -122,6 +123,7 @@ class NutritionGrounding
         }
 
         $nutrients = $this->engine->forGrams($food->per100g(), $grams);
+        $estimate = ($food->data_quality->value ?? 'estimate') === 'estimate';
 
         return new LibraryContext(LibraryContext::NUTRITION, $this->computed($food, $nutrients, $grams, $amount, $unit), false, [
             'food_en' => $food->name_en,
@@ -129,7 +131,8 @@ class NutritionGrounding
             'amount' => $this->amountLabel($amount, $unit),
             'grams' => $grams,
             'nutrients' => $nutrients,
-        ]);
+            'estimate' => $estimate,
+        ], [['type' => 'food', 'label' => (string) $food->name_en, 'label_ar' => $food->name_ar ?: null]], $estimate);
     }
 
     /**

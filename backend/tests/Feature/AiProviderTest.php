@@ -10,7 +10,7 @@ use App\Services\AI\Parsers\Schemas;
 use App\Services\AI\Providers\GeminiProvider;
 use App\Services\AI\Providers\GroqProvider;
 use App\Services\AI\Providers\NullProvider;
-use App\Services\AI\Providers\OllamaProvider;
+use App\Services\AI\Providers\XaiProvider;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -42,8 +42,8 @@ class AiProviderTest extends FeatureTestCase
         $this->enableGroq();
         $this->assertInstanceOf(GroqProvider::class, $this->factory()->make());
 
-        config(['ai.provider' => 'ollama']);
-        $this->assertInstanceOf(OllamaProvider::class, $this->factory()->make());
+        config(['ai.provider' => 'xai', 'ai.xai.key' => 'xai-key']);
+        $this->assertInstanceOf(XaiProvider::class, $this->factory()->make());
 
         config(['ai.provider' => 'gemini', 'ai.gemini.paid_tier' => true, 'ai.gemini.key' => 'gem-key']);
         $this->assertInstanceOf(GeminiProvider::class, $this->factory()->make());
@@ -100,7 +100,7 @@ class AiProviderTest extends FeatureTestCase
 
             return $request->url() === 'https://api.groq.com/openai/v1/chat/completions'
                 && $request->hasHeader('Authorization', 'Bearer '.self::FAKE_KEY)
-                && $body['model'] === 'openai/gpt-oss-20b'
+                && $body['model'] === 'openai/gpt-oss-120b'
                 && $body['response_format']['type'] === 'json_schema'
                 && $body['response_format']['json_schema']['strict'] === true
                 && $body['response_format']['json_schema']['schema']['additionalProperties'] === false
@@ -130,39 +130,7 @@ class AiProviderTest extends FeatureTestCase
         }
     }
 
-    public function test_ollama_uses_local_v1_endpoint_without_credentials(): void
-    {
-        config(['ai.provider' => 'ollama', 'ai.ollama.base_url' => 'http://127.0.0.1:11434', 'ai.ollama.model' => 'llama3.1']);
-        Http::preventStrayRequests();
-        Http::fake(['127.0.0.1:11434/*' => Http::response($this->completion('Train hard.'))]);
-
-        $result = $this->factory()->make()->chat([['role' => 'user', 'content' => 'hi']]);
-
-        $this->assertSame('Train hard.', $result->content);
-        Http::assertSent(fn (Request $r) => $r->url() === 'http://127.0.0.1:11434/v1/chat/completions' && ! $r->hasHeader('Authorization'));
-    }
-
-    public function test_ollama_keeps_grammar_size_bounds_and_sends_keep_alive(): void
-    {
-        // 2026-11-16 performance audit: bounds cap generated tokens; keep_alive avoids cold model loads.
-        config(['ai.provider' => 'ollama', 'ai.ollama.base_url' => 'http://127.0.0.1:11434', 'ai.ollama.model' => 'qwen2.5:3b', 'ai.ollama.keep_alive' => '30m']);
-        Http::preventStrayRequests();
-        Http::fake(['127.0.0.1:11434/*' => Http::response($this->completion('{"name":"P","notes":null,"days":[{"day_of_week":null,"meals":[{"name":"M","time":null,"items":[{"food":"oats","quantity":50,"unit":"g"}]}]}]}'))]);
-
-        $this->factory()->make()->structured([['role' => 'user', 'content' => 'plan']], Schemas::nutritionPlan(), ['schema_name' => 'nutrition_plan']);
-
-        Http::assertSent(function (Request $r) {
-            $schema = $r->data()['response_format']['json_schema']['schema'];
-
-            return $r->data()['keep_alive'] === '30m'
-                && $schema['properties']['days']['maxItems'] === 1
-                && $schema['properties']['days']['items']['properties']['meals']['maxItems'] === 4
-                && $schema['properties']['days']['items']['properties']['meals']['items']['properties']['items']['maxItems'] === 4
-                && $schema['properties']['name']['maxLength'] === 60;
-        });
-    }
-
-    public function test_non_ollama_providers_get_size_keywords_stripped_from_strict_schemas(): void
+    public function test_providers_get_size_keywords_stripped_from_strict_schemas(): void
     {
         $this->enableGroq();
         $this->fakeGroq($this->completion('{"name":"P","split":"Full","notes":null,"days":[]}'));
@@ -200,9 +168,9 @@ class AiProviderTest extends FeatureTestCase
 
     public function test_ai_call_telemetry_contains_no_text(): void
     {
-        config(['ai.provider' => 'ollama', 'ai.ollama.base_url' => 'http://127.0.0.1:11434', 'ai.ollama.model' => 'qwen2.5:3b']);
+        $this->enableGroq();
         Http::preventStrayRequests();
-        Http::fake(['127.0.0.1:11434/*' => Http::response($this->completion('SECRET-ANSWER-TEXT'))]);
+        Http::fake(['api.groq.com/*' => Http::response($this->completion('SECRET-ANSWER-TEXT'))]);
         Log::spy();
 
         $this->factory()->make()->chat([['role' => 'user', 'content' => 'SECRET-PROMPT-TEXT']]);
@@ -216,43 +184,12 @@ class AiProviderTest extends FeatureTestCase
         })->once();
     }
 
-    public function test_default_ollama_model_is_the_provisional_qwen_model_from_config(): void
+    public function test_redirects_are_never_followed_and_count_as_provider_errors(): void
     {
-        // The source default, independent of any local OLLAMA_MODEL override.
-        $this->assertStringContainsString("env('OLLAMA_MODEL', 'qwen2.5:3b')", (string) file_get_contents(config_path('ai.php')));
-    }
-
-    public function test_in_production_ollama_is_allowed_only_on_private_or_listed_hosts(): void
-    {
-        $this->app->detectEnvironment(fn () => 'production');
-        config(['ai.provider' => 'ollama', 'ai.ollama.model' => 'qwen2.5:3b', 'ai.ollama.allowed_hosts' => ['Ollama.']]);
-
-        $allowed = ['http://127.0.0.1:11434', 'http://localhost:11434', 'http://10.0.0.5:11434', 'http://192.168.1.20:11434',
-            'http://172.16.3.4:11434', 'http://[::1]:11434', 'http://[fd00::5]:11434', 'http://ollama:11434',
-            'http://OLLAMA:11434', 'http://ollama.:11434', 'http://localhost.:11434', 'http://[::ffff:10.0.0.5]:11434',
-            'http://[::ffff:127.0.0.1]:11434', 'http://[fe80::1]:11434'];
-        foreach ($allowed as $url) {
-            config(['ai.ollama.base_url' => $url]);
-            $this->assertNotInstanceOf(NullProvider::class, $this->factory()->make(), $url);
-        }
-
-        $rejected = ['http://8.8.8.8:11434', 'https://ollama.example.com', 'http://user:pw@10.0.0.5:11434', 'ftp://10.0.0.5',
-            'http://0.0.0.0:11434', 'http://[2001:4860::8888]:11434', 'not a url', '',
-            'http://[::ffff:8.8.8.8]:11434', 'http://[::8.8.8.8]:11434', 'http://[64:ff9b::808:808]:11434',
-            'http://[2002:808:808::1]:11434', 'http://[2001:0:4136:e378::1]:11434', 'http://[::]:11434',
-            'http://2130706433:11434', 'http://0177.0.0.1:11434', 'http://100.64.0.1:11434'];
-        foreach ($rejected as $url) {
-            config(['ai.ollama.base_url' => $url]);
-            $this->assertInstanceOf(NullProvider::class, $this->factory()->make(), $url);
-        }
-    }
-
-    public function test_ollama_redirects_are_never_followed_and_count_as_provider_errors(): void
-    {
-        config(['ai.provider' => 'ollama', 'ai.ollama.base_url' => 'http://127.0.0.1:11434', 'ai.ollama.model' => 'qwen2.5:3b']);
+        $this->enableGroq();
         Http::preventStrayRequests();
         Http::fake([
-            '127.0.0.1:11434/*' => Http::response('', 302, ['Location' => 'http://203.0.113.10/v1/chat/completions']),
+            'api.groq.com/*' => Http::response('', 302, ['Location' => 'http://203.0.113.10/v1/chat/completions']),
             '203.0.113.10/*' => Http::response($this->completion('should never be reached')),
         ]);
 
@@ -264,6 +201,39 @@ class AiProviderTest extends FeatureTestCase
 
         Http::assertSentCount(1);
         Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '203.0.113.10'));
+    }
+
+    public function test_xai_request_shape_url_bearer_model_and_strict_response_format(): void
+    {
+        config(['ai.provider' => 'xai', 'ai.xai.key' => 'xai-test-key', 'ai.xai.model' => 'grok-4.20-0309-non-reasoning']);
+        Http::preventStrayRequests();
+        Http::fake(['api.x.ai/*' => Http::response($this->completion('{"maxItems":3}'))]);
+        $schema = ['type' => 'object', 'properties' => ['maxItems' => ['type' => 'integer']], 'required' => ['maxItems'], 'additionalProperties' => false];
+
+        $this->factory()->make()->structured([['role' => 'user', 'content' => 'x']], $schema, ['schema_name' => 't']);
+
+        Http::assertSent(function (Request $r) {
+            $d = $r->data();
+
+            return $r->url() === 'https://api.x.ai/v1/chat/completions'
+                && $r->header('Authorization') === ['Bearer xai-test-key']
+                && $d['model'] === 'grok-4.20-0309-non-reasoning'
+                && $d['stream'] === false
+                && isset($d['max_completion_tokens'])
+                && $d['response_format']['type'] === 'json_schema'
+                && $d['response_format']['json_schema']['strict'] === true
+                && $d['response_format']['json_schema']['name'] === 't';
+        });
+    }
+
+    public function test_xai_without_a_key_is_disabled_and_the_defaults_are_the_owner_decision(): void
+    {
+        config(['ai.provider' => 'xai', 'ai.xai.key' => null]);
+        $this->assertInstanceOf(NullProvider::class, $this->factory()->make());
+
+        $config = require config_path('ai.php');
+        $this->assertSame('https://api.x.ai/v1', $config['xai']['base_url']);
+        $this->assertStringContainsString("env('XAI_MODEL', 'grok-4.20-0309-non-reasoning')", (string) file_get_contents(config_path('ai.php')));
     }
 
     public function test_http_errors_are_logged_with_status_only_and_the_key_never_leaks(): void

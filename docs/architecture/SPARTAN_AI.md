@@ -9,11 +9,13 @@ Spartan AI is a fitness-only assistant: workout programming, training, nutrition
 | Part | Role |
 |---|---|
 | `Contracts/AiProvider`, `AiResult` | `chat()` and `structured()` (strict JSON schema) returning content/data, usage, model, finish reason. |
-| `Providers/Groq|Gemini|Ollama|Null` | OpenAI-compatible `/chat/completions` through Laravel's `Http` client (no new package). `AiProviderFactory` resolves the provider per call from `config/ai.php`. |
+| `Providers/Xai|Groq|Gemini|Null`, `Providers/FallbackProvider` | OpenAI-compatible `/chat/completions` through Laravel's `Http` client (no new package). `AiProviderFactory` resolves the provider per call from `config/ai.php`. |
 | `Guard/DomainGuard` | Two layers, see below. |
 | `Guard/OutputGuard`, `Lexicon`, `Refusals` | Deterministic safety scan of user input and every model string; fixed texts. |
 | `Prompts/PromptManager`, `ClientContext` | Versioned prompts (`spartan-1`), quoting of user text, coarse context whitelist. |
 | `Parsers/WorkoutPlanParser`, `NutritionPlanParser`, `Schemas` | Validation of model JSON, cleaning, bounds, safety. |
+| `Grounding/ExerciseGrounding`, `NutritionGrounding`, `PlanGrounding`, `LibraryContext` | Backend-retrieved facts for one turn (exercise library, computed food values, the trainee's own plans) and the grounding metadata stored on the answer. See `AI_COACH.md`. |
+| `CircuitBreaker` | Cache breaker used by `FallbackProvider` to skip a failing primary provider. |
 | `SpartanAssistant` | One turn: provider check, history, guard, answer, validation, save. |
 | `PlanAdoptionService` | Saves a plan as the trainee's own program / nutrition plan (P9). |
 
@@ -53,19 +55,23 @@ Messages: 5/min and 100/day per user plus a global 25/min and 800/day ceiling (`
 
 | Env | Meaning |
 |---|---|
-| `AI_PROVIDER` | `groq` \| `gemini` \| `ollama`; empty = disabled |
-| `GROQ_API_KEY`, `GROQ_MODEL` | default model `openai/gpt-oss-120b` |
+| `AI_PROVIDER` | `xai` \| `groq` \| `gemini`; empty = disabled |
+| `XAI_API_KEY`, `XAI_MODEL` | primary provider (owner decision 2026-12-02); default model `grok-4.20-0309-non-reasoning` |
+| `AI_FALLBACK_PROVIDER` | optional second provider (for example `groq`), used automatically only after a transient or quota failure of the primary; see `AI_COACH.md` |
+| `GROQ_API_KEY`, `GROQ_MODEL` | fallback; default model `openai/gpt-oss-120b` |
 | `GEMINI_API_KEY`, `GEMINI_PAID_TIER` | Gemini starts only when `GEMINI_PAID_TIER=true` and a key exists |
-| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | local development |
+| `AI_FALLBACK_PRIMARY_TIMEOUT` (15), `AI_BREAKER_THRESHOLD` (3), `AI_BREAKER_WINDOW` (60), `AI_BREAKER_COOLDOWN` (60) | primary share of the call budget and the circuit breaker when a fallback exists |
 | `AI_TIMEOUT` (30), `AI_CLASSIFIER_TIMEOUT` (10), `AI_TURN_DEADLINE` (40), `AI_MAX_TOKENS` (2500) | answer call, classifier call, whole turn, output size |
 | `AI_LIMIT_PER_MINUTE` (5), `AI_LIMIT_PER_DAY` (100), `AI_LIMIT_GLOBAL_PER_MINUTE` (25), `AI_LIMIT_GLOBAL_PER_DAY` (800), `AI_TOKEN_BUDGET_PER_DAY` (150000, 0 = off) | quotas |
 
-Keys are read from config only, sent as a bearer header, never logged or returned. Provider failures are logged as `{provider, status}` only.
+Keys are read from config only, sent as a bearer header, never logged or returned. Provider failures are logged as `{provider, status}` only (`ai.fallback` lines: `{provider, status, fallback: true}`). Ollama was removed on 2026-12-02 (`OLLAMA_RUNTIME.md`).
+
+**No streaming.** Every answer is one JSON response: the `OutputGuard` must validate the whole answer before the user sees any of it, the knowledge and grounding finalization runs on the full text, and streaming would hold PHP workers open on a small instance (512 MB Render). Details in `AI_COACH.md`.
 
 ## Owner steps to enable
 
-1. Create a Groq account; in Data Controls enable **Zero Data Retention**; create an API key.
-2. In `backend/.env` (never in Flutter or git): `AI_PROVIDER=groq`, `GROQ_API_KEY=...` (optionally `GROQ_MODEL`).
+1. xAI: add prepaid credits, make sure data sharing is **off**, enable zero data retention if offered, create an API key. Groq: in Data Controls enable **Zero Data Retention**; create an API key.
+2. In the server environment variables (Render / DigitalOcean; never in Flutter or git): `AI_PROVIDER=xai`, `XAI_API_KEY=...`, `AI_FALLBACK_PROVIDER=groq`, `GROQ_API_KEY=...` (optionally `XAI_MODEL`, `GROQ_MODEL`). Groq alone also works: `AI_PROVIDER=groq` and an empty `AI_FALLBACK_PROVIDER`.
 3. `php artisan config:clear` (or re-cache config). Verify with `GET /api/v1/ai/suggestions` (`meta.available: true`).
 4. Re-check Groq limits for your plan; adjust `AI_LIMIT_*` to stay below them (each chat turn is two provider calls: classifier and answer).
 5. Apply the two migrations (main session).
@@ -75,7 +81,9 @@ Keys are read from config only, sent as a bearer header, never logged or returne
 | Situation | Response |
 |---|---|
 | No/invalid provider config, Gemini unpaid | 503 `ai_unavailable` (messages, new conversations); suggestions `meta.available=false` |
-| Provider timeout/HTTP error | 502 `ai_provider_error`, nothing saved |
+| Primary provider transient or quota failure with a fallback configured | the fallback answers (the stored `model` is the fallback's); no error |
+| Provider timeout/HTTP error (no fallback, or both failed) | 502 `ai_provider_error`, nothing saved |
+| Provider rate limit (429) or daily token budget spent | 503 `ai_quota_exhausted` |
 | Truncated/non-JSON/invalid model output, bad classifier output | 502 `ai_invalid_output`, nothing saved |
 | Unsafe model output | 201 refusal message (safety redirect) |
 | Out of scope / injection | 201 refusal message (exact sentence), counted |
@@ -90,7 +98,7 @@ Keys are read from config only, sent as a bearer header, never logged or returne
 - **Timeouts.** The classifier call uses `AI_CLASSIFIER_TIMEOUT` (10 s), answer calls `AI_TIMEOUT`, each shortened to what is left of the per-turn deadline `AI_TURN_DEADLINE` (40 s). A turn that overran the deadline returns 504 `ai_provider_error` and saves nothing.
 - **Parser bounds.** Nutrition: daily energy (6000 kcal) and macro caps (protein 400 g, carbs 900 g, fat 300 g) apply to the computed totals. Workout: at most 30 sets per day and 150 per week, never 7 training days (a rest day is required), rest at least 30 s.
 - **Replay.** Plan messages are replayed to the model as fixed templates (`[Earlier answer: a workout plan with N training days]`), and assistant free text is replayed escaped inside `<assistant_message>` tags, never as bare text. The stored model name is cut to 100 characters.
-- **Providers.** Ollama is disabled in production. A misconfiguration is logged once per process (provider and reason, never a key).
+- **Providers.** A misconfiguration (missing key, unknown name, unpaid Gemini) disables AI and is logged once per process (provider and reason, never a key). With `AI_FALLBACK_PROVIDER` set, a usable second provider takes over after transient failures of the first (`AI_COACH.md`).
 - **Edited after adoption.** AI nutrition plans keep `source: ai` when the trainee edits them. Their resource carries `edited_after_adoption` (computed: `updated_at` later than the adoption's `created_at`; header edits, activation changes and tree replacements all touch `updated_at`). Other plans do not have the field.
 - **Food description parsing.** `POST /trainee/food-log/parse` and `/confirm` use the same provider layer with a cache-lock semaphore, circuit breaker and strict output validation; the model never produces nutrition numbers. See `AI_FOOD_PARSING.md`.
 

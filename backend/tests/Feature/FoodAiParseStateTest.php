@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesFoods;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesOllama;
+use Tests\Concerns\FakesFoodParseModel;
 
 /** AI food parse: cooking-state safety (never substitute raw for cooked, dried for boiled...) with questions in the user's language. */
 class FoodAiParseStateTest extends FeatureTestCase
 {
     use CreatesFoods;
     use CreatesUsers;
-    use FakesOllama;
+    use FakesFoodParseModel;
 
     private const PARSE = '/api/v1/trainee/food-log/parse';
 
@@ -31,7 +31,7 @@ class FoodAiParseStateTest extends FeatureTestCase
 
         $this->travelTo(CarbonImmutable::parse('2026-11-04 12:00:00', 'UTC'));
         Cache::flush();
-        $this->enableOllama();
+        $this->enableFoodParseModel();
         $this->trainee = $this->createTrainee();
         Sanctum::actingAs($this->trainee);
 
@@ -46,7 +46,7 @@ class FoodAiParseStateTest extends FeatureTestCase
 
     private function parseLine(string $text, array $item): array
     {
-        $this->fakeOllama($this->modelAnswer([$item]));
+        $this->fakeFoodParseModel($this->modelAnswer([$item]));
 
         return $this->postJson(self::PARSE, ['text' => $text, 'meal' => 'lunch'])->assertOk()->json('data');
     }

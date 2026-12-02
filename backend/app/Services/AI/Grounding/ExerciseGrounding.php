@@ -95,9 +95,11 @@ class ExerciseGrounding
         $alternatives = $this->alternatives($matches->first(), $matches->pluck('id')->all(), $userId, $context);
         $text .= $alternatives->isEmpty()
             ? "ALTERNATIVES FROM THE LIBRARY: none found for this exercise.\n"
-            : "ALTERNATIVES FROM THE LIBRARY (the only alternatives you may suggest; chosen by muscle, equipment and difficulty):\n".$alternatives->map(fn (Exercise $e) => '- '.$this->oneLine($e))->implode("\n")."\n";
+            : "ALTERNATIVES FROM THE LIBRARY (these are SUGGESTIONS, not facts about the asked exercise: the only alternatives you may suggest, chosen by muscle, equipment and difficulty; present them in a separate section labelled \"AI suggestion:\"):\n".$alternatives->map(fn (Exercise $e) => '- '.$this->oneLine($e))->implode("\n")."\n";
 
-        return new LibraryContext(LibraryContext::EXERCISE, $text);
+        $sources = $matches->map(fn (Exercise $e) => ['type' => 'exercise', 'label' => (string) $e->name])->values()->all();
+
+        return new LibraryContext(LibraryContext::EXERCISE, $text, false, null, $sources, false, $alternatives->isNotEmpty());
     }
 
     /**

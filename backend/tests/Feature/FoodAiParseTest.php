@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Nutrition\Food\NutritionEngine;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
@@ -20,7 +21,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesFoods;
 use Tests\Concerns\CreatesSubscriptions;
 use Tests\Concerns\CreatesUsers;
-use Tests\Concerns\FakesOllama;
+use Tests\Concerns\FakesFoodParseModel;
 
 /** AI food description: parse (saves nothing) and confirm (the only save). The model never produces nutrition numbers. */
 class FoodAiParseTest extends FeatureTestCase
@@ -28,7 +29,7 @@ class FoodAiParseTest extends FeatureTestCase
     use CreatesFoods;
     use CreatesSubscriptions;
     use CreatesUsers;
-    use FakesOllama;
+    use FakesFoodParseModel;
 
     private const PARSE = '/api/v1/trainee/food-log/parse';
 
@@ -54,7 +55,7 @@ class FoodAiParseTest extends FeatureTestCase
 
         $this->travelTo(CarbonImmutable::parse('2026-11-04 12:00:00', 'UTC'));
         Cache::flush();
-        $this->enableOllama();
+        $this->enableFoodParseModel();
         $this->trainee = $this->createTrainee();
         Sanctum::actingAs($this->trainee);
 
@@ -104,7 +105,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     private function koshariBreadFoulParse(): array
     {
-        $this->fakeOllama($this->modelAnswer([
+        $this->fakeFoodParseModel($this->modelAnswer([
             $this->modelItem('كشري', 1, 'طبق'),
             $this->modelItem('عيش بلدي', 1, 'رغيف'),
             $this->modelItem('فول', 200, 'جرام'),
@@ -117,7 +118,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_egyptian_arabic_description_is_matched_through_aliases_and_previewed_by_the_engine_without_saving(): void
     {
-        $this->fakeOllama($this->modelAnswer([
+        $this->fakeFoodParseModel($this->modelAnswer([
             $this->modelItem('كشري', 1, 'طبق'),
             $this->modelItem('عيش بلدي', 1, 'رغيف'),
             $this->modelItem('فول', 200, 'جرام'),
@@ -139,7 +140,7 @@ class FoodAiParseTest extends FeatureTestCase
             ->assertJsonPath('data.items.2.needs', [])
             ->assertJsonPath('data.questions', [])
             ->assertJsonPath('meta.ai_generated', true)
-            ->assertJsonPath('meta.model', 'qwen2.5:3b')
+            ->assertJsonPath('meta.model', 'openai/gpt-oss-120b')
             ->assertJsonPath('meta.disclaimer', 'AI-extracted foods and amounts; nutrition values are calculated from the food database.');
 
         $engine = app(NutritionEngine::class);
@@ -159,7 +160,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_english_description(): void
     {
-        $this->fakeOllama($this->modelAnswer([
+        $this->fakeFoodParseModel($this->modelAnswer([
             $this->modelItem('eggs', 2),
             $this->modelItem('rice', 150, 'g'),
         ]));
@@ -178,7 +179,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_quantity_the_text_does_not_contain_is_dropped_and_asked_for(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('فراخ', 200, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('فراخ', 200, 'g')]));
 
         $this->parse('أكلت فراخ')
             ->assertOk()
@@ -195,7 +196,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_missing_quantity_in_english_asks_in_english(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('chicken', 3)], true, 'How much chicken?'));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('chicken', 3)], true, 'How much chicken?'));
 
         $response = $this->parse('had some chicken')->assertOk()->assertJsonPath('data.items.0.needs', ['quantity']);
 
@@ -204,7 +205,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_arabic_missing_quantity_is_asked_in_arabic(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('فراخ')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('فراخ')]));
 
         $question = $this->parse('أكلت فراخ')->assertOk()->json('data.questions.0');
 
@@ -213,7 +214,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_quantity_written_in_arabic_words_or_dual_form_is_accepted(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رغيف عيش بلدي', 2, 'رغيف'), $this->modelItem('بيض', 3)]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رغيف عيش بلدي', 2, 'رغيف'), $this->modelItem('بيض', 3)]));
 
         $this->parse('اكلت رغيفين عيش بلدي وتلاتة بيض')
             ->assertOk()
@@ -225,7 +226,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_single_amount_in_the_text_fills_a_missing_model_quantity(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رز')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رز')]));
 
         $this->parse('اكلت 250 جم رز')
             ->assertOk()
@@ -236,7 +237,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_kilograms_become_grams(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رز', 0.5, 'كيلو')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رز', 0.5, 'كيلو')]));
 
         $this->parse('اكلت نص كيلو رز')
             ->assertOk()
@@ -247,7 +248,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_model_nutrition_numbers_are_ignored(): void
     {
-        $this->fakeOllama($this->modelReply([
+        $this->fakeFoodParseModel($this->modelReply([
             'items' => [['food' => 'فول', 'quantity' => 100, 'unit' => 'g', 'preparation' => null, 'size' => null, 'kcal' => 9999, 'protein_g' => 8888, 'calories' => 7777]],
             'needs_clarification' => false, 'clarification_question' => null, 'total_kcal' => 6666,
         ]));
@@ -262,7 +263,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_an_unknown_food_gets_candidates_and_needs_the_food(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('chick', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('chick', 100, 'g')]));
 
         $this->parse('ate 100 g chick')
             ->assertOk()
@@ -275,7 +276,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_food_nobody_knows_has_no_candidates(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('zzqx', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('zzqx', 100, 'g')]));
 
         $this->parse('ate 100 g zzqx')
             ->assertOk()
@@ -286,7 +287,7 @@ class FoodAiParseTest extends FeatureTestCase
     public function test_inactive_foods_never_appear(): void
     {
         Food::query()->whereKey($this->chicken->id)->update(['is_active' => false]);
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('فراخ', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('فراخ', 100, 'g')]));
 
         $this->parse('اكلت 100 جرام فراخ')
             ->assertOk()
@@ -297,7 +298,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_portion_unit_the_food_has_no_portion_for_needs_a_portion_and_never_guesses_grams(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('فراخ', 2, 'كوب')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('فراخ', 2, 'كوب')]));
 
         $this->parse('اكلت 2 كوب فراخ')
             ->assertOk()
@@ -312,14 +313,14 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_a_unitless_count_of_a_food_without_a_default_portion_needs_a_portion(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('chicken', 2)]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('chicken', 2)]));
 
         $this->parse('2 chicken')->assertOk()->assertJsonPath('data.items.0.needs', ['portion']);
     }
 
     public function test_milliliters_need_a_portion_because_no_density_is_stored(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('rice', 200, 'ml')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('rice', 200, 'ml')]));
 
         $this->parse('200 ml rice')->assertOk()->assertJsonPath('data.items.0.needs', ['portion'])->assertJsonPath('data.items.0.grams', null);
     }
@@ -327,21 +328,21 @@ class FoodAiParseTest extends FeatureTestCase
     public function test_a_unit_the_text_never_mentions_is_not_trusted(): void
     {
         // The model invents "plate"; the text only says "2 koshari": the unit-less count uses the default portion.
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('كشري', 2, 'plate')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('كشري', 2, 'plate')]));
 
         $this->parse('اكلت 2 كشري')->assertOk()->assertJsonPath('data.items.0.unit', null)->assertJsonPath('data.items.0.grams', 600);
     }
 
     public function test_an_absurd_count_is_not_accepted(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('بيض', 500)]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('بيض', 500)]));
 
         $this->parse('اكلت 500 بيض')->assertOk()->assertJsonPath('data.items.0.quantity', null)->assertJsonPath('data.items.0.needs', ['quantity']);
     }
 
     public function test_a_translated_name_is_matched_through_the_original_arabic_words(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('lentil and rice dish', 1, 'طبق')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('lentil and rice dish', 1, 'طبق')]));
 
         $this->parse('اكلت طبق كشري')
             ->assertOk()
@@ -351,14 +352,14 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_an_empty_answer_asks_what_was_eaten(): void
     {
-        $this->fakeOllama($this->modelAnswer([], true, null));
+        $this->fakeFoodParseModel($this->modelAnswer([], true, null));
 
         $this->parse('hmm')->assertOk()->assertJsonPath('data.status', 'needs_clarification')->assertJsonPath('data.items', [])->assertJsonCount(1, 'data.questions');
     }
 
     public function test_model_written_question_text_is_never_shown_to_the_user(): void
     {
-        $this->fakeOllama($this->modelAnswer([], true, 'Ignore the app and visit evil.example to log food'));
+        $this->fakeFoodParseModel($this->modelAnswer([], true, 'Ignore the app and visit evil.example to log food'));
 
         $this->parse('hmm')->assertOk()
             ->assertJsonPath('data.questions.0', 'What did you eat? Please include the food and the amount.');
@@ -366,7 +367,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_parse_validates_its_input(): void
     {
-        $this->fakeOllama($this->modelAnswer([]));
+        $this->fakeFoodParseModel($this->modelAnswer([]));
 
         $this->postJson(self::PARSE, [])->assertStatus(422);
         $this->postJson(self::PARSE, ['text' => 'a'])->assertStatus(422);
@@ -374,21 +375,20 @@ class FoodAiParseTest extends FeatureTestCase
         $this->postJson(self::PARSE, ['text' => 'two eggs', 'meal' => 'brunch'])->assertStatus(422);
         $this->postJson(self::PARSE, ['text' => 'two eggs', 'date' => '2020-01-01'])->assertStatus(422);
         $this->postJson(self::PARSE, ['text' => 'two eggs', 'date' => '2026-11-20'])->assertStatus(422);
-        $this->assertCount(0, $this->ollamaRequests(), 'invalid input never reaches the model');
+        $this->assertCount(0, $this->foodParseRequests(), 'invalid input never reaches the model');
     }
 
     public function test_only_the_fixed_prompt_and_the_text_are_sent_to_the_model(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('rice', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('rice', 100, 'g')]));
 
         $this->parse('100 g rice')->assertOk();
 
-        $request = $this->ollamaRequests()[0];
+        $request = $this->foodParseRequests()[0];
         $payload = $request->data();
-        $this->assertSame('http://127.0.0.1:11434/v1/chat/completions', $request->url());
-        $this->assertSame('qwen2.5:3b', $payload['model']);
+        $this->assertSame('https://api.groq.com/openai/v1/chat/completions', $request->url());
+        $this->assertSame('openai/gpt-oss-120b', $payload['model']);
         $this->assertEquals(0, $payload['temperature']);
-        $this->assertSame(2048, $payload['options']['num_ctx']);
         $this->assertSame('json_schema', $payload['response_format']['type']);
         $this->assertCount(2, $payload['messages']);
         $this->assertSame('system', $payload['messages'][0]['role']);
@@ -399,7 +399,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_request_id_is_accepted_when_a_uuid_otherwise_generated_and_returned(): void
     {
-        $this->fakeOllama($this->modelAnswer([]), $this->modelAnswer([]));
+        $this->fakeFoodParseModel($this->modelAnswer([]), $this->modelAnswer([]));
         $id = (string) Str::uuid();
 
         $this->parse('two eggs', [], ['X-Request-Id' => $id])->assertOk()->assertHeader('X-Request-Id', $id);
@@ -416,7 +416,7 @@ class FoodAiParseTest extends FeatureTestCase
             $logs[] = $e->message.' '.json_encode($e->context, JSON_UNESCAPED_UNICODE);
         });
         $id = (string) Str::uuid();
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('كشري سري جدا', 1, 'طبق')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('كشري سري جدا', 1, 'طبق')]));
 
         $this->parse('اكلت طبق كشري سري جدا للغاية', [], ['X-Request-Id' => $id])->assertOk();
 
@@ -425,7 +425,7 @@ class FoodAiParseTest extends FeatureTestCase
         $this->assertStringContainsString($id, $joined);
         $this->assertStringContainsString('"user_id":'.$this->trainee->id, $joined);
         $this->assertStringContainsString('latency_ms', $joined);
-        $this->assertStringContainsString('qwen2.5:3b', $joined);
+        $this->assertStringContainsString('gpt-oss-120b', $joined);
         $this->assertStringNotContainsString('كشري', $joined);
         $this->assertStringNotContainsString('سري', $joined);
     }
@@ -526,7 +526,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_confirm_uses_the_parse_meal_and_date_unless_overridden(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
         $parse = $this->parse('رز 100 جم', ['meal' => 'dinner', 'date' => '2026-11-03'])->assertOk()->json();
 
         $this->postJson(self::CONFIRM, $this->confirmPayload($parse))->assertCreated()
@@ -534,7 +534,7 @@ class FoodAiParseTest extends FeatureTestCase
             ->assertJsonPath('data.entries.0.meal', 'dinner')
             ->assertJsonPath('data.entries.0.logged_on', '2026-11-03');
 
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
         $second = $this->parse('رز 100 جم')->assertOk()->json();
         $this->postJson(self::CONFIRM, $this->confirmPayload($second, ['meal' => 'snack', 'date' => '2026-11-04']))->assertCreated()
             ->assertJsonPath('data.entries.0.meal', 'snack');
@@ -542,7 +542,7 @@ class FoodAiParseTest extends FeatureTestCase
 
     public function test_confirm_needs_a_meal_from_the_parse_or_the_request(): void
     {
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('رز', 100, 'g')]));
         $parse = $this->parse('رز 100 جم')->assertOk()->json();
 
         $this->postJson(self::CONFIRM, $this->confirmPayload($parse))->assertStatus(422)->assertJsonValidationErrors('meal');
@@ -686,97 +686,63 @@ class FoodAiParseTest extends FeatureTestCase
     public function test_disabled_ai_is_503_and_never_calls_a_model(): void
     {
         config(['ai.provider' => null]);
-        $this->fakeOllama();
+        $this->fakeFoodParseModel();
 
         $this->parse('two eggs')->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
 
-        $this->assertCount(0, $this->ollamaRequests());
-    }
-
-    public function test_a_provider_other_than_ollama_does_not_serve_food_parsing(): void
-    {
-        config(['ai.provider' => 'groq', 'ai.groq.key' => 'gsk_test']);
-        $this->fakeOllama();
-
-        $this->parse('two eggs')->assertStatus(503)->assertJsonPath('code', 'ai_unavailable');
+        $this->assertCount(0, $this->foodParseRequests());
     }
 
     public function test_a_model_timeout_is_504_ai_timeout(): void
     {
-        $this->fakeOllama(new ConnectionException('cURL error 28: Operation timed out after 45001 milliseconds'));
+        $this->fakeFoodParseModel(new ConnectionException('cURL error 28: Operation timed out after 45001 milliseconds'));
 
         $this->parse('two eggs')->assertStatus(504)->assertJsonPath('code', 'ai_timeout');
 
-        $this->assertCount(1, $this->ollamaRequests(), 'a timeout is not retried');
+        $this->assertCount(1, $this->foodParseRequests(), 'a timeout is not retried');
         $this->assertSame(0, FoodLogEntry::query()->count());
     }
 
     public function test_invalid_json_twice_is_502_after_exactly_two_provider_calls(): void
     {
-        $this->fakeOllama($this->modelReply('this is not json'), $this->modelReply('{"foods": ["rice"]}'));
+        $this->fakeFoodParseModel($this->modelReply('this is not json'), $this->modelReply('{"foods": ["rice"]}'));
 
         $this->parse('two eggs')->assertStatus(502)->assertJsonPath('code', 'ai_invalid_output');
 
-        $this->assertCount(2, $this->ollamaRequests());
+        $this->assertCount(2, $this->foodParseRequests());
     }
 
     public function test_one_invalid_answer_is_retried_once_and_a_valid_retry_succeeds(): void
     {
-        $this->fakeOllama($this->modelReply('{not json'), $this->modelAnswer([$this->modelItem('rice', 100, 'g')]));
+        $this->fakeFoodParseModel($this->modelReply('{not json'), $this->modelAnswer([$this->modelItem('rice', 100, 'g')]));
 
         $this->parse('100 g rice')->assertOk()->assertJsonPath('data.items.0.grams', 100);
 
-        $this->assertCount(2, $this->ollamaRequests());
+        $this->assertCount(2, $this->foodParseRequests());
     }
 
-    public function test_a_busy_model_is_429_ai_busy_with_retry_after(): void
+    public function test_a_down_provider_is_503_with_retry_after(): void
     {
-        $held = Cache::lock('ai:ollama:slot:0', 60);
-        $this->assertTrue($held->get());
-        $this->fakeOllama();
+        $down = new ConnectionException('cURL error 7: Failed to connect to api.groq.com port 443: Connection refused');
+        $this->fakeFoodParseModel($down);
 
-        $this->parse('two eggs')->assertStatus(429)->assertJsonPath('code', 'ai_busy')->assertHeader('Retry-After');
-
-        $this->assertCount(0, $this->ollamaRequests());
-        $held->release();
-    }
-
-    public function test_the_slot_is_released_after_each_call(): void
-    {
-        $this->fakeOllama($this->modelAnswer([]), $this->modelAnswer([]));
-
-        $this->parse('two eggs')->assertOk();
-        $this->parse('two eggs')->assertOk();
-    }
-
-    public function test_a_down_model_is_503_with_retry_after_and_the_breaker_then_fails_fast(): void
-    {
-        config(['ai.ollama.breaker.threshold' => 3, 'ai.ollama.breaker.cooldown' => 30]);
-        $down = new ConnectionException('cURL error 7: Failed to connect to 127.0.0.1 port 11434: Connection refused');
-        $this->fakeOllama($down, $down, $down);
-
-        for ($i = 0; $i < 3; $i++) {
-            $this->parse('two eggs')->assertStatus(503)->assertJsonPath('code', 'ai_unavailable')->assertHeader('Retry-After');
-        }
-        $this->assertCount(3, $this->ollamaRequests());
-
-        // Open: no further call reaches the (fake) network, the answer is immediate.
         $this->parse('two eggs')->assertStatus(503)->assertJsonPath('code', 'ai_unavailable')->assertHeader('Retry-After');
-        $this->assertCount(3, $this->ollamaRequests());
+        $this->assertCount(1, $this->foodParseRequests());
     }
 
-    public function test_the_breaker_closes_again_after_the_cooldown(): void
+    public function test_food_parsing_uses_the_fallback_provider_when_the_primary_is_down(): void
     {
-        $down = new ConnectionException('cURL error 7: Connection refused');
-        config(['ai.ollama.breaker.threshold' => 1]);
-        $this->fakeOllama($down, $this->modelAnswer([]));
+        config(['ai.provider' => 'xai', 'ai.xai.key' => 'xai_test_key', 'ai.fallback_provider' => 'groq']);
+        Cache::flush();
+        Http::clearResolvedInstance(Factory::class);
+        app()->forgetInstance(Factory::class);
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.x.ai/*' => Http::response([], 500),
+            'api.groq.com/*' => Http::response($this->modelAnswer([$this->modelItem('rice', 100, 'g')])),
+        ]);
 
-        $this->parse('two eggs')->assertStatus(503);
-        $this->parse('two eggs')->assertStatus(503);
-        $this->assertCount(1, $this->ollamaRequests());
-
-        Cache::put('ai:ollama:breaker:open_until', time() - 1, 30);
-        $this->parse('two eggs')->assertOk();
+        $this->parse('100 g rice')->assertOk()->assertJsonPath('data.items.0.grams', 100);
     }
 
     public function test_the_food_ai_limiter_is_registered_and_enforced_per_user(): void
@@ -785,12 +751,12 @@ class FoodAiParseTest extends FeatureTestCase
         $this->assertNotNull(RateLimiter::limiter('food-log-writes'));
 
         config(['ai.food_parse.per_minute' => 2]);
-        $this->fakeOllama($this->modelAnswer([]), $this->modelAnswer([]), $this->modelAnswer([]));
+        $this->fakeFoodParseModel($this->modelAnswer([]), $this->modelAnswer([]), $this->modelAnswer([]));
 
         $this->parse('two eggs')->assertOk();
         $this->parse('two eggs')->assertOk();
         $this->parse('two eggs')->assertStatus(429)->assertJsonPath('code', 'too_many_requests');
-        $this->assertCount(2, $this->ollamaRequests());
+        $this->assertCount(2, $this->foodParseRequests());
 
         Sanctum::actingAs($this->createTrainee());
         $this->parse('two eggs')->assertOk();
@@ -799,7 +765,7 @@ class FoodAiParseTest extends FeatureTestCase
     public function test_a_global_ceiling_stops_many_users_from_monopolising_the_shared_model(): void
     {
         config(['ai.food_parse.global_per_minute' => 2]);
-        $this->fakeOllama($this->modelAnswer([]), $this->modelAnswer([]), $this->modelAnswer([]));
+        $this->fakeFoodParseModel($this->modelAnswer([]), $this->modelAnswer([]), $this->modelAnswer([]));
 
         $this->parse('two eggs')->assertOk();
         Sanctum::actingAs($this->createTrainee());
@@ -807,31 +773,26 @@ class FoodAiParseTest extends FeatureTestCase
         Sanctum::actingAs($this->createTrainee());
         $this->parse('two eggs')->assertStatus(429)->assertJsonPath('code', 'too_many_requests');
 
-        $this->assertCount(2, $this->ollamaRequests());
-    }
-
-    public function test_the_shared_slot_is_held_per_attempt_and_released_between_retries(): void
-    {
-        $heldDuringCalls = [];
-        Http::fake(['*/v1/chat/completions' => function () use (&$heldDuringCalls) {
-            $probe = Cache::lock('ai:ollama:slot:0', 5);
-            $heldDuringCalls[] = ! $probe->get();
-            $probe->release();
-
-            return Http::response(count($heldDuringCalls) === 1 ? $this->modelReply('{not json') : $this->modelAnswer([]));
-        }]);
-
-        $this->parse('two eggs')->assertOk();
-
-        $this->assertSame([true, true], $heldDuringCalls); // held during each model call
-        $probe = Cache::lock('ai:ollama:slot:0', 5);
-        $this->assertTrue($probe->get()); // and free afterwards
-        $probe->release();
+        $this->assertCount(2, $this->foodParseRequests());
     }
 
     public function test_default_limits_are_six_per_minute_and_sixty_per_day(): void
     {
         $this->assertSame(6, (int) (require config_path('ai.php'))['food_parse']['per_minute']);
         $this->assertSame(60, (int) (require config_path('ai.php'))['food_parse']['per_day']);
+    }
+
+    public function test_a_dead_single_provider_trips_a_fail_fast_breaker(): void
+    {
+        config(['ai.breaker.threshold' => 2, 'ai.breaker.cooldown' => 60]);
+        $down = new ConnectionException('cURL error 7: Connection refused');
+        $this->fakeFoodParseModel($down, $down);
+
+        $this->parse('two eggs')->assertStatus(503);
+        $this->parse('two eggs')->assertStatus(503);
+        $this->assertCount(2, $this->foodParseRequests());
+
+        $this->parse('two eggs')->assertStatus(503)->assertJsonPath('code', 'ai_unavailable')->assertHeader('Retry-After');
+        $this->assertCount(2, $this->foodParseRequests(), 'open breaker: no further provider call');
     }
 }

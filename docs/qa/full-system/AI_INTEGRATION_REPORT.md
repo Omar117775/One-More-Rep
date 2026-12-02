@@ -1,5 +1,8 @@
 # AI integration report (Spartan AI)
 
+> **Historical report (2026-12-02 note).** This report describes the local **Ollama** runtime (`qwen2.5:3b`), which was removed on 2026-12-02. The AI Coach now uses xAI Grok with an automatic Groq fallback (`docs/architecture/AI_COACH.md`, `docs/architecture/AI_PROVIDER_EVALUATION.md`). Latencies and accuracy below do not apply to the current runtime.
+
+
 **Path tested:** Flutter (emulator) → Laravel `/api/v1/ai/*` and `/trainee/food-log/parse` → Ollama `qwen2.5:3b` on 127.0.0.1:11434 → Laravel → Flutter.
 
 No mock or fallback provider was used. Ollama stayed on loopback.

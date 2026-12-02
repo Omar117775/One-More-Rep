@@ -492,6 +492,118 @@ class AiKnowledge {
   }
 }
 
+/// What kind of backend record a grounding source points to.
+enum AiGroundingType {
+  exercise('exercise'),
+  food('food'),
+  workoutPlan('workout_plan'),
+  nutritionPlan('nutrition_plan');
+
+  const AiGroundingType(this.wire);
+
+  final String wire;
+
+  /// Null for an unknown type (such a source is skipped, never guessed).
+  static AiGroundingType? tryParse(Object? raw) {
+    final value = raw?.toString();
+    for (final type in values) {
+      if (type.wire == value) return type;
+    }
+    return null;
+  }
+}
+
+/// One record the answer is grounded on (`grounding.sources[]`).
+class AiGroundingSource {
+  const AiGroundingSource({required this.type, required this.label});
+
+  final AiGroundingType type;
+  final String label;
+
+  static AiGroundingSource? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final type = AiGroundingType.tryParse(raw['type']);
+    final label = raw['label']?.toString().trim() ?? '';
+    if (type == null || label.isEmpty) return null;
+    return AiGroundingSource(type: type, label: label);
+  }
+}
+
+/// Additive `grounding` object of an assistant message. Absent/null on old
+/// messages; every field is parsed defensively.
+class AiGrounding {
+  const AiGrounding({
+    this.sources = const [],
+    this.nutritionEstimate = false,
+    this.hasSuggestion = false,
+  });
+
+  /// Verified records (our library or the user's plan) behind the answer.
+  final List<AiGroundingSource> sources;
+
+  /// Some nutrition numbers in the answer are NOT from our library.
+  final bool nutritionEstimate;
+
+  /// The answer contains AI suggestions (alternative exercises / meals).
+  final bool hasSuggestion;
+
+  bool get isEmpty => sources.isEmpty && !nutritionEstimate && !hasSuggestion;
+
+  static AiGrounding? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final grounding = AiGrounding(
+      sources: [
+        for (final s in raw['sources'] is List ? raw['sources'] as List : [])
+          ?AiGroundingSource.tryParse(s),
+      ],
+      nutritionEstimate: parseBool(raw['nutrition_estimate']),
+      hasSuggestion: parseBool(raw['has_suggestion']),
+    );
+    return grounding.isEmpty ? null : grounding;
+  }
+}
+
+/// Local quick prompts for the empty chat, used when `GET /ai/suggestions`
+/// returns none. Plain chat intent; the backend does all the answering.
+const defaultAiSuggestions = <AiSuggestion>[
+  AiSuggestion(
+    id: 'local-workout-today',
+    intent: AiIntent.chat,
+    textEn: "What's my workout today?",
+    textAr: 'إيه تمرين النهارده؟',
+  ),
+  AiSuggestion(
+    id: 'local-explain-plan',
+    intent: AiIntent.chat,
+    textEn: 'Explain my plan',
+    textAr: 'اشرح لي خطتي',
+  ),
+  AiSuggestion(
+    id: 'local-squat-form',
+    intent: AiIntent.chat,
+    textEn: 'How do I do a squat correctly?',
+    textAr: 'إزاي أعمل سكوات بشكل صحيح؟',
+  ),
+  AiSuggestion(
+    id: 'local-koshari',
+    intent: AiIntent.chat,
+    textEn: 'Calories in koshari?',
+    textAr: 'كام سعرة في الكشري؟',
+  ),
+  AiSuggestion(
+    id: 'local-bench-alternative',
+    intent: AiIntent.chat,
+    textEn: 'Suggest an alternative to bench press',
+    textAr: 'اقترح بديل لتمرين البنش برس',
+  ),
+  AiSuggestion(
+    id: 'local-meal-goal',
+    intent: AiIntent.chat,
+    textEn: 'Suggest a meal for my goal',
+    textAr: 'اقترح وجبة تناسب هدفي',
+  ),
+];
+
 class AiMessage {
   const AiMessage({
     required this.id,
@@ -506,6 +618,7 @@ class AiMessage {
     this.createdAt,
     this.sources = const [],
     this.knowledge,
+    this.grounding,
   });
 
   final Object? id;
@@ -527,6 +640,9 @@ class AiMessage {
 
   /// Null = the knowledge base was not consulted (nothing to show).
   final AiKnowledge? knowledge;
+
+  /// Null on old messages and when the backend sent nothing usable.
+  final AiGrounding? grounding;
 
   bool get isRefusal => kind == AiMessageKind.refusal;
   bool get hasPlan => workout != null || nutrition != null;
@@ -574,6 +690,9 @@ class AiMessage {
           ?AiSource.tryParse(s),
       ],
       knowledge: AiKnowledge.tryParse(data['knowledge']),
+      grounding: role == AiRole.user
+          ? null
+          : AiGrounding.tryParse(data['grounding']),
     );
   }
 }

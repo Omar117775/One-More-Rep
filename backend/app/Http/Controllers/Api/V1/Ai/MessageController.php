@@ -48,6 +48,6 @@ class MessageController extends Controller
     /** @return array{knowledge?: array{used: bool, reason: ?string}} present only when the knowledge base was consulted */
     private function knowledgeMeta(?array $knowledge): array
     {
-        return $knowledge === null ? [] : ['knowledge' => ['used' => (bool) $knowledge['used'], 'reason' => $knowledge['reason'] ?? null]];
+        return ($knowledge === null || ! array_key_exists('used', $knowledge)) ? [] : ['knowledge' => ['used' => (bool) $knowledge['used'], 'reason' => $knowledge['reason'] ?? null]];
     }
 }

@@ -4,7 +4,7 @@ namespace App\Services\AI\Providers;
 
 use App\Exceptions\AI\AiConnectionFailedException;
 use App\Exceptions\AI\AiInvalidOutputException;
-use App\Exceptions\AI\AiProviderException;
+use App\Exceptions\AI\AiUpstreamException;
 use App\Services\AI\AiResult;
 use App\Services\AI\Contracts\AiProvider;
 use Illuminate\Http\Client\ConnectionException;
@@ -29,7 +29,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
 
     public function chat(array $messages, array $options = []): AiResult
     {
-        return $this->send($this->payload($messages, $options), $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true);
+        return $this->send($this->payload($messages, $options), $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true, $this->retriesFor($options));
     }
 
     public function structured(array $messages, array $jsonSchema, array $options = []): AiResult
@@ -44,7 +44,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
             ],
         ];
 
-        $result = $this->send($payload, $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true);
+        $result = $this->send($payload, $this->timeoutFor($options), ($options['long_timeout'] ?? false) === true, $this->retriesFor($options));
 
         if ($result->finishReason === 'length') {
             throw new AiInvalidOutputException('Spartan AI returned an incomplete answer. Please try again.', reason: 'truncated');
@@ -78,7 +78,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
     /** A retry needs at least this many seconds left in the call budget. */
     private const MIN_RETRY_SECONDS = 3;
 
-    /** Size keywords some OpenAI-compatible APIs reject in strict mode; the Ollama provider keeps them (grammar-enforced). */
+    /** Size keywords some OpenAI-compatible APIs reject in strict mode. */
     private const SIZE_KEYWORDS = ['maxItems', 'minItems', 'maxLength', 'minLength'];
 
     /**
@@ -128,10 +128,16 @@ abstract class OpenAiCompatibleProvider implements AiProvider
         return ($this->apiKey !== null && $this->apiKey !== '') ? $client->withToken($this->apiKey) : $client;
     }
 
-    /** Extra attempts after a 429/5xx (0 or 1). Local runtimes override this: a retry there only adds latency. */
+    /** Extra attempts after a 429/5xx (0 or 1). */
     protected function maxRetries(): int
     {
         return min(1, max(0, (int) config('ai.retry.max', 1)));
+    }
+
+    /** A caller that has a secondary provider (FallbackProvider) passes `retries` => 0: failing over beats waiting. */
+    private function retriesFor(array $options): int
+    {
+        return isset($options['retries']) ? min($this->maxRetries(), max(0, (int) $options['retries'])) : $this->maxRetries();
     }
 
     /** Pause before the retry in ms: the provider's Retry-After (seconds) when larger than the configured backoff; never above 2 s. */
@@ -145,7 +151,13 @@ abstract class OpenAiCompatibleProvider implements AiProvider
         return max(0, min($ms, 2000));
     }
 
-    private function send(array $payload, int $timeout, bool $longTimeout = false): AiResult
+    /** Credits / quota / billing wording in an error body. The body is inspected, never logged or returned. */
+    private function bodySaysExhausted(string $body): bool
+    {
+        return preg_match('/credit|quota|billing|insufficient|exhaust|spending limit|balance|payment required/i', mb_substr($body, 0, 2000)) === 1;
+    }
+
+    private function send(array $payload, int $timeout, bool $longTimeout = false, int $maxRetries = 1): AiResult
     {
         $started = microtime(true);
 
@@ -166,7 +178,7 @@ abstract class OpenAiCompatibleProvider implements AiProvider
             // One bounded retry, only for rate limiting (429) and provider-side 5xx. Never for 4xx (bad key, bad request) or
             // timeouts, never for plan jobs, and only when the retry still fits in what is left of THIS call's budget
             // (`$timeout` is already capped by the turn deadline): a slow failure never earns a second full-length call.
-            if (! $response->successful() && ($status === 429 || $status >= 500) && $attempt < $this->maxRetries() && ! $longTimeout) {
+            if (! $response->successful() && ($status === 429 || $status >= 500) && $attempt < $maxRetries && ! $longTimeout) {
                 $backoffMs = $this->backoffMs($response->header('Retry-After'));
                 $remaining = (int) floor($timeout - (microtime(true) - $started) - $backoffMs / 1000);
 
@@ -188,12 +200,15 @@ abstract class OpenAiCompatibleProvider implements AiProvider
         if (! $response->successful()) { // includes 3xx: redirects are never followed
             Log::warning('AI provider returned an error.', ['provider' => $this->name(), 'status' => $response->status()]);
 
+            $status = $response->status();
+            $exhausted = in_array($status, [401, 402, 403], true) && $this->bodySaysExhausted($response->body());
+
             // Rate limit / quota still exceeded after the retry: the same safe "capacity" answer as the daily budget.
-            if ($response->status() === 429) {
-                throw new AiProviderException(__('Spartan AI has reached its daily capacity. Please try again tomorrow.'), 503, 'ai_quota_exhausted');
+            if ($status === 429) {
+                throw new AiUpstreamException($status, false, __('Spartan AI has reached its daily capacity. Please try again tomorrow.'), 503, 'ai_quota_exhausted');
             }
 
-            throw new AiProviderException;
+            throw new AiUpstreamException($status, $exhausted);
         }
 
         $body = $response->json();

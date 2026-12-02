@@ -2,17 +2,17 @@
 
 namespace Tests\Feature;
 
-use App\Exceptions\AI\AiInvalidOutputException;
 use App\Exceptions\AI\AiUnavailableException;
-use App\Services\AI\FoodParse\FoodParseBreaker;
+use App\Models\KnowledgeChunk;
 use App\Services\Knowledge\Contracts\Embedder;
 use App\Services\Knowledge\Contracts\KnowledgeRetriever;
-use App\Services\Knowledge\OllamaEmbedder;
+use App\Services\Knowledge\KnowledgeIndexer;
+use App\Services\Knowledge\NullEmbedder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\Concerns\CreatesKnowledge;
 
-/** Hybrid retrieval, state exclusion, degraded mode and the Ollama embedder. All text is synthetic test fixture. */
+/** Hybrid retrieval, state exclusion, degraded mode and the keyword-only mode without an embedder. All text is synthetic test fixture. */
 class KnowledgeRetrievalTest extends FeatureTestCase
 {
     use CreatesKnowledge;
@@ -137,75 +137,62 @@ class KnowledgeRetrievalTest extends FeatureTestCase
         $this->assertTrue($this->retriever()->retrieve('protein')->hasContent);
     }
 
-    // ------------------------------------------------------------------ OllamaEmbedder (HTTP faked)
+    // ------------------------------------------------------------------ NullEmbedder (no embedding service)
 
-    private function ollamaEmbedder(): OllamaEmbedder
+    private function withoutEmbedder(): void
     {
-        config(['ai.knowledge.dims' => 4, 'ai.knowledge.embed_model' => 'bge-m3', 'ai.ollama.base_url' => 'http://127.0.0.1:11434', 'ai.ollama.queue_wait_ms' => 0]);
-
-        return $this->app->make(OllamaEmbedder::class);
+        $this->app->bind(Embedder::class, NullEmbedder::class);
+        $this->app->forgetInstance(KnowledgeRetriever::class);
     }
 
-    public function test_ollama_embedder_posts_to_the_embed_endpoint_and_validates_vectors(): void
+    public function test_the_default_binding_is_the_null_embedder_and_it_never_embeds(): void
     {
-        Http::preventStrayRequests();
-        Http::fake(['127.0.0.1:11434/api/embed' => Http::response(['embeddings' => [[0.1, 0.2, 0.3, 0.4], [1, 0, 0, 0]]])]);
+        $this->app->forgetInstance(Embedder::class);
+        $this->app->bind(Embedder::class, NullEmbedder::class);
+        $embedder = $this->app->make(Embedder::class);
 
-        $vectors = $this->ollamaEmbedder()->embed(['one', 'two'], 0, 5);
-
-        $this->assertCount(2, $vectors);
-        $this->assertSame(1.0, $vectors[1][0]);
-        Http::assertSent(fn ($r) => $r->url() === 'http://127.0.0.1:11434/api/embed' && $r['model'] === 'bge-m3' && $r['input'] === ['one', 'two']);
-    }
-
-    public function test_ollama_embedder_rejects_wrong_dimensions_count_and_values(): void
-    {
-        foreach ([[[0.1, 0.2]], [[0.1, 0.2, 0.3, 0.4], [0.1, 0.2, 0.3, 0.4]], [[0.1, 0.2, 'x', 0.4]]] as $bad) {
-            Http::fake(['127.0.0.1:11434/api/embed' => Http::response(['embeddings' => $bad])]);
-
-            try {
-                $this->ollamaEmbedder()->embed(['one'], 0, 5);
-                $this->fail('Expected an invalid output exception.');
-            } catch (AiInvalidOutputException) {
-                $this->assertTrue(true);
-            }
-        }
-    }
-
-    public function test_ollama_embedder_failures_open_the_shared_breaker(): void
-    {
-        config(['ai.ollama.breaker.threshold' => 2]);
-        Http::fake(['127.0.0.1:11434/api/embed' => Http::response('boom', 500)]);
-        $embedder = $this->ollamaEmbedder();
-
-        for ($i = 0; $i < 2; $i++) {
-            try {
-                $embedder->embed(['one'], 0, 5);
-            } catch (AiUnavailableException) {
-            }
-        }
-
-        $this->assertGreaterThan(0, $this->app->make(FoodParseBreaker::class)->retryAfter());
-        Http::fake(); // would succeed, but the breaker is open: no request is made
+        $this->assertInstanceOf(NullEmbedder::class, $embedder);
         $this->expectException(AiUnavailableException::class);
         $embedder->embed(['one'], 0, 5);
     }
 
-    public function test_ollama_embedder_is_unavailable_for_a_public_host_in_production(): void
+    public function test_without_an_embedder_retrieval_is_keyword_only_and_not_flagged_degraded(): void
     {
-        $this->app['env'] = 'production';
-        config(['ai.ollama.base_url' => 'http://203.0.113.10:11434', 'ai.ollama.allowed_hosts' => [], 'ai.knowledge.enabled' => true]);
+        $this->makeActive(['Protein supports muscle repair. Eat protein with each meal.', 'Sleep schedule notes for recovery.']);
+        $this->withoutEmbedder();
         Http::preventStrayRequests();
 
-        $this->expectException(AiUnavailableException::class);
-        $this->app->make(OllamaEmbedder::class)->embed(['one'], 0, 5);
+        $result = $this->retriever()->retrieve('how much protein per meal');
+
+        $this->assertTrue($result->hasContent);
+        $this->assertFalse($result->degraded);
+        $this->assertNotEmpty($result->hits);
+        $this->assertStringContainsString('Protein supports', $result->hits[0]->content);
+        $this->assertSame([], $this->retriever()->retrieve('quantum chromodynamics lecture')->hits);
     }
 
-    public function test_the_default_binding_is_the_ollama_embedder(): void
+    public function test_without_an_embedder_a_cross_language_query_finds_nothing_but_does_not_fail(): void
     {
-        $this->app->forgetInstance(Embedder::class);
-        $this->app->bind(Embedder::class, OllamaEmbedder::class);
+        $this->makeActive(['Protein supports muscle repair after training.']);
+        $this->withoutEmbedder();
 
-        $this->assertInstanceOf(OllamaEmbedder::class, $this->app->make(Embedder::class));
+        $result = $this->retriever()->retrieve('كم بروتين احتاج');
+
+        $this->assertTrue($result->hasContent);
+        $this->assertSame([], $result->hits);
+    }
+
+    public function test_indexing_without_an_embedder_publishes_the_document_without_vectors(): void
+    {
+        $source = $this->makeSource();
+        $document = $this->makeDocument($source, ['Synthetic fixture paragraph about protein.', 'Another synthetic paragraph.'], 'indexing', [], false);
+        $this->withoutEmbedder();
+        $this->app->forgetInstance(KnowledgeIndexer::class);
+
+        $this->assertTrue($this->app->make(KnowledgeIndexer::class)->index($document->id));
+
+        $this->assertSame('indexed', $document->fresh()->status->value);
+        $this->assertSame(2, KnowledgeChunk::query()->where('document_id', $document->id)->whereNull('embedding')->count());
+        $this->assertNotEmpty($this->retriever()->retrieve('protein paragraph')->hits);
     }
 }

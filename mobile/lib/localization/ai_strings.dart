@@ -26,6 +26,27 @@ extension AiStrings on AppStrings {
   String get aiRefusalLabel =>
       _t("Spartan AI can't help with this", 'لا يمكن لسبارتان AI المساعدة هنا');
 
+  // Grounding of an answer (verified records vs AI suggestions/estimates).
+  String get aiVerifiedTitle =>
+      _t('Verified from your plan / our library', 'موثّق من خطتك / مكتبتنا');
+  String get aiSuggestionBadge =>
+      _t('AI suggestion', 'اقتراح من الذكاء الاصطناعي');
+  String get aiSuggestionNote => _t(
+    'Suggestions are not verified data. Check with your coach.',
+    'الاقتراحات ليست بيانات موثّقة. راجع مدربك.',
+  );
+  String get aiEstimateNote => _t(
+    'Some values are estimates (not in our nutrition library)',
+    'بعض القيم تقديرية (غير موجودة في مكتبة التغذية لدينا)',
+  );
+
+  // Thinking status while waiting for an answer (rotates).
+  List<String> get aiThinkingSteps => [
+    _t('Reading your plan...', 'بنقرا خطتك...'),
+    _t('Checking our exercise library...', 'بنراجع مكتبة التمارين...'),
+    _t('Writing your answer...', 'بنكتب إجابتك...'),
+  ];
+
   // Knowledge-base citations.
   String get aiSourcesTitle => _t('Sources', 'المصادر');
   String get aiSourcesBased =>
@@ -200,7 +221,10 @@ extension AiStrings on AppStrings {
       'You are sending messages too fast. Wait a moment, then try again.',
       'ترسل الرسائل بسرعة كبيرة. انتظر قليلًا ثم حاول مرة أخرى.',
     ),
-    AiFailureKind.unavailable => aiNotConnectedTitle,
+    AiFailureKind.unavailable => _t(
+      'Spartan AI is temporarily unavailable. Please try again in a few minutes.',
+      'سبارتان AI غير متاح مؤقتًا. حاول مرة أخرى بعد دقائق.',
+    ),
     AiFailureKind.providerError => _t(
       'Spartan AI could not answer right now. Nothing was saved. Try again.',
       'تعذر على سبارتان AI الرد الآن. لم يتم حفظ شيء. حاول مرة أخرى.',

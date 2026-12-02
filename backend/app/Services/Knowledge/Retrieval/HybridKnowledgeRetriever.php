@@ -6,6 +6,7 @@ use App\Models\KnowledgeChunk;
 use App\Services\Knowledge\Contracts\Embedder;
 use App\Services\Knowledge\Contracts\KnowledgeRetriever;
 use App\Services\Knowledge\Contracts\VectorStore;
+use App\Services\Knowledge\NullEmbedder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -14,11 +15,12 @@ use Throwable;
  * Hybrid retrieval over approved sources' active (indexed) documents only (KnowledgeChunk::active()).
  *  1. Keyword candidates: PostgreSQL full text (to_tsquery 'simple', prefix terms OR-ed, ranked by ts_rank, GIN-indexed),
  *     or LIKE on SQLite. Up to `candidates` (50).
- *  2. Vector scores: query embedding (bge-m3) against stored chunk embeddings. While the active corpus is at most
+ *  2. Vector scores (only when a real Embedder is bound; with the NullEmbedder retrieval is keyword-only, which is the
+ *     normal mode and is not flagged `degraded`): query embedding against stored chunk embeddings. While the active corpus is at most
  *     `vector_scan_limit` chunks every embedding is scanned (this is what makes Arabic queries find English chunks, where
  *     keywords cannot match); above it only keyword candidates are reranked.
  *  3. Score = vector_weight * cosine + (1 - vector_weight) * keyword coverage (ranking); a chunk is kept when its cosine
- *     is >= min_score (measured bge-m3: matching EN/AR pairs 0.49-0.57, unrelated 0.28-0.42). Without a vector
+ *     is >= min_score (measured with bge-m3: matching EN/AR pairs 0.49-0.57, unrelated 0.28-0.42). Without a vector
  *     (embeddings down, or a chunk of another embedding model) the score is keyword coverage alone, kept when >=
  *     min_keyword_score, and the result is flagged `degraded` only when the embedding call itself failed.
  * The query text is never logged.
@@ -47,6 +49,11 @@ class HybridKnowledgeRetriever implements KnowledgeRetriever
         $model = $this->embedder->model();
         $dims = $this->embedder->dimensions();
 
+        // No embedding service: keyword-only retrieval (cross-language matches are weaker); not an error.
+        if ($this->embedder instanceof NullEmbedder) {
+            return new RetrievalResult($this->rank($candidateIds, $terms, [], $topK, $cfg), true, false);
+        }
+
         try {
             $total = $this->vectors->countActive($model, $dims);
 
@@ -55,7 +62,7 @@ class HybridKnowledgeRetriever implements KnowledgeRetriever
             } else {
                 $vector = $this->embedder->embed(
                     [mb_substr($query, 0, 2000)],
-                    (int) config('ai.ollama.queue_wait_ms', 2000),
+                    2000,
                     max(1, $embedTimeout ?? (int) $cfg['query_timeout']),
                 )[0];
                 $scan = $total <= (int) $cfg['vector_scan_limit'];

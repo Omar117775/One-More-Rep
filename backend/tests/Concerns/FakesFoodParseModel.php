@@ -7,16 +7,16 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
-/** Fake the local Ollama (OpenAI-compatible /v1) for the food parser. Tests never reach a real network. */
-trait FakesOllama
+/** Fake the configured AI provider (Groq, OpenAI-compatible) for the food parser. Tests never reach a real network. */
+trait FakesFoodParseModel
 {
-    protected function enableOllama(): void
+    protected function enableFoodParseModel(): void
     {
         config([
-            'ai.provider' => 'ollama',
-            'ai.ollama.base_url' => 'http://127.0.0.1:11434',
-            'ai.ollama.model' => 'qwen2.5:3b',
-            'ai.ollama.queue_wait_ms' => 0,
+            'ai.provider' => 'groq',
+            'ai.fallback_provider' => null,
+            'ai.groq.key' => 'gsk_test_SECRET_KEY_DO_NOT_LEAK',
+            'ai.retry.backoff_ms' => 0,
             'ai.food_parse.per_minute' => 1000,
             'ai.food_parse.per_day' => 10000,
         ]);
@@ -27,7 +27,7 @@ trait FakesOllama
     {
         return [
             'id' => 'chatcmpl-test',
-            'model' => 'qwen2.5:3b',
+            'model' => 'openai/gpt-oss-120b',
             'choices' => [['index' => 0, 'message' => ['role' => 'assistant', 'content' => is_string($answer) ? $answer : json_encode($answer, JSON_UNESCAPED_UNICODE)], 'finish_reason' => 'stop']],
             'usage' => ['prompt_tokens' => 100, 'completion_tokens' => 20, 'total_tokens' => 120],
         ];
@@ -49,7 +49,7 @@ trait FakesOllama
      * Queue replies in call order. A reply is a body array, ['status' => int, 'body' => array] or an Exception
      * (thrown by the HTTP client). Anything beyond the queue fails the test (stray requests are prevented).
      */
-    protected function fakeOllama(array|ConnectionException ...$replies): void
+    protected function fakeFoodParseModel(array|ConnectionException ...$replies): void
     {
         Http::clearResolvedInstance(Factory::class);
         app()->forgetInstance(Factory::class);
@@ -66,11 +66,11 @@ trait FakesOllama
             }
         }
 
-        Http::fake(['127.0.0.1:11434/*' => $sequence]);
+        Http::fake(['api.groq.com/*' => $sequence]);
     }
 
     /** @return list<Request> */
-    protected function ollamaRequests(): array
+    protected function foodParseRequests(): array
     {
         return Http::recorded()->map(fn (array $pair) => $pair[0])->all();
     }

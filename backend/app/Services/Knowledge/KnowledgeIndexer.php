@@ -106,6 +106,11 @@ class KnowledgeIndexer
 
         $batchesThisSlice = 0;
         while (true) {
+            // No embedding service (NullEmbedder): chunks are published without vectors; retrieval is keyword-only.
+            if ($this->embedder instanceof NullEmbedder) {
+                break;
+            }
+
             $batch = KnowledgeChunk::query()
                 ->where('document_id', $document->id)->whereNull('embedding')
                 ->orderBy('id')->limit($batchSize)->get(['id', 'content']);
@@ -137,7 +142,7 @@ class KnowledgeIndexer
             $batchesThisSlice++;
         }
 
-        if (KnowledgeChunk::query()->where('document_id', $document->id)->whereNull('embedding')->exists()
+        if ((! $this->embedder instanceof NullEmbedder && KnowledgeChunk::query()->where('document_id', $document->id)->whereNull('embedding')->exists())
             || ! KnowledgeChunk::query()->where('document_id', $document->id)->exists()) {
             throw new RuntimeException('incomplete_embeddings');
         }

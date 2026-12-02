@@ -7,8 +7,24 @@
 */
 
 return [
-    // groq | gemini | ollama | (empty = disabled)
+    // xai | groq | gemini | (empty = disabled)
     'provider' => env('AI_PROVIDER'),
+
+    // Optional second provider (e.g. groq) used automatically ONLY after a transient/quota failure of the primary
+    // (connection error or timeout, HTTP 429/5xx/402, or exhausted credits). Empty or same as `provider` = no fallback.
+    'fallback_provider' => env('AI_FALLBACK_PROVIDER'),
+
+    'fallback' => [
+        // Seconds the primary may take when a fallback exists (the secondary then gets what is left of the turn deadline).
+        'primary_timeout' => (int) env('AI_FALLBACK_PRIMARY_TIMEOUT', 15),
+    ],
+
+    // Circuit breaker for a failing primary: `threshold` consecutive transient failures within `window` s skip it for `cooldown` s.
+    'breaker' => [
+        'threshold' => (int) env('AI_BREAKER_THRESHOLD', 3),
+        'window' => (int) env('AI_BREAKER_WINDOW', 60),
+        'cooldown' => (int) env('AI_BREAKER_COOLDOWN', 60),
+    ],
 
     // Seconds. `timeout`: one answer call. `classifier_timeout`: the short domain-classifier call.
     // `turn_deadline`: the whole turn (classifier + answer); exceeding it is a 504 `ai_provider_error` and saves nothing.
@@ -32,9 +48,17 @@ return [
         'exercise_alternatives' => (int) env('AI_GROUNDING_ALTERNATIVES', 3),
     ],
 
+    // Primary provider (owner decision 2026-12-02): xAI Grok, OpenAI-compatible. Key only in the server environment.
+    'xai' => [
+        'key' => env('XAI_API_KEY'),
+        'model' => env('XAI_MODEL', 'grok-4.20-0309-non-reasoning'),
+        'base_url' => 'https://api.x.ai/v1',
+    ],
+
+    // Fallback provider.
     'groq' => [
         'key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'openai/gpt-oss-20b'),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
         'base_url' => 'https://api.groq.com/openai/v1',
     ],
 
@@ -46,50 +70,21 @@ return [
         'base_url' => 'https://generativelanguage.googleapis.com/v1beta/openai',
     ],
 
-    // Selected runtime (owner decision, 2026-11-09). Ollama is NEVER exposed publicly: only Laravel calls it, and in
-    // production the base URL must be a loopback/private address or a host listed in `allowed_hosts`, otherwise AI is
-    // disabled. Model choice is measured, not assumed: docs/architecture/OLLAMA_RUNTIME.md (qwen2.5:3b = provisional).
-    'ollama' => [
-        'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434'),
-        'model' => env('OLLAMA_MODEL', 'qwen2.5:3b'),
-        // Comma-separated private hostnames (e.g. a Docker service name or internal DNS) accepted in production.
-        'allowed_hosts' => array_values(array_filter(array_map(fn ($h) => rtrim(strtolower(trim($h)), '.'), explode(',', (string) env('OLLAMA_ALLOWED_HOSTS', ''))))),
-        // Seconds for one local-model call (CPU inference is slow). Used by the food parser and Spartan chat on Ollama.
-        'timeout' => (int) env('OLLAMA_TIMEOUT', 45),
-        // Concurrent model calls (cache-lock semaphore). A caller that cannot get a slot within `queue_wait_ms` gets 429 `ai_busy`.
-        'max_concurrent' => max(1, (int) env('OLLAMA_MAX_CONCURRENT', 1)),
-        'queue_wait_ms' => (int) env('OLLAMA_QUEUE_WAIT_MS', 2000),
-        'keep_alive' => env('OLLAMA_KEEP_ALIVE', '30m'),
-        'num_ctx' => (int) env('OLLAMA_NUM_CTX', 2048),
-        // Circuit breaker: `threshold` consecutive connection failures within `window` s open it for `cooldown` s (503 fast).
-        'breaker' => [
-            'threshold' => (int) env('OLLAMA_BREAKER_THRESHOLD', 3),
-            'window' => (int) env('OLLAMA_BREAKER_WINDOW', 60),
-            'cooldown' => (int) env('OLLAMA_BREAKER_COOLDOWN', 30),
-        ],
-    ],
-
-    // Scheduled `ai:warm-model` (every 4 minutes) keeps the Ollama chat model loaded. Off by default; only meaningful
-    // with AI_PROVIDER=ollama and OLLAMA_KEEP_ALIVE of at least a few minutes (L6 / G24).
-    'warmup' => [
-        'enabled' => filter_var(env('AI_WARMUP_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-    ],
-
     // AI food description parsing (docs/architecture/AI_FOOD_PARSING.md). The model only extracts foods and amounts.
     'food_parse' => [
         'per_minute' => (int) env('AI_FOOD_PARSE_PER_MINUTE', 6),
         'per_day' => (int) env('AI_FOOD_PARSE_PER_DAY', 60),
-        // Shared across all users (one local model): beyond these every caller gets 429 too_many_requests.
+        // Shared across all users: beyond these every caller gets 429 too_many_requests.
         'global_per_minute' => (int) env('AI_FOOD_PARSE_GLOBAL_PER_MINUTE', 20),
         'global_per_day' => (int) env('AI_FOOD_PARSE_GLOBAL_PER_DAY', 1000),
         'ttl_minutes' => 30,
         'max_items' => 20,
     ],
 
-    // Nutrition Knowledge Base / RAG (docs/architecture/NUTRITION_KNOWLEDGE_BASE.md). Embeddings are local (Ollama bge-m3).
+    // Nutrition Knowledge Base / RAG (docs/architecture/NUTRITION_KNOWLEDGE_BASE.md). No embedding service is bound (NullEmbedder): retrieval is keyword-only. The embedding keys below apply only if a real Embedder is bound.
     'knowledge' => [
         'enabled' => filter_var(env('AI_KNOWLEDGE_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
-        'embed_model' => env('OLLAMA_EMBED_MODEL', 'bge-m3'),
+        'embed_model' => env('AI_EMBED_MODEL', 'bge-m3'),
         'dims' => (int) env('AI_KNOWLEDGE_DIMS', 1024),
         'batch_size' => (int) env('AI_KNOWLEDGE_BATCH_SIZE', 16),
         // Queued indexing works in slices: a job stops starting new batches after this many seconds and queues the next
@@ -104,7 +99,7 @@ return [
         'candidates' => 50,
         'vector_weight' => 0.75,
         // Thresholds are first guesses to be re-calibrated with real content: `min_score` is the minimum cosine similarity
-        // (bge-m3 measured: matching English/Arabic pairs 0.49-0.57, unrelated 0.28-0.42), `min_keyword_score` the minimum
+        // (measured with bge-m3: matching English/Arabic pairs 0.49-0.57, unrelated 0.28-0.42), `min_keyword_score` the minimum
         // keyword coverage when no vector is available (degraded mode).
         'min_score' => (float) env('AI_KNOWLEDGE_MIN_SCORE', 0.45),
         'min_keyword_score' => (float) env('AI_KNOWLEDGE_MIN_KEYWORD_SCORE', 0.35),

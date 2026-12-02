@@ -6,13 +6,13 @@ use App\Models\FoodLogEntry;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\Concerns\CreatesFoods;
-use Tests\Concerns\FakesOllama;
+use Tests\Concerns\FakesFoodParseModel;
 
 /** Real PostgreSQL flow: search, log add with an idempotent replay, snapshot immutability and the daily summary. */
 class FoodLogFlowTest extends FlowTestCase
 {
     use CreatesFoods;
-    use FakesOllama;
+    use FakesFoodParseModel;
 
     public function test_search_log_replay_and_summary_on_postgresql(): void
     {
@@ -42,7 +42,7 @@ class FoodLogFlowTest extends FlowTestCase
     public function test_ai_parse_and_confirm_on_postgresql_with_the_source_check_constraint(): void
     {
         Cache::flush();
-        $this->enableOllama();
+        $this->enableFoodParseModel();
         $trainee = $this->createTrainee();
         $this->giveSubscription($trainee, 'active', null, 60);
         $koshari = $this->makeFood(['name_en' => 'Koshari', 'name_ar' => 'كشري', 'kcal' => 160, 'protein_g' => 5.5, 'carbs_g' => 29, 'fat_g' => 2.8]);
@@ -50,7 +50,7 @@ class FoodLogFlowTest extends FlowTestCase
         $this->makePortion($koshari, '1 plate', 300, true)->forceFill(['name_ar' => 'طبق'])->save();
 
         $this->as($trainee);
-        $this->fakeOllama($this->modelAnswer([$this->modelItem('كشري', 1, 'طبق')]));
+        $this->fakeFoodParseModel($this->modelAnswer([$this->modelItem('كشري', 1, 'طبق')]));
         $parse = $this->postJson('/api/v1/trainee/food-log/parse', ['text' => 'اكلت طبق كشري', 'meal' => 'lunch'])
             ->assertOk()->assertJsonPath('data.status', 'ready')->assertJsonPath('data.items.0.grams', 300)->json();
         $this->assertSame(0, FoodLogEntry::query()->count());
