@@ -15,73 +15,61 @@
         </div>
         <div class="p-lg">
             <x-form-errors />
-            <p class="fs-secondary text-muted">{{ __('Values are per 100 g. Every food needs a source and a source note (label or dataset citation). Nothing here is estimated by AI.') }}</p>
-            <form class="flex flex-col gap-sm maxw-lg" action="{{ $food ? route('admin.foods.update', $food->id) : route('admin.foods.store') }}" method="POST">
+            <p class="fs-secondary text-muted mb-md">{{ __('Values are per 100 g. Every food needs a source and a source note (label or dataset citation). Nothing here is estimated by AI.') }}</p>
+            <form class="form-stack maxw-lg" action="{{ $food ? route('admin.foods.update', $food->id) : route('admin.foods.store') }}" method="POST">
                 @csrf
                 @if ($food)
                     @method('PUT')
                 @endif
-                <input aria-label="{{ __('Name (English)') }}" class="field" type="text" name="name_en" value="{{ $v('name_en') }}" required minlength="2" maxlength="200" placeholder="{{ __('Name (English)') }}">
-                <input aria-label="{{ __('Name (Arabic, optional)') }}" class="field" type="text" name="name_ar" value="{{ $v('name_ar') }}" maxlength="200" placeholder="{{ __('Name (Arabic, optional)') }}" dir="auto">
+                <div class="form-row">
+                    <x-form.input name="name_en" :label="__('Name (English)')" :value="$v('name_en')" :old="false" required minlength="2" maxlength="200" />
+                    <x-form.input name="name_ar" :label="__('Name (Arabic, optional)')" :value="$v('name_ar')" :old="false" maxlength="200" dir="auto" />
+                </div>
                 @if ($food)
                     <p class="fs-secondary">{{ __('Kind:') }} <strong>{{ Label::of($food->kind->value) }}</strong> {{ __('(fixed)') }}</p>
                 @else
-                    <select aria-label="{{ __('Kind') }}" class="field" name="kind" required>
-                        @foreach ($kinds as $kind)
-                            <option value="{{ $kind }}" {{ old('kind', 'ingredient') === $kind ? 'selected' : '' }}>{{ Label::of($kind) }}</option>
-                        @endforeach
-                    </select>
+                    <x-form.select name="kind" :label="__('Kind')" :options="collect($kinds)->mapWithKeys(fn ($kind) => [$kind => Label::of($kind)])->all()" selected="ingredient" required />
                 @endif
-                <input aria-label="{{ __('Category') }}" class="field" type="text" name="category" value="{{ $v('category') }}" required minlength="2" maxlength="80" placeholder="{{ __('Category') }}">
-                <input aria-label="{{ __('Brand (optional)') }}" class="field" type="text" name="brand" value="{{ $v('brand') }}" maxlength="120" placeholder="{{ __('Brand (optional)') }}">
-                <input aria-label="{{ __('Barcode (8 to 14 digits, optional)') }}" class="field" type="text" name="barcode" value="{{ $v('barcode') }}" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="{{ __('Barcode (8 to 14 digits, optional)') }}">
-
+                <x-form.input name="category" :label="__('Category')" :value="$v('category')" :old="false" required minlength="2" maxlength="80" />
+                <div class="form-row">
+                    <x-form.input name="brand" :label="__('Brand (optional)')" :value="$v('brand')" :old="false" maxlength="120" />
+                    <x-form.input name="barcode" :label="__('Barcode (8 to 14 digits, optional)')" :value="$v('barcode')" :old="false" inputmode="numeric" pattern="[0-9]{8,14}" />
+                </div>
                 @if ($isRecipe)
-                    <p class="fs-secondary text-muted">{{ __('Recipe values are computed from the ingredients and cannot be typed.') }}</p>
+                    <x-form.help>{{ __('Recipe values are computed from the ingredients and cannot be typed.') }}</x-form.help>
                 @else
-                    <div class="flex flex-wrap gap-sm">
+                    <div class="form-row">
                         @foreach (['kcal' => __('kcal'), 'protein_g' => __('Protein g'), 'carbs_g' => __('Carbs g'), 'fat_g' => __('Fat g'), 'fiber_g' => __('Fiber g (optional)'), 'sodium_mg' => __('Sodium mg (optional)')] as $field => $label)
-                            <input class="field w-md" type="number" step="0.01" min="0" name="{{ $field }}" value="{{ $v($field) }}" placeholder="{{ $label }}" {{ in_array($field, ['fiber_g', 'sodium_mg'], true) ? '' : 'required' }}>
+                            <x-form.input :name="$field" type="number" :label="$label" :value="$v($field)" :old="false" step="0.01" min="0" :required="! in_array($field, ['fiber_g', 'sodium_mg'], true)" />
                         @endforeach
                     </div>
-                    @php($qualityValue = old('data_quality', $food?->data_quality?->value ?? 'measured'))
-                    <select aria-label="{{ __('Data quality') }}" class="field" name="data_quality" required>
-                        @foreach ($food?->data_quality?->value === 'calculated' ? ['measured', 'estimate', 'calculated'] : ['measured', 'estimate'] as $quality)
-                            <option value="{{ $quality }}" {{ $qualityValue === $quality ? 'selected' : '' }}>{{ Label::of($quality) }}</option>
-                        @endforeach
-                    </select>
-                    @php($sourceValue = old('source', $food?->source?->value ?? 'admin'))
-                    <select aria-label="{{ __('Source') }}" class="field" name="source" required>
-                        @foreach (['admin' => __('Admin entry (label / citation)'), 'owner_dataset' => __('Owner dataset'), 'usda_fdc' => 'USDA FoodData Central'] as $value => $label)
-                            <option value="{{ $value }}" {{ $sourceValue === $value ? 'selected' : '' }}>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    <input aria-label="{{ __('Source reference (FDC id, required for USDA)') }}" class="field" type="text" name="source_ref" value="{{ $v('source_ref') }}" maxlength="64" placeholder="{{ __('Source reference (FDC id, required for USDA)') }}">
+                    @php($qualities = $food?->data_quality?->value === 'calculated' ? ['measured', 'estimate', 'calculated'] : ['measured', 'estimate'])
+                    <div class="form-row">
+                        <x-form.select name="data_quality" :label="__('Data quality')" :options="collect($qualities)->mapWithKeys(fn ($quality) => [$quality => Label::of($quality)])->all()" :selected="$food?->data_quality?->value ?? 'measured'" required />
+                        <x-form.select name="source" :label="__('Source')" :options="['admin' => __('Admin entry (label / citation)'), 'owner_dataset' => __('Owner dataset'), 'usda_fdc' => 'USDA FoodData Central']" :selected="$food?->source?->value ?? 'admin'" required />
+                    </div>
+                    <x-form.input name="source_ref" :label="__('Source reference (FDC id, required for USDA)')" :value="$v('source_ref')" :old="false" maxlength="64" />
                 @endif
-                <input aria-label="{{ __('Source license (optional)') }}" class="field" type="text" name="source_license" value="{{ $v('source_license') }}" maxlength="120" placeholder="{{ __('Source license (optional)') }}">
-                <textarea aria-label="{{ __('Source note: where these numbers come from') }}" class="field" name="source_note" rows="2" maxlength="500" {{ $isRecipe ? '' : 'required' }} placeholder="{{ __('Source note: where these numbers come from') }}">{{ $v('source_note') }}</textarea>
-
+                <x-form.input name="source_license" :label="__('Source license (optional)')" :value="$v('source_license')" :old="false" maxlength="120" />
+                <x-form.textarea name="source_note" :label="__('Source note: where these numbers come from')" :value="$v('source_note')" :old="false" rows="2" maxlength="500" :required="! $isRecipe" />
                 @if (! $food && ! $isRecipe)
-                    <p class="fs-secondary text-muted">{{ __('To create a recipe choose kind Recipe, then add its ingredients below.') }}</p>
+                    <x-form.help>{{ __('To create a recipe choose kind Recipe, then add its ingredients below.') }}</x-form.help>
                 @endif
                 @if (! $food)
-                    <fieldset class="flex flex-col gap-sm">
-                        <legend class="fs-label text-muted">{{ __('Recipe ingredients (recipe kind only: food id and grams)') }}</legend>
+                    <fieldset class="form-group form-fieldset">
+                        <legend class="form-label">{{ __('Recipe ingredients (recipe kind only: food id and grams)') }}</legend>
                         @for ($i = 0; $i < 5; $i++)
-                            <div class="flex gap-sm">
-                                <input aria-label="{{ __('Food id') }}" class="field w-md" type="number" min="1" name="ingredients[{{ $i }}][food_id]" value="{{ old("ingredients.$i.food_id") }}" placeholder="{{ __('Food id') }}">
-                                <input aria-label="{{ __('Grams') }}" class="field w-md" type="number" step="0.01" min="0" name="ingredients[{{ $i }}][grams]" value="{{ old("ingredients.$i.grams") }}" placeholder="{{ __('Grams') }}">
+                            <div class="form-row">
+                                <x-form.input name="ingredients[{{ $i }}][food_id]" type="number" :label="__('Food id')" min="1" />
+                                <x-form.input name="ingredients[{{ $i }}][grams]" type="number" :label="__('Grams')" step="0.01" min="0" />
                             </div>
                         @endfor
                     </fieldset>
                 @endif
-
-                <input type="hidden" name="is_active" value="0">
-                <label class="fs-secondary flex gap-compact items-center">
-                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $food?->is_active ?? true) ? 'checked' : '' }}>
-                    {{ __('Active (searchable by users)') }}
-                </label>
-                <button type="submit" class="btn-gold">{{ $food ? __('Save changes') : __('Create food') }}</button>
+                <x-form.checkbox name="is_active" unchecked="0" :checked="$food?->is_active ?? true" :label="__('Active (searchable by users)')" />
+                <div class="form-actions">
+                    <button type="submit" class="btn-gold">{{ $food ? __('Save changes') : __('Create food') }}</button>
+                </div>
             </form>
         </div>
     </x-card>

@@ -20,29 +20,14 @@
         @endif
 
         <x-card :title="__('Plan for :name', ['name' => $trainee->name])">
-            <div class="panel-body stack">
-                <div>
-                    <label class="form-label" for="title">{{ __('Title') }}</label>
-                    <input id="title" type="text" name="title" value="{{ old('title', $plan?->title) }}" class="form-field" required minlength="2" maxlength="120">
+            <div class="panel-body form-stack">
+                <x-form.input name="title" id="title" :label="__('Title')" :value="$plan?->title" required minlength="2" maxlength="120" />
+                <x-form.textarea name="notes" id="notes" :label="__('Notes')" :value="$plan?->notes" rows="3" maxlength="5000" />
+                <div class="form-row">
+                    <x-form.input name="starts_on" id="starts_on" type="date" :label="__('Starts on (optional)')" :value="$plan?->starts_on?->toDateString()" />
+                    <x-form.input name="ends_on" id="ends_on" type="date" :label="__('Ends on (optional)')" :value="$plan?->ends_on?->toDateString()" />
                 </div>
-                <div>
-                    <label class="form-label" for="notes">{{ __('Notes') }}</label>
-                    <textarea id="notes" name="notes" rows="3" maxlength="5000" class="form-field">{{ old('notes', $plan?->notes) }}</textarea>
-                </div>
-                <div class="form-grid">
-                    <div>
-                        <label class="form-label" for="starts_on">{{ __('Starts on (optional)') }}</label>
-                        <input id="starts_on" type="date" name="starts_on" value="{{ old('starts_on', $plan?->starts_on?->toDateString()) }}" class="form-field">
-                    </div>
-                    <div>
-                        <label class="form-label" for="ends_on">{{ __('Ends on (optional)') }}</label>
-                        <input id="ends_on" type="date" name="ends_on" value="{{ old('ends_on', $plan?->ends_on?->toDateString()) }}" class="form-field">
-                    </div>
-                </div>
-                <label class="muted">
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $plan?->is_active ?? true))> {{ __('Active') }}
-                </label>
+                <x-form.checkbox name="is_active" unchecked="0" :checked="$plan?->is_active ?? true" :label="__('Active')" />
             </div>
         </x-card>
 

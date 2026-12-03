@@ -216,6 +216,22 @@
     }
     .form-field[hidden], .field-wrap[hidden] { display: none; }
 
+    /* Form components (components/form/*): stacked fields, required marker, checkboxes. Logical properties only. */
+    .form-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+    .form-stack > .form-group, .form-stack .form-row > .form-group { margin-bottom: 0; }
+    .form-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .form-row > .form-group { flex: 1 1 160px; min-width: 0; }
+    .form-required { margin-inline-start: var(--space-1); color: var(--color-danger-text); }
+    .form-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); }
+    .form-check input[type="checkbox"], .form-check input[type="radio"] { margin-inline-end: 0; flex: none; }
+    .form-check label { font-size: var(--text-sm); color: var(--color-text); cursor: pointer; }
+    .form-fieldset { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+    .form-fieldset > legend { padding-inline: var(--space-1); margin-bottom: 0; }
+    .form-fieldset.is-invalid { border-color: var(--color-danger); }
+    .form-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: var(--space-3); }
+    .form-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding-top: var(--space-2); }
+    textarea.is-invalid, select.is-invalid { border-color: var(--color-danger); }
+
     /* Alerts */
     .alert {
         display: block;

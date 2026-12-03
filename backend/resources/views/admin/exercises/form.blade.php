@@ -24,80 +24,46 @@
         </div>
         <div class="p-lg">
             <x-form-errors />
-            <form class="flex flex-col gap-sm maxw-lg" action="{{ $exercise ? route('admin.exercises.update', $exercise->id) : route('admin.exercises.store') }}" method="POST" enctype="multipart/form-data">
+            <form class="form-stack maxw-lg" action="{{ $exercise ? route('admin.exercises.update', $exercise->id) : route('admin.exercises.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @if ($exercise)
                     @method('PUT')
                 @endif
-                <input aria-label="{{ __('Exercise name') }}" class="field" type="text" name="name" value="{{ old('name', $exercise?->name) }}" required minlength="2" maxlength="120" placeholder="{{ __('Exercise name') }}">
-                <select aria-label="{{ __('Muscle group') }}" class="field" name="muscle_group" required>
-                    @foreach ($muscleGroups as $group)
-                        <option value="{{ $group }}" {{ $selectedMuscle === $group ? 'selected' : '' }}>{{ Label::of($group) }}</option>
-                    @endforeach
-                </select>
-                <select aria-label="{{ __('Equipment') }}" class="field" name="equipment">
-                    <option value="">{{ __('No equipment specified') }}</option>
-                    @foreach ($equipment as $item)
-                        <option value="{{ $item }}" {{ $selectedEquipment === $item ? 'selected' : '' }}>{{ Label::of($item) }}</option>
-                    @endforeach
-                </select>
-                <select aria-label="{{ __('Metric type') }}" class="field" name="metric_type" required>
-                    @foreach ($metricTypes as $type)
-                        <option value="{{ $type }}" {{ $selectedMetric === $type ? 'selected' : '' }}>{{ Label::of($type) }}</option>
-                    @endforeach
-                </select>
-                <textarea aria-label="{{ __('Instructions') }}" class="field" name="instructions" rows="4" maxlength="5000" placeholder="{{ __('Instructions') }}">{{ old('instructions', $exercise?->instructions) }}</textarea>
-                <textarea aria-label="{{ __('Description') }}" class="field" name="description" rows="3" maxlength="5000" placeholder="{{ __('Description') }}">{{ old('description', $exercise?->description) }}</textarea>
-                <select aria-label="{{ __('Difficulty') }}" class="field" name="difficulty">
-                    <option value="">{{ __('Difficulty not set') }}</option>
-                    @foreach ($difficulties as $level)
-                        <option value="{{ $level }}" {{ $selectedDifficulty === $level ? 'selected' : '' }}>{{ Label::of($level) }}</option>
-                    @endforeach
-                </select>
-                <fieldset class="flex flex-wrap gap-sm">
-                    <legend class="fs-label text-muted">{{ __('Primary muscles') }}</legend>
-                    <input type="hidden" name="primary_muscles[]" value="">
-                    @foreach ($muscles as $muscle)
-                        <label class="fs-secondary flex gap-compact items-center">
-                            <input type="checkbox" name="primary_muscles[]" value="{{ $muscle }}" {{ in_array($muscle, $selectedPrimary, true) ? 'checked' : '' }}>
-                            {{ Label::of($muscle) }}
-                        </label>
-                    @endforeach
-                </fieldset>
-                <fieldset class="flex flex-wrap gap-sm">
-                    <legend class="fs-label text-muted">{{ __('Secondary muscles') }}</legend>
-                    <input type="hidden" name="secondary_muscles[]" value="">
-                    @foreach ($muscles as $muscle)
-                        <label class="fs-secondary flex gap-compact items-center">
-                            <input type="checkbox" name="secondary_muscles[]" value="{{ $muscle }}" {{ in_array($muscle, $selectedSecondary, true) ? 'checked' : '' }}>
-                            {{ Label::of($muscle) }}
-                        </label>
-                    @endforeach
-                </fieldset>
-                <textarea aria-label="{{ __('Common mistakes (one per line)') }}" class="field" name="common_mistakes" rows="4" placeholder="{{ __('Common mistakes (one per line)') }}">{{ $mistakes }}</textarea>
-                <textarea aria-label="{{ __('Safety notes (one per line)') }}" class="field" name="safety_notes" rows="4" placeholder="{{ __('Safety notes (one per line)') }}">{{ $safety }}</textarea>
-                <input aria-label="{{ __('Video URL (https only)') }}" class="field" type="url" name="video_url" value="{{ old('video_url', $exercise?->video_url) }}" maxlength="255" placeholder="{{ __('Video URL (https only)') }}">
+                @php($labelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::of($v)])->all())
+                <x-form.input name="name" :label="__('Exercise name')" :value="$exercise?->name" required minlength="2" maxlength="120" />
+                <div class="form-row">
+                    <x-form.select name="muscle_group" :label="__('Muscle group')" :options="$labelled($muscleGroups)" :selected="$selectedMuscle" :old="false" required />
+                    <x-form.select name="metric_type" :label="__('Metric type')" :options="$labelled($metricTypes)" :selected="$selectedMetric" :old="false" required />
+                </div>
+                <div class="form-row">
+                    <x-form.select name="equipment" :label="__('Equipment')" :placeholder="__('No equipment specified')" :options="$labelled($equipment)" :selected="$selectedEquipment" :old="false" />
+                    <x-form.select name="difficulty" :label="__('Difficulty')" :placeholder="__('Difficulty not set')" :options="$labelled($difficulties)" :selected="$selectedDifficulty" :old="false" />
+                </div>
+                <x-form.textarea name="instructions" :label="__('Instructions')" :value="$exercise?->instructions" rows="4" maxlength="5000" />
+                <x-form.textarea name="description" :label="__('Description')" :value="$exercise?->description" rows="3" maxlength="5000" />
+                <x-form.checkbox-group name="primary_muscles" :legend="__('Primary muscles')" :options="$labelled($muscles)" :selected="$selectedPrimary" empty />
+                <x-form.checkbox-group name="secondary_muscles" :legend="__('Secondary muscles')" :options="$labelled($muscles)" :selected="$selectedSecondary" empty />
+                <x-form.textarea name="common_mistakes" :label="__('Common mistakes (one per line)')" :value="$mistakes" :old="false" rows="4" />
+                <x-form.textarea name="safety_notes" :label="__('Safety notes (one per line)')" :value="$safety" :old="false" rows="4" />
+                <x-form.input name="video_url" type="url" :label="__('Video URL (https only)')" :value="$exercise?->video_url" maxlength="255" />
                 @if ($exercise?->image_path)
                     <img class="exercise-thumb" src="{{ $exercise->imageUrl() }}" alt="{{ $exercise->name }}">
                 @endif
                 @if (\App\Support\Uploads::enabled())
-                    <label class="fs-label text-muted" for="exercise-image">{{ __('Image (JPEG, PNG or WebP, max 2 MB; licensed or commissioned only)') }}</label>
-                    <input class="field" id="exercise-image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+                    <x-form.input name="image" id="exercise-image" type="file" :label="__('Image (JPEG, PNG or WebP, max 2 MB; licensed or commissioned only)')" :old="false" accept="image/jpeg,image/png,image/webp" />
                 @else
                     <p class="fs-secondary text-muted" role="status">{{ __('Image uploads are temporarily disabled on this server.') }}</p>
                 @endif
-                <input aria-label="{{ __('Image credit / licence') }}" class="field" type="text" name="image_credit" value="{{ old('image_credit', $exercise?->image_credit) }}" maxlength="255" placeholder="{{ __('Image credit / licence') }}">
+                <x-form.input name="image_credit" :label="__('Image credit / licence')" :value="$exercise?->image_credit" maxlength="255" />
                 @if ($exercise)
-                    <input type="hidden" name="is_public" value="0">
-                    <label class="fs-secondary flex gap-compact items-center">
-                        <input type="checkbox" name="is_public" value="1" {{ $isPublic ? 'checked' : '' }}>
-                        {{ __('Published (visible to coaches and trainees)') }}
-                    </label>
-                    <p class="text-muted fs-label">{{ __('Exercises used in programs or sessions cannot be deleted. Unpublish to retire one.') }}</p>
+                    <x-form.checkbox name="is_public" unchecked="0" :checked="$isPublic" :label="__('Published (visible to coaches and trainees)')"
+                        :help="__('Exercises used in programs or sessions cannot be deleted. Unpublish to retire one.')" />
                 @else
-                    <p class="text-muted fs-label">{{ __('New exercises are published immediately.') }}</p>
+                    <x-form.help>{{ __('New exercises are published immediately.') }}</x-form.help>
                 @endif
-                <button type="submit" class="btn-gold btn-compact">{{ $exercise ? __('Save changes') : __('Create exercise') }}</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn-gold btn-compact">{{ $exercise ? __('Save changes') : __('Create exercise') }}</button>
+                </div>
             </form>
             @if ($exercise)
                 <div class="flex flex-col gap-sm maxw-lg">

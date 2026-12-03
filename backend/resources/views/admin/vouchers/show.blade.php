@@ -28,11 +28,11 @@
     <x-card :title="__('Edit voucher')" class="mb-lg">
         <div class="p-lg">
             <p class="text-muted fs-secondary mb-md">{{ __('The code cannot change.') }}</p>
-            <form action="{{ route('admin.vouchers.update', $voucher->id) }}" method="POST" class="flex flex-col gap-sm">
+            <form action="{{ route('admin.vouchers.update', $voucher->id) }}" method="POST" class="form-stack maxw-lg">
                 @csrf
                 @method('PUT')
                 @include('admin.vouchers._fields')
-                <div><button type="submit" class="btn-gold">{{ __('Save changes') }}</button></div>
+                <div class="form-actions"><button type="submit" class="btn-gold">{{ __('Save changes') }}</button></div>
             </form>
         </div>
     </x-card>

@@ -20,52 +20,38 @@
         </div>
         <div class="p-lg">
             <x-form-errors />
-            <form class="flex flex-col gap-sm maxw-md" action="{{ $plan ? route('admin.subscription-plans.update', $plan->id) : route('admin.subscription-plans.store') }}" method="POST">
+            <form class="form-stack maxw-md" action="{{ $plan ? route('admin.subscription-plans.update', $plan->id) : route('admin.subscription-plans.store') }}" method="POST">
                 @csrf
                 @if ($plan)
                     @method('PUT')
                 @endif
-                <input aria-label="{{ __('Plan name') }}" class="field" type="text" name="name" value="{{ old('name', $plan?->name) }}" required minlength="2" maxlength="120" placeholder="{{ __('Plan name') }}">
-                <textarea aria-label="{{ __('Description (optional)') }}" class="field" name="description" rows="3" maxlength="2000" placeholder="{{ __('Description (optional)') }}">{{ old('description', $plan?->description) }}</textarea>
+                <x-form.input name="name" :label="__('Plan name')" :value="$plan?->name" required minlength="2" maxlength="120" />
+                <x-form.textarea name="description" :label="__('Description (optional)')" :value="$plan?->description" rows="3" maxlength="2000" />
                 @if ($plan)
                     <div class="fs-secondary"><span class="text-muted">{{ __('Account type:') }}</span> <span class="badge badge-gold">{{ Label::of($plan->account_type->value) }}</span> {{ __('(cannot be changed)') }}</div>
                 @else
-                    <select aria-label="{{ __('Account type') }}" class="field" name="account_type" required>
-                        <option value="">{{ __('Account type') }}</option>
-                        @foreach ($accountTypes as $type)
-                            <option value="{{ $type }}" {{ $selectedType === $type ? 'selected' : '' }}>{{ Label::of($type) }}</option>
-                        @endforeach
-                    </select>
+                    <x-form.select name="account_type" :label="__('Account type')" :placeholder="__('Account type')" :options="collect($accountTypes)->mapWithKeys(fn ($type) => [$type => Label::of($type)])->all()" :selected="$selectedType" :old="false" required />
                 @endif
-                <select aria-label="{{ __('Service') }}" class="field" name="service">
-                    <option value="">{{ __('Platform plan (no coaching service)') }}</option>
-                    @foreach ($services as $service)
-                        <option value="{{ $service }}" {{ $selectedService === $service ? 'selected' : '' }}>{{ __(':service coaching (trainee plans only)', ['service' => Label::of($service)]) }}</option>
-                    @endforeach
-                </select>
-                <div class="flex gap-compact">
-                    <input aria-label="{{ __('Duration') }}" class="field flex-1" type="number" name="duration_value" value="{{ old('duration_value', $plan?->duration_value) }}" required min="1" max="3650" placeholder="{{ __('Duration') }}">
-                    <select aria-label="{{ __('Duration unit') }}" class="field flex-1" name="duration_unit" required>
-                        @foreach ($durationUnits as $unit)
-                            <option value="{{ $unit }}" {{ $selectedUnit === $unit ? 'selected' : '' }}>{{ Label::of($unit) }}</option>
-                        @endforeach
-                    </select>
+                <x-form.select name="service" :label="__('Service')" :placeholder="__('Platform plan (no coaching service)')" :options="collect($services)->mapWithKeys(fn ($service) => [$service => __(':service coaching (trainee plans only)', ['service' => Label::of($service)])])->all()" :selected="$selectedService" :old="false" />
+                <div class="form-row">
+                    <x-form.input name="duration_value" type="number" :label="__('Duration')" :value="$plan?->duration_value" required min="1" max="3650" />
+                    <x-form.select name="duration_unit" :label="__('Duration unit')" :options="collect($durationUnits)->mapWithKeys(fn ($unit) => [$unit => Label::of($unit)])->all()" :selected="$selectedUnit" :old="false" required />
                 </div>
-                <input aria-label="{{ __('Price in EGP (e.g. 650.00)') }}" class="field" type="text" name="price" value="{{ $priceValue }}" required inputmode="decimal" pattern="\d+(\.\d{1,2})?" placeholder="{{ __('Price in EGP (e.g. 650.00)') }}">
+                <x-form.input name="price" :label="__('Price in EGP (e.g. 650.00)')" :value="$priceValue" :old="false" required inputmode="decimal" pattern="\d+(\.\d{1,2})?" />
                 @if ($platformPlan)
-                    <fieldset class="flex flex-col gap-xs">
-                        <legend class="fs-secondary">{{ __('Included features (platform trainee plans: at least one)') }}</legend>
-                        <input type="hidden" name="includes_workout" value="0">
-                        <label class="flex gap-xs"><input type="checkbox" name="includes_workout" value="1" {{ $includesWorkout ? 'checked' : '' }}> {{ __('Workout (own programs, custom exercises, schedule, AI workout plans)') }}</label>
-                        <input type="hidden" name="includes_nutrition" value="0">
-                        <label class="flex gap-xs"><input type="checkbox" name="includes_nutrition" value="1" {{ $includesNutrition ? 'checked' : '' }}> {{ __('Nutrition (own nutrition plans, AI nutrition plans)') }}</label>
+                    <fieldset class="form-group form-fieldset">
+                        <legend class="form-label">{{ __('Included features (platform trainee plans: at least one)') }}</legend>
+                        <x-form.checkbox name="includes_workout" unchecked="0" :checked="$includesWorkout" :label="__('Workout (own programs, custom exercises, schedule, AI workout plans)')" />
+                        <x-form.checkbox name="includes_nutrition" unchecked="0" :checked="$includesNutrition" :label="__('Nutrition (own nutrition plans, AI nutrition plans)')" />
                     </fieldset>
-                    <textarea aria-label="{{ __('Payment instructions shown to the trainee before activation (plain text, optional, up to 4000 characters)') }}" class="field" name="payment_instructions" rows="5" maxlength="4000" placeholder="{{ __('Payment instructions shown to the trainee before activation (plain text, optional, up to 4000 characters)') }}">{{ old('payment_instructions', $plan?->payment_instructions) }}</textarea>
-                    <p class="text-muted fs-label">{{ __('Platform trainee plans are sold in days (1 to 730). The trainee pays outside the app, receives an activation code from the administrator, and redeems it. Instructions are shown verbatim as plain text.') }}</p>
+                    <x-form.textarea name="payment_instructions" :label="__('Payment instructions shown to the trainee before activation (plain text, optional, up to 4000 characters)')" :value="$plan?->payment_instructions" rows="5" maxlength="4000"
+                        :help="__('Platform trainee plans are sold in days (1 to 730). The trainee pays outside the app, receives an activation code from the administrator, and redeems it. Instructions are shown verbatim as plain text.')" />
                 @endif
-                <p class="text-muted fs-label">{{ __('A coaching service plan is bought by a trainee for one specific coach and grants that service for the period; it never grants a platform subscription. The service cannot be changed once a payment or subscription exists. Prices are global per service, not per coach.') }}</p>
-                <p class="text-muted fs-label">{{ __('Limits: up to 3650 days, 120 months or 10 years. Changing a plan never changes existing subscriptions; they keep the name, duration and price they were created with.') }}</p>
-                <button type="submit" class="btn-gold btn-compact">{{ $plan ? __('Save changes') : __('Create plan') }}</button>
+                <x-form.help>{{ __('A coaching service plan is bought by a trainee for one specific coach and grants that service for the period; it never grants a platform subscription. The service cannot be changed once a payment or subscription exists. Prices are global per service, not per coach.') }}</x-form.help>
+                <x-form.help>{{ __('Limits: up to 3650 days, 120 months or 10 years. Changing a plan never changes existing subscriptions; they keep the name, duration and price they were created with.') }}</x-form.help>
+                <div class="form-actions">
+                    <button type="submit" class="btn-gold btn-compact">{{ $plan ? __('Save changes') : __('Create plan') }}</button>
+                </div>
             </form>
         </div>
     </x-card>

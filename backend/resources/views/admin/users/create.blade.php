@@ -13,20 +13,18 @@
             <p class="text-muted fs-secondary mb-md">
                 {{ __('The user will receive an email with a link to set their own password.') }}
             </p>
-            <form class="flex flex-col gap-sm maxw-md" action="{{ route('admin.users.store') }}" method="POST">
+            <form class="form-stack maxw-md" action="{{ route('admin.users.store') }}" method="POST">
                 @csrf
-                <input aria-label="{{ __('Full name') }}" class="field" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="{{ __('Full name') }}">
-                <input aria-label="{{ __('Email address') }}" class="field" type="email" name="email" autocomplete="off" value="{{ old('email') }}" required maxlength="255" placeholder="{{ __('Email address') }}">
-                <input aria-label="{{ __('Confirm email address') }}" class="field" type="email" name="email_confirmation" value="" autocomplete="off" required maxlength="255" placeholder="{{ __('Confirm email address') }}">
-                <select aria-label="{{ __('Role') }}" class="field" name="role" required>
-                    <option value="trainee" {{ old('role') === 'trainee' ? 'selected' : '' }}>{{ __('Trainee') }}</option>
-                    <option value="coach" {{ old('role') === 'coach' ? 'selected' : '' }}>{{ __('Coach') }}</option>
-                </select>
-                <select aria-label="{{ __('Locale') }}" class="field" name="locale">
-                    <option value="en" {{ old('locale') === 'en' ? 'selected' : '' }}>{{ __('English') }}</option>
-                    <option value="ar" {{ old('locale') === 'ar' ? 'selected' : '' }}>{{ __('Arabic') }}</option>
-                </select>
-                <button type="submit" class="btn-gold btn-compact">{{ __('Create Account') }}</button>
+                <x-form.input name="name" :label="__('Full name')" required minlength="2" maxlength="120" autocomplete="off" />
+                <x-form.input name="email" type="email" :label="__('Email address')" required maxlength="255" autocomplete="off" />
+                <x-form.input name="email_confirmation" type="email" :label="__('Confirm email address')" :old="false" required maxlength="255" autocomplete="off" />
+                <div class="form-row">
+                    <x-form.select name="role" :label="__('Role')" :options="['trainee' => __('Trainee'), 'coach' => __('Coach')]" required />
+                    <x-form.select name="locale" :label="__('Locale')" :options="['en' => __('English'), 'ar' => __('Arabic')]" />
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-gold btn-compact">{{ __('Create Account') }}</button>
+                </div>
             </form>
         </div>
     </x-card>

@@ -20,19 +20,10 @@
         @endif
 
         <x-card :title="__('Program details')">
-            <div class="panel-body stack">
-                <div>
-                    <label class="form-label" for="name">{{ __('Name') }}</label>
-                    <input id="name" type="text" name="name" value="{{ old('name', $program?->name) }}" class="form-field" required minlength="2" maxlength="120">
-                </div>
-                <div>
-                    <label class="form-label" for="description">{{ __('Description') }}</label>
-                    <textarea id="description" name="description" rows="3" maxlength="5000" class="form-field">{{ old('description', $program?->description) }}</textarea>
-                </div>
-                <label class="muted">
-                    <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $program?->is_active ?? true))> {{ __('Active (can be assigned)') }}
-                </label>
+            <div class="panel-body form-stack">
+                <x-form.input name="name" id="name" :label="__('Name')" :value="$program?->name" required minlength="2" maxlength="120" />
+                <x-form.textarea name="description" id="description" :label="__('Description')" :value="$program?->description" rows="3" maxlength="5000" />
+                <x-form.checkbox name="is_active" unchecked="0" :checked="$program?->is_active ?? true" :label="__('Active (can be assigned)')" />
             </div>
         </x-card>
 
