@@ -7,3 +7,131 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/*
+  One More Rep mobile design tokens, mirrored from mobile/lib/design/tokens.dart and tokens_effects.dart.
+  Generated values; keep in sync (tests/Feature/MobileTokenMirrorTest.php fails on drift). Documented in
+  docs/ui/DASHBOARD_THEME_TOKENS.md. Additive only: nothing in the dashboards reads --omr-* yet, so the
+  dashboard look (partials/design-tokens) is unchanged. Prefix --omr- avoids clashing with Tailwind and
+  dashboard variables.
+*/
+:root {
+    /* Colors: dark brand theme (AppColors) */
+    --omr-color-obsidian-black: #090A0C;
+    --omr-color-metallic-gold: #C6A45C;
+    --omr-color-platinum-silver: #D5D7DA;
+    --omr-color-graphite: #25272B;
+    --omr-color-antique-gold: #8B713C;
+    --omr-color-muted-gray: #85898F;
+    --omr-color-deep-surface: #141619;
+    --omr-color-deep-black: var(--omr-color-obsidian-black);
+    --omr-color-secondary-black: var(--omr-color-deep-surface);
+    --omr-color-dark-graphite: var(--omr-color-graphite);
+    --omr-color-metallic-bronze: var(--omr-color-metallic-gold);
+    --omr-color-warm-white: var(--omr-color-platinum-silver);
+    --omr-color-neutral-gray: var(--omr-color-muted-gray);
+    --omr-color-background: var(--omr-color-obsidian-black);
+    --omr-color-background-ambient: #14120E;
+    --omr-color-surface: var(--omr-color-deep-surface);
+    --omr-color-surface-light: var(--omr-color-graphite);
+    --omr-color-surface-high: #2D3035;
+    --omr-color-surface-metal: #1B1D21;
+    --omr-color-surface-metal-high: #2B2D32;
+    --omr-color-border: #2E3136;
+    --omr-color-border-strong: #454850;
+    --omr-color-gold: var(--omr-color-metallic-gold);
+    --omr-color-gold-light: #DCC083;
+    --omr-color-gold-dim: var(--omr-color-antique-gold);
+    --omr-color-bronze: var(--omr-color-metallic-bronze);
+    --omr-color-silver-high: #F1F2F4;
+    --omr-color-silver: var(--omr-color-platinum-silver);
+    --omr-color-silver-mid: #A9ADB3;
+    --omr-color-silver-dim: #6B6F76;
+    --omr-color-on-accent: var(--omr-color-obsidian-black);
+    --omr-color-white: var(--omr-color-platinum-silver);
+    --omr-color-muted: var(--omr-color-muted-gray);
+    --omr-color-success: #5FBF8A;
+    --omr-color-danger: #E97F74;
+    --omr-color-warning: #D9A94C;
+    --omr-color-info: #6BA6D6;
+    --omr-color-barrier: #090A0CF0;
+    /* Colors: light theme (AppColorsLight) */
+    --omr-light-color-background: #F6F6F4;
+    --omr-light-color-surface: #ECECE8;
+    --omr-light-color-surface-light: #E0E0DA;
+    --omr-light-color-border: #CFCFC8;
+    --omr-light-color-text: #151517;
+    --omr-light-color-accent: #6F5A2B;
+    --omr-light-color-muted: #5C5F66;
+    /* Spacing (AppSpacing) */
+    --omr-space-hairline: 2px;
+    --omr-space-xxs: 4px;
+    --omr-space-xs: 8px;
+    --omr-space-compact: 8px;
+    --omr-space-sm: 12px;
+    --omr-space-md: 16px;
+    --omr-space-lg: 24px;
+    --omr-space-xl: 32px;
+    --omr-space-xxl: 48px;
+    --omr-space-touch-target: 48px;
+    /* Radii (AppRadii) */
+    --omr-radius-xs: 4px;
+    --omr-radius-sm: 6px;
+    --omr-radius-md: 8px;
+    --omr-radius-lg: 10px;
+    --omr-radius-pill: 999px;
+    /* Font sizes (AppFontSizes) */
+    --omr-text-micro: 10px;
+    --omr-text-caption: 11px;
+    --omr-text-small: 12px;
+    --omr-text-label: 12px;
+    --omr-text-secondary: 13px;
+    --omr-text-body: 14px;
+    --omr-text-body-large: 15px;
+    --omr-text-subtitle: 16px;
+    --omr-text-title: 20px;
+    --omr-text-title-large: 22px;
+    --omr-text-heading: 24px;
+    --omr-text-heading-large: 26px;
+    --omr-text-headline: 30px;
+    --omr-text-display: 40px;
+    --omr-text-stat: 32px;
+    --omr-text-stat-large: 48px;
+    /* Icon sizes (AppIconSizes) */
+    --omr-icon-xs: 16px;
+    --omr-icon-sm: 20px;
+    --omr-icon-md: 24px;
+    --omr-icon-lg: 32px;
+    --omr-icon-xl: 48px;
+    /* Navigation (AppNav) */
+    --omr-nav-bar-height: 64px;
+    --omr-nav-rail-width: 88px;
+    --omr-nav-indicator-thickness: 3px;
+    --omr-nav-indicator-width: 28px;
+    /* Breakpoints (AppBreakpoints) */
+    --omr-breakpoint-shell: 600px;
+    --omr-breakpoint-content-max: 720px;
+    /* Durations (AppDurations) */
+    --omr-duration-instant: 90ms;
+    --omr-duration-fast: 220ms;
+    --omr-duration-medium: 320ms;
+    --omr-duration-page: 340ms;
+    --omr-duration-entrance: 1700ms;
+    /* Font weights (AppFontWeights) */
+    --omr-weight-medium: 500;
+    --omr-weight-semibold: 600;
+    --omr-weight-bold: 700;
+    --omr-weight-heavy: 800;
+    /* Fonts (AppFonts): the mobile app bundles these; the web falls back to system fonts */
+    --omr-font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+    --omr-font-body: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    /* Effects (AppGradients, AppShadows) */
+    --omr-gradient-gold: linear-gradient(to bottom, var(--omr-color-gold-light), var(--omr-color-gold));
+    --omr-gradient-silver: linear-gradient(to bottom right, var(--omr-color-silver-high) 0%, var(--omr-color-silver-mid) 55%, var(--omr-color-silver) 100%);
+    --omr-gradient-metal: linear-gradient(to bottom right, var(--omr-color-surface-metal-high), var(--omr-color-surface-metal));
+    --omr-gradient-ember: linear-gradient(to bottom, var(--omr-color-background-ambient), var(--omr-color-background));
+    --omr-shadow-none: none;
+    --omr-shadow-low: 0 2px 8px #00000066;
+    --omr-shadow-raised: 0 8px 20px #00000099;
+    --omr-shadow-gold-glow: 0 0 18px #C6A45C33;
+}
