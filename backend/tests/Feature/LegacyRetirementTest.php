@@ -233,9 +233,14 @@ class LegacyRetirementTest extends FeatureTestCase
         $this->actingAs($this->admin)->post(route('admin.vouchers.activate', $voucher->id))->assertSessionHasNoErrors();
         $this->assertTrue($voucher->fresh()->is_active);
 
-        foreach (['0', '14', '101', 'abc'] as $bad) {
-            $this->actingAs($this->admin)->post(route('admin.vouchers.store'), ['percent' => $bad])->assertSessionHasErrors('percent_bp');
+        // The error belongs to the field the admin typed in ("percent"), with a human message, never "percent bp ... 1500".
+        foreach (['', '0', '14', '14.99', '101', '100.01', 'abc'] as $bad) {
+            $this->actingAs($this->admin)->post(route('admin.vouchers.store'), ['percent' => $bad])
+                ->assertSessionHasErrors(['percent' => 'Enter a discount percentage from 15 to 100 (up to two decimals).'])
+                ->assertSessionDoesntHaveErrors('percent_bp');
         }
+        $this->actingAs($this->admin)->put(route('admin.vouchers.update', $voucher->id), ['percent' => '5'])->assertSessionHasErrors('percent');
+        $this->assertSame(5000, $voucher->fresh()->percent_bp);
         $this->assertSame(1, DiscountVoucher::query()->count());
     }
 

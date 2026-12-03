@@ -233,11 +233,20 @@ class CheckoutService
             return ['payment' => $this->replay($existing, $data)['payment'], 'created' => false, 'attempt' => null];
         }
 
-        $context = $this->context($user, $data, true);
+        // A pending checkout for this purchase is checked BEFORE the voucher: it already holds the voucher's slot, so
+        // re-validating the same code would wrongly fail (and count as a failed voucher attempt).
+        $context = $this->context($user, [...$data, 'voucher_code' => null], true);
 
         if (($pending = $this->findPending($user, $context['plan']->id, $context['relationship']?->id)) !== null) {
+            // Never hand out a checkout priced with another voucher (or none): the buyer would pay an amount they were not quoted.
+            if (! $this->sameVoucherCode($pending, $data)) {
+                throw new ApiException(409, __('You already have a pending checkout for this plan with a different voucher. Cancel it, then try again.'), 'pending_checkout_differs');
+            }
+
             return ['payment' => $pending, 'created' => false, 'attempt' => null];
         }
+
+        $context = $this->context($user, $data, true);
 
         if ($context['final_minor'] === 0) {
             return ['payment' => $this->activateWithoutPayment($user, $context, $key), 'created' => true, 'attempt' => null];
@@ -484,9 +493,22 @@ class CheckoutService
     /** One key is one purchase: the same key for another plan or coach is a client bug, not a replay. */
     private function assertSamePurchase(Payment $payment, array $data): void
     {
-        if ($payment->plan_id !== (int) ($data['plan_id'] ?? 0) || $payment->relationship_id !== $this->relationshipId($data)) {
+        if ($payment->plan_id !== (int) ($data['plan_id'] ?? 0) || $payment->relationship_id !== $this->relationshipId($data)
+            || ! $this->sameVoucherCode($payment, $data)) {
             throw new ApiException(409, __('This idempotency key was already used for a different purchase.'), 'idempotency_key_reused');
         }
+    }
+
+    /** The request names the voucher the payment was priced with (case and spacing ignored; none means none). */
+    private function sameVoucherCode(Payment $payment, array $data): bool
+    {
+        $raw = trim((string) ($data['voucher_code'] ?? ''));
+        $requested = DiscountVoucherService::normalizeCode($raw);
+        if ($raw !== '' && $requested === '') {
+            return false; // Junk such as "!!!" is never "no voucher".
+        }
+
+        return DiscountVoucherService::normalizeCode((string) $payment->voucher_code) === $requested;
     }
 
     private function relationshipId(array $data): ?int

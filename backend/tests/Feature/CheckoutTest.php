@@ -13,7 +13,9 @@ use App\Models\ServiceEntitlement;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\Payments\DiscountVoucherService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesActivationData;
@@ -315,6 +317,72 @@ class CheckoutTest extends FeatureTestCase
         $this->assertSame($first->json('data.payment_id'), $second->json('data.payment_id'));
         $this->assertSame(1, FakePaymentGateway::$created);
         $this->assertSame(1, Payment::query()->count());
+    }
+
+    public function test_a_pending_checkout_with_another_voucher_is_never_handed_out(): void
+    {
+        $trainee = $this->unactivatedTrainee();
+        $this->voucher(2000, ['code' => 'SAVE20']);
+        $this->voucher(10000, ['code' => 'FREE100']);
+
+        $pending = $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))->assertCreated()->json('data.payment_id');
+
+        // A different voucher, or none, must not silently return the 20% checkout.
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'FREE100']))
+            ->assertStatus(409)->assertJsonPath('code', 'pending_checkout_differs');
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['method' => 'card']))
+            ->assertStatus(409)->assertJsonPath('code', 'pending_checkout_differs');
+        $this->assertSame(1, Payment::query()->count());
+        $this->assertSame(0, (int) DiscountVoucher::query()->where('code', 'FREE100')->value('redeemed_count'));
+
+        // The same voucher still replays the pending checkout; after canceling it, the 100% voucher activates for free.
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))->assertOk()->assertJsonPath('data.payment_id', $pending);
+        $this->postJson("/api/v1/payments/{$pending}/cancel")->assertOk();
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'FREE100']))->assertCreated()->assertJsonPath('data.status', 'activated');
+    }
+
+    public function test_reusing_an_idempotency_key_with_another_voucher_is_refused(): void
+    {
+        $trainee = $this->unactivatedTrainee();
+        $this->voucher(2000, ['code' => 'SAVE20']);
+        $key = (string) Str::uuid();
+
+        $this->as($trainee)->postJson('/api/v1/checkout', ['plan_id' => $this->plan->id, 'idempotency_key' => $key, 'voucher_code' => 'SAVE20', 'method' => 'card'])->assertCreated();
+        foreach ([null, 'OTHER123', '!!!'] as $code) {
+            $this->postJson('/api/v1/checkout', array_filter(['plan_id' => $this->plan->id, 'idempotency_key' => $key, 'voucher_code' => $code, 'method' => 'card']))
+                ->assertStatus(409)->assertJsonPath('code', 'idempotency_key_reused');
+        }
+        // Case and spacing do not matter.
+        $this->postJson('/api/v1/checkout', ['plan_id' => $this->plan->id, 'idempotency_key' => $key, 'voucher_code' => ' save20 ', 'method' => 'card'])->assertOk();
+    }
+
+    public function test_pending_checkout_mismatches_do_not_count_as_failed_voucher_attempts_and_expired_ones_revalidate(): void
+    {
+        $trainee = $this->unactivatedTrainee();
+        $voucher = $this->voucher(2000, ['code' => 'SAVE20']);
+        $this->as($trainee)->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))->assertCreated();
+
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => ' save20 ', 'method' => 'card']))->assertOk();
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'GUESS1234', 'method' => 'card']))->assertStatus(409);
+        $this->assertSame(0, RateLimiter::attempts(DiscountVoucherService::failureKey($trainee)));
+
+        // After the checkout expires, a since-deactivated voucher is validated again and refused.
+        $voucher->forceFill(['is_active' => false])->save();
+        $this->travel((int) config('payments.checkout_ttl_minutes', 30) + 1)->minutes();
+        $this->postJson('/api/v1/checkout', $this->body($this->plan, ['voucher_code' => 'SAVE20', 'method' => 'card']))
+            ->assertStatus(422)->assertJsonPath('code', 'voucher_invalid');
+    }
+
+    public function test_a_coach_with_a_pending_checkout_never_gets_a_discount_by_sending_a_code(): void
+    {
+        $coach = $this->createCoach();
+        $coachPlan = $this->makePlan('coach', ['created_by' => $this->admin->id, 'price_minor' => 100000]);
+        $this->voucher(10000, ['code' => 'COACHFREE']);
+        $this->as($coach)->postJson('/api/v1/checkout', $this->body($coachPlan, ['method' => 'card']))->assertCreated();
+
+        $this->postJson('/api/v1/checkout', $this->body($coachPlan, ['voucher_code' => 'COACHFREE', 'method' => 'card']))
+            ->assertStatus(409)->assertJsonPath('code', 'pending_checkout_differs');
+        $this->assertSame(100000, Payment::query()->sole()->final_minor);
     }
 
     public function test_paid_checkout_answers_503_when_the_gateway_is_not_configured(): void

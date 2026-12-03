@@ -14,6 +14,7 @@ use App\Services\Payments\DiscountVoucherService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** Super admin voucher pages: list, create, edit, activate / deactivate, redemptions and audit trail. */
@@ -48,9 +49,11 @@ class AdminDiscountVoucherController extends Controller
         $this->authorize('create', DiscountVoucher::class);
 
         $request->merge($this->percentToBasisPoints($request));
-        $data = $request->validate((new StoreDiscountVoucherRequest)->rules());
+        $voucher = $this->onPercentField(function () use ($request) {
+            $data = $request->validate((new StoreDiscountVoucherRequest)->rules());
 
-        $voucher = $this->vouchers->create($request->user(), $data);
+            return $this->vouchers->create($request->user(), $data);
+        });
 
         return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher :code created.', ['code' => $voucher->code]));
     }
@@ -79,16 +82,18 @@ class AdminDiscountVoucherController extends Controller
         $this->authorize('update', $voucher);
 
         $request->merge($this->percentToBasisPoints($request));
-        $data = $request->validate((new UpdateDiscountVoucherRequest)->rules());
+        $this->onPercentField(function () use ($request, $voucher) {
+            $data = $request->validate((new UpdateDiscountVoucherRequest)->rules());
 
-        // Blank optional fields clear the value (assignee, plan, window).
-        foreach (['trainee_id', 'plan_id', 'valid_from', 'valid_until'] as $nullable) {
-            if (array_key_exists($nullable, $data) && $data[$nullable] === null) {
-                $data[$nullable] = null;
+            // Blank optional fields clear the value (assignee, plan, window).
+            foreach (['trainee_id', 'plan_id', 'valid_from', 'valid_until'] as $nullable) {
+                if (array_key_exists($nullable, $data) && $data[$nullable] === null) {
+                    $data[$nullable] = null;
+                }
             }
-        }
 
-        $this->vouchers->update($request->user(), $voucher, $data);
+            $this->vouchers->update($request->user(), $voucher, $data);
+        });
 
         return redirect()->route('admin.vouchers.show', $voucher->id)->with('success', __('Voucher updated.'));
     }
@@ -114,6 +119,31 @@ class AdminDiscountVoucherController extends Controller
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The form field is "percent" while validation and the service speak basis points ("percent_bp"). Re-key those
+     * errors to the field the admin typed in, with one human message (EN/AR), so they show under the input.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $action
+     * @return T
+     */
+    private function onPercentField(callable $action): mixed
+    {
+        try {
+            return $action();
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+            if (! array_key_exists('percent_bp', $errors)) {
+                throw $exception;
+            }
+            unset($errors['percent_bp']);
+            $errors = ['percent' => [__('Enter a discount percentage from 15 to 100 (up to two decimals).')]] + $errors;
+
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
     private function formData(): array
     {
         return [
