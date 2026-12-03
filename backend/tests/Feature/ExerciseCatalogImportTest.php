@@ -34,10 +34,10 @@ class ExerciseCatalogImportTest extends FeatureTestCase
     {
         $this->import(true);
 
-        $this->assertSame(8, ExerciseCategory::count());
-        $this->assertSame(163, Exercise::count());
-        $this->assertSame(173, DB::table('exercise_category_exercise')->count());
-        $this->assertSame(163, Exercise::where('is_public', true)->whereNull('created_by')->count());
+        $this->assertSame(17, ExerciseCategory::count());
+        $this->assertSame(468, Exercise::count());
+        $this->assertSame(478, DB::table('exercise_category_exercise')->count());
+        $this->assertSame(468, Exercise::where('is_public', true)->whereNull('created_by')->count());
         $this->assertSame('chest-workouts', ExerciseCategory::orderBy('sort_order')->first()->slug);
         $this->assertSame(1, AuditLog::where('action', 'exercise_catalog.imported')->count());
 
@@ -52,9 +52,9 @@ class ExerciseCatalogImportTest extends FeatureTestCase
         $this->import(true);
         $this->import(true);
 
-        $this->assertSame(8, ExerciseCategory::count());
-        $this->assertSame(163, Exercise::count());
-        $this->assertSame(173, DB::table('exercise_category_exercise')->count());
+        $this->assertSame(17, ExerciseCategory::count());
+        $this->assertSame(468, Exercise::count());
+        $this->assertSame(478, DB::table('exercise_category_exercise')->count());
         $this->assertSame(1, AuditLog::where('action', 'exercise_catalog.imported')->count());
     }
 
@@ -71,7 +71,7 @@ class ExerciseCatalogImportTest extends FeatureTestCase
 
         $this->import(true);
 
-        $this->assertSame(163, Exercise::count());
+        $this->assertSame(468, Exercise::count());
         $this->assertSame(1, Exercise::whereRaw('lower(name) = ?', ['face pull'])->count());
         $this->assertSame($before, $existing->fresh()->only($fields));
         $this->assertCount(2, $existing->fresh()->categories);
@@ -84,7 +84,7 @@ class ExerciseCatalogImportTest extends FeatureTestCase
 
         $this->import(true);
 
-        $this->assertSame(164, Exercise::count());
+        $this->assertSame(469, Exercise::count());
         $this->assertSame(1, Exercise::where('name', 'Face Pull')->where('is_public', true)->count());
     }
 
@@ -99,17 +99,17 @@ class ExerciseCatalogImportTest extends FeatureTestCase
         Sanctum::actingAs($trainee);
 
         $response = $this->getJson('/api/v1/exercise-categories')->assertOk();
-        $this->assertCount(8, $response->json('data'));
+        $this->assertCount(17, $response->json('data'));
         $this->assertSame('chest-workouts', $response->json('data.0.slug'));
-        $this->assertSame(23, $response->json('data.0.exercises_count'));
+        $this->assertSame(45, $response->json('data.0.exercises_count'));
         $this->assertSame(
-            ['id', 'slug', 'name', 'sort_order', 'exercises_count'],
+            ['id', 'slug', 'name', 'name_ar', 'sort_order', 'exercises_count'],
             array_keys($response->json('data.0'))
         );
 
         $filtered = $this->getJson('/api/v1/exercises?category=chest-workouts&per_page=100')->assertOk();
-        $this->assertCount(23, $filtered->json('data'));
-        $this->assertSame(['slug', 'name'], array_keys($filtered->json('data.0.categories.0')));
+        $this->assertCount(45, $filtered->json('data'));
+        $this->assertSame(['slug', 'name', 'name_ar'], array_keys($filtered->json('data.0.categories.0')));
 
         $this->getJson('/api/v1/exercises?category=unknown')->assertStatus(422);
     }
@@ -131,7 +131,7 @@ class ExerciseCatalogImportTest extends FeatureTestCase
         $this->import(true);
         $this->actingAs($this->createSuperAdmin());
 
-        $this->get('/admin/exercises?category=chest-workouts')
+        $this->get('/admin/exercises?category=chest-workouts&search=Incline')
             ->assertOk()
             ->assertSee('Incline Barbell Bench Press')
             ->assertDontSee('Zumba');

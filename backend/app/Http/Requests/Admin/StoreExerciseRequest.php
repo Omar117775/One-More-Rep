@@ -25,6 +25,7 @@ class StoreExerciseRequest extends FormRequest
     {
         return [
             ...ExerciseDetailRules::rules(),
+            ...ExerciseDetailRules::arabicRules(),
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'muscle_group' => ['required', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['nullable', Rule::enum(ExerciseEquipment::class)],

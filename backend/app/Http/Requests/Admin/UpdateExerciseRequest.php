@@ -35,6 +35,7 @@ class UpdateExerciseRequest extends FormRequest
     {
         return [
             ...ExerciseDetailRules::rules(),
+            ...ExerciseDetailRules::arabicRules(),
             'name' => ['sometimes', 'string', 'min:2', 'max:120'],
             'muscle_group' => ['sometimes', Rule::enum(ExerciseMuscleGroup::class)],
             'equipment' => ['sometimes', 'nullable', Rule::enum(ExerciseEquipment::class)],

@@ -12,6 +12,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Database\LikeEscaper;
 use App\Support\Media\ImageMetadataStripper;
+use App\Support\Text\FoodTextNormalizer;
 use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -71,12 +72,28 @@ class ExerciseService
             ->when(array_key_exists('is_public', $filters), fn (Builder $q) => $q->where('is_public', (bool) $filters['is_public']))
             ->when(isset($filters['muscle_group']), fn (Builder $q) => $q->where('muscle_group', $filters['muscle_group']))
             ->when(isset($filters['category']), fn (Builder $q) => $q->whereHas('categories', fn (Builder $c) => $c->where('slug', $filters['category'])))
-            ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $q) => LikeEscaper::whereContains($q, ['name'], (string) $filters['search']))
+            ->when(isset($filters['search']) && $filters['search'] !== '', fn (Builder $q) => self::whereNameMatches($q, (string) $filters['search']))
             ->when(isset($filters['content_status']), fn (Builder $q) => $q->where('content_status', $filters['content_status']))
             ->when(! empty($filters['missing_image']), fn (Builder $q) => $q->whereNull('image_path'))
             ->with('categories')
             ->orderBy('name')
             ->orderBy('id');
+    }
+
+    /**
+     * Name search in either language: the English name as typed (case-insensitive), or the Arabic name through the
+     * shared normalizer (hamza, ta marbuta and diacritic variants all match).
+     */
+    public static function whereNameMatches(Builder $query, string $term): Builder
+    {
+        $arabic = FoodTextNormalizer::normalize($term);
+
+        return $query->where(function (Builder $group) use ($term, $arabic) {
+            LikeEscaper::whereContains($group, ['name'], $term);
+            if ($arabic !== '') {
+                $group->orWhereRaw("name_ar_normalized LIKE ? ESCAPE '\\'", ['%'.LikeEscaper::escape($arabic).'%']);
+            }
+        });
     }
 
     /**
@@ -119,8 +136,11 @@ class ExerciseService
     /** Detail fields an admin may write (image and review state are handled separately). */
     private const DETAIL_FIELDS = ['description', 'primary_muscles', 'secondary_muscles', 'difficulty', 'common_mistakes', 'safety_notes', 'image_credit', 'video_url'];
 
+    /** Arabic content an admin may write; it has its own review state (content_ar_*). */
+    private const ARABIC_FIELDS = ['name_ar', 'description_ar', 'instructions_ar', 'common_mistakes_ar', 'safety_notes_ar'];
+
     /** Free-text fields: audited as "changed" without copying the content. */
-    private const FREE_TEXT_FIELDS = ['instructions', 'description', 'common_mistakes', 'safety_notes'];
+    private const FREE_TEXT_FIELDS = ['instructions', 'description', 'common_mistakes', 'safety_notes', 'description_ar', 'instructions_ar', 'common_mistakes_ar', 'safety_notes_ar'];
 
     /** @return array<string, mixed> */
     private function detailAttributes(array $data): array
@@ -132,7 +152,32 @@ class ExerciseService
             }
         }
 
+        foreach (Arr::only($data, self::ARABIC_FIELDS) as $key => $value) {
+            $detail[$key] = $value === [] ? null : $value;
+        }
+
         return $detail;
+    }
+
+    /**
+     * Arabic text written by an admin is a draft until an Arabic review: new Arabic content starts as draft, and a
+     * change to reviewed Arabic content sends it back to draft. English review state is never touched here.
+     */
+    private function applyArabicReviewState(Exercise $exercise): bool
+    {
+        if (array_intersect(array_keys($exercise->getDirty()), self::ARABIC_FIELDS) === []) {
+            return false;
+        }
+        $hasArabic = collect(self::ARABIC_FIELDS)->contains(fn ($field) => ! in_array($exercise->getAttribute($field), [null, '', []], true));
+        if (! $hasArabic) {
+            $exercise->forceFill(['content_ar_status' => null, 'content_ar_reviewed_by' => null, 'content_ar_reviewed_at' => null]);
+
+            return $exercise->getOriginal('content_ar_status') === 'reviewed';
+        }
+        $wasReviewed = $exercise->getOriginal('content_ar_status') === 'reviewed';
+        $exercise->forceFill(['content_ar_status' => 'draft', 'content_ar_reviewed_by' => null, 'content_ar_reviewed_at' => null]);
+
+        return $wasReviewed;
     }
 
     private function storeImage(UploadedFile $file): string
@@ -183,13 +228,15 @@ class ExerciseService
             self::lockPublicName((string) ($data['name'] ?? ''));
             self::assertPublicNameAvailable((string) ($data['name'] ?? ''));
 
-            $exercise = Exercise::create([
+            $exercise = new Exercise([
                 ...Arr::only($data, ['name', 'muscle_group', 'equipment', 'metric_type', 'instructions']),
                 ...$this->detailAttributes($data),
                 'image_path' => $newImage,
                 'created_by' => $admin->id,
                 'is_public' => true,
             ]);
+            $this->applyArabicReviewState($exercise);
+            $exercise->save();
 
             $this->auditLogger->log($admin, AuditAction::EXERCISE_CREATED->value, $exercise, [
                 'muscle_group' => $exercise->muscle_group,
@@ -268,6 +315,8 @@ class ExerciseService
                 ]);
             }
 
+            $arabicResetReview = $this->applyArabicReviewState($locked);
+
             // Record old/new values for short fields; instructions only as "changed" (free text).
             $changes = [];
             foreach ($dirty as $field) {
@@ -282,6 +331,7 @@ class ExerciseService
                 'fields' => $dirty,
                 'changes' => $changes,
                 'content_reset_to_draft' => $resetReview,
+                'content_ar_reset_to_draft' => $arabicResetReview,
                 'is_public' => $locked->is_public,
             ]);
 
@@ -312,6 +362,32 @@ class ExerciseService
 
             $this->auditLogger->log($admin, AuditAction::EXERCISE_CONTENT_REVIEWED->value, $locked, [
                 'content_status' => ExerciseContentStatus::REVIEWED->value,
+            ]);
+
+            return $locked->fresh();
+        });
+    }
+
+    /** Record an admin review of the Arabic text only; the English review state is independent. */
+    public function markArabicReviewed(User $admin, Exercise $exercise): Exercise
+    {
+        return DB::transaction(function () use ($admin, $exercise) {
+            $locked = Exercise::query()->lockForUpdate()->findOrFail($exercise->id);
+
+            if (blank($locked->name_ar) || (blank($locked->description_ar) && blank($locked->instructions_ar))) {
+                throw ValidationException::withMessages([
+                    'content_ar' => __('Add an Arabic name and an Arabic description or instructions before marking the Arabic content as reviewed.'),
+                ]);
+            }
+
+            $locked->forceFill([
+                'content_ar_status' => 'reviewed',
+                'content_ar_reviewed_by' => $admin->id,
+                'content_ar_reviewed_at' => now(),
+            ])->save();
+
+            $this->auditLogger->log($admin, AuditAction::EXERCISE_ARABIC_CONTENT_REVIEWED->value, $locked, [
+                'content_ar_status' => 'reviewed',
             ]);
 
             return $locked->fresh();

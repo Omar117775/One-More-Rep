@@ -3,6 +3,9 @@
 namespace App\Services\Training;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\ExerciseEquipment;
+use App\Enums\Enums\ExerciseMetricType;
+use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Models\Exercise;
 use App\Models\ExerciseCategory;
 use App\Services\Audit\AuditLogger;
@@ -48,7 +51,7 @@ class ExerciseCatalogImporter
                 || ! in_array($row['category'], ExerciseCatalogMapper::categories(), true)) {
                 throw new InvalidArgumentException('Catalog file contains an invalid exercise row.');
             }
-            $rows[] = ['category' => $row['category'], 'name' => $row['name']];
+            $rows[] = ['category' => $row['category'], 'name' => $row['name'], ...$this->explicitAttributes($row)];
         }
 
         if ($rows === [] || $data['count'] !== count($rows)) {
@@ -139,9 +142,9 @@ class ExerciseCatalogImporter
                     $exercise = Exercise::create([
                         'created_by' => null,
                         'name' => $row['name'],
-                        'muscle_group' => ExerciseCatalogMapper::muscleGroup($row['category'])->value,
-                        'equipment' => ExerciseCatalogMapper::equipment($row['name'], $row['category'])?->value,
-                        'metric_type' => ExerciseCatalogMapper::metricType($row['name'], $row['category']),
+                        'muscle_group' => $row['muscle_group'] ?? ExerciseCatalogMapper::muscleGroup($row['category'])->value,
+                        'equipment' => array_key_exists('equipment', $row) ? $row['equipment'] : ExerciseCatalogMapper::equipment($row['name'], $row['category'])?->value,
+                        'metric_type' => $row['metric_type'] ?? ExerciseCatalogMapper::metricType($row['name'], $row['category']),
                         'instructions' => null,
                         'is_public' => true,
                     ]);
@@ -182,6 +185,28 @@ class ExerciseCatalogImporter
 
             return $stats;
         });
+    }
+
+    /**
+     * Optional explicit attributes on a catalog row (library expansion rows); the keyword mapper is the fallback.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, string>
+     */
+    private function explicitAttributes(array $row): array
+    {
+        $attributes = [];
+        foreach (['muscle_group' => ExerciseMuscleGroup::class, 'equipment' => ExerciseEquipment::class, 'metric_type' => ExerciseMetricType::class] as $key => $enum) {
+            if (! array_key_exists($key, $row)) {
+                continue;
+            }
+            if (! is_string($row[$key]) || $enum::tryFrom($row[$key]) === null) {
+                throw new InvalidArgumentException('Catalog file contains an invalid exercise row.');
+            }
+            $attributes[$key] = $row[$key];
+        }
+
+        return $attributes;
     }
 
     /**

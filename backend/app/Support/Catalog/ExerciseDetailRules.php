@@ -37,6 +37,29 @@ class ExerciseDetailRules
         ];
     }
 
+    /**
+     * Arabic content an admin may write. The Arabic review state is never client-writable.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function arabicRules(): array
+    {
+        return [
+            'name_ar' => ['nullable', 'string', 'min:2', 'max:200'],
+            'description_ar' => ['nullable', 'string', 'max:5000'],
+            'instructions_ar' => ['nullable', 'string', 'max:5000'],
+            'common_mistakes_ar' => ['nullable', 'array', 'max:12'],
+            'common_mistakes_ar.*' => ['string', 'min:2', 'max:300'],
+            'safety_notes_ar' => ['nullable', 'array', 'max:12'],
+            'safety_notes_ar.*' => ['string', 'min:2', 'max:300'],
+
+            'name_ar_normalized' => ['prohibited'],
+            'content_ar_status' => ['prohibited'],
+            'content_ar_reviewed_by' => ['prohibited'],
+            'content_ar_reviewed_at' => ['prohibited'],
+        ];
+    }
+
     /** Refuses any image while uploads are disabled (422, before anything is written). */
     private static function uploadsGate(): \Closure
     {
@@ -56,7 +79,7 @@ class ExerciseDetailRules
     public static function normalise(array $input): array
     {
         $out = [];
-        foreach (['common_mistakes', 'safety_notes'] as $key) {
+        foreach (['common_mistakes', 'safety_notes', 'common_mistakes_ar', 'safety_notes_ar'] as $key) {
             if (array_key_exists($key, $input) && is_string($input[$key])) {
                 $lines = preg_split('/\r\n|\r|\n/', $input[$key]) ?: [];
                 $out[$key] = array_values(array_filter(array_map('trim', $lines), fn ($l) => $l !== ''));
@@ -67,7 +90,7 @@ class ExerciseDetailRules
                 $out[$key] = array_values(array_filter($input[$key], fn ($v) => $v !== null && $v !== ''));
             }
         }
-        foreach (['description', 'difficulty', 'image_credit', 'video_url'] as $key) {
+        foreach (['description', 'difficulty', 'image_credit', 'video_url', 'name_ar', 'description_ar', 'instructions_ar'] as $key) {
             if (array_key_exists($key, $input) && is_string($input[$key]) && trim($input[$key]) === '') {
                 $out[$key] = null;
             }

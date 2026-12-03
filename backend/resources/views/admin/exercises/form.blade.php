@@ -14,6 +14,10 @@
         $mistakes = is_array($mistakes) ? implode(PHP_EOL, $mistakes) : $mistakes;
         $safety = old('safety_notes', $exercise?->safety_notes ?? []);
         $safety = is_array($safety) ? implode(PHP_EOL, $safety) : $safety;
+        $mistakesAr = old('common_mistakes_ar', $exercise?->common_mistakes_ar ?? []);
+        $mistakesAr = is_array($mistakesAr) ? implode(PHP_EOL, $mistakesAr) : $mistakesAr;
+        $safetyAr = old('safety_notes_ar', $exercise?->safety_notes_ar ?? []);
+        $safetyAr = is_array($safetyAr) ? implode(PHP_EOL, $safetyAr) : $safetyAr;
         $isPublic = (bool) old('is_public', $exercise?->is_public ?? true);
     @endphp
 
@@ -30,9 +34,10 @@
                     @method('PUT')
                 @endif
                 @php($labelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::of($v)])->all())
+                @php($muscleLabelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::muscle($v)])->all())
                 <x-form.input name="name" :label="__('Exercise name')" :value="$exercise?->name" required minlength="2" maxlength="120" />
                 <div class="form-row">
-                    <x-form.select name="muscle_group" :label="__('Muscle group')" :options="$labelled($muscleGroups)" :selected="$selectedMuscle" :old="false" required />
+                    <x-form.select name="muscle_group" :label="__('Muscle group')" :options="$muscleLabelled($muscleGroups)" :selected="$selectedMuscle" :old="false" required />
                     <x-form.select name="metric_type" :label="__('Metric type')" :options="$labelled($metricTypes)" :selected="$selectedMetric" :old="false" required />
                 </div>
                 <div class="form-row">
@@ -45,6 +50,15 @@
                 <x-form.checkbox-group name="secondary_muscles" :legend="__('Secondary muscles')" :options="$labelled($muscles)" :selected="$selectedSecondary" empty />
                 <x-form.textarea name="common_mistakes" :label="__('Common mistakes (one per line)')" :value="$mistakes" :old="false" rows="4" />
                 <x-form.textarea name="safety_notes" :label="__('Safety notes (one per line)')" :value="$safety" :old="false" rows="4" />
+                <fieldset class="form-stack" dir="rtl" lang="ar">
+                    <legend>{{ __('Arabic content') }}</legend>
+                    <x-form.input name="name_ar" :label="__('Arabic name')" :value="$exercise?->name_ar" minlength="2" maxlength="200" />
+                    <x-form.textarea name="instructions_ar" :label="__('Arabic instructions')" :value="$exercise?->instructions_ar" rows="4" maxlength="5000" />
+                    <x-form.textarea name="description_ar" :label="__('Arabic description')" :value="$exercise?->description_ar" rows="3" maxlength="5000" />
+                    <x-form.textarea name="common_mistakes_ar" :label="__('Arabic common mistakes (one per line)')" :value="$mistakesAr" :old="false" rows="3" />
+                    <x-form.textarea name="safety_notes_ar" :label="__('Arabic safety notes (one per line)')" :value="$safetyAr" :old="false" rows="3" />
+                    <x-form.help>{{ __('Arabic text has its own review status. Editing it returns it to Draft.') }}</x-form.help>
+                </fieldset>
                 <x-form.input name="video_url" type="url" :label="__('Video URL (https only)')" :value="$exercise?->video_url" maxlength="255" />
                 @if ($exercise?->image_path)
                     <img class="exercise-thumb" src="{{ $exercise->imageUrl() }}" alt="{{ $exercise->name }}">
@@ -79,6 +93,16 @@
                         <button type="submit" class="btn-outline btn-compact">{{ __('Mark content as reviewed') }}</button>
                     </form>
                     <p class="text-muted fs-label">{{ __('Imported or AI-drafted text stays Draft until an admin reviews it.') }}</p>
+                    <p class="fs-secondary">
+                        {{ __('Arabic content status:') }}
+                        <span class="badge {{ $exercise->content_ar_status === 'reviewed' ? 'badge-active' : 'badge-gold' }}">{{ $exercise->content_ar_status ? Label::of($exercise->content_ar_status) : __('None') }}</span>
+                    </p>
+                    @if ($exercise->content_ar_status === 'draft')
+                        <form action="{{ route('admin.exercises.review-arabic', $exercise->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-outline btn-compact">{{ __('Mark Arabic content as reviewed') }}</button>
+                        </form>
+                    @endif
                 </div>
             @endif
         </div>

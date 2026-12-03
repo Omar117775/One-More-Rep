@@ -35,7 +35,9 @@ enum AuditAction: string
     case CUSTOM_EXERCISE_DELETED = 'custom_exercise.deleted';
     case EXERCISE_CATALOG_IMPORTED = 'exercise_catalog.imported';
     case EXERCISE_CONTENT_IMPORTED = 'exercise_content.imported';
+    case EXERCISE_ARABIC_IMPORTED = 'exercise_arabic.imported';
     case EXERCISE_CONTENT_REVIEWED = 'exercise.content_reviewed';
+    case EXERCISE_ARABIC_CONTENT_REVIEWED = 'exercise.content_ar_reviewed';
     case EXERCISE_REQUEST_SUBMITTED = 'exercise_request.submitted';
     case EXERCISE_REQUEST_APPROVED = 'exercise_request.approved';
     case EXERCISE_REQUEST_REJECTED = 'exercise_request.rejected';
@@ -97,6 +99,7 @@ enum AuditAction: string
     case FOOD_ALIASES_IMPORTED = 'food_aliases.imported';
     case FOOD_ARABIC_NAMES_IMPORTED = 'foods.arabic_names_imported';
     case FOOD_ARAB_DISHES_IMPORTED = 'foods.arab_dishes_imported';
+    case FOOD_RECIPE_DATASET_IMPORTED = 'foods.recipe_dataset_imported';
     case FOOD_PORTION_SAVED = 'food.portion_saved';
     case FOOD_PORTION_REMOVED = 'food.portion_removed';
     case FOOD_RECIPE_RECOMPUTED = 'food.recipe_recomputed';

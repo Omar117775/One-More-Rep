@@ -143,6 +143,7 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:super_admin'])->prefi
     Route::get('/exercises/{id}/edit', [AdminExerciseController::class, 'edit'])->whereNumber('id')->name('exercises.edit');
     Route::put('/exercises/{id}', [AdminExerciseController::class, 'update'])->whereNumber('id')->name('exercises.update');
     Route::post('/exercises/{id}/review', [AdminExerciseController::class, 'review'])->whereNumber('id')->name('exercises.review');
+    Route::post('/exercises/{id}/review-arabic', [AdminExerciseController::class, 'reviewArabic'])->whereNumber('id')->name('exercises.review-arabic');
     Route::get('/knowledge', [AdminKnowledgeController::class, 'index'])->name('knowledge');
     Route::get('/knowledge/create', [AdminKnowledgeController::class, 'create'])->name('knowledge.create');
     Route::get('/knowledge/{id}', [AdminKnowledgeController::class, 'show'])->whereNumber('id')->name('knowledge.show');

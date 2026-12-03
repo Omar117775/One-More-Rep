@@ -127,4 +127,14 @@ class AdminExerciseController extends Controller
 
         return redirect()->route('admin.exercises.edit', $exercise->id)->with('success', __('Content for :exercise was marked as reviewed.', ['exercise' => $exercise->name]));
     }
+
+    public function reviewArabic(Request $request, int $id): RedirectResponse
+    {
+        $exercise = Exercise::query()->findOrFail($id);
+        $this->authorize('update', $exercise);
+
+        $this->exercises->markArabicReviewed($request->user(), $exercise);
+
+        return redirect()->route('admin.exercises.edit', $exercise->id)->with('success', __('Arabic content for :exercise was marked as reviewed.', ['exercise' => $exercise->name]));
+    }
 }

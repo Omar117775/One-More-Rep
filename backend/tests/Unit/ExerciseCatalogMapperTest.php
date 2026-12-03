@@ -83,7 +83,7 @@ class ExerciseCatalogMapperTest extends TestCase
     {
         $slugs = array_map(ExerciseCatalogMapper::slug(...), ExerciseCatalogMapper::categories());
 
-        $this->assertCount(8, array_unique($slugs));
+        $this->assertCount(17, array_unique($slugs));
         $this->assertSame('chest-workouts', $slugs[0]);
     }
 }

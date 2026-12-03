@@ -10,7 +10,7 @@
                 <select aria-label="{{ __('Muscle group') }}" class="field" name="muscle_group">
                     <option value="">{{ __('All muscle groups') }}</option>
                     @foreach ($muscleGroups as $group)
-                        <option value="{{ $group }}" {{ ($filters['muscle_group'] ?? '') === $group ? 'selected' : '' }}>{{ Label::of($group) }}</option>
+                        <option value="{{ $group }}" {{ ($filters['muscle_group'] ?? '') === $group ? 'selected' : '' }}>{{ Label::muscle($group) }}</option>
                     @endforeach
                 </select>
                 <select aria-label="{{ __('Category') }}" class="field" name="category">
@@ -48,7 +48,7 @@
                 @forelse ($exercises as $exercise)
                     <tr>
                         <td><strong>{{ $exercise->name }}</strong></td>
-                        <td><span class="badge badge-gold">{{ Label::of($exercise->muscle_group) }}</span></td>
+                        <td><span class="badge badge-gold">{{ Label::muscle($exercise->muscle_group) }}</span></td>
                         <td>{{ $exercise->categories->pluck('name')->implode(', ') ?: '-' }}</td>
                         <td>{{ $exercise->equipment ? Label::of($exercise->equipment) : '-' }}</td>
                         <td><span class="badge {{ $exercise->is_public ? 'badge-active' : 'badge-inactive' }}">{{ $exercise->is_public ? __('Public') : __('Unpublished') }}</span></td>

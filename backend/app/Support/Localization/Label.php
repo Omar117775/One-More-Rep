@@ -20,6 +20,24 @@ final class Label
         return $text === '' ? '' : self::translate(ucfirst($text));
     }
 
+    /**
+     * Muscle group ("back") => translated muscle name. A muscle value can collide with an interface word that
+     * shares the English text ("Back" is also the navigation button), so a "Muscle group: X" key is tried first
+     * and the plain label is the fallback (English needs no entry).
+     */
+    public static function muscle(mixed $value): string
+    {
+        $text = self::normalize($value);
+        if ($text === '') {
+            return '';
+        }
+
+        $key = 'Muscle group: '.ucfirst($text);
+        $translated = self::translate($key);
+
+        return $translated === $key ? self::of($value) : $translated;
+    }
+
     /** "bank_transfer" => translated "Bank Transfer" (title case, like ucwords). */
     public static function words(mixed $value): string
     {

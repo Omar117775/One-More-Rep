@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Enums\ExerciseContentStatus;
 use App\Enums\Enums\ExerciseDifficulty;
 use App\Enums\Enums\ExerciseMetricType;
+use App\Support\Text\FoodTextNormalizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,10 +37,16 @@ class Exercise extends Model
         'image_path',
         'image_credit',
         'video_url',
+        'name_ar',
+        'description_ar',
+        'instructions_ar',
+        'common_mistakes_ar',
+        'safety_notes_ar',
     ];
 
     // content_status, content_reviewed_by and content_reviewed_at are deliberately not mass assignable:
-    // only ExerciseService (review action) and the draft importer set them.
+    // only ExerciseService (review action) and the draft importer set them. The same holds for the Arabic review
+    // state (content_ar_*) and name_ar_normalized, which is derived from name_ar on every save.
 
     protected function casts(): array
     {
@@ -53,12 +60,26 @@ class Exercise extends Model
             'common_mistakes' => 'array',
             'safety_notes' => 'array',
             'content_reviewed_at' => 'datetime',
+            'common_mistakes_ar' => 'array',
+            'safety_notes_ar' => 'array',
+            'content_ar_reviewed_at' => 'datetime',
             // Not mass assignable: only CustomExerciseService retires a custom exercise.
             'archived_at' => 'datetime',
         ];
     }
 
     /** Private exercises created by this user (a trainee's custom exercises). */
+    protected static function booted(): void
+    {
+        // Storage and search share one normalizer, so an Arabic query matches whatever spelling variant was typed.
+        static::saving(function (Exercise $exercise): void {
+            if ($exercise->isDirty('name_ar')) {
+                $normalized = FoodTextNormalizer::normalize($exercise->name_ar);
+                $exercise->name_ar_normalized = $normalized === '' ? null : $normalized;
+            }
+        });
+    }
+
     public function scopeCustomOf($query, int $userId)
     {
         return $query->where($this->getTable().'.created_by', $userId)->where($this->getTable().'.is_public', false);

@@ -1,0 +1,2417 @@
+{
+  "version": 1,
+  "status": "draft",
+  "note": "Arabic names and short instructions written for One More Rep (AI-assisted drafting, not copied or machine-translated from any third-party text). Imported as Arabic draft; a qualified Arabic-speaking coach or admin reviews each exercise in the dashboard before it is marked reviewed.",
+  "categories": [
+    {
+      "slug": "chest-workouts",
+      "name_ar": "تمارين الصدر"
+    },
+    {
+      "slug": "back-workouts",
+      "name_ar": "تمارين الظهر"
+    },
+    {
+      "slug": "shoulder-workouts",
+      "name_ar": "تمارين الكتف"
+    },
+    {
+      "slug": "abs-workouts",
+      "name_ar": "تمارين البطن"
+    },
+    {
+      "slug": "core-lower-back-workouts",
+      "name_ar": "تمارين الجذع وأسفل الظهر"
+    },
+    {
+      "slug": "legs-glutes-calves-workouts",
+      "name_ar": "تمارين الأرجل والألوية والسمانة"
+    },
+    {
+      "slug": "dance-rhythm-group-fitness",
+      "name_ar": "الرقص والإيقاع واللياقة الجماعية"
+    },
+    {
+      "slug": "cardio-hiit-combat",
+      "name_ar": "الكارديو والهيت والقتال"
+    },
+    {
+      "slug": "arms-workouts",
+      "name_ar": "تمارين الذراعين"
+    },
+    {
+      "slug": "olympic-lifting-power",
+      "name_ar": "رفع الأثقال الأولمبي والقوة الانفجارية"
+    },
+    {
+      "slug": "plyometrics-agility",
+      "name_ar": "البليومترك والرشاقة"
+    },
+    {
+      "slug": "strongman",
+      "name_ar": "تمارين الرجل القوي"
+    },
+    {
+      "slug": "functional-crossfit-style",
+      "name_ar": "التمارين الوظيفية وتمارين الكروس فت"
+    },
+    {
+      "slug": "endurance-cardio",
+      "name_ar": "كارديو التحمل"
+    },
+    {
+      "slug": "hiit-conditioning",
+      "name_ar": "الهيت والتكييف البدني"
+    },
+    {
+      "slug": "mobility-stretching",
+      "name_ar": "المرونة والإطالة"
+    },
+    {
+      "slug": "rehab-prehab",
+      "name_ar": "التأهيل والوقاية"
+    }
+  ],
+  "exercises": [
+    {
+      "name": "Incline Barbell Bench Press",
+      "name_ar": "بنش برس مائل بالبار",
+      "instructions_ar": "على بنش مائل أنزل البار إلى أعلى الصدر ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Incline Dumbbell Bench Press",
+      "name_ar": "بنش برس مائل بالدمبل",
+      "instructions_ar": "على بنش مائل ادفع الدمبلين من مستوى الصدر حتى فرد الذراعين."
+    },
+    {
+      "name": "Incline Dumbbell Flyes",
+      "name_ar": "فلاي مائل بالدمبل",
+      "instructions_ar": "على بنش مائل افتح الدمبلين بقوس واسع ثم اجمعهما فوق الصدر."
+    },
+    {
+      "name": "Incline Machine Press",
+      "name_ar": "ضغط مائل على الجهاز",
+      "instructions_ar": "اجلس على الجهاز وادفع المقابض للأعلى والأمام ثم أرجعها ببطء."
+    },
+    {
+      "name": "Low-to-High Cable Crossover",
+      "name_ar": "كروس أوفر من الأسفل للأعلى",
+      "instructions_ar": "اسحب المقبضين من البكرتين السفليتين لأعلى حتى يلتقيا أمام الصدر."
+    },
+    {
+      "name": "Incline Smith Machine Press",
+      "name_ar": "ضغط مائل على جهاز سميث",
+      "instructions_ar": "على بنش مائل تحت السميث أنزل البار إلى أعلى الصدر ثم ادفعه."
+    },
+    {
+      "name": "Landmine Chest Press",
+      "name_ar": "ضغط الصدر باللاندماين",
+      "instructions_ar": "ادفع طرف البار المثبت للأمام والأعلى من مستوى الصدر."
+    },
+    {
+      "name": "Flat Barbell Bench Press",
+      "name_ar": "بنش برس مستوٍ بالبار",
+      "instructions_ar": "استلقِ وأنزل البار إلى منتصف الصدر ثم ادفعه حتى فرد الذراعين."
+    },
+    {
+      "name": "Flat Dumbbell Bench Press",
+      "name_ar": "بنش برس مستوٍ بالدمبل",
+      "instructions_ar": "استلقِ وادفع الدمبلين من جانبي الصدر لأعلى ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Flat Dumbbell Flyes",
+      "name_ar": "فلاي مستوٍ بالدمبل",
+      "instructions_ar": "استلقِ وافتح الدمبلين بقوس واسع مع ثني خفيف للمرفقين ثم اجمعهما."
+    },
+    {
+      "name": "Flat Machine Chest Press",
+      "name_ar": "ضغط الصدر على الجهاز",
+      "instructions_ar": "اجلس وادفع المقابض للأمام حتى فرد الذراعين ثم أرجعها ببطء."
+    },
+    {
+      "name": "Pec Deck Fly / Machine Fly",
+      "name_ar": "فراشة الصدر على الجهاز",
+      "instructions_ar": "اجلس واجمع ذراعي الجهاز أمام صدرك ثم افتحهما ببطء."
+    },
+    {
+      "name": "Cable Crossover (Mid-Level)",
+      "name_ar": "كروس أوفر بالكابل في المنتصف",
+      "instructions_ar": "اسحب المقبضين من مستوى الكتف حتى يلتقيا أمام الصدر."
+    },
+    {
+      "name": "Standard Push-ups",
+      "name_ar": "الضغط العادي",
+      "instructions_ar": "أنزل صدرك نحو الأرض والجسم مستقيم ثم ادفع حتى فرد الذراعين."
+    },
+    {
+      "name": "Decline Barbell Bench Press",
+      "name_ar": "بنش برس منحدر بالبار",
+      "instructions_ar": "على بنش منحدر أنزل البار إلى أسفل الصدر ثم ادفعه."
+    },
+    {
+      "name": "Decline Dumbbell Bench Press",
+      "name_ar": "بنش برس منحدر بالدمبل",
+      "instructions_ar": "على بنش منحدر ادفع الدمبلين لأعلى ثم أنزلهما ببطء."
+    },
+    {
+      "name": "High-to-Low Cable Crossover",
+      "name_ar": "كروس أوفر من الأعلى للأسفل",
+      "instructions_ar": "اسحب المقبضين من البكرتين العاليتين للأسفل والأمام حتى يلتقيا."
+    },
+    {
+      "name": "Parallel Bar Dips (Chest Version)",
+      "name_ar": "غطس المتوازي للصدر",
+      "instructions_ar": "مِل بجذعك للأمام وانزل بين المتوازيين ثم ادفع لأعلى."
+    },
+    {
+      "name": "Decline Machine Press",
+      "name_ar": "ضغط منحدر على الجهاز",
+      "instructions_ar": "ادفع المقابض للأمام والأسفل ثم أرجعها تحت السيطرة."
+    },
+    {
+      "name": "Guillotine Press (Neck Press)",
+      "name_ar": "ضغط المقصلة",
+      "instructions_ar": "أنزل البار نحو أعلى الصدر قرب الرقبة بوزن خفيف ثم ادفعه."
+    },
+    {
+      "name": "Floor Press",
+      "name_ar": "الضغط الأرضي",
+      "instructions_ar": "استلقِ على الأرض وأنزل البار حتى تلمس المرافق الأرض ثم ادفعه."
+    },
+    {
+      "name": "Squeeze Press",
+      "name_ar": "ضغط الضم بالدمبل",
+      "instructions_ar": "اضغط الدمبلين معًا فوق الصدر وادفعهما لأعلى وهما متلاصقان."
+    },
+    {
+      "name": "Pullover (Dumbbell/Barbell)",
+      "name_ar": "بول أوفر",
+      "instructions_ar": "استلقِ ومد الوزن خلف رأسك بقوس ثم أعده فوق الصدر."
+    },
+    {
+      "name": "Pull-ups (Wide Grip)",
+      "name_ar": "العقلة بقبضة واسعة",
+      "instructions_ar": "تعلّق بقبضة واسعة واسحب جسمك حتى يتجاوز الذقن البار."
+    },
+    {
+      "name": "Chin-ups (Underhand Grip)",
+      "name_ar": "العقلة بقبضة سفلية",
+      "instructions_ar": "تعلّق بقبضة سفلية واسحب جسمك حتى يتجاوز الذقن البار."
+    },
+    {
+      "name": "Lat Pulldown (Wide Grip)",
+      "name_ar": "سحب أمامي بقبضة واسعة",
+      "instructions_ar": "اسحب البار إلى أعلى الصدر مع إرجاع المرفقين للأسفل ثم أرجعه ببطء."
+    },
+    {
+      "name": "Close-Grip / V-Bar Lat Pulldown",
+      "name_ar": "سحب أمامي بقبضة ضيقة",
+      "instructions_ar": "اسحب المقبض الضيق إلى أعلى الصدر مع ضم لوحي الكتف."
+    },
+    {
+      "name": "Neutral Grip Lat Pulldown",
+      "name_ar": "سحب أمامي بقبضة محايدة",
+      "instructions_ar": "اسحب المقبض المحايد إلى أعلى الصدر ثم أرجعه ببطء."
+    },
+    {
+      "name": "Straight-Arm Pulldown",
+      "name_ar": "سحب بذراعين مستقيمتين",
+      "instructions_ar": "اسحب البار للأسفل نحو الفخذين والذراعان مستقيمتان."
+    },
+    {
+      "name": "Single-Arm Cable Pulldown",
+      "name_ar": "سحب بالكابل بذراع واحدة",
+      "instructions_ar": "اسحب المقبض للأسفل بذراع واحدة نحو جانب الصدر."
+    },
+    {
+      "name": "Assisted Pull-up Machine",
+      "name_ar": "جهاز العقلة المساعدة",
+      "instructions_ar": "اركع على الوسادة واسحب جسمك لأعلى حتى يتجاوز الذقن المقابض."
+    },
+    {
+      "name": "Barbell Bent-Over Row",
+      "name_ar": "رو بالبار انحناءً",
+      "instructions_ar": "مِل للأمام بظهر مستقيم واسحب البار نحو أسفل البطن."
+    },
+    {
+      "name": "Pendlay Row",
+      "name_ar": "رو بندلاي",
+      "instructions_ar": "اسحب البار من الأرض بانفجار نحو الصدر ثم أعده إلى الأرض في كل تكرار."
+    },
+    {
+      "name": "Dumbbell One-Arm Row",
+      "name_ar": "رو بالدمبل بذراع واحدة",
+      "instructions_ar": "اسند يدك وركبتك على البنش واسحب الدمبل نحو الخصر."
+    },
+    {
+      "name": "Seated Cable Row (Wide or Narrow Grip)",
+      "name_ar": "رو بالكابل جالسًا",
+      "instructions_ar": "اسحب المقبض نحو البطن مع ضم لوحي الكتف ثم أرجعه ببطء."
+    },
+    {
+      "name": "T-Bar Row",
+      "name_ar": "رو تي بار",
+      "instructions_ar": "مِل للأمام واسحب مقبض التي بار نحو الصدر."
+    },
+    {
+      "name": "Chest-Supported Machine Row",
+      "name_ar": "رو على الجهاز مسنود الصدر",
+      "instructions_ar": "اسند صدرك واسحب المقابض نحو الخصر ثم أرجعها ببطء."
+    },
+    {
+      "name": "Meadows Row",
+      "name_ar": "رو ميدوز",
+      "instructions_ar": "اسحب طرف البار المثبت بذراع واحدة نحو الورك."
+    },
+    {
+      "name": "Seal Row",
+      "name_ar": "رو الفقمة",
+      "instructions_ar": "استلقِ على بنش مرتفع واسحب البار نحو البنش."
+    },
+    {
+      "name": "Barbell Deadlift",
+      "name_ar": "ديدليفت بالبار",
+      "instructions_ar": "ارفع البار من الأرض بدفع القدمين والظهر مستقيم حتى الوقوف الكامل."
+    },
+    {
+      "name": "Romanian Deadlift (RDL)",
+      "name_ar": "ديدليفت روماني",
+      "instructions_ar": "انحنِ من الوركين والركبتان مثنيتان قليلًا وأنزل البار حتى منتصف الساق."
+    },
+    {
+      "name": "Rack Pull",
+      "name_ar": "سحب من الحامل",
+      "instructions_ar": "ارفع البار من حامل عند مستوى الركبة حتى الوقوف الكامل."
+    },
+    {
+      "name": "Hyperextensions (Back Extensions)",
+      "name_ar": "تمديد الظهر",
+      "instructions_ar": "على جهاز تمديد الظهر انحنِ للأمام ثم ارفع الجذع حتى استقامة الجسم."
+    },
+    {
+      "name": "Good Mornings",
+      "name_ar": "جود مورنينغ",
+      "instructions_ar": "البار على ظهرك وانحنِ من الوركين بظهر مستقيم ثم عد."
+    },
+    {
+      "name": "Face Pull",
+      "name_ar": "فيس بول",
+      "instructions_ar": "اسحب الحبل نحو الوجه مع فتح المرفقين للخارج."
+    },
+    {
+      "name": "Barbell Shrugs",
+      "name_ar": "هز الكتفين بالبار",
+      "instructions_ar": "ارفع كتفيك نحو أذنيك والبار في يديك ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Dumbbell Shrugs",
+      "name_ar": "هز الكتفين بالدمبل",
+      "instructions_ar": "ارفع كتفيك نحو أذنيك بالدمبلين ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Cable Shrugs",
+      "name_ar": "هز الكتفين بالكابل",
+      "instructions_ar": "ارفع كتفيك بالمقابض من البكرة السفلية ثم أنزلهما."
+    },
+    {
+      "name": "Standing Dumbbell Lateral Raise",
+      "name_ar": "رفرفة جانبية بالدمبل وقوفًا",
+      "instructions_ar": "ارفع الدمبلين جانبًا حتى مستوى الكتف مع ثني خفيف للمرفقين."
+    },
+    {
+      "name": "Seated Dumbbell Lateral Raise",
+      "name_ar": "رفرفة جانبية بالدمبل جالسًا",
+      "instructions_ar": "اجلس وارفع الدمبلين جانبًا حتى مستوى الكتف."
+    },
+    {
+      "name": "Cable Lateral Raise (Behind/Front)",
+      "name_ar": "رفرفة جانبية بالكابل",
+      "instructions_ar": "ارفع المقبض من البكرة السفلية جانبًا حتى مستوى الكتف."
+    },
+    {
+      "name": "Machine Lateral Raise",
+      "name_ar": "رفرفة جانبية على الجهاز",
+      "instructions_ar": "ارفع ذراعي الجهاز جانبًا حتى مستوى الكتف ثم أنزلهما."
+    },
+    {
+      "name": "Lean-Away Cable Lateral Raise",
+      "name_ar": "رفرفة جانبية بالكابل مع الميل",
+      "instructions_ar": "امسك العمود ومِل بعيدًا عنه وارفع المقبض جانبًا."
+    },
+    {
+      "name": "Upright Row (Wide Grip)",
+      "name_ar": "سحب عمودي بقبضة واسعة",
+      "instructions_ar": "اسحب البار لأعلى قرب الجسم حتى مستوى الصدر."
+    },
+    {
+      "name": "Standing Barbell Overhead Press (OHP)",
+      "name_ar": "ضغط الكتف بالبار وقوفًا",
+      "instructions_ar": "ادفع البار من أعلى الصدر فوق الرأس مع شد الجذع."
+    },
+    {
+      "name": "Seated Dumbbell Shoulder Press",
+      "name_ar": "ضغط الكتف بالدمبل جالسًا",
+      "instructions_ar": "اجلس وادفع الدمبلين من مستوى الكتف فوق الرأس."
+    },
+    {
+      "name": "Arnold Press",
+      "name_ar": "أرنولد برس",
+      "instructions_ar": "ابدأ والكفان نحوك ثم لفهما للخارج أثناء الدفع فوق الرأس."
+    },
+    {
+      "name": "Machine Shoulder Press",
+      "name_ar": "ضغط الكتف على الجهاز",
+      "instructions_ar": "ادفع المقابض فوق الرأس ثم أنزلها ببطء."
+    },
+    {
+      "name": "Smith Machine Overhead Press",
+      "name_ar": "ضغط الكتف على جهاز سميث",
+      "instructions_ar": "ادفع بار السميث من أعلى الصدر فوق الرأس."
+    },
+    {
+      "name": "Dumbbell Front Raise",
+      "name_ar": "رفرفة أمامية بالدمبل",
+      "instructions_ar": "ارفع الدمبل أمامك حتى مستوى الكتف ثم أنزله ببطء."
+    },
+    {
+      "name": "Plate Front Raise",
+      "name_ar": "رفرفة أمامية بالقرص",
+      "instructions_ar": "ارفع القرص أمامك حتى مستوى الكتف ثم أنزله."
+    },
+    {
+      "name": "Cable Front Raise",
+      "name_ar": "رفرفة أمامية بالكابل",
+      "instructions_ar": "ارفع المقبض من البكرة السفلية أمامك حتى مستوى الكتف."
+    },
+    {
+      "name": "Reverse Pec Deck Fly (Machine)",
+      "name_ar": "فراشة عكسية على الجهاز",
+      "instructions_ar": "افتح ذراعي الجهاز للخلف بشد الكتف الخلفي."
+    },
+    {
+      "name": "Bent-Over Dumbbell Rear Delt Fly",
+      "name_ar": "رفرفة خلفية بالدمبل انحناءً",
+      "instructions_ar": "مِل للأمام وارفع الدمبلين جانبًا بشد الكتف الخلفي."
+    },
+    {
+      "name": "Cable Rear Delt Fly (High Pulley)",
+      "name_ar": "رفرفة خلفية بالكابل",
+      "instructions_ar": "اسحب الكابلين من البكرة العالية للخلف والجانب."
+    },
+    {
+      "name": "Bent-Over Cable Lateral Raise",
+      "name_ar": "رفرفة جانبية بالكابل انحناءً",
+      "instructions_ar": "مِل للأمام واسحب الكابل جانبًا للكتف الخلفي."
+    },
+    {
+      "name": "Landmine Rear Delt Row",
+      "name_ar": "رو الكتف الخلفي باللاندماين",
+      "instructions_ar": "اسحب طرف البار المثبت بذراع واحدة بزاوية واسعة للمرفق."
+    },
+    {
+      "name": "Smith Machine Shrugs",
+      "name_ar": "هز الكتفين على جهاز سميث",
+      "instructions_ar": "ارفع كتفيك ببار السميث ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Farmer’s Walk",
+      "name_ar": "مشي المزارع",
+      "instructions_ar": "احمل وزنين ثقيلين بجانبيك وامشِ بجذع مستقيم."
+    },
+    {
+      "name": "Standard Crunch",
+      "name_ar": "الكرنش العادي",
+      "instructions_ar": "استلقِ والركبتان مثنيتان وارفع الكتفين عن الأرض بشد البطن."
+    },
+    {
+      "name": "Cable Crunch",
+      "name_ar": "كرنش بالكابل",
+      "instructions_ar": "اجثُ أمام الكابل واسحب الحبل للأسفل بثني الجذع."
+    },
+    {
+      "name": "Decline Bench Crunch",
+      "name_ar": "كرنش على بنش منحدر",
+      "instructions_ar": "على بنش منحدر ارفع الجذع بشد البطن ثم انزل ببطء."
+    },
+    {
+      "name": "Machine Crunch",
+      "name_ar": "كرنش على الجهاز",
+      "instructions_ar": "اثنِ جذعك للأمام ضد مقاومة الجهاز ثم عد ببطء."
+    },
+    {
+      "name": "Stability Ball Crunch",
+      "name_ar": "كرنش على كرة التوازن",
+      "instructions_ar": "استلقِ على الكرة وارفع الكتفين بشد البطن."
+    },
+    {
+      "name": "Hanging Leg Raise",
+      "name_ar": "رفع الساقين معلقًا",
+      "instructions_ar": "تعلّق بالبار وارفع الساقين حتى مستوى الحوض أو أعلى."
+    },
+    {
+      "name": "Hanging Knee Raise",
+      "name_ar": "رفع الركبتين معلقًا",
+      "instructions_ar": "تعلّق بالبار واسحب ركبتيك نحو الصدر."
+    },
+    {
+      "name": "Captain’s Chair Leg Raise",
+      "name_ar": "رفع الساقين على كرسي القبطان",
+      "instructions_ar": "اسند ساعديك وارفع الساقين أو الركبتين للأمام."
+    },
+    {
+      "name": "Lying Leg Raise",
+      "name_ar": "رفع الساقين استلقاءً",
+      "instructions_ar": "استلقِ وارفع الساقين مستقيمتين ثم أنزلهما دون لمس الأرض."
+    },
+    {
+      "name": "Reverse Crunch",
+      "name_ar": "الكرنش العكسي",
+      "instructions_ar": "استلقِ وارفع الحوض بسحب الركبتين نحو الصدر."
+    },
+    {
+      "name": "Flutter Kicks",
+      "name_ar": "ركلات الرفرفة",
+      "instructions_ar": "استلقِ وحرّك الساقين لأعلى وأسفل بالتبادل بسرعة."
+    },
+    {
+      "name": "Scissor Kicks",
+      "name_ar": "ركلات المقص",
+      "instructions_ar": "استلقِ وقاطع الساقين أفقيًا بالتبادل."
+    },
+    {
+      "name": "Mountain Climbers",
+      "name_ar": "متسلق الجبال",
+      "instructions_ar": "في وضع البلانك اسحب الركبتين نحو الصدر بالتبادل بسرعة."
+    },
+    {
+      "name": "Russian Twist",
+      "name_ar": "الالتواء الروسي",
+      "instructions_ar": "اجلس مائلًا للخلف وأدر الجذع من جانب إلى آخر."
+    },
+    {
+      "name": "Side Plank",
+      "name_ar": "البلانك الجانبي",
+      "instructions_ar": "اسند جسمك على ساعد واحد والجسم مستقيم واثبت."
+    },
+    {
+      "name": "Side Plank Hip Dips",
+      "name_ar": "البلانك الجانبي مع خفض الورك",
+      "instructions_ar": "في البلانك الجانبي أنزل الورك قليلًا ثم ارفعه."
+    },
+    {
+      "name": "Bicycle Crunches",
+      "name_ar": "كرنش الدراجة",
+      "instructions_ar": "قرّب المرفق من الركبة المقابلة بالتبادل كأنك تدوّس."
+    },
+    {
+      "name": "Cable Woodchopper",
+      "name_ar": "الحطّاب بالكابل",
+      "instructions_ar": "اسحب الكابل قطريًا عبر الجسم مع دوران الجذع."
+    },
+    {
+      "name": "Dumbbell Side Bend",
+      "name_ar": "الانحناء الجانبي بالدمبل",
+      "instructions_ar": "احمل دمبلًا بيد وانحنِ جانبًا ثم عد بشد الخصر."
+    },
+    {
+      "name": "Windshield Wipers",
+      "name_ar": "مساحات الزجاج",
+      "instructions_ar": "استلقِ وارفع الساقين ثم أنزلهما من جانب إلى آخر."
+    },
+    {
+      "name": "Standard Plank (Forearm Plank)",
+      "name_ar": "البلانك على الساعدين",
+      "instructions_ar": "اسند جسمك على الساعدين والقدمين والجسم مستقيم واثبت."
+    },
+    {
+      "name": "Long-Lever Plank (Extended Plank)",
+      "name_ar": "البلانك الممتد",
+      "instructions_ar": "ضع الساعدين أمام الكتفين أكثر من المعتاد واثبت مع شد البطن."
+    },
+    {
+      "name": "Ab Wheel Rollout",
+      "name_ar": "عجلة البطن",
+      "instructions_ar": "دحرج العجلة للأمام من الركبتين ثم أرجعها بشد البطن."
+    },
+    {
+      "name": "Dead Bug",
+      "name_ar": "الحشرة الميتة",
+      "instructions_ar": "استلقِ ومد الذراع والساق المتقابلتين ببطء مع إبقاء أسفل الظهر ملاصقًا للأرض."
+    },
+    {
+      "name": "Bodyweight Hollow Body Hold",
+      "name_ar": "ثبات الجسم المجوف",
+      "instructions_ar": "استلقِ وارفع الكتفين والساقين قليلًا مع لصق أسفل الظهر بالأرض واثبت."
+    },
+    {
+      "name": "Stability Ball Plank",
+      "name_ar": "البلانك على كرة التوازن",
+      "instructions_ar": "اسند ساعديك على الكرة والجسم مستقيم واثبت."
+    },
+    {
+      "name": "Pallof Press",
+      "name_ar": "بالوف برس",
+      "instructions_ar": "ادفع مقبض الكابل أمام صدرك وقاوم الدوران ثم أرجعه."
+    },
+    {
+      "name": "Single-Arm Farmers Walk",
+      "name_ar": "مشي المزارع بذراع واحدة",
+      "instructions_ar": "احمل وزنًا بيد واحدة وامشِ دون الميل."
+    },
+    {
+      "name": "Renegade Row",
+      "name_ar": "رو المتمرد",
+      "instructions_ar": "في وضع البلانك على الدمبلين اسحب كل دمبل بالتبادل."
+    },
+    {
+      "name": "Bird-Dog",
+      "name_ar": "الطائر والكلب",
+      "instructions_ar": "على اليدين والركبتين مد الذراع والساق المتقابلتين ثم بدّل."
+    },
+    {
+      "name": "Side Plank (Standard & Dynamic)",
+      "name_ar": "البلانك الجانبي الثابت والمتحرك",
+      "instructions_ar": "اثبت في البلانك الجانبي أو أضف حركة للورك أو الذراع."
+    },
+    {
+      "name": "Hanging Leg/Knee Raises",
+      "name_ar": "رفع الساقين أو الركبتين معلقًا",
+      "instructions_ar": "تعلّق بالبار وارفع الساقين أو الركبتين بتحكم."
+    },
+    {
+      "name": "Weighted Russian Twist",
+      "name_ar": "الالتواء الروسي بوزن",
+      "instructions_ar": "اجلس مائلًا للخلف وأدر الوزن من جانب إلى آخر."
+    },
+    {
+      "name": "Woodchopper (High-to-Low / Low-to-High)",
+      "name_ar": "الحطّاب",
+      "instructions_ar": "حرّك الوزن قطريًا عبر الجسم من الأعلى للأسفل أو العكس."
+    },
+    {
+      "name": "Stomach Vacuum (Abdominal Vacuum)",
+      "name_ar": "شفط البطن",
+      "instructions_ar": "أخرج الهواء بالكامل واسحب السرة نحو العمود الفقري واثبت."
+    },
+    {
+      "name": "Superman Exercise",
+      "name_ar": "تمرين سوبرمان",
+      "instructions_ar": "استلقِ على بطنك وارفع الذراعين والساقين معًا ثم أنزلهما."
+    },
+    {
+      "name": "Reverse Hyperextensions",
+      "name_ar": "تمديد الظهر العكسي",
+      "instructions_ar": "استلقِ على بطنك فوق جهاز أو بنش وارفع الساقين حتى استقامة الجسم."
+    },
+    {
+      "name": "Barbell Back Squat (High Bar)",
+      "name_ar": "سكوات خلفي بالبار",
+      "instructions_ar": "البار على أعلى الظهر وانزل حتى يوازي الفخذ الأرض ثم ادفع."
+    },
+    {
+      "name": "Front Squat",
+      "name_ar": "سكوات أمامي",
+      "instructions_ar": "البار على مقدمة الكتفين وانزل بجذع مستقيم ثم ادفع."
+    },
+    {
+      "name": "Leg Press",
+      "name_ar": "مكبس الأرجل",
+      "instructions_ar": "ادفع المنصة بقدميك حتى شبه فرد الركبتين ثم أنزلها ببطء."
+    },
+    {
+      "name": "Hack Squat (Machine)",
+      "name_ar": "هاك سكوات على الجهاز",
+      "instructions_ar": "اسند ظهرك على الجهاز وانزل في سكوات ثم ادفع."
+    },
+    {
+      "name": "Leg Extension",
+      "name_ar": "تمديد الساقين على الجهاز",
+      "instructions_ar": "اجلس وافرد الركبتين لرفع الوسادة ثم أنزلها ببطء."
+    },
+    {
+      "name": "Bulgarian Split Squat",
+      "name_ar": "سبليت سكوات بلغاري",
+      "instructions_ar": "ضع القدم الخلفية على بنش وانزل على الساق الأمامية."
+    },
+    {
+      "name": "Goblet Squat",
+      "name_ar": "غوبلت سكوات",
+      "instructions_ar": "احمل الوزن أمام صدرك وانزل في سكوات عميق."
+    },
+    {
+      "name": "Walking Lunges",
+      "name_ar": "الطعن مع المشي",
+      "instructions_ar": "اخطُ للأمام وانزل في طعن ثم تابع بالساق الأخرى."
+    },
+    {
+      "name": "Reverse Lunges",
+      "name_ar": "الطعن للخلف",
+      "instructions_ar": "اخطُ للخلف وانزل حتى تقترب الركبة الخلفية من الأرض."
+    },
+    {
+      "name": "Stiff-Legged Deadlift",
+      "name_ar": "ديدليفت بأرجل مستقيمة",
+      "instructions_ar": "انحنِ من الوركين والركبتان شبه مستقيمتين ثم عد."
+    },
+    {
+      "name": "Lying Leg Curl (Machine)",
+      "name_ar": "ثني الركبة استلقاءً على الجهاز",
+      "instructions_ar": "استلقِ على بطنك واسحب الوسادة نحو الألوية."
+    },
+    {
+      "name": "Seated Leg Curl (Machine)",
+      "name_ar": "ثني الركبة جالسًا على الجهاز",
+      "instructions_ar": "اجلس واسحب الوسادة للأسفل والخلف بثني الركبتين."
+    },
+    {
+      "name": "Standing Single-Leg Curl",
+      "name_ar": "ثني الركبة وقوفًا بساق واحدة",
+      "instructions_ar": "قف واسحب كعبك نحو الألوية ضد المقاومة."
+    },
+    {
+      "name": "Glute-Ham Raise (GHR)",
+      "name_ar": "رفع الألوية وأوتار الركبة",
+      "instructions_ar": "ثبّت قدميك وأنزل جذعك للأمام ثم اسحب نفسك لأعلى بأوتار الركبة."
+    },
+    {
+      "name": "Nordic Hamstring Curl",
+      "name_ar": "ثني أوتار الركبة النوردي",
+      "instructions_ar": "اجثُ مع تثبيت الكاحلين وانزل للأمام ببطء قدر الإمكان."
+    },
+    {
+      "name": "Barbell Hip Thrust",
+      "name_ar": "دفع الورك بالبار",
+      "instructions_ar": "اسند ظهرك على بنش وادفع البار بالوركين حتى استقامة الجسم."
+    },
+    {
+      "name": "Machine Hip Thrust",
+      "name_ar": "دفع الورك على الجهاز",
+      "instructions_ar": "ادفع وسادة الجهاز بالوركين لأعلى ثم أنزلها ببطء."
+    },
+    {
+      "name": "Cable Pull-Through",
+      "name_ar": "السحب بين الساقين بالكابل",
+      "instructions_ar": "انحنِ من الوركين والحبل بين ساقيك ثم ادفع الوركين للأمام."
+    },
+    {
+      "name": "Glute Bridge",
+      "name_ar": "جسر الألوية",
+      "instructions_ar": "استلقِ وارفع الحوض بدفع الكعبين وشد الألوية."
+    },
+    {
+      "name": "Cable Kickbacks",
+      "name_ar": "ركلة خلفية بالكابل",
+      "instructions_ar": "اربط الكابل بالكاحل وادفع الساق للخلف بشد الألوية."
+    },
+    {
+      "name": "Sumo Deadlift",
+      "name_ar": "ديدليفت سومو",
+      "instructions_ar": "قف بقدمين متباعدتين والأصابع للخارج وارفع البار والظهر مستقيم."
+    },
+    {
+      "name": "Step-Ups",
+      "name_ar": "صعود الدرجة",
+      "instructions_ar": "اصعد على صندوق بساق واحدة حتى الوقوف ثم انزل ببطء."
+    },
+    {
+      "name": "Clamshells",
+      "name_ar": "تمرين المحارة",
+      "instructions_ar": "استلقِ على جنبك والركبتان مثنيتان وافتح الركبة العليا مع ثبات القدمين."
+    },
+    {
+      "name": "Standing Calf Raise (Machine)",
+      "name_ar": "رفع السمانة وقوفًا على الجهاز",
+      "instructions_ar": "ارتفع على أطراف أصابعك ضد مقاومة الجهاز ثم انزل ببطء."
+    },
+    {
+      "name": "Seated Calf Raise (Machine)",
+      "name_ar": "رفع السمانة جالسًا على الجهاز",
+      "instructions_ar": "ارفع الكعبين والوسادة على الفخذين ثم انزل ببطء."
+    },
+    {
+      "name": "Leg Press Calf Raise",
+      "name_ar": "رفع السمانة على مكبس الأرجل",
+      "instructions_ar": "ادفع المنصة بأطراف أصابعك ثم أرجعها ببطء."
+    },
+    {
+      "name": "Donkey Calf Raise",
+      "name_ar": "رفع السمانة الحماري",
+      "instructions_ar": "مِل للأمام وارتفع على أطراف أصابعك ثم انزل."
+    },
+    {
+      "name": "Single-Leg Calf Raise (Dumbbell)",
+      "name_ar": "رفع السمانة بساق واحدة بالدمبل",
+      "instructions_ar": "احمل دمبلًا وارتفع على قدم واحدة ثم انزل ببطء."
+    },
+    {
+      "name": "Zumba",
+      "name_ar": "زومبا",
+      "instructions_ar": "تابع حركات الرقص على الإيقاع اللاتيني مع خطوات منتظمة."
+    },
+    {
+      "name": "Belly Dance Workout",
+      "name_ar": "تمرين الرقص الشرقي",
+      "instructions_ar": "حرّك الوركين والجذع على الإيقاع مع شد البطن."
+    },
+    {
+      "name": "Bollywood Dance Fitness",
+      "name_ar": "لياقة الرقص الهندي",
+      "instructions_ar": "تابع حركات الرقص الهندي بإيقاع مستمر."
+    },
+    {
+      "name": "Hip-Hop Dance Fitness",
+      "name_ar": "لياقة رقص الهيب هوب",
+      "instructions_ar": "تابع حركات الهيب هوب مع الحفاظ على إيقاع مستمر."
+    },
+    {
+      "name": "Samba & Latin Cardio",
+      "name_ar": "كارديو السامبا واللاتيني",
+      "instructions_ar": "تابع خطوات السامبا واللاتيني بإيقاع سريع."
+    },
+    {
+      "name": "Cardio Twist Workouts",
+      "name_ar": "تمارين كارديو تويست",
+      "instructions_ar": "نفّذ حركات دوران خفيفة متواصلة للجذع مع خطوات القدمين."
+    },
+    {
+      "name": "Aerobics (Classic)",
+      "name_ar": "الأيروبكس الكلاسيكي",
+      "instructions_ar": "تابع خطوات الأيروبكس على الموسيقى بإيقاع ثابت."
+    },
+    {
+      "name": "Step Aerobics",
+      "name_ar": "أيروبكس الدرجة",
+      "instructions_ar": "اصعد وانزل عن الدرجة بخطوات منسقة على الموسيقى."
+    },
+    {
+      "name": "Cardio Kickboxing / BodyCombat",
+      "name_ar": "كارديو الكيك بوكسينغ",
+      "instructions_ar": "نفّذ لكمات وركلات متتالية في الهواء بإيقاع سريع."
+    },
+    {
+      "name": "Barre Workout",
+      "name_ar": "تمرين البار",
+      "instructions_ar": "نفّذ حركات صغيرة متكررة مستوحاة من الباليه مع الاستناد إلى البار."
+    },
+    {
+      "name": "Pilates / Mat Pilates",
+      "name_ar": "البيلاتس على الحصيرة",
+      "instructions_ar": "نفّذ حركات البيلاتس ببطء مع التحكم والتنفس وشد الجذع."
+    },
+    {
+      "name": "Cardio Sculpt",
+      "name_ar": "كارديو سكالبت",
+      "instructions_ar": "ادمج تمارين الكارديو مع أوزان خفيفة في دائرة متواصلة."
+    },
+    {
+      "name": "Jumping Jacks",
+      "name_ar": "القفز مع فتح الذراعين والساقين",
+      "instructions_ar": "اقفز مع فتح الساقين ورفع الذراعين ثم عد."
+    },
+    {
+      "name": "High Knees",
+      "name_ar": "رفع الركبتين عاليًا",
+      "instructions_ar": "اجرِ في مكانك مع رفع الركبتين إلى مستوى الحوض."
+    },
+    {
+      "name": "Butt Kicks",
+      "name_ar": "ركل الألوية بالكعبين",
+      "instructions_ar": "اجرِ في مكانك مع رفع الكعبين نحو الألوية."
+    },
+    {
+      "name": "Burpees",
+      "name_ar": "البيربي",
+      "instructions_ar": "انزل إلى وضع الضغط ثم عد واقفز لأعلى."
+    },
+    {
+      "name": "Skater Hops (Speed Skaters)",
+      "name_ar": "قفزات المتزلج",
+      "instructions_ar": "اقفز جانبيًا من ساق إلى أخرى كأنك تتزلج."
+    },
+    {
+      "name": "Jump Squats",
+      "name_ar": "سكوات القفز",
+      "instructions_ar": "انزل في سكوات ثم اقفز لأعلى واهبط بليونة."
+    },
+    {
+      "name": "Box Jumps",
+      "name_ar": "القفز على الصندوق",
+      "instructions_ar": "اقفز بالقدمين معًا على الصندوق واهبط بليونة ثم انزل."
+    },
+    {
+      "name": "Shadow Boxing",
+      "name_ar": "الملاكمة في الهواء",
+      "instructions_ar": "نفّذ لكمات متنوعة في الهواء مع حركة القدمين."
+    },
+    {
+      "name": "Shadow Kickboxing",
+      "name_ar": "الكيك بوكسينغ في الهواء",
+      "instructions_ar": "نفّذ لكمات وركلات في الهواء مع حركة القدمين."
+    },
+    {
+      "name": "Shadow Boxing with Pivots & Footwork",
+      "name_ar": "ملاكمة الظل مع الدوران وحركة القدمين",
+      "instructions_ar": "أضف الدوران والتنقل إلى لكماتك في الهواء."
+    },
+    {
+      "name": "Shadow Boxing with Light Dumbbells",
+      "name_ar": "ملاكمة الظل بدمبل خفيف",
+      "instructions_ar": "نفّذ لكمات محكومة بدمبل خفيف دون فرد المرفق بعنف."
+    },
+    {
+      "name": "Jump Rope",
+      "name_ar": "نط الحبل",
+      "instructions_ar": "اقفز بالحبل بخفة على أطراف القدمين بإيقاع منتظم."
+    },
+    {
+      "name": "Agility Ladder Drills",
+      "name_ar": "تمارين سلم الرشاقة",
+      "instructions_ar": "تنقل عبر مربعات السلم بخطوات سريعة ومتنوعة."
+    },
+    {
+      "name": "Shuttle Runs",
+      "name_ar": "الجري المكوكي",
+      "instructions_ar": "اجرِ بسرعة بين نقطتين واستدر بسرعة عند كل نقطة."
+    },
+    {
+      "name": "Tuck Jumps",
+      "name_ar": "قفزة ضم الركبتين",
+      "instructions_ar": "اقفز لأعلى واسحب الركبتين نحو الصدر ثم اهبط بليونة."
+    },
+    {
+      "name": "Broad Jumps",
+      "name_ar": "الوثب الطويل",
+      "instructions_ar": "اقفز للأمام بأقصى مسافة بالقدمين معًا واهبط بثبات."
+    },
+    {
+      "name": "Split Squat Jumps (Jump Lunges)",
+      "name_ar": "طعن القفز",
+      "instructions_ar": "من وضع الطعن اقفز وبدّل الساقين في الهواء."
+    },
+    {
+      "name": "Barbell Curl",
+      "name_ar": "كيرل بالبار",
+      "instructions_ar": "قف مستقيمًا وارفع البار بثني المرفقين ثم أنزله ببطء دون تأرجح الجسم."
+    },
+    {
+      "name": "Dumbbell Bicep Curl",
+      "name_ar": "كيرل بالدمبل",
+      "instructions_ar": "ارفع الدمبلين بثني المرفقين مع تثبيتهما بجانب الجسم ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Dumbbell Alternate Bicep Curl",
+      "name_ar": "كيرل بالدمبل بالتبادل",
+      "instructions_ar": "ارفع دمبلًا واحدًا في كل مرة مع لف الكف للأعلى ثم بدّل الذراع."
+    },
+    {
+      "name": "Hammer Curls",
+      "name_ar": "هامر كيرل",
+      "instructions_ar": "ارفع الدمبلين والكفان متقابلتان حتى الكتف ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Cross Body Hammer Curl",
+      "name_ar": "هامر كيرل عبر الجسم",
+      "instructions_ar": "ارفع الدمبل بقبضة محايدة نحو الكتف المقابل ثم أنزله وبدّل الذراع."
+    },
+    {
+      "name": "Concentration Curls",
+      "name_ar": "كيرل التركيز",
+      "instructions_ar": "اجلس واسند المرفق على الفخذ الداخلي وارفع الدمبل نحو الكتف ببطء."
+    },
+    {
+      "name": "Preacher Curl",
+      "name_ar": "كيرل على مسند الواعظ",
+      "instructions_ar": "اسند ذراعيك على المسند وارفع البار حتى الكتفين ثم أنزله حتى امتداد شبه كامل."
+    },
+    {
+      "name": "EZ-Bar Curl",
+      "name_ar": "كيرل بالبار المتعرج",
+      "instructions_ar": "امسك البار المتعرج من الانحناءات وارفعه بثني المرفقين ثم أنزله ببطء."
+    },
+    {
+      "name": "Incline Dumbbell Curl",
+      "name_ar": "كيرل بالدمبل على بنش مائل",
+      "instructions_ar": "اجلس على بنش مائل والذراعان متدليتان ثم ارفع الدمبلين دون تحريك الكتفين."
+    },
+    {
+      "name": "Spider Curl",
+      "name_ar": "سبايدر كيرل",
+      "instructions_ar": "استلقِ على وجهك فوق بنش مائل وارفع الوزن والذراعان عموديتان على الأرض."
+    },
+    {
+      "name": "Cable Preacher Curl",
+      "name_ar": "كيرل على المسند بالكابل",
+      "instructions_ar": "اسند ذراعيك على المسند واسحب مقبض الكابل نحو كتفيك ثم أرجعه ببطء."
+    },
+    {
+      "name": "Standing Biceps Cable Curl",
+      "name_ar": "كيرل بالكابل وقوفًا",
+      "instructions_ar": "قف أمام البكرة السفلية واسحب البار نحو الكتفين مع تثبيت المرفقين."
+    },
+    {
+      "name": "Cable Hammer Curls - Rope Attachment",
+      "name_ar": "هامر كيرل بالحبل على الكابل",
+      "instructions_ar": "اسحب الحبل من البكرة السفلية نحو الكتفين بقبضة محايدة ثم أرجعه ببطء."
+    },
+    {
+      "name": "Overhead Cable Curl",
+      "name_ar": "كيرل بالكابل فوق الرأس",
+      "instructions_ar": "قف بين بكرتين عاليتين واسحب المقبضين نحو رأسك بثني المرفقين."
+    },
+    {
+      "name": "Machine Bicep Curl",
+      "name_ar": "كيرل على الجهاز",
+      "instructions_ar": "اضبط المقعد واسند ذراعيك وارفع المقبضين بثني المرفقين ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Reverse Barbell Curl",
+      "name_ar": "كيرل عكسي بالبار",
+      "instructions_ar": "امسك البار بقبضة علوية وارفعه بثني المرفقين لتقوية الساعد."
+    },
+    {
+      "name": "Zottman Curl",
+      "name_ar": "زوتمان كيرل",
+      "instructions_ar": "ارفع الدمبلين بقبضة سفلية ثم اقلب الكفين للأسفل وأنزلهما ببطء."
+    },
+    {
+      "name": "Drag Curl",
+      "name_ar": "دراغ كيرل",
+      "instructions_ar": "اسحب البار لأعلى ملاصقًا للجسم مع إرجاع المرفقين للخلف."
+    },
+    {
+      "name": "Close-Grip EZ Bar Curl",
+      "name_ar": "كيرل بالبار المتعرج بقبضة ضيقة",
+      "instructions_ar": "امسك البار بقبضة ضيقة وارفعه حتى الكتفين مع تثبيت المرفقين."
+    },
+    {
+      "name": "Triceps Pushdown",
+      "name_ar": "تراي بوش داون",
+      "instructions_ar": "ادفع بار الكابل للأسفل حتى فرد الذراعين مع تثبيت المرفقين بجانب الجسم."
+    },
+    {
+      "name": "Triceps Pushdown - Rope Attachment",
+      "name_ar": "تراي بوش داون بالحبل",
+      "instructions_ar": "ادفع الحبل للأسفل وافتح طرفيه في النهاية ثم أرجعه ببطء."
+    },
+    {
+      "name": "Triceps Pushdown - V-Bar Attachment",
+      "name_ar": "تراي بوش داون بالمقبض V",
+      "instructions_ar": "ادفع المقبض للأسفل حتى فرد الذراعين ثم أرجعه حتى زاوية قائمة تقريبًا."
+    },
+    {
+      "name": "Reverse Grip Triceps Pushdown",
+      "name_ar": "تراي بوش داون بقبضة عكسية",
+      "instructions_ar": "ادفع البار للأسفل بقبضة سفلية مع إبقاء المرفقين ثابتين."
+    },
+    {
+      "name": "Triceps Overhead Extension with Rope",
+      "name_ar": "تمديد الترايسبس فوق الرأس بالحبل",
+      "instructions_ar": "أدر ظهرك للكابل ومد ذراعيك فوق الرأس ثم اثنِ المرفقين ببطء."
+    },
+    {
+      "name": "Cable One Arm Tricep Extension",
+      "name_ar": "تمديد الترايسبس بذراع واحدة على الكابل",
+      "instructions_ar": "ادفع المقبض للأسفل بذراع واحدة حتى الفرد الكامل ثم أرجعه ببطء."
+    },
+    {
+      "name": "EZ-Bar Skullcrusher",
+      "name_ar": "سكل كراشر بالبار المتعرج",
+      "instructions_ar": "استلقِ وأنزل البار نحو الجبهة بثني المرفقين فقط ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Lying Dumbbell Tricep Extension",
+      "name_ar": "تمديد الترايسبس بالدمبل استلقاءً",
+      "instructions_ar": "استلقِ وأنزل الدمبلين بجانب الرأس بثني المرفقين ثم مد الذراعين."
+    },
+    {
+      "name": "Standing Dumbbell Triceps Extension",
+      "name_ar": "تمديد الترايسبس بالدمبل وقوفًا",
+      "instructions_ar": "امسك دمبلًا بكلتا يديك فوق الرأس وأنزله خلف الرأس ثم مد الذراعين."
+    },
+    {
+      "name": "Seated Triceps Press",
+      "name_ar": "ضغط الترايسبس جالسًا",
+      "instructions_ar": "اجلس وامسك البار فوق الرأس وأنزله خلف الرأس بثني المرفقين ثم ادفعه."
+    },
+    {
+      "name": "Tricep Dumbbell Kickback",
+      "name_ar": "كيك باك بالدمبل",
+      "instructions_ar": "مِل للأمام مع ثبات العضد ومد الذراع للخلف حتى الفرد ثم أرجعها."
+    },
+    {
+      "name": "Close-Grip Barbell Bench Press",
+      "name_ar": "بنش برس بقبضة ضيقة",
+      "instructions_ar": "استلقِ وامسك البار بعرض الكتفين وأنزله إلى أسفل الصدر ثم ادفعه."
+    },
+    {
+      "name": "Bench Dips",
+      "name_ar": "غطس على البنش",
+      "instructions_ar": "اسند يديك على حافة البنش وأنزل جسمك بثني المرفقين ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Dips - Triceps Version",
+      "name_ar": "غطس المتوازي للترايسبس",
+      "instructions_ar": "انزل بين المتوازيين والجذع مستقيم ثم ادفع حتى فرد الذراعين."
+    },
+    {
+      "name": "JM Press",
+      "name_ar": "جيه إم برس",
+      "instructions_ar": "أنزل البار نحو أعلى الصدر مع ثني المرفقين للأمام ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Machine Triceps Extension",
+      "name_ar": "تمديد الترايسبس على الجهاز",
+      "instructions_ar": "اسند ذراعيك وادفع المقابض للأسفل حتى فرد المرفقين ثم أرجعها ببطء."
+    },
+    {
+      "name": "Push-Ups - Close Triceps Position",
+      "name_ar": "ضغط بقبضة ضيقة للترايسبس",
+      "instructions_ar": "ضع يديك قريبتين تحت الصدر وأنزل جسمك مع إبقاء المرفقين قريبين من الجسم."
+    },
+    {
+      "name": "Weighted Bench Dip",
+      "name_ar": "غطس على البنش بوزن إضافي",
+      "instructions_ar": "نفّذ الغطس على البنش مع وضع وزن على الفخذين."
+    },
+    {
+      "name": "Palms-Up Barbell Wrist Curl Over A Bench",
+      "name_ar": "ثني الرسغ بالبار والكف للأعلى",
+      "instructions_ar": "اسند ساعديك على البنش واثنِ الرسغين لرفع البار ثم أنزله ببطء."
+    },
+    {
+      "name": "Palms-Down Wrist Curl Over A Bench",
+      "name_ar": "ثني الرسغ العكسي بالبار",
+      "instructions_ar": "اسند ساعديك والكفان للأسفل وارفع البار بمد الرسغين."
+    },
+    {
+      "name": "Wrist Roller",
+      "name_ar": "أسطوانة الرسغ",
+      "instructions_ar": "لف الحبل حول الأسطوانة لرفع الوزن ثم أنزله ببطء والذراعان ممدودتان."
+    },
+    {
+      "name": "Plate Pinch",
+      "name_ar": "قرص الأقراص",
+      "instructions_ar": "اقرص قرصين معًا بأصابعك واحملهما لأطول مدة ممكنة."
+    },
+    {
+      "name": "Finger Curls",
+      "name_ar": "ثني الأصابع",
+      "instructions_ar": "دع البار يتدحرج إلى أطراف أصابعك ثم أغلق يدك لرفعه."
+    },
+    {
+      "name": "Seated Dumbbell Palms-Up Wrist Curl",
+      "name_ar": "ثني الرسغ بالدمبل جالسًا",
+      "instructions_ar": "اسند ساعدك على فخذك وارفع الدمبل بثني الرسغ فقط."
+    },
+    {
+      "name": "Wide-Grip Barbell Bench Press",
+      "name_ar": "بنش برس بقبضة واسعة",
+      "instructions_ar": "امسك البار أوسع من الكتفين وأنزله إلى منتصف الصدر ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Cable Chest Press",
+      "name_ar": "ضغط الصدر بالكابل",
+      "instructions_ar": "قف بين بكرتين وادفع المقبضين للأمام حتى فرد الذراعين ثم أرجعهما ببطء."
+    },
+    {
+      "name": "Incline Cable Flye",
+      "name_ar": "فلاي بالكابل على بنش مائل",
+      "instructions_ar": "استلقِ على بنش مائل بين بكرتين واجمع المقبضين فوق صدرك بقوس واسع."
+    },
+    {
+      "name": "Flat Bench Cable Flyes",
+      "name_ar": "فلاي بالكابل على بنش مستوٍ",
+      "instructions_ar": "استلقِ بين بكرتين سفليتين واجمع المقبضين فوق الصدر مع ثني خفيف للمرفقين."
+    },
+    {
+      "name": "Decline Dumbbell Flyes",
+      "name_ar": "فلاي بالدمبل على بنش منحدر",
+      "instructions_ar": "استلقِ على بنش منحدر وافتح الدمبلين بقوس واسع ثم اجمعهما فوق الصدر."
+    },
+    {
+      "name": "Single-Arm Cable Crossover",
+      "name_ar": "كروس أوفر بذراع واحدة",
+      "instructions_ar": "اسحب مقبض الكابل بذراع واحدة عبر الجسم نحو الجهة المقابلة ثم أرجعه ببطء."
+    },
+    {
+      "name": "Smith Machine Bench Press",
+      "name_ar": "بنش برس على جهاز سميث",
+      "instructions_ar": "استلقِ تحت بار السميث وأنزله إلى منتصف الصدر ثم ادفعه لأعلى."
+    },
+    {
+      "name": "Smith Machine Decline Press",
+      "name_ar": "ضغط منحدر على جهاز سميث",
+      "instructions_ar": "استلقِ على بنش منحدر تحت السميث وأنزل البار إلى أسفل الصدر ثم ادفعه."
+    },
+    {
+      "name": "Leverage Chest Press",
+      "name_ar": "ضغط الصدر على جهاز الرافعة",
+      "instructions_ar": "اجلس واسند ظهرك وادفع المقابض للأمام حتى فرد الذراعين ثم أرجعها ببطء."
+    },
+    {
+      "name": "Leverage Incline Chest Press",
+      "name_ar": "ضغط الصدر المائل على جهاز الرافعة",
+      "instructions_ar": "ادفع المقابض للأعلى والأمام في مسار مائل ثم أرجعها تحت السيطرة."
+    },
+    {
+      "name": "Hammer Grip Incline DB Bench Press",
+      "name_ar": "ضغط مائل بالدمبل بقبضة محايدة",
+      "instructions_ar": "على بنش مائل ادفع الدمبلين والكفان متقابلتان ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Dumbbell Bench Press with Neutral Grip",
+      "name_ar": "ضغط بالدمبل بقبضة محايدة",
+      "instructions_ar": "على بنش مستوٍ ادفع الدمبلين والكفان متقابلتان حتى فرد الذراعين."
+    },
+    {
+      "name": "Svend Press",
+      "name_ar": "سفيند برس",
+      "instructions_ar": "اضغط قرصين بين كفيك أمام الصدر وادفعهما للأمام ثم أرجعهما."
+    },
+    {
+      "name": "Incline Push-Up",
+      "name_ar": "ضغط مائل (اليدان مرتفعتان)",
+      "instructions_ar": "ضع يديك على بنش أو سطح مرتفع وأنزل صدرك نحوه ثم ادفع."
+    },
+    {
+      "name": "Decline Push-Up",
+      "name_ar": "ضغط منحدر (القدمان مرتفعتان)",
+      "instructions_ar": "ضع قدميك على بنش ويديك على الأرض وأنزل صدرك ثم ادفع."
+    },
+    {
+      "name": "Push-Up Wide",
+      "name_ar": "ضغط بقبضة واسعة",
+      "instructions_ar": "ضع يديك أوسع من الكتفين وأنزل صدرك نحو الأرض ثم ادفع."
+    },
+    {
+      "name": "Single-Arm Push-Up",
+      "name_ar": "ضغط بذراع واحدة",
+      "instructions_ar": "باعد القدمين وأنزل جسمك على ذراع واحدة مع شد الجذع ثم ادفع."
+    },
+    {
+      "name": "Suspended Push-Up",
+      "name_ar": "ضغط بأحزمة التعليق",
+      "instructions_ar": "امسك مقابض أحزمة التعليق وأنزل صدرك بينها مع ثبات الجسم ثم ادفع."
+    },
+    {
+      "name": "Bodyweight Flyes",
+      "name_ar": "فلاي بوزن الجسم",
+      "instructions_ar": "بأحزمة التعليق أو العجلات افتح الذراعين ببطء ثم اجمعهما بقوة الصدر."
+    },
+    {
+      "name": "Dumbbell Floor Press",
+      "name_ar": "ضغط أرضي بالدمبل",
+      "instructions_ar": "استلقِ على الأرض وادفع الدمبلين لأعلى حتى تلمس المرافق الأرض عند النزول."
+    },
+    {
+      "name": "Bench Press - With Bands",
+      "name_ar": "بنش برس بالأحبال المطاطية",
+      "instructions_ar": "نفّذ البنش برس مع أحبال مطاطية تزيد المقاومة في أعلى الحركة."
+    },
+    {
+      "name": "Ring Dips",
+      "name_ar": "غطس على الحلقات",
+      "instructions_ar": "ثبّت جسمك على الحلقات وانزل بثني المرفقين ثم ادفع حتى الفرد."
+    },
+    {
+      "name": "Inverted Row",
+      "name_ar": "سحب مقلوب (رو بوزن الجسم)",
+      "instructions_ar": "تعلّق تحت بار منخفض والجسم مستقيم واسحب صدرك نحو البار."
+    },
+    {
+      "name": "Suspended Row",
+      "name_ar": "رو بأحزمة التعليق",
+      "instructions_ar": "امسك المقابض ومِل للخلف ثم اسحب صدرك نحو يديك مع ضم لوحي الكتف."
+    },
+    {
+      "name": "Band Assisted Pull-Up",
+      "name_ar": "عقلة بمساعدة حبل مطاطي",
+      "instructions_ar": "ضع ركبتك أو قدمك في حبل مطاطي مثبت بالبار واسحب ذقنك فوق البار."
+    },
+    {
+      "name": "Scapular Pull-Up",
+      "name_ar": "عقلة لوح الكتف",
+      "instructions_ar": "تعلّق بالبار والذراعان ممدودتان وارفع جسمك قليلًا بخفض لوحي الكتف فقط."
+    },
+    {
+      "name": "Weighted Pull Ups",
+      "name_ar": "عقلة بوزن إضافي",
+      "instructions_ar": "نفّذ العقلة مع حزام أوزان أو دمبل بين القدمين."
+    },
+    {
+      "name": "Mixed Grip Chin",
+      "name_ar": "عقلة بقبضة مختلطة",
+      "instructions_ar": "امسك البار بيد علوية وأخرى سفلية واسحب جسمك حتى يتجاوز الذقن البار."
+    },
+    {
+      "name": "Underhand Cable Pulldowns",
+      "name_ar": "سحب أمامي بقبضة سفلية",
+      "instructions_ar": "اسحب البار نحو أعلى الصدر بقبضة سفلية بعرض الكتفين ثم أرجعه ببطء."
+    },
+    {
+      "name": "Bent Over Two-Dumbbell Row",
+      "name_ar": "رو بالدمبلين انحناءً",
+      "instructions_ar": "مِل للأمام بظهر مستقيم واسحب الدمبلين نحو الخصر ثم أنزلهما."
+    },
+    {
+      "name": "Reverse Grip Bent-Over Rows",
+      "name_ar": "رو بالبار بقبضة عكسية",
+      "instructions_ar": "مِل للأمام واسحب البار بقبضة سفلية نحو أسفل البطن."
+    },
+    {
+      "name": "Dumbbell Incline Row",
+      "name_ar": "رو بالدمبل مسنود الصدر على بنش مائل",
+      "instructions_ar": "استلقِ على صدرك فوق بنش مائل واسحب الدمبلين نحو الخصر."
+    },
+    {
+      "name": "Seated One-arm Cable Pulley Rows",
+      "name_ar": "رو بالكابل بذراع واحدة جالسًا",
+      "instructions_ar": "اسحب المقبض بذراع واحدة نحو الخصر مع ثبات الجذع ثم أرجعه ببطء."
+    },
+    {
+      "name": "Smith Machine Bent Over Row",
+      "name_ar": "رو انحناءً على جهاز سميث",
+      "instructions_ar": "مِل للأمام تحت بار السميث واسحبه نحو أسفل البطن."
+    },
+    {
+      "name": "Leverage High Row",
+      "name_ar": "رو عالٍ على جهاز الرافعة",
+      "instructions_ar": "اجلس واسحب المقابض من الأعلى نحو الصدر مع ضم لوحي الكتف."
+    },
+    {
+      "name": "Leverage Iso Row",
+      "name_ar": "رو أحادي على جهاز الرافعة",
+      "instructions_ar": "اسحب كل مقبض على حدة نحو الخصر مع ثبات الصدر على المسند."
+    },
+    {
+      "name": "Kneeling Single-Arm High Pulley Row",
+      "name_ar": "رو بالبكرة العالية بذراع واحدة جثوًا",
+      "instructions_ar": "اجثُ أمام البكرة العالية واسحب المقبض نحو الصدر بذراع واحدة."
+    },
+    {
+      "name": "One-Arm Kettlebell Row",
+      "name_ar": "رو بالكيتل بل بذراع واحدة",
+      "instructions_ar": "اسند يدًا على بنش واسحب الكيتل بل نحو الخصر بالذراع الأخرى."
+    },
+    {
+      "name": "Two-Arm Kettlebell Row",
+      "name_ar": "رو بالكيتل بل بالذراعين",
+      "instructions_ar": "مِل للأمام واسحب كيتل بل اثنين نحو الخصر في وقت واحد."
+    },
+    {
+      "name": "Trap Bar Deadlift",
+      "name_ar": "ديدليفت بالبار السداسي",
+      "instructions_ar": "قف داخل البار السداسي وارفعه بدفع الأرض بقدميك والظهر مستقيم."
+    },
+    {
+      "name": "Deficit Deadlift",
+      "name_ar": "ديدليفت من منصة مرتفعة",
+      "instructions_ar": "قف على منصة منخفضة وارفع البار من مدى أعمق مع ظهر مستقيم."
+    },
+    {
+      "name": "Barbell Curls Lying Against An Incline",
+      "name_ar": "كيرل بالبار مستندًا على بنش مائل",
+      "instructions_ar": "استند بظهرك إلى بنش مائل وارفع البار بثني المرفقين فقط."
+    },
+    {
+      "name": "Seated Barbell Military Press",
+      "name_ar": "ضغط عسكري بالبار جالسًا",
+      "instructions_ar": "اجلس بظهر مستند وادفع البار من أعلى الصدر فوق الرأس."
+    },
+    {
+      "name": "Standing Dumbbell Press",
+      "name_ar": "ضغط الكتف بالدمبل وقوفًا",
+      "instructions_ar": "قف بثبات وادفع الدمبلين من مستوى الكتف فوق الرأس ثم أنزلهما."
+    },
+    {
+      "name": "Dumbbell One-Arm Shoulder Press",
+      "name_ar": "ضغط الكتف بالدمبل بذراع واحدة",
+      "instructions_ar": "ادفع دمبلًا واحدًا فوق الرأس مع شد الجذع لمنع الميل."
+    },
+    {
+      "name": "Two-Arm Kettlebell Military Press",
+      "name_ar": "ضغط عسكري بالكيتل بل",
+      "instructions_ar": "ادفع كيتل بل اثنين من وضع الحمل الأمامي فوق الرأس."
+    },
+    {
+      "name": "Shoulder Press - With Bands",
+      "name_ar": "ضغط الكتف بالحبل المطاطي",
+      "instructions_ar": "قف على الحبل وادفع المقبضين فوق الرأس ثم أنزلهما ببطء."
+    },
+    {
+      "name": "Lateral Raise - With Bands",
+      "name_ar": "رفرفة جانبية بالحبل المطاطي",
+      "instructions_ar": "قف على الحبل وارفع الذراعين جانبًا حتى مستوى الكتف."
+    },
+    {
+      "name": "Side Laterals to Front Raise",
+      "name_ar": "رفرفة جانبية ثم أمامية",
+      "instructions_ar": "ارفع الدمبلين جانبًا ثم انقلهما أمامك وأنزلهما."
+    },
+    {
+      "name": "Lying Rear Delt Raise",
+      "name_ar": "رفرفة خلفية استلقاءً",
+      "instructions_ar": "استلقِ على صدرك فوق بنش مائل وارفع الدمبلين جانبًا للخلف."
+    },
+    {
+      "name": "Seated Bent-Over Rear Delt Raise",
+      "name_ar": "رفرفة خلفية جالسًا منحنيًا",
+      "instructions_ar": "اجلس ومِل للأمام وارفع الدمبلين جانبًا مع ثني خفيف للمرفقين."
+    },
+    {
+      "name": "Standing Dumbbell Upright Row",
+      "name_ar": "سحب عمودي بالدمبل",
+      "instructions_ar": "اسحب الدمبلين لأعلى قرب الجسم حتى مستوى الصدر والمرفقان للخارج."
+    },
+    {
+      "name": "Upright Cable Row",
+      "name_ar": "سحب عمودي بالكابل",
+      "instructions_ar": "اسحب البار من البكرة السفلية لأعلى قرب الجسم حتى مستوى الصدر."
+    },
+    {
+      "name": "Kettlebell Halo",
+      "name_ar": "هالو بالكيتل بل",
+      "instructions_ar": "أدر الكيتل بل حول رأسك ببطء في دائرة مع شد الجذع."
+    },
+    {
+      "name": "Handstand Push-Ups",
+      "name_ar": "ضغط الوقوف على اليدين",
+      "instructions_ar": "في وضع الوقوف على اليدين مقابل الحائط أنزل رأسك نحو الأرض ثم ادفع."
+    },
+    {
+      "name": "Sit-Up",
+      "name_ar": "سيت أب",
+      "instructions_ar": "استلقِ والركبتان مثنيتان وارفع جذعك حتى الجلوس ثم انزل ببطء."
+    },
+    {
+      "name": "Oblique Crunches - On The Floor",
+      "name_ar": "كرنش جانبي على الأرض",
+      "instructions_ar": "استلقِ على جنبك وارفع الكتف نحو الورك بشد عضلات الخصر."
+    },
+    {
+      "name": "Cross-Body Crunch",
+      "name_ar": "كرنش متقاطع",
+      "instructions_ar": "ارفع كتفك نحو الركبة المقابلة بالتبادل مع شد البطن."
+    },
+    {
+      "name": "Jackknife Sit-Up",
+      "name_ar": "سيت أب السكين",
+      "instructions_ar": "ارفع الذراعين والساقين معًا لتلتقي اليدان بالقدمين فوق الحوض."
+    },
+    {
+      "name": "Tuck Crunch",
+      "name_ar": "كرنش مع ضم الركبتين",
+      "instructions_ar": "اضمم الركبتين نحو الصدر وارفع الكتفين في وقت واحد."
+    },
+    {
+      "name": "Hanging Pike",
+      "name_ar": "رفع الساقين المستقيمتين معلقًا",
+      "instructions_ar": "تعلّق بالبار وارفع الساقين مستقيمتين حتى مستوى البار."
+    },
+    {
+      "name": "Seated Flat Bench Leg Pull-In",
+      "name_ar": "سحب الركبتين جالسًا على البنش",
+      "instructions_ar": "اجلس على حافة البنش واسحب ركبتيك نحو صدرك ثم مدهما."
+    },
+    {
+      "name": "Cable Reverse Crunch",
+      "name_ar": "كرنش عكسي بالكابل",
+      "instructions_ar": "استلقِ والكابل مربوط بقدميك وارفع الحوض بسحب الركبتين نحو الصدر."
+    },
+    {
+      "name": "Weighted Crunches",
+      "name_ar": "كرنش بوزن إضافي",
+      "instructions_ar": "امسك قرصًا على صدرك ونفّذ الكرنش ببطء."
+    },
+    {
+      "name": "Elbow to Knee",
+      "name_ar": "المرفق إلى الركبة",
+      "instructions_ar": "استلقِ وقرّب المرفق من الركبة المقابلة بالتبادل."
+    },
+    {
+      "name": "Alternate Heel Touchers",
+      "name_ar": "لمس الكعبين بالتبادل",
+      "instructions_ar": "ارفع كتفيك قليلًا والمس كل كعب بيدك بالتبادل."
+    },
+    {
+      "name": "Barbell Ab Rollout",
+      "name_ar": "رول أوت بالبار",
+      "instructions_ar": "من الركبتين دحرج البار للأمام مع شد البطن ثم أرجعه."
+    },
+    {
+      "name": "Exercise Ball Pull-In",
+      "name_ar": "سحب الركبتين على كرة التمرين",
+      "instructions_ar": "في وضع الضغط والقدمان على الكرة اسحب ركبتيك نحو صدرك."
+    },
+    {
+      "name": "Pallof Press With Rotation",
+      "name_ar": "بالوف برس مع دوران",
+      "instructions_ar": "ادفع مقبض الكابل أمام صدرك ثم أدر الجذع ببطء مع مقاومة السحب."
+    },
+    {
+      "name": "Push Up to Side Plank",
+      "name_ar": "ضغط ثم بلانك جانبي",
+      "instructions_ar": "نفّذ ضغطة ثم استدر إلى بلانك جانبي وبدّل الجهة."
+    },
+    {
+      "name": "Suspended Fallout",
+      "name_ar": "سقوط أمامي بأحزمة التعليق",
+      "instructions_ar": "امسك المقابض ومِل للأمام بمد الذراعين فوق الرأس ثم عد بشد البطن."
+    },
+    {
+      "name": "Spell Caster",
+      "name_ar": "سبيل كاستر بالدمبل",
+      "instructions_ar": "حرّك الدمبلين من جانب الورك إلى الجانب الآخر مع دوران الجذع."
+    },
+    {
+      "name": "Plate Twist",
+      "name_ar": "دوران بالقرص",
+      "instructions_ar": "اجلس مائلًا للخلف وأدر القرص من جانب إلى آخر."
+    },
+    {
+      "name": "Landmine 180's",
+      "name_ar": "لاندماين 180",
+      "instructions_ar": "حرّك طرف البار من جانب الورك إلى الجانب الآخر بقوس فوق الرأس."
+    },
+    {
+      "name": "Kettlebell Windmill",
+      "name_ar": "طاحونة الهواء بالكيتل بل",
+      "instructions_ar": "ثبّت الكيتل بل فوق الرأس وانحنِ جانبًا لتلمس الأرض باليد الأخرى."
+    },
+    {
+      "name": "Bodyweight Squat",
+      "name_ar": "سكوات بوزن الجسم",
+      "instructions_ar": "انزل بثني الوركين والركبتين حتى يوازي الفخذ الأرض ثم انهض."
+    },
+    {
+      "name": "Box Squat",
+      "name_ar": "سكوات على الصندوق",
+      "instructions_ar": "انزل بالبار حتى تجلس على الصندوق لحظة ثم ادفع للأعلى."
+    },
+    {
+      "name": "Zercher Squats",
+      "name_ar": "سكوات زيرشر",
+      "instructions_ar": "احمل البار في ثنية المرفقين وانزل في سكوات مع جذع مستقيم."
+    },
+    {
+      "name": "Barbell Lunge",
+      "name_ar": "طعن بالبار",
+      "instructions_ar": "احمل البار على ظهرك واخطُ للأمام وانزل حتى تقترب الركبة الخلفية من الأرض."
+    },
+    {
+      "name": "Dumbbell Lunges",
+      "name_ar": "طعن بالدمبل",
+      "instructions_ar": "احمل الدمبلين واخطُ للأمام ثم عد إلى وضع البداية وبدّل الساق."
+    },
+    {
+      "name": "Split Squat with Dumbbells",
+      "name_ar": "سبليت سكوات بالدمبل",
+      "instructions_ar": "قف بوضع الطعن الثابت وانزل وارتفع دون تحريك القدمين."
+    },
+    {
+      "name": "Step-up with Knee Raise",
+      "name_ar": "صعود الدرجة مع رفع الركبة",
+      "instructions_ar": "اصعد على الصندوق وارفع الركبة الأخرى لأعلى ثم انزل."
+    },
+    {
+      "name": "Smith Machine Squat",
+      "name_ar": "سكوات على جهاز سميث",
+      "instructions_ar": "انزل تحت بار السميث حتى يوازي الفخذ الأرض ثم ادفع للأعلى."
+    },
+    {
+      "name": "Kettlebell Pistol Squat",
+      "name_ar": "سكوات المسدس بالكيتل بل",
+      "instructions_ar": "انزل على ساق واحدة والأخرى ممدودة أمامك مع حمل الكيتل بل للتوازن."
+    },
+    {
+      "name": "Weighted Sissy Squat",
+      "name_ar": "سيسي سكوات",
+      "instructions_ar": "مِل للخلف واثنِ الركبتين للأمام مع رفع الكعبين ثم عد."
+    },
+    {
+      "name": "Stiff-Legged Dumbbell Deadlift",
+      "name_ar": "ديدليفت بأرجل مستقيمة بالدمبل",
+      "instructions_ar": "انحنِ من الوركين والركبتان شبه مستقيمتين حتى تشعر بشد أوتار الركبة."
+    },
+    {
+      "name": "Kettlebell One-Legged Deadlift",
+      "name_ar": "ديدليفت بساق واحدة بالكيتل بل",
+      "instructions_ar": "مِل للأمام على ساق واحدة والساق الأخرى تمتد للخلف ثم عد."
+    },
+    {
+      "name": "Seated Band Hamstring Curl",
+      "name_ar": "ثني الركبة جالسًا بالحبل المطاطي",
+      "instructions_ar": "اجلس والحبل حول الكاحل واسحب الكعب نحو المقعد."
+    },
+    {
+      "name": "Ball Leg Curl",
+      "name_ar": "ثني الركبة على كرة التمرين",
+      "instructions_ar": "استلقِ وارفع الحوض والكعبان على الكرة واسحبها نحوك."
+    },
+    {
+      "name": "Platform Hamstring Slides",
+      "name_ar": "انزلاق أوتار الركبة",
+      "instructions_ar": "في وضع الجسر مرّر الكعبين للأمام والخلف على سطح أملس."
+    },
+    {
+      "name": "Thigh Abductor",
+      "name_ar": "جهاز تبعيد الفخذ",
+      "instructions_ar": "اجلس على الجهاز وادفع الوسائد للخارج بالفخذين ثم أرجعها ببطء."
+    },
+    {
+      "name": "Thigh Adductor",
+      "name_ar": "جهاز تقريب الفخذ",
+      "instructions_ar": "اجلس على الجهاز واضغط الوسائد للداخل بالفخذين ثم أرجعها ببطء."
+    },
+    {
+      "name": "Standing Barbell Calf Raise",
+      "name_ar": "رفع السمانة بالبار وقوفًا",
+      "instructions_ar": "احمل البار على ظهرك وارتفع على أطراف أصابعك ثم انزل ببطء."
+    },
+    {
+      "name": "Standing Dumbbell Calf Raise",
+      "name_ar": "رفع السمانة بالدمبل وقوفًا",
+      "instructions_ar": "احمل الدمبلين وارتفع على أطراف أصابعك ثم انزل ببطء."
+    },
+    {
+      "name": "Smith Machine Calf Raise",
+      "name_ar": "رفع السمانة على جهاز سميث",
+      "instructions_ar": "قف تحت بار السميث على درجة وارتفع على أطراف أصابعك."
+    },
+    {
+      "name": "Single Leg Glute Bridge",
+      "name_ar": "جسر الألوية بساق واحدة",
+      "instructions_ar": "استلقِ وارفع الحوض بدفع قدم واحدة والساق الأخرى مرفوعة."
+    },
+    {
+      "name": "Barbell Glute Bridge",
+      "name_ar": "جسر الألوية بالبار",
+      "instructions_ar": "ضع البار على الحوض وارفعه بدفع الكعبين حتى استقامة الجسم."
+    },
+    {
+      "name": "Glute Kickback",
+      "name_ar": "ركلة الألوية للخلف",
+      "instructions_ar": "على اليدين والركبتين ادفع ساقًا للخلف ولأعلى بشد الألوية."
+    },
+    {
+      "name": "Plie Dumbbell Squat",
+      "name_ar": "سكوات بليه بالدمبل",
+      "instructions_ar": "قف بقدمين متباعدتين والأصابع للخارج وانزل حاملًا الدمبل بين الساقين."
+    },
+    {
+      "name": "Front Squats With Two Kettlebells",
+      "name_ar": "سكوات أمامي بكيتل بل اثنين",
+      "instructions_ar": "احمل الكيتل بل في وضع الحمل الأمامي وانزل في سكوات."
+    },
+    {
+      "name": "Clean",
+      "name_ar": "كلين",
+      "instructions_ar": "اسحب البار من الأرض بانفجار واستقبله على الكتفين في وضع السكوات الأمامي."
+    },
+    {
+      "name": "Power Clean",
+      "name_ar": "باور كلين",
+      "instructions_ar": "اسحب البار من الأرض بقوة واستقبله على الكتفين في نصف سكوات."
+    },
+    {
+      "name": "Hang Clean",
+      "name_ar": "هانغ كلين",
+      "instructions_ar": "ابدأ والبار عند الفخذين ثم اسحبه بانفجار واستقبله على الكتفين."
+    },
+    {
+      "name": "Clean and Jerk",
+      "name_ar": "كلين آند جيرك",
+      "instructions_ar": "نفّذ الكلين إلى الكتفين ثم ادفع البار فوق الرأس بحركة جيرك."
+    },
+    {
+      "name": "Snatch",
+      "name_ar": "خطف (سناتش)",
+      "instructions_ar": "اسحب البار بقبضة واسعة من الأرض إلى فوق الرأس في حركة واحدة."
+    },
+    {
+      "name": "Power Snatch",
+      "name_ar": "باور سناتش",
+      "instructions_ar": "اسحب البار من الأرض فوق الرأس واستقبله في نصف سكوات."
+    },
+    {
+      "name": "Hang Snatch",
+      "name_ar": "هانغ سناتش",
+      "instructions_ar": "ابدأ والبار عند الفخذين واسحبه فوق الرأس بحركة واحدة."
+    },
+    {
+      "name": "Push Press",
+      "name_ar": "بوش برس",
+      "instructions_ar": "انزل قليلًا بالركبتين ثم ادفع البار فوق الرأس مستعينًا بقوة الساقين."
+    },
+    {
+      "name": "Power Jerk",
+      "name_ar": "باور جيرك",
+      "instructions_ar": "ادفع البار من الكتفين فوق الرأس واستقبله بثني خفيف للركبتين."
+    },
+    {
+      "name": "Split Jerk",
+      "name_ar": "سبليت جيرك",
+      "instructions_ar": "ادفع البار فوق الرأس واستقبله بفتح القدمين أمامًا وخلفًا."
+    },
+    {
+      "name": "Overhead Squat",
+      "name_ar": "سكوات فوق الرأس",
+      "instructions_ar": "ثبّت البار فوق الرأس بقبضة واسعة وانزل في سكوات عميق."
+    },
+    {
+      "name": "Clean Pull",
+      "name_ar": "سحب الكلين",
+      "instructions_ar": "اسحب البار من الأرض بانفجار حتى امتداد الوركين وهز الكتفين."
+    },
+    {
+      "name": "Snatch Pull",
+      "name_ar": "سحب الخطف",
+      "instructions_ar": "اسحب البار بقبضة الخطف الواسعة حتى امتداد كامل للجسم."
+    },
+    {
+      "name": "Snatch Balance",
+      "name_ar": "توازن الخطف",
+      "instructions_ar": "من البار خلف الرقبة انزل بسرعة إلى سكوات عميق والبار فوق الرأس."
+    },
+    {
+      "name": "Muscle Snatch",
+      "name_ar": "مسل سناتش",
+      "instructions_ar": "اسحب البار فوق الرأس بقبضة الخطف دون النزول تحته."
+    },
+    {
+      "name": "Dumbbell Clean",
+      "name_ar": "كلين بالدمبل",
+      "instructions_ar": "اسحب الدمبلين من مستوى الركبة بانفجار واستقبلهما على الكتفين."
+    },
+    {
+      "name": "Clean and Press",
+      "name_ar": "كلين وضغط",
+      "instructions_ar": "ارفع البار إلى الكتفين ثم ادفعه فوق الرأس بقوة الذراعين."
+    },
+    {
+      "name": "One-Arm Kettlebell Snatch",
+      "name_ar": "خطف بالكيتل بل بذراع واحدة",
+      "instructions_ar": "أرجح الكيتل بل بين الساقين ثم اسحبه فوق الرأس في حركة واحدة."
+    },
+    {
+      "name": "One-Arm Kettlebell Swings",
+      "name_ar": "أرجحة الكيتل بل بذراع واحدة",
+      "instructions_ar": "أرجح الكيتل بل بذراع واحدة إلى مستوى الصدر بدفع الوركين."
+    },
+    {
+      "name": "Kettlebell Thruster",
+      "name_ar": "ثراستر بالكيتل بل",
+      "instructions_ar": "انزل في سكوات والكيتل بل على الصدر ثم ادفعه فوق الرأس عند الصعود."
+    },
+    {
+      "name": "Kettlebell Turkish Get-Up (Squat style)",
+      "name_ar": "النهوض التركي بالكيتل بل",
+      "instructions_ar": "من الاستلقاء انهض إلى الوقوف والكيتل بل ثابت فوق رأسك ثم عد."
+    },
+    {
+      "name": "One-Arm Kettlebell Clean",
+      "name_ar": "كلين بالكيتل بل بذراع واحدة",
+      "instructions_ar": "أرجح الكيتل بل ثم اسحبه إلى وضع الحمل على الكتف."
+    },
+    {
+      "name": "Sledgehammer Swings",
+      "name_ar": "ضرب الإطار بالمطرقة",
+      "instructions_ar": "اضرب الإطار بالمطرقة من فوق الكتف بالتبادل مع شد الجذع."
+    },
+    {
+      "name": "Muscle Up",
+      "name_ar": "مسل أب",
+      "instructions_ar": "اسحب جسمك فوق البار أو الحلقات ثم ادفع حتى فرد الذراعين."
+    },
+    {
+      "name": "Rope Climb",
+      "name_ar": "تسلق الحبل",
+      "instructions_ar": "تسلق الحبل بالذراعين مع قفل القدمين على الحبل ثم انزل ببطء."
+    },
+    {
+      "name": "Linear Depth Jump",
+      "name_ar": "قفزة العمق",
+      "instructions_ar": "انزل من صندوق إلى الأرض واقفز فورًا لأعلى بأقصى قوة."
+    },
+    {
+      "name": "Lateral Box Jump",
+      "name_ar": "قفز جانبي على الصندوق",
+      "instructions_ar": "قف بجانب الصندوق واقفز عليه جانبيًا ثم انزل."
+    },
+    {
+      "name": "Lateral Bound",
+      "name_ar": "وثب جانبي",
+      "instructions_ar": "اقفز جانبيًا من ساق إلى الأخرى وثبّت الهبوط."
+    },
+    {
+      "name": "Alternate Leg Diagonal Bound",
+      "name_ar": "وثب قطري بالتبادل",
+      "instructions_ar": "اقفز قطريًا للأمام من ساق إلى أخرى بإيقاع متواصل."
+    },
+    {
+      "name": "Hurdle Hops",
+      "name_ar": "قفز فوق الحواجز",
+      "instructions_ar": "اقفز بالقدمين معًا فوق سلسلة حواجز منخفضة بإيقاع سريع."
+    },
+    {
+      "name": "Lateral Cone Hops",
+      "name_ar": "قفز جانبي فوق الأقماع",
+      "instructions_ar": "اقفز بالقدمين معًا جانبيًا فوق قمع ذهابًا وإيابًا."
+    },
+    {
+      "name": "Single-Leg Lateral Hop",
+      "name_ar": "قفز جانبي بساق واحدة",
+      "instructions_ar": "اقفز جانبيًا على ساق واحدة وثبّت الهبوط."
+    },
+    {
+      "name": "Star Jump",
+      "name_ar": "قفزة النجمة",
+      "instructions_ar": "انزل قليلًا ثم اقفز وافتح الذراعين والساقين على شكل نجمة."
+    },
+    {
+      "name": "Plyo Push-up",
+      "name_ar": "ضغط انفجاري",
+      "instructions_ar": "ادفع الأرض بقوة حتى ترتفع يداك ثم اهبط بليونة."
+    },
+    {
+      "name": "Medicine Ball Chest Pass",
+      "name_ar": "تمرير الكرة الطبية من الصدر",
+      "instructions_ar": "ادفع الكرة الطبية بقوة من صدرك نحو الحائط أو الزميل."
+    },
+    {
+      "name": "Overhead Slam",
+      "name_ar": "ضرب الكرة الطبية فوق الرأس",
+      "instructions_ar": "ارفع الكرة فوق الرأس واضربها في الأرض بكل قوتك."
+    },
+    {
+      "name": "Backward Medicine Ball Throw",
+      "name_ar": "رمي الكرة الطبية للخلف",
+      "instructions_ar": "انزل بالكرة بين الساقين ثم ارمها فوق رأسك للخلف بانفجار."
+    },
+    {
+      "name": "Medicine Ball Scoop Throw",
+      "name_ar": "رمي الكرة الطبية من الأسفل",
+      "instructions_ar": "اغرف الكرة من جانب الورك وارمها للأمام بدوران الجذع."
+    },
+    {
+      "name": "Rocket Jump",
+      "name_ar": "قفزة الصاروخ",
+      "instructions_ar": "انزل في سكوات ثم اقفز عاليًا والذراعان ممدودتان فوق الرأس."
+    },
+    {
+      "name": "Fast Skipping",
+      "name_ar": "قفز سريع (سكيب)",
+      "instructions_ar": "اقفز بخطوات سريعة مع رفع الركبتين وتحريك الذراعين."
+    },
+    {
+      "name": "Carioca Quick Step",
+      "name_ar": "خطوة الكاريوكا السريعة",
+      "instructions_ar": "تحرك جانبيًا بتقاطع القدمين أمامًا وخلفًا بسرعة."
+    },
+    {
+      "name": "Side to Side Box Shuffle",
+      "name_ar": "تنقل جانبي فوق الصندوق",
+      "instructions_ar": "انتقل فوق الصندوق من جانب إلى آخر بقدم على الصندوق دائمًا."
+    },
+    {
+      "name": "Bench Jump",
+      "name_ar": "قفز فوق البنش",
+      "instructions_ar": "اقفز بالقدمين معًا فوق بنش منخفض ذهابًا وإيابًا."
+    },
+    {
+      "name": "Atlas Stones",
+      "name_ar": "أحجار أطلس",
+      "instructions_ar": "احتضن الحجر وارفعه من الأرض إلى المنصة بمد الوركين."
+    },
+    {
+      "name": "Axle Deadlift",
+      "name_ar": "ديدليفت بالبار السميك",
+      "instructions_ar": "ارفع البار السميك من الأرض بقبضة قوية وظهر مستقيم."
+    },
+    {
+      "name": "Log Lift",
+      "name_ar": "رفع الجذع",
+      "instructions_ar": "ارفع الجذع إلى الصدر ثم ادفعه فوق الرأس."
+    },
+    {
+      "name": "Tire Flip",
+      "name_ar": "قلب الإطار",
+      "instructions_ar": "اغرف حافة الإطار وادفعه بالساقين ثم اقلبه للأمام بالذراعين."
+    },
+    {
+      "name": "Yoke Walk",
+      "name_ar": "مشي النير",
+      "instructions_ar": "احمل النير على ظهرك وامشِ بخطوات قصيرة سريعة."
+    },
+    {
+      "name": "Sled Push",
+      "name_ar": "دفع الزلاجة",
+      "instructions_ar": "ادفع الزلاجة للأمام بخطوات قوية والذراعان ممدودتان."
+    },
+    {
+      "name": "Sled Drag - Harness",
+      "name_ar": "سحب الزلاجة بالحزام",
+      "instructions_ar": "اربط الحزام واسحب الزلاجة بالمشي للأمام مع ميل خفيف."
+    },
+    {
+      "name": "Backward Drag",
+      "name_ar": "سحب الزلاجة للخلف",
+      "instructions_ar": "امسك حبال الزلاجة وامشِ للخلف بخطوات قصيرة."
+    },
+    {
+      "name": "Keg Load",
+      "name_ar": "تحميل البرميل",
+      "instructions_ar": "ارفع البرميل من الأرض واحمله إلى المنصة."
+    },
+    {
+      "name": "Sandbag Load",
+      "name_ar": "تحميل كيس الرمل",
+      "instructions_ar": "احتضن كيس الرمل وارفعه إلى المنصة أو الكتف."
+    },
+    {
+      "name": "Rickshaw Carry",
+      "name_ar": "حمل الريكشا",
+      "instructions_ar": "ارفع إطار الريكشا وامشِ به لمسافة محددة."
+    },
+    {
+      "name": "Conan's Wheel",
+      "name_ar": "عجلة كونان",
+      "instructions_ar": "احمل ذراع العجلة في ثنية المرفقين وامشِ في دائرة."
+    },
+    {
+      "name": "Power Stairs",
+      "name_ar": "درج القوة",
+      "instructions_ar": "ارفع الحمل درجةً بعد درجة بمد الوركين والركبتين."
+    },
+    {
+      "name": "Bicycling",
+      "name_ar": "ركوب الدراجة",
+      "instructions_ar": "اركب الدراجة بإيقاع ثابت وسجّل المدة والمسافة."
+    },
+    {
+      "name": "Bicycling, Stationary",
+      "name_ar": "الدراجة الثابتة",
+      "instructions_ar": "اضبط المقعد ودوّس بإيقاع ثابت مع مقاومة مناسبة."
+    },
+    {
+      "name": "Elliptical Trainer",
+      "name_ar": "جهاز الإليبتيكال",
+      "instructions_ar": "حرّك الدواسات والمقابض بإيقاع منتظم والجذع مستقيم."
+    },
+    {
+      "name": "Jogging, Treadmill",
+      "name_ar": "الهرولة على السير",
+      "instructions_ar": "اهرول بسرعة مريحة على السير مع خطوات خفيفة."
+    },
+    {
+      "name": "Running, Treadmill",
+      "name_ar": "الجري على السير",
+      "instructions_ar": "اجرِ بسرعة ثابتة على السير مع وضعية مستقيمة."
+    },
+    {
+      "name": "Walking, Treadmill",
+      "name_ar": "المشي على السير",
+      "instructions_ar": "امشِ بخطوات منتظمة ويمكن زيادة الميل لرفع الشدة."
+    },
+    {
+      "name": "Recumbent Bike",
+      "name_ar": "الدراجة المستلقية",
+      "instructions_ar": "اجلس بظهر مستند ودوّس بإيقاع ثابت."
+    },
+    {
+      "name": "Rowing, Stationary",
+      "name_ar": "جهاز التجديف",
+      "instructions_ar": "ادفع بالساقين ثم اسحب المقبض نحو الصدر وعد بالترتيب العكسي."
+    },
+    {
+      "name": "Stairmaster",
+      "name_ar": "جهاز صعود الدرج",
+      "instructions_ar": "اصعد الدرج المتحرك بإيقاع ثابت دون الاتكاء على المقابض."
+    },
+    {
+      "name": "Trail Running/Walking",
+      "name_ar": "الجري أو المشي في المسارات",
+      "instructions_ar": "اجرِ أو امشِ في مسار طبيعي مع الانتباه لموضع القدم."
+    },
+    {
+      "name": "Skating",
+      "name_ar": "التزلج",
+      "instructions_ar": "تزلج بدفعات جانبية منتظمة مع ثني خفيف للركبتين."
+    },
+    {
+      "name": "Prowler Sprint",
+      "name_ar": "عدو بدفع البراولر",
+      "instructions_ar": "ادفع البراولر بأقصى سرعة لمسافة قصيرة ثم استرح."
+    },
+    {
+      "name": "Air Bike",
+      "name_ar": "دراجة الهواء",
+      "instructions_ar": "دوّس وحرّك المقابض بقوة في فترات قصيرة عالية الشدة."
+    },
+    {
+      "name": "Battling Ropes",
+      "name_ar": "حبال المعركة",
+      "instructions_ar": "حرّك الحبلين بموجات سريعة متناوبة مع ثني الركبتين."
+    },
+    {
+      "name": "Wind Sprints",
+      "name_ar": "عدو سريع متقطع",
+      "instructions_ar": "اعدُ بأقصى سرعة لمسافة قصيرة ثم امشِ للعودة وكرّر."
+    },
+    {
+      "name": "World's Greatest Stretch",
+      "name_ar": "أعظم تمدد في العالم",
+      "instructions_ar": "من وضع الطعن ضع المرفق قرب القدم الأمامية ثم افتح الذراع للأعلى."
+    },
+    {
+      "name": "Child's Pose",
+      "name_ar": "وضعية الطفل",
+      "instructions_ar": "اجلس على كعبيك ومد ذراعيك للأمام وأرخِ جبهتك نحو الأرض."
+    },
+    {
+      "name": "Cat Stretch",
+      "name_ar": "تمدد القطة",
+      "instructions_ar": "على اليدين والركبتين قوّس ظهرك لأعلى ثم أرخه ببطء."
+    },
+    {
+      "name": "Inchworm",
+      "name_ar": "دودة القياس",
+      "instructions_ar": "انحنِ والمس الأرض ثم امشِ بيديك إلى وضع الضغط وعد بقدميك."
+    },
+    {
+      "name": "Hamstring Stretch",
+      "name_ar": "تمدد أوتار الركبة",
+      "instructions_ar": "مد ساقًا أمامك ومِل من الوركين بظهر مستقيم حتى تشعر بالشد."
+    },
+    {
+      "name": "Quad Stretch",
+      "name_ar": "تمدد الفخذ الأمامي",
+      "instructions_ar": "اسحب كعبك نحو الألوية وأبقِ الركبتين متقاربتين."
+    },
+    {
+      "name": "Kneeling Hip Flexor",
+      "name_ar": "تمدد ثنيات الورك جثوًا",
+      "instructions_ar": "اجثُ على ركبة وادفع الحوض للأمام بلطف حتى تشعر بالشد."
+    },
+    {
+      "name": "Runner's Stretch",
+      "name_ar": "تمدد العدّاء",
+      "instructions_ar": "من وضع الطعن المنخفض أبقِ الساق الخلفية ممدودة واثبت."
+    },
+    {
+      "name": "Calf Stretch Hands Against Wall",
+      "name_ar": "تمدد السمانة على الحائط",
+      "instructions_ar": "ادفع الحائط بيديك والساق الخلفية مستقيمة والكعب على الأرض."
+    },
+    {
+      "name": "Chest And Front Of Shoulder Stretch",
+      "name_ar": "تمدد الصدر ومقدمة الكتف",
+      "instructions_ar": "اشبك يديك خلف ظهرك وارفعهما بلطف مع فتح الصدر."
+    },
+    {
+      "name": "Overhead Triceps",
+      "name_ar": "تمدد الترايسبس فوق الرأس",
+      "instructions_ar": "ارفع ذراعك واثنِ المرفق خلف الرأس واسحبه بلطف باليد الأخرى."
+    },
+    {
+      "name": "Side Neck Stretch",
+      "name_ar": "تمدد الرقبة الجانبي",
+      "instructions_ar": "أمِل رأسك نحو الكتف بلطف واثبت دون رفع الكتف الآخر."
+    },
+    {
+      "name": "Spinal Stretch",
+      "name_ar": "تمدد العمود الفقري",
+      "instructions_ar": "اجلس وأدر جذعك نحو جهة واحدة واثبت ثم بدّل."
+    },
+    {
+      "name": "Arm Circles",
+      "name_ar": "دوائر الذراعين",
+      "instructions_ar": "مد ذراعيك جانبًا وارسم دوائر صغيرة ثم كبيرة في الاتجاهين."
+    },
+    {
+      "name": "Standing Hip Circles",
+      "name_ar": "دوائر الورك وقوفًا",
+      "instructions_ar": "ضع يديك على الخصر وحرّك الوركين في دوائر واسعة."
+    },
+    {
+      "name": "Ankle Circles",
+      "name_ar": "دوائر الكاحل",
+      "instructions_ar": "ارفع قدمًا وحرّك الكاحل في دوائر بالاتجاهين."
+    },
+    {
+      "name": "Torso Rotation",
+      "name_ar": "دوران الجذع",
+      "instructions_ar": "قف بثبات وأدر جذعك يمينًا ويسارًا بإيقاع هادئ."
+    },
+    {
+      "name": "IT Band and Glute Stretch",
+      "name_ar": "تمدد الحزام الحرقفي والألوية",
+      "instructions_ar": "ضع ساقًا فوق الأخرى واسحب الركبة نحو الكتف المقابل."
+    },
+    {
+      "name": "Lying Glute",
+      "name_ar": "تمدد الألوية استلقاءً",
+      "instructions_ar": "استلقِ وضع الكاحل على الركبة المقابلة واسحب الفخذ نحوك."
+    },
+    {
+      "name": "Adductor/Groin",
+      "name_ar": "تمدد عضلات الفخذ الداخلية",
+      "instructions_ar": "اجلس وضم باطن القدمين واضغط الركبتين للأسفل بلطف."
+    },
+    {
+      "name": "Hug Knees To Chest",
+      "name_ar": "ضم الركبتين إلى الصدر",
+      "instructions_ar": "استلقِ واحتضن ركبتيك نحو صدرك لإرخاء أسفل الظهر."
+    },
+    {
+      "name": "Upper Back Stretch",
+      "name_ar": "تمدد أعلى الظهر",
+      "instructions_ar": "اشبك يديك أمامك وادفعهما للأمام مع تدوير أعلى الظهر."
+    },
+    {
+      "name": "Hamstring-SMR",
+      "name_ar": "تدليك أوتار الركبة بالأسطوانة",
+      "instructions_ar": "دحرج خلف الفخذ ببطء على الأسطوانة وتوقف عند نقاط الشد."
+    },
+    {
+      "name": "Quadriceps-SMR",
+      "name_ar": "تدليك الفخذ الأمامي بالأسطوانة",
+      "instructions_ar": "استلقِ على وجهك ودحرج مقدمة الفخذ على الأسطوانة ببطء."
+    },
+    {
+      "name": "Iliotibial Tract-SMR",
+      "name_ar": "تدليك الحزام الحرقفي بالأسطوانة",
+      "instructions_ar": "استلقِ على جنبك ودحرج الجانب الخارجي للفخذ ببطء."
+    },
+    {
+      "name": "Latissimus Dorsi-SMR",
+      "name_ar": "تدليك العضلة الظهرية بالأسطوانة",
+      "instructions_ar": "استلقِ على جنبك والأسطوانة تحت الإبط ودحرج ببطء."
+    },
+    {
+      "name": "Calves-SMR",
+      "name_ar": "تدليك السمانة بالأسطوانة",
+      "instructions_ar": "ضع السمانة على الأسطوانة وارفع الحوض ودحرج ببطء."
+    },
+    {
+      "name": "Pelvic Tilt Into Bridge",
+      "name_ar": "إمالة الحوض إلى جسر",
+      "instructions_ar": "أمِل الحوض لتلصق أسفل الظهر بالأرض ثم ارفعه فقرةً فقرة إلى جسر."
+    },
+    {
+      "name": "External Rotation with Band",
+      "name_ar": "تدوير خارجي للكتف بالحبل المطاطي",
+      "instructions_ar": "ثبّت المرفق بجانبك ولف الساعد للخارج ضد مقاومة الحبل."
+    },
+    {
+      "name": "Internal Rotation with Band",
+      "name_ar": "تدوير داخلي للكتف بالحبل المطاطي",
+      "instructions_ar": "ثبّت المرفق بجانبك ولف الساعد للداخل نحو البطن ضد الحبل."
+    },
+    {
+      "name": "External Rotation with Cable",
+      "name_ar": "تدوير خارجي للكتف بالكابل",
+      "instructions_ar": "قف جانبيًا للكابل ولف الساعد للخارج مع تثبيت المرفق."
+    },
+    {
+      "name": "Band Pull Apart",
+      "name_ar": "فتح الحبل المطاطي",
+      "instructions_ar": "امسك الحبل أمامك وافتحه حتى يلامس صدرك مع ضم لوحي الكتف."
+    },
+    {
+      "name": "Cuban Press",
+      "name_ar": "كوبان برس",
+      "instructions_ar": "ارفع الدمبلين بسحب عمودي ثم لف الساعدين للأعلى وادفع فوق الرأس."
+    },
+    {
+      "name": "Dumbbell Scaption",
+      "name_ar": "رفع الدمبل في مستوى لوح الكتف",
+      "instructions_ar": "ارفع الدمبلين بزاوية 30 درجة أمام الجسم حتى مستوى الكتف."
+    },
+    {
+      "name": "Monster Walk",
+      "name_ar": "مشي الوحش بالحبل المطاطي",
+      "instructions_ar": "ضع الحبل حول الركبتين وامشِ جانبيًا أو قطريًا بخطوات صغيرة."
+    },
+    {
+      "name": "Isometric Neck Exercise - Front And Back",
+      "name_ar": "تمرين ثبات الرقبة للأمام والخلف",
+      "instructions_ar": "اضغط يدك على الجبهة ثم خلف الرأس دون تحريك الرأس."
+    },
+    {
+      "name": "Isometric Neck Exercise - Sides",
+      "name_ar": "تمرين ثبات الرقبة الجانبي",
+      "instructions_ar": "اضغط يدك على جانب الرأس وقاوم دون تحريك الرأس ثم بدّل."
+    },
+    {
+      "name": "Outdoor Running",
+      "name_ar": "الجري في الهواء الطلق",
+      "instructions_ar": "اجرِ بإيقاع ثابت يسمح بالكلام على مسار مستوٍ وسجّل المسافة والمدة."
+    },
+    {
+      "name": "Outdoor Walking",
+      "name_ar": "المشي في الهواء الطلق",
+      "instructions_ar": "امشِ بخطوات سريعة ووضعية مستقيمة مع حركة طبيعية للذراعين."
+    },
+    {
+      "name": "Hiking",
+      "name_ar": "المشي الجبلي",
+      "instructions_ar": "امشِ في مسار به صعود ونزول مع تقصير الخطوة عند الصعود وثني الركبتين عند النزول."
+    },
+    {
+      "name": "Nordic Walking",
+      "name_ar": "المشي النوردي بالعصي",
+      "instructions_ar": "امشِ بالعصي وادفع الأرض بالعصا المقابلة للقدم الأمامية."
+    },
+    {
+      "name": "Swimming (Freestyle)",
+      "name_ar": "السباحة الحرة",
+      "instructions_ar": "اسبح الزحف على البطن بضربات طويلة وتنفس جانبي منتظم."
+    },
+    {
+      "name": "Swimming (Breaststroke)",
+      "name_ar": "سباحة الصدر",
+      "instructions_ar": "اسحب الذراعين للخارج والخلف ثم اركل ركلة الضفدع وانزلق قبل الضربة التالية."
+    },
+    {
+      "name": "Stair Climbing",
+      "name_ar": "صعود السلالم",
+      "instructions_ar": "اصعد الدرج بإيقاع ثابت مع وضع القدم كاملة على كل درجة."
+    },
+    {
+      "name": "Outdoor Cycling",
+      "name_ar": "ركوب الدراجة في الطريق",
+      "instructions_ar": "اركب بإيقاع ثابت مع ارتداء الخوذة وغيّر السرعات للحفاظ على المجهود."
+    },
+    {
+      "name": "Treadmill Sprint Intervals",
+      "name_ar": "فترات عدو على السير",
+      "instructions_ar": "بدّل بين عدو سريع قصير ومشي أو هرولة للاستشفاء."
+    },
+    {
+      "name": "Rowing Intervals",
+      "name_ar": "فترات تجديف",
+      "instructions_ar": "جدّف بقوة لفترة قصيرة ثم جدّف بخفة للاستشفاء مع ترتيب الدفع الساقين ثم الوركين ثم الذراعين."
+    },
+    {
+      "name": "Tabata Bodyweight Circuit",
+      "name_ar": "دائرة تاباتا بوزن الجسم",
+      "instructions_ar": "نفّذ 8 جولات من 20 ثانية عمل و10 ثوانٍ راحة بتمارين بسيطة متناوبة."
+    },
+    {
+      "name": "Bodyweight HIIT Circuit",
+      "name_ar": "دائرة هيت بوزن الجسم",
+      "instructions_ar": "تنقّل بين 4 إلى 6 تمارين بوزن الجسم لوقت محدد مع راحات قصيرة."
+    },
+    {
+      "name": "Kettlebell Swing Intervals",
+      "name_ar": "فترات أرجحة الكيتل بل",
+      "instructions_ar": "أرجح الكيتل بل خلال فترة العمل ثم استرح وكرّر بدفع الوركين."
+    },
+    {
+      "name": "Bear Crawl",
+      "name_ar": "زحف الدب",
+      "instructions_ar": "على اليدين والقدمين والركبتان مرفوعتان قليلًا ازحف للأمام والخلف بظهر مستوٍ."
+    },
+    {
+      "name": "Sprawls",
+      "name_ar": "السبرول",
+      "instructions_ar": "انزل بيديك إلى الأرض وارمِ ساقيك للخلف مع خفض الوركين ثم اقفز وانهض."
+    },
+    {
+      "name": "Plank Jacks",
+      "name_ar": "بلانك جاك",
+      "instructions_ar": "في وضع البلانك العالي افتح القدمين وأغلقهما بالقفز مع ثبات الحوض."
+    },
+    {
+      "name": "Squat Thrusts",
+      "name_ar": "سكوات ثراست",
+      "instructions_ar": "انزل وضع يديك على الأرض واقفز للخلف إلى البلانك ثم عد وانهض."
+    },
+    {
+      "name": "Wall Balls",
+      "name_ar": "رمي الكرة على الحائط",
+      "instructions_ar": "انزل في سكوات بالكرة ثم انهض وارمها نحو هدف على الحائط والتقطها."
+    },
+    {
+      "name": "Barbell Thruster",
+      "name_ar": "ثراستر بالبار",
+      "instructions_ar": "انزل في سكوات أمامي ثم ادفع البار فوق الرأس مستعينًا بقوة الصعود."
+    },
+    {
+      "name": "Box Step-Overs",
+      "name_ar": "الصعود فوق الصندوق والعبور",
+      "instructions_ar": "اصعد على الصندوق وانزل من الجهة الأخرى مع تبديل الساق القائدة."
+    },
+    {
+      "name": "Devil Press",
+      "name_ar": "ديفل برس",
+      "instructions_ar": "نفّذ بيربي على دمبلين ثم أرجحهما فوق الرأس بحركة واحدة."
+    },
+    {
+      "name": "Man Makers",
+      "name_ar": "مان ميكر",
+      "instructions_ar": "من البلانك على الدمبلين نفّذ ضغطة ورو لكل جهة ثم اقفز ونفّذ كلين وضغط."
+    },
+    {
+      "name": "Sandbag Clean",
+      "name_ar": "كلين بكيس الرمل",
+      "instructions_ar": "انحنِ وامسك الكيس ثم امدد الوركين بانفجار والتقطه على الصدر أو الكتف."
+    },
+    {
+      "name": "Kettlebell Swing",
+      "name_ar": "أرجحة الكيتل بل",
+      "instructions_ar": "انحنِ من الوركين وأرجع الكيتل بل للخلف ثم ادفع الوركين لترتفع إلى مستوى الصدر."
+    },
+    {
+      "name": "Suitcase Carry",
+      "name_ar": "حمل الحقيبة",
+      "instructions_ar": "احمل وزنًا ثقيلًا بيد واحدة وامشِ مستقيمًا دون الميل نحوه."
+    },
+    {
+      "name": "Overhead Carry",
+      "name_ar": "الحمل فوق الرأس",
+      "instructions_ar": "ثبّت الوزن فوق رأسك بذراع مستقيمة وامشِ مع شد الجذع."
+    },
+    {
+      "name": "Toes-to-Bar",
+      "name_ar": "القدمان إلى البار",
+      "instructions_ar": "تعلّق بالبار وارفع قدميك حتى تلمساه مع التحكم في التأرجح."
+    },
+    {
+      "name": "Double-Unders",
+      "name_ar": "القفز المزدوج بالحبل",
+      "instructions_ar": "اقفز بالحبل بحيث يمر مرتين تحت قدميك في كل قفزة."
+    },
+    {
+      "name": "Dead Hang",
+      "name_ar": "التعلّق الثابت",
+      "instructions_ar": "تعلّق بالبار بذراعين مستقيمتين لمدة محددة."
+    },
+    {
+      "name": "Lateral Lunge",
+      "name_ar": "الطعن الجانبي",
+      "instructions_ar": "اخطُ جانبًا واجلس على تلك الساق والأخرى مستقيمة ثم ادفع للعودة."
+    },
+    {
+      "name": "Curtsy Lunge",
+      "name_ar": "طعن الانحناءة",
+      "instructions_ar": "اخطُ بساق قطريًا خلف الأخرى وانزل في طعن ثم عد."
+    },
+    {
+      "name": "Wall Sit",
+      "name_ar": "الجلوس على الحائط",
+      "instructions_ar": "انزلق على الحائط حتى يوازي الفخذان الأرض واثبت."
+    },
+    {
+      "name": "Cossack Squat",
+      "name_ar": "سكوات القوزاق",
+      "instructions_ar": "من وقفة واسعة انزل على ساق والأخرى مستقيمة ثم بدّل."
+    },
+    {
+      "name": "Cat-Cow",
+      "name_ar": "القطة والبقرة",
+      "instructions_ar": "على اليدين والركبتين بدّل بين تقويس الظهر لأعلى وإرخائه مع تنفس بطيء."
+    },
+    {
+      "name": "Open Book Thoracic Rotation",
+      "name_ar": "دوران الصدر (الكتاب المفتوح)",
+      "instructions_ar": "استلقِ على جنبك وافتح الذراع العلوية إلى الجهة الأخرى مع تتبعها بالنظر."
+    },
+    {
+      "name": "90/90 Hip Switch",
+      "name_ar": "تبديل الورك 90/90",
+      "instructions_ar": "اجلس والركبتان بزاوية 90 لجهة ثم أدرهما للجهة الأخرى."
+    },
+    {
+      "name": "Deep Squat Hold",
+      "name_ar": "الثبات في السكوات العميق",
+      "instructions_ar": "انزل في سكوات عميق مريح والكعبان على الأرض والصدر مرفوع واثبت."
+    },
+    {
+      "name": "Shoulder Dislocates",
+      "name_ar": "تمرير العصا فوق الكتف",
+      "instructions_ar": "امسك حبلًا أو عصا بقبضة واسعة ومرّرها فوق الرأس إلى الخلف ثم أعدها."
+    },
+    {
+      "name": "Ankle Dorsiflexion Wall Drill",
+      "name_ar": "تمرين مرونة الكاحل على الحائط",
+      "instructions_ar": "في وضع نصف الجثو ادفع الركبة الأمامية نحو الحائط دون رفع الكعب."
+    },
+    {
+      "name": "Downward Dog",
+      "name_ar": "وضعية الكلب المتجه للأسفل",
+      "instructions_ar": "ادفع الوركين لأعلى وللخلف إلى شكل حرف V مقلوب واضغط الكعبين نحو الأرض."
+    },
+    {
+      "name": "Cobra Stretch",
+      "name_ar": "تمدد الكوبرا",
+      "instructions_ar": "استلقِ على بطنك وارفع صدرك بلطف والحوض على الأرض."
+    },
+    {
+      "name": "Pigeon Stretch",
+      "name_ar": "تمدد الحمامة",
+      "instructions_ar": "ضع الساق الأمامية عرضيًا ومد الأخرى للخلف ثم مِل للأمام بلطف."
+    },
+    {
+      "name": "Thread the Needle",
+      "name_ar": "إدخال الخيط في الإبرة",
+      "instructions_ar": "على اليدين والركبتين مرّر ذراعًا تحت الجسم ثم افتحها لأعلى."
+    },
+    {
+      "name": "Wall Slides",
+      "name_ar": "انزلاق الذراعين على الحائط",
+      "instructions_ar": "قف وظهرك وذراعاك على الحائط وحرّك الذراعين لأعلى وأسفل مع بقاء التلامس."
+    },
+    {
+      "name": "Scapular Push-Up",
+      "name_ar": "ضغط لوح الكتف",
+      "instructions_ar": "في وضع البلانك والذراعان مستقيمتان قرّب لوحي الكتف ثم باعدهما."
+    },
+    {
+      "name": "Prone Y-T-W Raise",
+      "name_ar": "رفع Y-T-W استلقاءً",
+      "instructions_ar": "استلقِ على بطنك وارفع الذراعين على شكل Y ثم T ثم W بوزن خفيف."
+    },
+    {
+      "name": "Terminal Knee Extension",
+      "name_ar": "فرد الركبة النهائي بالحبل",
+      "instructions_ar": "ضع الحبل خلف الركبة وافردها بالكامل ضد المقاومة ثم أرخِ ببطء."
+    },
+    {
+      "name": "Straight Leg Raise",
+      "name_ar": "رفع الساق المستقيمة",
+      "instructions_ar": "استلقِ وارفع الساق المستقيمة حتى مستوى الركبة المثنية."
+    },
+    {
+      "name": "Heel Slides",
+      "name_ar": "انزلاق الكعب",
+      "instructions_ar": "استلقِ واسحب الكعب نحوك ببطء لثني الركبة ثم أعده."
+    },
+    {
+      "name": "Eccentric Calf Raise",
+      "name_ar": "رفع السمانة اللامركزي",
+      "instructions_ar": "ارتفع على القدمين فوق درجة ثم انزل ببطء على قدم واحدة."
+    },
+    {
+      "name": "Chin Tucks",
+      "name_ar": "سحب الذقن للخلف",
+      "instructions_ar": "اسحب رأسك للخلف بشكل مستقيم كأنك تصنع ذقنًا مزدوجًا ثم أرخِ."
+    },
+    {
+      "name": "Glute Bridge March",
+      "name_ar": "المشي في وضع الجسر",
+      "instructions_ar": "ثبّت وضع الجسر وارفع قدمًا تلو الأخرى دون هبوط الحوض."
+    },
+    {
+      "name": "Copenhagen Plank",
+      "name_ar": "بلانك كوبنهاغن",
+      "instructions_ar": "في البلانك الجانبي ضع الساق العليا على بنش وارفع الحوض واثبت."
+    },
+    {
+      "name": "Single-Leg Balance",
+      "name_ar": "التوازن على ساق واحدة",
+      "instructions_ar": "قف على ساق واحدة والركبة مثنية قليلًا واثبت."
+    }
+  ]
+}

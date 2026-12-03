@@ -13,6 +13,7 @@ class ExerciseCategoryResource extends JsonResource
             'id' => $this->id,
             'slug' => $this->slug,
             'name' => $this->name,
+            'name_ar' => $this->name_ar,
             'sort_order' => $this->sort_order,
             'exercises_count' => (int) ($this->exercises_count ?? 0),
         ];

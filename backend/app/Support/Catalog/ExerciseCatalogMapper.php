@@ -25,9 +25,19 @@ class ExerciseCatalogMapper
         'Legs, Glutes & Calves Workouts' => 'legs',
         'Dance, Rhythm & Group Fitness' => 'cardio',
         'Cardio, HIIT & Combat' => 'cardio',
+        // Library expansion (free-exercise-db and in-house rows carry explicit attributes; these are only defaults).
+        'Arms Workouts' => 'biceps',
+        'Olympic Lifting & Power' => 'full_body',
+        'Plyometrics & Agility' => 'legs',
+        'Strongman' => 'full_body',
+        'Functional & CrossFit-Style' => 'full_body',
+        'Endurance Cardio' => 'cardio',
+        'HIIT & Conditioning' => 'cardio',
+        'Mobility & Stretching' => 'full_body',
+        'Rehab & Prehab' => 'full_body',
     ];
 
-    private const DURATION_CATEGORIES = ['Dance, Rhythm & Group Fitness', 'Cardio, HIIT & Combat'];
+    private const DURATION_CATEGORIES = ['Dance, Rhythm & Group Fitness', 'Cardio, HIIT & Combat', 'HIIT & Conditioning', 'Mobility & Stretching'];
 
     /** @return list<string> */
     public static function categories(): array
@@ -53,6 +63,10 @@ class ExerciseCatalogMapper
     {
         self::muscleGroup($category);
         $lower = mb_strtolower($name);
+
+        if ($category === 'Endurance Cardio') {
+            return ExerciseMetricType::DISTANCE_DURATION;
+        }
 
         if (in_array($category, self::DURATION_CATEGORIES, true)) {
             return ExerciseMetricType::DURATION;
@@ -90,6 +104,6 @@ class ExerciseCatalogMapper
             }
         }
 
-        return in_array($category, self::DURATION_CATEGORIES, true) ? ExerciseEquipment::OTHER : null;
+        return in_array($category, [...self::DURATION_CATEGORIES, 'Endurance Cardio'], true) ? ExerciseEquipment::OTHER : null;
     }
 }

@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ExerciseResource;
 use App\Models\Exercise;
 use App\Services\Training\ExerciseService;
-use App\Support\Database\LikeEscaper;
 use App\Support\Pagination\PaginationConfig;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,7 +41,7 @@ class ExerciseController extends Controller
 
         $query = $this->exercises->visibleTo($request->user(), $includeCustom)
             ->when($term !== '', function ($query) use ($term) {
-                LikeEscaper::whereContains($query, ['name'], $term);
+                ExerciseService::whereNameMatches($query, $term);
             })
             ->when(isset($filters['difficulty']), fn ($query) => $query->where('difficulty', $filters['difficulty']))
             ->when($request->boolean('approved_only'), fn ($query) => $query->where('is_public', true))

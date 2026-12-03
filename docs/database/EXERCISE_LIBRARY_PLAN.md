@@ -1,90 +1,80 @@
-# Exercise library: completion plan (EN/AR)
+# Exercise library: bilingual library (EN/AR)
 
-Status: 2026-12-03. **Nothing was imported and no schema was changed.** Two decisions are pending (end of this doc).
+Status: 2026-12-03. Implemented on `staging`. It has run only against the SQLite test database (and the local E2E database, if that run happened). **Nothing has been imported into Neon.** The owner runs the commands at the end of this doc.
 
-## Current pipeline (unchanged)
+## Pipeline
 
-| Step | Command | Data | Behaviour |
-|---|---|---|---|
-| Catalog (names, categories) | `php artisan exercises:import-catalog [--apply]` | `database/data/exercise_catalog.json`: 173 rows, **164 unique names** (9 names are listed under two categories, e.g. *Face Pull*), 8 categories. Source: the owner workbook `mobile/Complete_World_Workout_Exercises.xlsx`. | Dry run by default. Deduplicates by case-insensitive name; links an existing exercise to each extra category. |
-| Detail content | `php artisan exercises:import-content [--apply --operator="…"]` | `database/data/exercise_content.json`: 163 entries, AI-drafted, `status: draft`. | Fills only empty fields; never touches `reviewed` content; audited. |
-| Report | `php artisan exercises:content-report` | Read-only. | |
-
-**Coverage today:** every unique catalog name has English description, instructions, muscles, mistakes and safety notes, all **draft** until a coach reviews them. **Arabic: none.** There is no Arabic column on `exercises`.
-
-## Gap 1: Arabic (needs a schema change, proposed by `database-specialist`, not written)
-
-Proposed additive migration `2026_12_04_100001_add_arabic_fields_to_exercises_table`. Every new column is nullable:
-
-- **Arabic content:** `name_ar`, `name_ar_normalized`, `description_ar`, `instructions_ar`, `common_mistakes_ar` (json), `safety_notes_ar` (json).
-- **Arabic review state:** `content_ar_status` (`null` / `draft` / `reviewed`), `content_ar_reviewed_at`, `content_ar_reviewed_by` (FK to `users`, null on delete).
-- **Indexes:** btree on `name_ar_normalized` and `content_ar_status`. On PostgreSQL only: a `pg_trgm` GIN index plus CHECK constraints, following the pattern the foods migrations already use.
-- **Arabic has its own review status.** An English review must never mark unreviewed Arabic as reviewed, and importing Arabic must never push reviewed English back to draft.
-- **No Arabic unique index.** The English unique index already identifies each exercise, and two exercises may legitimately share an Arabic name.
-- **No backfill in the migration.** `down()` refuses to run while reviewed Arabic exists.
-- **Optional:** `exercise_categories.name_ar`, only if categories are shown in the apps.
-
-**After approval:**
-- Write the migration and model casts.
-- Add `ExerciseArabicImporter` and the command `exercises:import-arabic {file} [--apply --operator=…]`. Dry run by default. It writes only the `*_ar` columns, only where `content_ar_status` is null or `draft`, normalizes with `FoodTextNormalizer`, and is audited. It reads a curated `database/data/exercise_content_ar.json` keyed by the English name.
-- Change the API: add `name_ar` and the Arabic fields, **falling back to English** while the Arabic is not reviewed, with a `content_ar_status` flag so the app can label draft text. This is an additive contract change. Arabic safety text is medical-adjacent, so draft Arabic should be labelled as unreviewed.
-- Add tests in the application layer (SQLite in-memory).
-
-## Gap 2: more exercises (needs a source decision)
-
-| Source | License | Verdict |
+| Step | Command (dry run unless `--apply`) | Writes |
 |---|---|---|
-| Exercise **names** and muscle/equipment facts | Facts, not copyrightable | ✅ Always usable |
-| Our own drafted text (EN + AR, written in-house or AI-drafted, imported as `draft`, coach-reviewed) | Ours | ✅ **Recommended.** No third-party terms, no download. |
-| `free-exercise-db` (GitHub, about 800 exercises, JSON) | States *Unlicense* (public domain) | ⚠️ Usable **if** the LICENSE file confirms it at download time. Use names and fields only, no images (uploads are off and image provenance is unclear). **Downloading needs your approval** (about 1 MB JSON without images). |
-| wger exercise database | Exercise text under **CC BY-SA** | ⚠️ Share-alike: adapted text would have to stay CC BY-SA with attribution. Not recommended for a premium closed app. |
-| ExRx, Bodybuilding.com, Muscle & Strength, YouTube transcripts, etc. | All rights reserved | ⛔ Never |
+| 1. Catalog | `exercises:import-catalog` | Categories, public exercises and category links. Matches names case-insensitively and never modifies an existing exercise. |
+| 2. English content | `exercises:import-content --operator=…` | Fills empty English detail fields as `draft`. Never touches reviewed content. |
+| 3. Arabic content | `exercises:import-arabic --operator=…` | Fills empty `*_ar` fields as Arabic `draft`, plus category `name_ar`. Never touches Arabic-reviewed exercises or any English field. Audited (`exercise_arabic.imported`). |
 
-**Dedupe rule** (the importer already enforces it): a case-insensitive, trimmed English name matches one public exercise (`2026_11_11_100006_unique_public_exercise_names`). New names that differ only in brackets or abbreviations (*Romanian Deadlift (RDL)* vs *Romanian Deadlift*) are merged in the curated file before import, not by the importer.
+The data files are in `backend/database/data/`:
 
-## Neon `--apply` commands (for you to run; direct host, see `docs/deployment/VERCEL_NEON_TESTING.md` § "Running admin commands")
+| File | Rows | Source |
+|---|---|---|
+| `exercise_catalog.json` | 478 rows: 468 unique exercises in 17 categories | See `sources` in the file and the provenance section below. |
+| `exercise_content.json` | 468 entries | English. AI-drafted for the workbook rows; free-exercise-db muscles, level and steps for those rows; in-house drafts for the gap rows. |
+| `exercise_content_ar.json` | 468 exercises, 17 categories | Arabic names and short instructions, written for the project. |
 
-Run these in order, after `php artisan db:show` confirms the host has no `-pooler`. Each one is a dry run first. Read the table it prints, then repeat it with `--apply`.
+## Arabic schema (migration `2026_12_04_100001_add_arabic_fields_to_exercises_table`, additive)
 
-1. Catalog, dry run:
+- **`exercises` gains these nullable columns:**
+  - content: `name_ar`, `name_ar_normalized`, `description_ar`, `instructions_ar`, `common_mistakes_ar` (json), `safety_notes_ar` (json);
+  - review state: `content_ar_status` (`null` / `draft` / `reviewed`), `content_ar_reviewed_at`, `content_ar_reviewed_by` (FK to `users`, restrict on delete).
+- **`exercise_categories` gains `name_ar`.**
+- **Indexes:** btree on `name_ar_normalized` and `content_ar_status`.
+- **PostgreSQL only:**
+  - `CREATE EXTENSION IF NOT EXISTS pg_trgm`;
+  - a GIN trigram index on `name_ar_normalized`;
+  - CHECKs on the status values, on reviewed rows having a reviewer and a review time, and on the JSON arrays.
+- **No backfill and no unique index on the Arabic name.**
+- **`down()` refuses to run while any Arabic data exists.**
 
-```powershell
-php artisan exercises:import-catalog
-```
+## Rules
 
-2. Catalog, apply:
+- **Arabic has its own review state:**
+  - An admin edit to Arabic text sets `content_ar_status=draft`, and if it was reviewed, the review is cleared.
+  - English edits never touch the Arabic state, and the reverse is also true.
+  - Only the admin action **Mark Arabic content as reviewed** (`POST /admin/exercises/{id}/review-arabic`, audited as `exercise.content_ar_reviewed`) sets `reviewed`. It needs an Arabic name plus an Arabic description or Arabic instructions.
+- **The client can never write the Arabic state.** `content_ar_*` and `name_ar_normalized` are `prohibited` in the admin requests. `name_ar_normalized` is derived on save with `FoodTextNormalizer`.
+- **API (additive):**
+  - `ExerciseResource` adds `name_ar`, `description_ar`, `instructions_ar`, `common_mistakes_ar`, `safety_notes_ar`, `content_ar_status`, and `name_ar` on each category.
+  - `ExerciseCategoryResource` adds `name_ar`.
+  - The fields are returned as stored. The apps fall back to the English field when an Arabic field is null, and label draft Arabic (`content_ar_status != reviewed`) as unreviewed.
+- **Search:** `GET /api/v1/exercises?q=` and the admin search match the English name, or the normalized Arabic name. Hamza, ta marbuta, alef maksura and diacritic variants all match.
+- **Tests:** `ExerciseArabicContentTest` (12 tests) and `ExerciseShippedDataImportTest::test_expansion_rows_keep_their_explicit_attributes_and_arabic_imports_completely`.
 
-```powershell
-php artisan exercises:import-catalog --apply
-```
+## Provenance
 
-3. Content, dry run:
+| Source | Version | License | What we use |
+|---|---|---|---|
+| Owner workbook `mobile/Complete_World_Workout_Exercises.xlsx` | as shipped | Owner-provided | 163 exercises, 8 categories |
+| [free-exercise-db](https://github.com/yuhonas/free-exercise-db) `dist/exercises.json` | commit `f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5` (2026-09-27). File SHA-256 `5bb747e3…40bf`; LICENSE.md SHA-256 `6b0382b1…d17e` | **Unlicense** (public-domain dedication), verified in `LICENSE.md` at that commit | 250 curated exercises: names, primary and secondary muscles, level, equipment, English step instructions. **No images.** The download was treated as data: it went to its own empty directory, was read by a separate build script, and nothing in it was executed. |
+| In-house (AI-assisted drafts written for the project) | 2026-12-03 | Project-owned | 55 gap exercises: endurance cardio with distance and duration, HIIT, functional and CrossFit-style, mobility, rehab and prehab, plus a few leg movements. All Arabic names and short Arabic instructions. A one-line English description for the expansion rows, built from their structured attributes. |
 
-```powershell
-php artisan exercises:import-content
-```
+**How the selection was made:**
+- **Dedupe:**
+  - 23 free-exercise-db names matched the workbook exactly;
+  - near-duplicates were dropped by hand (for example *Barbell Bench Press - Medium Grip* vs *Flat Barbell Bench Press*, and *Pullups*);
+  - the build script asserts that no name repeats case-insensitively.
+- **Curation:** obscure variants, behind-the-neck movements and duplicate grips were left out. The remaining about 570 free-exercise-db entries can be added in a later batch with the same build.
+- **Attributes:** each expansion row carries explicit `muscle_group`, `equipment` and `metric_type`. The keyword mapper stays the fallback for workbook rows.
+  - `distance_duration`: endurance cardio and strongman carries or drags;
+  - `duration`: HIIT, mobility and holds;
+  - `weight_reps`: loaded lifts;
+  - `bodyweight_reps`: everything else.
+- **Review:** everything imports as `draft` (English) or Arabic `draft`. A qualified coach or admin reviews each exercise in the dashboard. Arabic safety text is medical-adjacent, so draft Arabic must stay labelled as unreviewed in the apps.
 
-4. Content, apply:
+## Neon commands
 
-```powershell
-php artisan exercises:import-content --apply --operator="<your name or email>"
-```
+The ordered list with expected row counts is in the release report of 2026-12-03 (Part C). Use the direct host only; see `docs/deployment/VERCEL_NEON_TESTING.md`.
 
-5. Arabic, only after the migration is approved, written and deployed:
-
-```powershell
-php artisan exercises:import-arabic database/data/exercise_content_ar.json --apply --operator="<your name or email>"
-```
-
-## Storage estimate (Neon free plan: 1 GB per project, see RENDER_NEON_TESTING.md)
+## Storage estimate (Neon free plan: 0.5 GB per project)
 
 | Data | Rows | Approx. size incl. indexes |
 |---|---|---|
-| Current catalog + EN content | 164 exercises, 173 category links | about 0.6 MB |
-| + Arabic columns and trigram index | 164 | +about 0.6 MB |
-| Expansion to about 800 exercises, EN + AR | 800 | about 6 MB |
+| Catalog + English content | 468 exercises, 478 links, 17 categories | about 2 MB |
+| Arabic columns + trigram index | 468 | about 1 MB |
 | Images | none stored (`UPLOADS_ENABLED=false`) | 0 |
-
-**Pending decisions:**
-1. Approve the Arabic migration.
-2. Choose the expansion source: in-house drafted (recommended), or approve the `free-exercise-db` download.
