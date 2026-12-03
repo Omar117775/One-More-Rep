@@ -197,7 +197,7 @@ class UsdaFoodImporter
         $stats = [
             'datasets' => 0, 'foods_read' => 0, 'duplicate_source_ids' => 0, 'foods_created' => 0, 'foods_updated' => 0, 'foods_unchanged' => 0,
             'skipped_reviewed' => 0, 'skipped_deleted' => 0, 'skipped_incomplete' => 0, 'skipped_out_of_range' => 0,
-            'portions_created' => 0, 'portions_updated' => 0, 'foods_without_portions' => 0, 'atwater_energy' => 0,
+            'portions_created' => 0, 'portions_updated' => 0, 'foods_without_portions' => 0, 'atwater_energy' => 0, 'energy_inconsistent' => 0,
             'with_fiber' => 0, 'with_sugars' => 0, 'with_sat_fat' => 0, 'with_sodium' => 0, 'sugars_from_1063' => 0,
             'carbs_negative_set_to_zero' => 0, 'release' => '', 'problems' => [], 'adjustments' => [],
         ];
@@ -514,6 +514,12 @@ class UsdaFoodImporter
         }
         if (! isset($values['kcal'])) {
             $stats['atwater_energy']++;
+        }
+        // Measured data is flagged, never rejected or changed: alcohol and polyols legitimately break the 4/4/9 estimate.
+        $gate = AtwaterEnergyGate::check($profile['kcal'], $profile['protein_g'], $profile['carbs_g'], $profile['fat_g'], $profile['fiber_g']);
+        if (! $gate['ok']) {
+            $stats['energy_inconsistent']++;
+            $stats['problems'][] = "FDC {$fdcId}: stated {$profile['kcal']} kcal vs Atwater estimate {$gate['expected_kcal']} kcal (flagged for review; imported unchanged).";
         }
         if (! isset($values['sugars_g']) && isset($values['sugars_total_1063'])) {
             $stats['sugars_from_1063']++;

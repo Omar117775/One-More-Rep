@@ -366,6 +366,11 @@ class ArabDishImporter
         if ($row['fiber_g'] !== '' && (! is_numeric($row['fiber_g']) || (float) $row['fiber_g'] < 0 || (float) $row['fiber_g'] > 100)) {
             return 'fiber_g must be empty or a number from 0 to 100';
         }
+        // Our own estimates must add up: stated kcal within the Atwater tolerance of protein/carbs/fat (AtwaterEnergyGate).
+        $energy = AtwaterEnergyGate::check((float) $row['kcal'], (float) $row['protein_g'], (float) $row['carbs_g'], (float) $row['fat_g'], $row['fiber_g'] !== '' ? (float) $row['fiber_g'] : null);
+        if (! $energy['ok']) {
+            return sprintf('kcal %s is inconsistent with protein, carbs and fat (Atwater estimate %s kcal, off by %s kcal)', $row['kcal'], $energy['expected_kcal'], $energy['deviation_kcal']);
+        }
         $portion = [$row['portion_name_en'], $row['portion_name_ar'], $row['portion_grams']];
         if (count(array_filter($portion, fn ($v) => $v !== '')) !== 0) {
             if (in_array('', $portion, true) || mb_strlen($row['portion_name_en']) > 120 || mb_strlen($row['portion_name_ar']) > 120

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\Nutrition\Food\FoodHealthRating;
 use App\Support\Catalog\FoodCategoryNames;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -34,6 +35,10 @@ class FoodResource extends JsonResource
                 'sugars_g' => $this->sugars_g,
                 'sat_fat_g' => $this->sat_fat_g,
             ],
+            // Additive (2026-12-03): documented nutrient-profile tag from the stored values (FoodHealthRating); not advice.
+            'health_rating' => FoodHealthRating::rate([
+                'fat_g' => $this->fat_g, 'sat_fat_g' => $this->sat_fat_g, 'sugars_g' => $this->sugars_g, 'sodium_mg' => $this->sodium_mg,
+            ], FoodHealthRating::isDrinkCategory($this->category)),
             'data_quality' => $this->data_quality->value,
             'source' => [
                 'type' => $this->source->value,

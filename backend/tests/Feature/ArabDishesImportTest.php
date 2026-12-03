@@ -150,11 +150,14 @@ class ArabDishesImportTest extends FeatureTestCase
             'bad-kind,"Bad kind",كشري,,,Snacks,ingredient,100,1,1,1,,,,,estimate,"Estimate x"',
             'bad-q,"Bad quality",كشري,,,Snacks,dish,100,1,1,1,,,,,measured,"Estimate x"',
             'bad-portion,"Bad portion",كشري,,,Snacks,dish,100,1,1,1,,plate,,,estimate,"Estimate x"',
-            'ok-row,"OK row",كشري,,,Snacks,dish,100,1,1,1,,,,,estimate,"Estimate x"',
+            'bad-energy,"Bad energy",كشري,,,Snacks,dish,400,1,1,1,,,,,estimate,"Estimate x"',
+            'ok-row,"OK row",كشري,,,Snacks,dish,100,10,10,2.2,,,,,estimate,"Estimate x"',
         ]);
         $this->assertSame(0, $this->importFile($file, true));
         $this->assertSame(['ok-row'], Food::query()->pluck('source_ref')->all());
-        $this->assertStringContainsString('rows invalid', Artisan::output());
+        $output = Artisan::output();
+        $this->assertStringContainsString('rows invalid', $output);
+        $this->assertStringContainsString('inconsistent with protein, carbs and fat', $output);
     }
 
     public function test_shipped_dataset_imports_on_sqlite_and_is_searchable(): void
