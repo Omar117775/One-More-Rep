@@ -19,14 +19,16 @@
         <x-table>
             <tbody>
                 <tr><th>{{ __('User') }}</th><td>{{ $payment->user?->name }} (<bdi><bdi>{{ $payment->user?->email }}</bdi></bdi>) — {{ Label::of($payment->account_type->value) }}</td></tr>
-                <tr><th>{{ __('Plan') }}</th><td>{{ $payment->plan_name }} ({{ $payment->duration_value }} {{ $payment->duration_unit }})</td></tr>
+                <tr><th>{{ __('Plan') }}</th><td>{{ $payment->plan_name }} ({{ $payment->duration_value }} {{ Label::lower($payment->duration_unit) }})</td></tr>
                 @if ($payment->service)
                     <tr><th>{{ __('Service / coach') }}</th><td>{{ __(':service coaching — :coachDisplayName (relationship #:relationship_id)', ['service' => Label::of($payment->service->value), 'coachDisplayName' => $payment->coachDisplayName() ?? '—', 'relationship_id' => $payment->relationship_id]) }}</td></tr>
                 @endif
                 <tr><th>{{ __('Price') }}</th><td>{{ $money($payment->price_minor) }}</td></tr>
-                <tr><th>{{ __('Discount') }}</th><td>{{ $payment->discount_id ? '− '.$money($payment->discount_minor) : __('None') }}</td></tr>
+                {{-- E2E 2026-12-03: "Discount: none" sat above the voucher line. The legacy id-based discount row is shown only without a voucher. --}}
                 @if ($payment->voucher_code)
                     <tr><th>{{ __('Voucher') }}</th><td><code>{{ $payment->voucher_code }}</code> ({{ rtrim(rtrim(number_format($payment->voucher_percent_bp / 100, 2, '.', ''), '0'), '.') }}%) — − {{ $money($payment->discount_minor) }}</td></tr>
+                @else
+                    <tr><th>{{ __('Discount') }}</th><td>{{ $payment->discount_id ? '− '.$money($payment->discount_minor) : __('None') }}</td></tr>
                 @endif
                 @if ($payment->gateway)
                     <tr><th>{{ __('Gateway') }}</th><td>@if ($payment->gateway === 'mock')<span class="badge badge-gold">{{ __('Test payment') }}</span> @endif{{ __(':gateway — reference :reference, order :gateway_order_id, transaction :gateway_transaction_id', ['gateway' => Label::of($payment->gateway), 'reference' => $payment->reference, 'gateway_order_id' => $payment->gateway_order_id ?? '—', 'gateway_transaction_id' => $payment->gateway_transaction_id ?? '—']) }}@if ($payment->failure_reason) — {{ $payment->failure_reason }}@endif</td></tr>
@@ -44,7 +46,7 @@
                         {{ __('None uploaded') }}
                     @endif
                 </td></tr>
-                <tr><th>{{ __('Submitted') }}</th><td>{{ $payment->submitted_at?->utc()->format('Y-m-d H:i') ?? '-' }}{{ $payment->submitted_at ? ' UTC' : '' }}</td></tr>
+                <tr><th>{{ __('Submitted at') }}</th><td>{{ $payment->submitted_at?->utc()->format('Y-m-d H:i') ?? '-' }}{{ $payment->submitted_at ? ' UTC' : '' }}</td></tr>
                 @if ($payment->reviewed_at)
                     <tr><th>{{ __('Reviewed') }}</th><td>{{ __(':utc UTC by :name', ['utc' => $payment->reviewed_at->utc()->format('Y-m-d H:i'), 'name' => $payment->reviewer?->name]) }}</td></tr>
                 @endif
@@ -85,7 +87,7 @@
                     @endforeach
                 </tbody>
             </x-table>
-            <p class="text-muted fs-secondary p-lg">{{ __('Refunded so far:') }} <strong>{{ $money($payment->refunded_minor) }}</strong> {{ __('(:refund_status). The receipt is unchanged.', ['refund_status' => $payment->refund_status]) }}</p>
+            <p class="text-muted fs-secondary p-lg">{{ __('Refunded so far:') }} <strong>{{ $money($payment->refunded_minor) }}</strong> {{ __('(:refund_status). The receipt is unchanged.', ['refund_status' => Label::lower($payment->refund_status)]) }}</p>
         </x-card>
     @endif
 
@@ -95,16 +97,15 @@
                 <p class="text-muted fs-secondary mb-md">
                     {{ __('The refund is sent to the provider and stays pending until the provider confirms it. A confirmed full refund cancels the subscription or service this payment bought; a partial refund keeps access. Receipts are never changed.') }}
                 </p>
-                <form class="flex gap-sm flex-wrap" action="{{ route('admin.payments.refunds.store', $payment->id) }}" method="POST" data-confirm="{{ __('Send this refund to the provider? This cannot be undone.') }}">
+                <form class="form-stack maxw-lg" action="{{ route('admin.payments.refunds.store', $payment->id) }}" method="POST" data-confirm="{{ __('Send this refund to the provider? This cannot be undone.') }}">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                    <select aria-label="{{ __('Kind') }}" class="field" name="kind">
-                        <option value="refund">{{ __('Refund') }}</option>
-                        <option value="void">{{ __('Void (whole payment)') }}</option>
-                    </select>
-                    <input aria-label="{{ __('Amount to refund (e.g. 150.00)') }}" class="field" type="text" name="amount" inputmode="decimal" placeholder="{{ __('Amount to refund (e.g. 150.00)') }}">
-                    <input aria-label="{{ __('Reason (required)') }}" class="field minw-md" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="{{ __('Reason (required)') }}">
-                    <button type="submit" class="btn-outline">{{ __('Send refund') }}</button>
+                    <div class="form-row">
+                        <x-form.select name="kind" id="f-refund-kind" :label="__('Kind')" :options="['refund' => __('Refund'), 'void' => __('Void (whole payment)')]" />
+                        <x-form.input name="amount" id="f-refund-amount" :label="__('Amount to refund (e.g. 150.00)')" inputmode="decimal" />
+                    </div>
+                    <x-form.input name="reason" id="f-refund-reason" :label="__('Reason (required)')" required minlength="3" maxlength="1000" />
+                    <div class="form-actions"><button type="submit" class="btn-outline">{{ __('Send refund') }}</button></div>
                 </form>
             </div>
         </x-card>

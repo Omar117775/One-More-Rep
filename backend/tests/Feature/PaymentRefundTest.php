@@ -386,4 +386,58 @@ class PaymentRefundTest extends FeatureTestCase
 
         $this->assertSame(SubscriptionStatus::CANCELED, Subscription::query()->where('payment_id', $payment->id)->sole()->status);
     }
+
+    /** E2E 2026-12-03: an over-refund on the dashboard was explained only in the page banner, never under the amount field. */
+    public function test_dashboard_amount_errors_are_shown_under_the_amount_field_and_nothing_is_refunded(): void
+    {
+        $payment = $this->paid();
+
+        foreach (['900.00', '0'] as $amount) {
+            $html = $this->actingAs($this->admin)->from("/admin/payments/{$payment->id}")->followingRedirects()
+                ->post("/admin/payments/{$payment->id}/refunds", ['kind' => 'refund', 'amount' => $amount, 'reason' => 'QA over-refund', 'idempotency_key' => (string) Str::uuid()])
+                ->assertOk()->getContent();
+
+            $this->assertStringContainsString('id="f-refund-amount-error"', $html, $amount);
+            $this->assertMatchesRegularExpression('/name="amount"[^>]*value="'.preg_quote($amount, '/').'"|value="'.preg_quote($amount, '/').'"[^>]*name="amount"/s', $html, $amount);
+        }
+
+        $this->assertSame(0, PaymentRefund::query()->where('payment_id', $payment->id)->count());
+        $this->assertSame('paid', $payment->fresh()->status->value);
+    }
+
+    public function test_a_rerendered_refund_form_never_reuses_the_submitted_idempotency_key(): void
+    {
+        $payment = $this->paid();
+        $key = (string) Str::uuid();
+
+        $html = $this->actingAs($this->admin)->from("/admin/payments/{$payment->id}")->followingRedirects()
+            ->post("/admin/payments/{$payment->id}/refunds", ['kind' => 'refund', 'amount' => '900.00', 'reason' => 'QA over-refund', 'idempotency_key' => $key])
+            ->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/name="idempotency_key" value="[0-9a-f-]{36}"/', $html);
+        $this->assertStringNotContainsString($key, $html);
+    }
+
+    public function test_a_refused_void_is_reported_in_the_banner_not_under_the_amount_field(): void
+    {
+        $payment = $this->paid();
+        $this->refund($payment, ['amount' => '100.00'])->assertCreated();
+
+        $response = $this->actingAs($this->admin)->from("/admin/payments/{$payment->id}")
+            ->post("/admin/payments/{$payment->id}/refunds", ['kind' => 'void', 'reason' => 'QA void after refund', 'idempotency_key' => (string) Str::uuid()]);
+
+        $response->assertSessionHas('error')->assertSessionDoesntHaveErrors('amount');
+    }
+
+    /** E2E 2026-12-03: the Arabic payment page said "(partial)" in English after a partial refund. */
+    public function test_the_refund_summary_names_the_refund_state_in_arabic(): void
+    {
+        $payment = $this->paid();
+        $this->refund($payment, ['amount' => '100.00'])->assertCreated();
+
+        $html = $this->actingAs($this->admin)->withUnencryptedCookie('omr_locale', 'ar')->get("/admin/payments/{$payment->id}")->assertOk()->getContent();
+
+        $this->assertStringContainsString('(جزئي)', $html);
+        $this->assertStringNotContainsString('(partial)', $html);
+    }
 }

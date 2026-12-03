@@ -122,12 +122,17 @@ class AdminPaymentController extends Controller
         $amount = $kind === PaymentRefund::KIND_VOID ? null : Money::parseMajor((string) $data['amount']);
 
         if ($kind === PaymentRefund::KIND_REFUND && ($amount === null || $amount <= 0)) {
-            return redirect()->route('admin.payments.show', $id)->with('error', __('Enter a refund amount greater than zero.'));
+            return redirect()->route('admin.payments.show', $id)->withInput()->withErrors(['amount' => __('Enter a refund amount greater than zero.')]);
         }
 
         try {
             $refund = $refunds->request($request->user(), $payment, $kind, $amount, $data['reason'], $data['idempotency_key'] ?? null);
         } catch (ApiException $e) {
+            // An amount problem of a refund belongs under the amount field (a void has no amount) (E2E 2026-12-03); anything else is about the payment as a whole.
+            if ($kind === PaymentRefund::KIND_REFUND && in_array($e->errorCode, ['refund_amount_invalid', 'refund_amount_exceeds_remaining'], true)) {
+                return redirect()->route('admin.payments.show', $id)->withInput()->withErrors(['amount' => $e->getMessage()]);
+            }
+
             return redirect()->route('admin.payments.show', $id)->with('error', $e->getMessage());
         }
 

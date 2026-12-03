@@ -80,4 +80,41 @@ class AdminPaymentListStatusesTest extends FeatureTestCase
             $this->get('/admin/payments?status='.$status)->assertOk();
         }
     }
+
+    /** E2E 2026-12-03: the payment detail showed the plan duration as "(1 months)" in English on the Arabic page. */
+    public function test_payment_detail_shows_the_plan_duration_unit_in_arabic(): void
+    {
+        $payment = $this->fullyDiscounted();
+
+        $html = $this->actingAs($this->admin)->withUnencryptedCookie('omr_locale', 'ar')->get("/admin/payments/{$payment->id}")->assertOk()->getContent();
+
+        $this->assertStringContainsString('('.$payment->duration_value.' '.__('months', [], 'ar').')', $html);
+        $this->assertStringNotContainsString(' months)', $html);
+    }
+
+    /** E2E 2026-12-03: the coach subscription page passed the raw unit ("months") into an Arabic sentence. */
+    public function test_coach_subscription_plans_show_the_duration_unit_in_arabic(): void
+    {
+        $this->makePlan('coach', ['price_minor' => 20000, 'created_by' => $this->admin->id]);
+
+        $html = $this->actingAs($this->createCoach())->withUnencryptedCookie('omr_locale', 'ar')->get('/coach/subscription')->assertOk()->getContent();
+
+        $this->assertStringContainsString(__('months', [], 'ar'), $html);
+        $this->assertDoesNotMatchRegularExpression('/\d+ months/', $html);
+    }
+
+    /** E2E 2026-12-03: the coach subscription page mixed English into Arabic ("التمرين included", "التمرين and التغذية"). */
+    public function test_coach_subscription_features_and_plan_includes_are_fully_arabic(): void
+    {
+        $this->makePlan('coach', ['price_minor' => 20000, 'created_by' => $this->admin->id, 'includes_workout' => true, 'includes_nutrition' => true]);
+
+        $coach = $this->createCoach();
+        $this->giveSubscription($coach, 'active', null, 30);
+
+        $html = $this->actingAs($coach)->withUnencryptedCookie('omr_locale', 'ar')->get('/coach/subscription')->assertOk()->getContent();
+
+        $this->assertStringContainsString('يشمل التمرين والتغذية', $html);
+        $this->assertStringContainsString('الميزات: التمرين مشمول', $html);
+        $this->assertDoesNotMatchRegularExpression('/(التمرين|التغذية) (included|not included|and)/u', $html);
+    }
 }

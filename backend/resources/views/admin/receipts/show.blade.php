@@ -17,11 +17,11 @@
             <tbody>
                 <tr><th>{{ __('Issued') }}</th><td>{{ __(':utc UTC', ['utc' => $receipt->issued_at->utc()->format('Y-m-d H:i')]) }}</td></tr>
                 <tr><th>{{ __('Customer') }}</th><td>{{ $receipt->customer_name }} ({{ $receipt->customer_email }})</td></tr>
-                <tr><th>{{ __('Plan') }}</th><td>{{ $receipt->plan_name }} ({{ $receipt->duration_value }} {{ $receipt->duration_unit }})</td></tr>
+                <tr><th>{{ __('Plan') }}</th><td>{{ $receipt->plan_name }} ({{ $receipt->duration_value }} {{ Label::lower($receipt->duration_unit) }})</td></tr>
                 @if ($receipt->payment?->service)
                     <tr><th>{{ __('Service / coach') }}</th><td>{{ __(':service coaching — :coachDisplayName', ['service' => Label::of($receipt->payment->service->value), 'coachDisplayName' => $receipt->payment->coachDisplayName() ?? '—']) }}</td></tr>
                 @endif
-                <tr><th>{{ __('Payment method') }}</th><td>{{ $receipt->method ? Label::words($receipt->method) : __('Not required') }}</td></tr>
+                <tr><th>{{ __('Payment method') }}</th><td>@php($receiptMethod = $receipt->payment_method ?? $receipt->method){{ $receiptMethod ? Label::words($receiptMethod) : __('Not required') }}</td></tr>
             </tbody>
         </x-table>
         <x-table>

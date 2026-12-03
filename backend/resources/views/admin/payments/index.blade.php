@@ -45,7 +45,7 @@
         </x-slot:actions>
         <x-table>
             <thead>
-                <tr><th>#</th><th>{{ __('Submitted') }}</th><th>{{ __('User') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Service / coach') }}</th><th>{{ __('Method') }}</th><th>{{ __('Due') }}</th><th>{{ __('Status') }}</th><th>{{ __('Receipt') }}</th><th>{{ __('Action') }}</th></tr>
+                <tr><th>#</th><th>{{ __('Submitted at') }}</th><th>{{ __('User') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Service / coach') }}</th><th>{{ __('Method') }}</th><th>{{ __('Due') }}</th><th>{{ __('Status') }}</th><th>{{ __('Receipt') }}</th><th>{{ __('Action') }}</th></tr>
             </thead>
             <tbody>
                 @forelse ($payments as $payment)
