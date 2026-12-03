@@ -78,4 +78,4 @@ Legend: **C/R/U/D** = create / read / update / delete. ✅ = allowed. ⛔ = deni
 
 - **Super admin and private records:** by design, the super admin has no API to read a trainee's private training or nutrition records. Support access would need a new, audited endpoint, which is a product decision.
 - **Programs with history:** `CrudOwnershipMatrixTest` doesn't assert deletion of a trainee-own program that already has logged sessions. That rule is covered by `TraineeOwnedProgramTest`.
-- **Hosted smoke test** against `https://one-more-rep-psi.vercel.app/api/v1` has **not run yet**. It is waiting for owner approval and is limited to `/health`, public endpoints and validation-only calls.
+- **Hosted smoke test** against `https://one-more-rep-psi.vercel.app` **passed on 2026-12-03** (read-only: health, validation-only calls, 401 without a token, guest redirects, security headers). See `docs/qa/e2e/HOSTED_SMOKE_20261203.md`.

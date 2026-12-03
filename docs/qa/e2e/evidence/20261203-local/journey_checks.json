@@ -1,0 +1,251 @@
+{
+ "base": "http://localhost:8010",
+ "run_at": "2026-12-03T20:51:06Z",
+ "passed": 27,
+ "total": 27,
+ "checks": [
+  {
+   "area": "auth",
+   "check": "login super_admin",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T20:49:58.000000Z\", \"user\": {\"id\": 1, \"name\": \"QA Super Admin e2e1203\", \"email\": \"qa-admin-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:07+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T20:49:58+00:00\", \"roles\": [\"super_admin\"], \"coach_profile\": null, \""
+  },
+  {
+   "area": "auth",
+   "check": "login trainee",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T20:50:00.000000Z\", \"user\": {\"id\": 3, \"name\": \"QA Trainee e2e1203\", \"email\": \"qa-trainee-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:08+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T20:50:00+00:00\", \"roles\": [\"trainee\"], \"coach_profile\": null, \"traine"
+  },
+  {
+   "area": "registration",
+   "check": "register a new trainee",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "user #9 qa-e2e-reg-124955@onemorerep.fit",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T20:50:03.000000Z\", \"user\": {\"id\": 9, \"name\": \"QA-E2E Registered 124955\", \"email\": \"qa-e2e-reg-124955@onemorerep.fit\", \"email_verified_at\": null, \"is_active\": true, \"locale\": \"en\", \"timezone\": \"UTC\", \"last_login_at\": null, \"roles\": [\"trainee\"], \"coach_profile\": null, \"trainee_profile\": {\"id\": 6, \"user_id\": 9, \"date_of_birth"
+  },
+  {
+   "area": "registration",
+   "check": "duplicate email refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The email has already been taken.\", \"code\": \"validation_failed\", \"errors\": {\"email\": [\"The email has already been taken.\"]}}"
+  },
+  {
+   "area": "registration",
+   "check": "new account is a trainee",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 9, \"name\": \"QA-E2E Registered 124955\", \"email\": \"qa-e2e-reg-124955@onemorerep.fit\", \"email_verified_at\": null, \"is_active\": true, \"locale\": \"en\", \"timezone\": \"UTC\", \"last_login_at\": null, \"roles\": [\"trainee\"], \"coach_profile\": null, \"trainee_profile\": {\"id\": 6, \"user_id\": 9, \"date_of_birth\": null, \"sex\": null, \"height_cm\": null, \"initial_weight_kg\": null, \"created_at\": \"2026-12-03T"
+  },
+  {
+   "area": "measurements",
+   "check": "record last week's measurement",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 1, \"trainee_id\": 3, \"weight_kg\": \"84.00\", \"body_fat_percentage\": null, \"waist_cm\": \"90.00\", \"chest_cm\": null, \"arm_cm\": null, \"measured_on\": \"2026-11-26\", \"created_at\": \"2026-12-03T20:50:10+00:00\", \"updated_at\": \"2026-12-03T20:50:10+00:00\"}}"
+  },
+  {
+   "area": "measurements",
+   "check": "record today's measurement",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 2, \"trainee_id\": 3, \"weight_kg\": \"82.50\", \"body_fat_percentage\": \"19.50\", \"waist_cm\": \"88.00\", \"chest_cm\": null, \"arm_cm\": null, \"measured_on\": \"2026-12-03\", \"created_at\": \"2026-12-03T20:50:12+00:00\", \"updated_at\": \"2026-12-03T20:50:12+00:00\"}}"
+  },
+  {
+   "area": "measurements",
+   "check": "both dated records kept",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "2 records",
+   "excerpt": ""
+  },
+  {
+   "area": "measurements",
+   "check": "client user_id refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The user id field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"user_id\": [\"The user id field is prohibited.\"]}}"
+  },
+  {
+   "area": "measurements",
+   "check": "future date refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The measured on field must be a date before or equal to today.\", \"code\": \"validation_failed\", \"errors\": {\"measured_on\": [\"The measured on field must be a date before or equal to today.\"]}}"
+  },
+  {
+   "area": "workouts",
+   "check": "trainee sees the coach's assignment",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "2 assignments",
+   "excerpt": ""
+  },
+  {
+   "area": "workouts",
+   "check": "assignment lists an exercise",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "assignment #2 exercise #469",
+   "excerpt": ""
+  },
+  {
+   "area": "workouts",
+   "check": "log a 3-set session",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 1, \"workout_assignment_id\": 2, \"trainee_id\": 3, \"started_at\": \"2026-12-03T19:50:24+00:00\", \"completed_at\": \"2026-12-03T20:40:24+00:00\", \"notes\": \"QA-E2E session\", \"program_name\": \"QA-E2E برنامج القوة (معدّل)\", \"sets\": [{\"id\": 1, \"exercise_id\": 469, \"set_number\": 1, \"metric_type\": \"weight_reps\", \"weight_kg\": \"42.50\", \"added_load_kg\": null, \"reps\": 9, \"duration_seconds\": null, \"dista"
+  },
+  {
+   "area": "workouts",
+   "check": "same client_session_id is not duplicated",
+   "pass": true,
+   "status": 200,
+   "expected": "same id",
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 1, \"workout_assignment_id\": 2, \"trainee_id\": 3, \"started_at\": \"2026-12-03T19:50:24+00:00\", \"completed_at\": \"2026-12-03T20:40:24+00:00\", \"notes\": \"QA-E2E session\", \"program_name\": \"QA-E2E برنامج القوة (معدّل)\", \"sets\": [{\"id\": 1, \"exercise_id\": 469, \"set_number\": 1, \"metric_type\": \"weight_reps\", \"weight_kg\": \"42.50\", \"added_load_kg\": null, \"reps\": 9, \"duration_seconds\": null, \"dista"
+  },
+  {
+   "area": "workouts",
+   "check": "client trainee_id refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The trainee id field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"trainee_id\": [\"The trainee id field is prohibited.\"]}}"
+  },
+  {
+   "area": "food",
+   "check": "alias search 'عيش تجريبي'",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + result",
+   "note": "#7861 QA-E2E Test Bread",
+   "excerpt": ""
+  },
+  {
+   "area": "food",
+   "check": "log 150 g, kcal computed by the server",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "kcal=395",
+   "excerpt": "{\"data\": {\"id\": 5, \"logged_on\": \"2026-12-03\", \"meal\": \"lunch\", \"food_id\": 7861, \"food_name\": \"QA-E2E Test Bread\", \"food_name_ar\": \"خبز تجريبي QA-E2E\", \"quantity\": 150, \"unit\": \"g\", \"portion_id\": null, \"portion_name\": null, \"portion_name_ar\": null, \"grams\": 150, \"nutrients\": {\"kcal\": 395, \"protein_g\": 13.5, \"carbs_g\": 75, \"fat_g\": 4.5, \"fiber_g\": 3.8, \"sodium_mg\": null}, \"data_quality\": \"measured\","
+  },
+  {
+   "area": "food",
+   "check": "client kcal refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The kcal field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"kcal\": [\"The kcal field is prohibited.\"]}}"
+  },
+  {
+   "area": "payments",
+   "check": "quote plan #7 without voucher",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "price=30000",
+   "excerpt": "{\"data\": {\"plan_id\": 7, \"price_minor\": 30000, \"voucher\": null, \"discount_minor\": 0, \"final_minor\": 30000, \"currency\": \"EGP\", \"payment_required\": true, \"methods\": [\"card\"], \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "50% voucher halves the price",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"plan_id\": 7, \"price_minor\": 30000, \"voucher\": {\"code\": \"QA-E2E-50OFF\", \"percent_bp\": 5000}, \"discount_minor\": 15000, \"final_minor\": 15000, \"currency\": \"EGP\", \"payment_required\": true, \"methods\": [\"card\"], \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "50% checkout -> pending mock payment (test_mode)",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "payment #11",
+   "excerpt": "{\"data\": {\"status\": \"pending\", \"payment_id\": 11, \"checkout_url\": \"http://localhost:8010/payments/mock/11?expires=1796332846&signature=d9f4ad472ce9023c5bdfa25418f4aba4ad937c78728a82793553da054469526f\", \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "mock success -> paid",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 11, \"account_type\": \"trainee\", \"status\": \"paid\", \"plan_id\": 7, \"plan_name\": \"QA-E2E Trainee Monthly\", \"service\": null, \"relationship_id\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"currency\": \"EGP\", \"price_minor\": 30000, \"discount_id\": null, \"discount_minor\": 15000, \"final_minor\": 15000, \"price_display\": \"300.00 EGP\", \"discount_display\": \"150.00 EGP\", \"final_display\": \""
+  },
+  {
+   "area": "payments",
+   "check": "50% voucher reuse refused (1 redemption)",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"This voucher cannot be applied.\", \"code\": \"voucher_invalid\"}"
+  },
+  {
+   "area": "payments",
+   "check": "100% voucher activates without the gateway",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "payment #12",
+   "excerpt": "{\"data\": {\"status\": \"activated\", \"payment_id\": 12, \"receipt_number\": \"OMR-2026-000008\"}}"
+  },
+  {
+   "area": "payments",
+   "check": "recorded as fully_discounted",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 12, \"account_type\": \"trainee\", \"status\": \"fully_discounted\", \"plan_id\": 7, \"plan_name\": \"QA-E2E Trainee Monthly\", \"service\": null, \"relationship_id\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"currency\": \"EGP\", \"price_minor\": 30000, \"discount_id\": null, \"discount_minor\": 30000, \"final_minor\": 0, \"price_display\": \"300.00 EGP\", \"discount_display\": \"300.00 EGP\", \"final_dis"
+  },
+  {
+   "area": "payments",
+   "check": "100% voucher reuse refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"This voucher cannot be applied.\", \"code\": \"voucher_invalid\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "100% voucher assigned to another trainee refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404/422",
+   "note": "",
+   "excerpt": "{\"message\": \"Your email address is not verified.\", \"code\": \"email_unverified\"}"
+  }
+ ]
+}

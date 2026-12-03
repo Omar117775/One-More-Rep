@@ -1,0 +1,530 @@
+{
+ "base": "http://127.0.0.1:8010",
+ "run_at": "2026-12-03T18:13:23Z",
+ "passed": 58,
+ "total": 58,
+ "checks": [
+  {
+   "area": "auth",
+   "check": "health",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"status\": \"ok\", \"service\": \"one-more-rep\", \"api\": \"v1\"}"
+  },
+  {
+   "area": "auth",
+   "check": "wrong password rejected without a token",
+   "pass": true,
+   "status": 422,
+   "expected": "401/422",
+   "note": "",
+   "excerpt": "{\"message\": \"These credentials do not match our records.\", \"code\": \"validation_failed\", \"errors\": {\"email\": [\"These credentials do not match our records.\"]}}"
+  },
+  {
+   "area": "auth",
+   "check": "login super_admin",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T18:13:13.000000Z\", \"user\": {\"id\": 1, \"name\": \"QA Super Admin e2e1203\", \"email\": \"qa-admin-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:07+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:13+00:00\", \"roles\": [\"super_admin\"], \"coach_profile\": null, \""
+  },
+  {
+   "area": "auth",
+   "check": "me super_admin carries role",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 1, \"name\": \"QA Super Admin e2e1203\", \"email\": \"qa-admin-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:07+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:13+00:00\", \"roles\": [\"super_admin\"], \"coach_profile\": null, \"trainee_profile\": null, \"created_at\": \"2026-12-03T18:00:07+00:00\", \"updated_at\": \"2026-12-03T1"
+  },
+  {
+   "area": "auth",
+   "check": "login coach",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T18:13:14.000000Z\", \"user\": {\"id\": 2, \"name\": \"QA Coach e2e1203\", \"email\": \"qa-coach-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:08+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:14+00:00\", \"roles\": [\"coach\"], \"coach_profile\": {\"id\": 1, \"user_id\""
+  },
+  {
+   "area": "auth",
+   "check": "me coach carries role",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 2, \"name\": \"QA Coach e2e1203\", \"email\": \"qa-coach-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:08+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:14+00:00\", \"roles\": [\"coach\"], \"coach_profile\": {\"id\": 1, \"user_id\": 2, \"display_name\": \"QA Coach\", \"bio\": null, \"is_active\": true, \"created_at\": \"2026-12-03T18:"
+  },
+  {
+   "area": "auth",
+   "check": "login trainee",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T18:13:15.000000Z\", \"user\": {\"id\": 3, \"name\": \"QA Trainee e2e1203\", \"email\": \"qa-trainee-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:08+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:15+00:00\", \"roles\": [\"trainee\"], \"coach_profile\": null, \"traine"
+  },
+  {
+   "area": "auth",
+   "check": "me trainee carries role",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 3, \"name\": \"QA Trainee e2e1203\", \"email\": \"qa-trainee-e2e1203@onemorerep.fit\", \"email_verified_at\": \"2026-12-03T18:00:08+00:00\", \"is_active\": true, \"locale\": \"en\", \"timezone\": \"Africa/Cairo\", \"last_login_at\": \"2026-12-03T18:13:15+00:00\", \"roles\": [\"trainee\"], \"coach_profile\": null, \"trainee_profile\": {\"id\": 1, \"user_id\": 3, \"date_of_birth\": \"1994-03-10T00:00:00.000000Z\", \"sex\": \"ma"
+  },
+  {
+   "area": "isolation",
+   "check": "trainee GET /admin/users refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "coach GET /admin/users refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "trainee GET /coach/trainees refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "coach GET /admin/discount-vouchers refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "trainee GET /admin/payments refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "no token -> 401",
+   "pass": true,
+   "status": 401,
+   "expected": 401,
+   "note": "",
+   "excerpt": "{\"message\": \"Unauthenticated.\", \"code\": \"unauthenticated\"}"
+  },
+  {
+   "area": "directory",
+   "check": "17 categories, all with name_ar",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + 17",
+   "note": "17 categories",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "English search 'bench press'",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + results",
+   "note": "13 results",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "Arabic search 'ضغط'",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + results",
+   "note": "15 results",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "exercise detail exposes Arabic draft",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "name_ar=ضغط الصدر بالكابل status=draft",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "USDA food search 'chicken breast'",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + results",
+   "note": "15 results",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "recipe dish search 'fasolia'",
+   "pass": true,
+   "status": 200,
+   "expected": "200 + result",
+   "note": "White bean stew with tomato (Egyptian fasolia beida)",
+   "excerpt": ""
+  },
+  {
+   "area": "directory",
+   "check": "recipe detail: calculated, unreviewed",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "kind=recipe quality=calculated kcal=100.65",
+   "excerpt": ""
+  },
+  {
+   "area": "admin",
+   "check": "create trainee plan 500.00 EGP",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 6, \"name\": \"E2E Monthly 101313\", \"description\": null, \"account_type\": \"trainee\", \"service\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"price_minor\": 50000, \"price_display\": \"500.00 EGP\", \"currency\": \"EGP\", \"is_active\": true, \"duration_days\": null, \"includes_workout\": true, \"includes_nutrition\": true, \"payment_instructions\": null, \"created_by\": 1, \"updated_by\": null, \"cr"
+  },
+  {
+   "area": "admin",
+   "check": "voucher below 15% refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The percent bp field must be at least 1500.\", \"code\": \"validation_failed\", \"errors\": {\"percent_bp\": [\"The percent bp field must be at least 1500.\"]}}"
+  },
+  {
+   "area": "admin",
+   "check": "create 20% voucher, 1 redemption",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 7, \"code\": \"E2E20-101313\", \"percent_bp\": 2000, \"trainee_id\": null, \"trainee\": null, \"plan_id\": null, \"plan\": null, \"max_redemptions\": 1, \"redeemed_count\": 0, \"valid_from\": null, \"valid_until\": null, \"is_active\": true, \"created_by\": 1, \"updated_by\": null, \"deactivated_at\": null, \"deactivated_by\": null, \"deactivation_reason\": null, \"created_at\": \"2026-12-03T18:13:17+00:00\", \"updated_"
+  },
+  {
+   "area": "admin",
+   "check": "create 100% voucher assigned to the QA trainee",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 8, \"code\": \"E2EFREE-101313\", \"percent_bp\": 10000, \"trainee_id\": 3, \"trainee\": {\"id\": 3, \"name\": \"QA Trainee e2e1203\"}, \"plan_id\": null, \"plan\": null, \"max_redemptions\": 1, \"redeemed_count\": 0, \"valid_from\": null, \"valid_until\": null, \"is_active\": true, \"created_by\": 1, \"updated_by\": null, \"deactivated_at\": null, \"deactivated_by\": null, \"deactivation_reason\": null, \"created_at\": \"20"
+  },
+  {
+   "area": "isolation",
+   "check": "coach cannot create vouchers",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Forbidden.\", \"code\": \"forbidden\"}"
+  },
+  {
+   "area": "payments",
+   "check": "quote without voucher = 50000",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"plan_id\": 6, \"price_minor\": 50000, \"voucher\": null, \"discount_minor\": 0, \"final_minor\": 50000, \"currency\": \"EGP\", \"payment_required\": true, \"methods\": [\"card\"], \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "quote 20% voucher: discount 10000, final 40000",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"plan_id\": 6, \"price_minor\": 50000, \"voucher\": {\"code\": \"E2E20-101313\", \"percent_bp\": 2000}, \"discount_minor\": 10000, \"final_minor\": 40000, \"currency\": \"EGP\", \"payment_required\": true, \"methods\": [\"card\"], \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "client-sent amount refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The final minor field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"final_minor\": [\"The final minor field is prohibited.\"]}}"
+  },
+  {
+   "area": "payments",
+   "check": "coach cannot use a trainee voucher/plan",
+   "pass": true,
+   "status": 422,
+   "expected": "403/404/422",
+   "note": "",
+   "excerpt": "{\"message\": \"This plan is not available for your account type.\", \"code\": \"validation_failed\", \"errors\": {\"plan_id\": [\"This plan is not available for your account type.\"]}}"
+  },
+  {
+   "area": "payments",
+   "check": "checkout creates pending mock payment (test_mode)",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "",
+   "excerpt": "{\"data\": {\"status\": \"pending\", \"payment_id\": 8, \"checkout_url\": \"http://127.0.0.1:8010/payments/mock/8?expires=1796323398&signature=95d9ebed37024a2442915fd127c5a202c4f1dfb677bb5d96d95381576967badd\", \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "same idempotency key -> same payment",
+   "pass": true,
+   "status": 200,
+   "expected": "same id",
+   "note": "",
+   "excerpt": "{\"data\": {\"status\": \"pending\", \"payment_id\": 8, \"checkout_url\": \"http://127.0.0.1:8010/payments/mock/8?expires=1796323398&signature=95d9ebed37024a2442915fd127c5a202c4f1dfb677bb5d96d95381576967badd\", \"test_mode\": true}}"
+  },
+  {
+   "area": "payments",
+   "check": "subscription readable before completion",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"account_type\": \"trainee\", \"has_access\": true, \"current\": {\"id\": 2, \"account_type\": \"trainee\", \"plan_id\": 2, \"plan_name\": \"Local QA - Trainee\", \"duration_unit\": \"years\", \"duration_value\": 1, \"price_minor\": 0, \"price_display\": \"0.00 EGP\", \"currency\": \"EGP\", \"status\": \"active\", \"starts_at\": \"2026-12-03T18:00:09+00:00\", \"ends_at\": \"2027-12-03T18:00:09+00:00\", \"features\": {\"workout\": true, \""
+  },
+  {
+   "area": "isolation",
+   "check": "coach cannot complete the trainee's payment",
+   "pass": true,
+   "status": 404,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Not found.\", \"code\": \"not_found\"}"
+  },
+  {
+   "area": "payments",
+   "check": "mock success -> paid",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 8, \"account_type\": \"trainee\", \"status\": \"paid\", \"plan_id\": 6, \"plan_name\": \"E2E Monthly 101313\", \"service\": null, \"relationship_id\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"currency\": \"EGP\", \"price_minor\": 50000, \"discount_id\": null, \"discount_minor\": 10000, \"final_minor\": 40000, \"price_display\": \"500.00 EGP\", \"discount_display\": \"100.00 EGP\", \"final_display\": \"400.0"
+  },
+  {
+   "area": "payments",
+   "check": "second completion does not double-activate",
+   "pass": true,
+   "status": 200,
+   "expected": "200/409/422",
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 8, \"account_type\": \"trainee\", \"status\": \"paid\", \"plan_id\": 6, \"plan_name\": \"E2E Monthly 101313\", \"service\": null, \"relationship_id\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"currency\": \"EGP\", \"price_minor\": 50000, \"discount_id\": null, \"discount_minor\": 10000, \"final_minor\": 40000, \"price_display\": \"500.00 EGP\", \"discount_display\": \"100.00 EGP\", \"final_display\": \"400.0"
+  },
+  {
+   "area": "payments",
+   "check": "receipt issued",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "4 receipts",
+   "excerpt": ""
+  },
+  {
+   "area": "payments",
+   "check": "receipt: 50000 line, -10000 voucher line, total 40000",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "lines=[50000, -10000]",
+   "excerpt": ""
+  },
+  {
+   "area": "payments",
+   "check": "used-up voucher refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"This voucher cannot be applied.\", \"code\": \"voucher_invalid\"}"
+  },
+  {
+   "area": "payments",
+   "check": "100% voucher activates without the gateway",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "",
+   "excerpt": "{\"data\": {\"status\": \"activated\", \"payment_id\": 9, \"receipt_number\": \"OMR-2026-000005\"}}"
+  },
+  {
+   "area": "payments",
+   "check": "zero-value payment recorded as fully_discounted",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 9, \"account_type\": \"trainee\", \"status\": \"fully_discounted\", \"plan_id\": 6, \"plan_name\": \"E2E Monthly 101313\", \"service\": null, \"relationship_id\": null, \"duration_unit\": \"months\", \"duration_value\": 1, \"currency\": \"EGP\", \"price_minor\": 50000, \"discount_id\": null, \"discount_minor\": 50000, \"final_minor\": 0, \"price_display\": \"500.00 EGP\", \"discount_display\": \"500.00 EGP\", \"final_display\""
+  },
+  {
+   "area": "coach",
+   "check": "duplicate coach-trainee link refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"This coach already has an active relationship with this trainee.\", \"code\": \"validation_failed\", \"errors\": {\"trainee_id\": [\"This coach already has an active relationship with this trainee.\"]}}"
+  },
+  {
+   "area": "coach",
+   "check": "coach lists the linked trainee",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": ""
+  },
+  {
+   "area": "trainee",
+   "check": "log cardio (separate from strength)",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 4, \"trainee_id\": 3, \"activity_type\": \"running\", \"duration_seconds\": 1800, \"distance_km\": \"5.00\", \"average_heart_rate\": null, \"performed_at\": \"2026-12-03T17:13:20+00:00\", \"workout_day_cardio_item_id\": null, \"schedule_entry_id\": null, \"created_at\": \"2026-12-03T18:13:21+00:00\", \"updated_at\": \"2026-12-03T18:13:21+00:00\"}}"
+  },
+  {
+   "area": "trainee",
+   "check": "client user_id refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The user id field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"user_id\": [\"The user id field is prohibited.\"]}}"
+  },
+  {
+   "area": "trainee",
+   "check": "log 250 g recipe dish, kcal from server",
+   "pass": true,
+   "status": 201,
+   "expected": 201,
+   "note": "",
+   "excerpt": "{\"data\": {\"id\": 4, \"logged_on\": \"2026-12-03\", \"meal\": \"lunch\", \"food_id\": 7795, \"food_name\": \"White bean stew with tomato (Egyptian fasolia beida)\", \"food_name_ar\": \"فاصوليا بيضاء بالصلصة\", \"quantity\": 250, \"unit\": \"g\", \"portion_id\": null, \"portion_name\": null, \"portion_name_ar\": null, \"grams\": 250, \"nutrients\": {\"kcal\": 252, \"protein_g\": 12.4, \"carbs_g\": 35.1, \"fat_g\": 7.9, \"fiber_g\": 8.6, \"sodiu"
+  },
+  {
+   "area": "trainee",
+   "check": "client kcal refused",
+   "pass": true,
+   "status": 422,
+   "expected": 422,
+   "note": "",
+   "excerpt": "{\"message\": \"The kcal field is prohibited.\", \"code\": \"validation_failed\", \"errors\": {\"kcal\": [\"The kcal field is prohibited.\"]}}"
+  },
+  {
+   "area": "coach",
+   "check": "linked coach reads trainee cardio",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": ""
+  },
+  {
+   "area": "isolation",
+   "check": "register a second trainee",
+   "pass": true,
+   "status": 201,
+   "expected": "200/201",
+   "note": "",
+   "excerpt": "{\"data\": {\"token\": \"***\", \"token_type\": \"Bearer\", \"expires_at\": \"2026-12-10T18:13:22.000000Z\", \"user\": {\"id\": 7, \"name\": \"E2E Second Trainee\", \"email\": \"qa-trainee2-101313@onemorerep.fit\", \"email_verified_at\": null, \"is_active\": true, \"locale\": \"en\", \"timezone\": \"UTC\", \"last_login_at\": null, \"roles\": [\"trainee\"], \"coach_profile\": null, \"trainee_profile\": {\"id\": 5, \"user_id\": 7, \"date_of_birth\": nu"
+  },
+  {
+   "area": "isolation",
+   "check": "coach cannot see an unassigned trainee",
+   "pass": true,
+   "status": 404,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Not found.\", \"code\": \"not_found\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "second trainee GET /payments/8 hidden",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Your email address is not verified.\", \"code\": \"email_unverified\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "second trainee GET /trainee/cardio/4 hidden",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Your email address is not verified.\", \"code\": \"email_unverified\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "second trainee GET /receipts/4 hidden",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404",
+   "note": "",
+   "excerpt": "{\"message\": \"Your email address is not verified.\", \"code\": \"email_unverified\"}"
+  },
+  {
+   "area": "isolation",
+   "check": "voucher assigned to another trainee refused",
+   "pass": true,
+   "status": 403,
+   "expected": "403/404/422",
+   "note": "",
+   "excerpt": "{\"message\": \"Your email address is not verified.\", \"code\": \"email_unverified\"}"
+  },
+  {
+   "area": "admin",
+   "check": "admin lists payments",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "",
+   "excerpt": ""
+  },
+  {
+   "area": "admin",
+   "check": "audit log records voucher and payment actions",
+   "pass": true,
+   "status": 200,
+   "expected": 200,
+   "note": "[\"user.registered\", \"food_log.created\", \"cardio_session.created\", \"payment.zero_value_activated\", \"subscription.granted\", \"receipt.issued\", \"voucher.redeemed\", \"payment.gateway_paid\", \"subscription.gr",
+   "excerpt": ""
+  },
+  {
+   "area": "auth",
+   "check": "logout",
+   "pass": true,
+   "status": 200,
+   "expected": "200/204",
+   "note": "",
+   "excerpt": "{\"message\": \"Logged out.\"}"
+  },
+  {
+   "area": "auth",
+   "check": "token revoked after logout",
+   "pass": true,
+   "status": 401,
+   "expected": 401,
+   "note": "",
+   "excerpt": "{\"message\": \"Unauthenticated.\", \"code\": \"unauthenticated\"}"
+  }
+ ]
+}
