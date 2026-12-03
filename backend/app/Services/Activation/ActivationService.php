@@ -158,6 +158,11 @@ class ActivationService
         return DB::transaction(function () use ($admin, $target, $reason): User {
             $locked = User::query()->whereKey($target->id)->lockForUpdate()->firstOrFail();
 
+            // E2E 2026-12-03 (security review): a deleted (de-identified) account must not be activated.
+            if ($locked->account_deleted_at !== null) {
+                throw ValidationException::withMessages(['user' => __('A deleted account cannot be activated.')]);
+            }
+
             if (! $locked->isTrainee() || $locked->isCoach() || $locked->isSuperAdmin()) {
                 throw ValidationException::withMessages(['user' => __('Only trainee accounts are activated.')]);
             }
@@ -234,13 +239,13 @@ class ActivationService
         $this->fulfilPendingRequest($lockedUser, null, null, 'Account activated by a verified payment.');
     }
 
-    /** Grandfather one user (command). Returns false when already activated. */
+    /** Grandfather one user (command). Returns false when already activated or deleted. */
     public function grandfather(User $user): bool
     {
         return DB::transaction(function () use ($user): bool {
             $locked = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->isActivated()) {
+            if ($locked->isActivated() || $locked->account_deleted_at !== null) {
                 return false;
             }
 

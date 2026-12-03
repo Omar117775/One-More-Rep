@@ -350,8 +350,8 @@ class AccountDeletionTest extends FeatureTestCase
 
         $this->actingAs($admin)->get("/admin/users/{$trainee->id}")->assertOk()->assertSee('Delete Account', false);
 
-        $this->actingAs($admin)->post("/admin/users/{$trainee->id}/delete", ['reason' => 'ok reason'])->assertSessionHasErrors('confirm');
-        $this->actingAs($admin)->post("/admin/users/{$trainee->id}/delete", ['confirm' => '1'])->assertSessionHasErrors('reason');
+        $this->actingAs($admin)->post("/admin/users/{$trainee->id}/delete", ['reason' => 'ok reason'])->assertSessionHasErrors('confirm', null, 'deleteAccount');
+        $this->actingAs($admin)->post("/admin/users/{$trainee->id}/delete", ['confirm' => '1'])->assertSessionHasErrors('reason', null, 'deleteAccount');
         $this->assertNull($trainee->fresh()->account_deleted_at);
 
         $this->actingAs($admin)->post("/admin/users/{$trainee->id}/delete", ['reason' => 'ok reason', 'confirm' => '1'])->assertRedirect('/admin/users');

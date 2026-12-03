@@ -22,7 +22,9 @@
                     <span class="badge badge-inactive">{{ __('Exempt (not a trainee account)') }}</span>
                 @endif
             </div>
-            @if ($requires)
+            @if ($requires && $user->account_deleted_at !== null)
+                <p class="text-muted fs-secondary">{{ __('A deleted account cannot be activated.') }}</p>
+            @elseif ($requires)
                 <form class="flex gap-sm flex-wrap" action="{{ route('admin.users.activate', $user->id) }}" method="POST">
                     @csrf
                     <input aria-label="{{ __('Reason (audited)') }}" class="field" type="text" name="reason" required minlength="3" maxlength="500" placeholder="{{ __('Reason (audited)') }}">

@@ -48,7 +48,9 @@
                         </td>
                         <td>{{ $user->created_at ? $user->created_at->format('Y-m-d') : __('N/A') }}</td>
                         <td>
-                            @if($user->id !== Auth::id())
+                            @if($user->account_deleted_at !== null)
+                                <span class="text-muted fs-label">{{ __('Account deleted') }}</span>
+                            @elseif($user->id !== Auth::id())
                                 <form class="inline" action="{{ route('admin.users.toggle', $user->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn-outline btn-xs {{ $user->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}">

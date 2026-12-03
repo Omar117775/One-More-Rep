@@ -108,13 +108,21 @@ class AdminDashboardController extends Controller
 
         $user = null;
         $protected = false;
+        $deleted = false;
 
         try {
-            DB::transaction(function () use ($id, &$user, &$protected) {
+            DB::transaction(function () use ($id, &$user, &$protected, &$deleted) {
                 $user = User::query()->lockForUpdate()->findOrFail($id);
 
                 if ($user->isSuperAdmin()) {
                     $protected = true;
+
+                    return;
+                }
+
+                // E2E 2026-12-03: a de-identified (deleted) account offered "Enable Account". Deletion is final.
+                if ($user->account_deleted_at !== null) {
+                    $deleted = true;
 
                     return;
                 }
@@ -148,6 +156,10 @@ class AdminDashboardController extends Controller
             return back()->with('error', __('Super admin accounts cannot be enabled or disabled from the web console.'));
         }
 
+        if ($deleted) {
+            return back()->with('error', __('A deleted account cannot be enabled or disabled.'));
+        }
+
         return back()->with('success', $user->is_active
             ? __('User account :email has been enabled.', ['email' => $user->email])
             : __('User account :email has been disabled.', ['email' => $user->email]));
@@ -156,7 +168,8 @@ class AdminDashboardController extends Controller
     /** Super-admin account deletion (origin `admin`): reason and an explicit confirmation are mandatory. */
     public function deleteUser(Request $request, int $id): RedirectResponse
     {
-        $input = $request->validate([
+        // Own error bag: the grant form on the same page also has a `reason` field (E2E 2026-12-03).
+        $input = $request->validateWithBag('deleteAccount', [
             'reason' => ['required', 'string', 'min:3', 'max:1000'],
             'confirm' => ['accepted'],
         ]);

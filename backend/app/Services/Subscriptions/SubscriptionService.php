@@ -179,6 +179,11 @@ class SubscriptionService
         return DB::transaction(function () use ($actor, $target, $plan, $reason): Subscription {
             $this->lockUser($target->id);
 
+            // E2E 2026-12-03: a deleted (de-identified) account was still offered a grant. Checked under the lock.
+            if (User::query()->whereKey($target->id)->value('account_deleted_at') !== null) {
+                throw ValidationException::withMessages(['user' => __('A deleted account cannot receive a subscription.')]);
+            }
+
             // Re-read the plan under the transaction: it may have been deactivated or edited.
             $freshPlan = SubscriptionPlan::query()->findOrFail($plan->id);
 
