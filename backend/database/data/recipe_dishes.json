@@ -1,0 +1,3305 @@
+{
+  "version": 1,
+  "date": "2026-12-03",
+  "status": "draft",
+  "note": "Recipe-calculated dishes. Each recipe lists its ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed), so per-100 g values are the weighted mean of the USDA SR Legacy ingredient profiles and no yield factor is needed. Recipes were written for One More Rep (AI-assisted, from common home recipes); they are imported unreviewed and need a nutritionist review. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+  "source": {
+    "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+    "recipes": "project-owned"
+  },
+  "dishes": [
+    {
+      "slug": "fasolia-beida",
+      "name_en": "White bean stew with tomato (Egyptian fasolia beida)",
+      "name_ar": "فاصوليا بيضاء بالصلصة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "fasolia beda",
+        "white beans stew"
+      ],
+      "aliases_ar": [
+        "فاصوليا بيضا",
+        "فاصوليا ناشفة"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, vegetarian, cooked beans in tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 175203,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 25
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "bisilla-bel-lahma",
+      "name_en": "Peas and carrots stew with beef (Egyptian bisilla)",
+      "name_ar": "بسلة بالجزر واللحمة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "bisilla",
+        "peas stew"
+      ],
+      "aliases_ar": [
+        "بسلة باللحمة",
+        "بسله"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, braised beef in tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 170017,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170393,
+          "grams": 120
+        },
+        {
+          "fdc_id": 168667,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "batates-bel-lahma",
+      "name_en": "Potato stew with beef (Egyptian tagen batates)",
+      "name_ar": "طاجن بطاطس باللحمة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "potato tagine",
+        "batates bel salsa"
+      ],
+      "aliases_ar": [
+        "بطاطس باللحمة",
+        "طاجن بطاطس"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, potatoes and braised beef in tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 170440,
+          "grams": 400
+        },
+        {
+          "fdc_id": 168667,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "sabanekh-bel-lahma",
+      "name_en": "Spinach stew with minced beef (Egyptian sabanekh)",
+      "name_ar": "سبانخ باللحمة المفرومة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "sabanekh",
+        "spinach stew"
+      ],
+      "aliases_ar": [
+        "سبانخ",
+        "سبانخ بالارز"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, spinach with minced beef, garlic and coriander",
+      "ingredients": [
+        {
+          "fdc_id": 168463,
+          "grams": 400
+        },
+        {
+          "fdc_id": 174034,
+          "grams": 120
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 174536,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        },
+        {
+          "fdc_id": 169997,
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "slug": "fasolia-khadra-bel-lahma",
+      "name_en": "Green beans stew with beef (Egyptian fasolia khadra)",
+      "name_ar": "فاصوليا خضراء باللحمة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "green beans stew",
+        "fasolia khadra"
+      ],
+      "aliases_ar": [
+        "فاصوليا خضرا",
+        "فاصوليا بالصلصة"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, green beans and braised beef in tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 169141,
+          "grams": 400
+        },
+        {
+          "fdc_id": 168667,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "mesaqaa",
+      "name_en": "Mesaqaa (Egyptian fried eggplant in tomato sauce)",
+      "name_ar": "مسقعة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "mesa2a3a",
+        "mousaka egyptian",
+        "moussaka"
+      ],
+      "aliases_ar": [
+        "مسقعه",
+        "مسقعة بالصلصة"
+      ],
+      "portion": {
+        "name_en": "plate (medium)",
+        "name_ar": "طبق متوسط",
+        "grams": 250
+      },
+      "recipe_note": "Egyptian home recipe, fried eggplant (absorbed oil included) with peppers in tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 169229,
+          "grams": 400
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 60
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170427,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 60
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "macarona-bel-salsa",
+      "name_en": "Macaroni with tomato sauce (Egyptian)",
+      "name_ar": "مكرونة بالصلصة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "macarona salsa",
+        "pasta tomato sauce"
+      ],
+      "aliases_ar": [
+        "مكرونه بالصلصه",
+        "مكرونة حمرا"
+      ],
+      "portion": {
+        "name_en": "plate (medium)",
+        "name_ar": "طبق متوسط",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home recipe, cooked pasta with tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 169737,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 50
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 8
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "bitingan-mekly",
+      "name_en": "Fried eggplant slices (Egyptian bitingan mekly)",
+      "name_ar": "باذنجان مقلي",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "fried eggplant",
+        "betengan"
+      ],
+      "aliases_ar": [
+        "بتنجان مقلي",
+        "باذنجان مقلى"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 150
+      },
+      "recipe_note": "Egyptian street and home side, eggplant fried in sunflower oil (absorbed oil included)",
+      "ingredients": [
+        {
+          "fdc_id": 169229,
+          "grams": 300
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 45
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "arnabeet-mekly",
+      "name_en": "Fried battered cauliflower (Egyptian arnabeet mekly)",
+      "name_ar": "قرنبيط مقلي",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "fried cauliflower",
+        "arnabeet"
+      ],
+      "aliases_ar": [
+        "قرنبيط مقلى",
+        "قرنبيط بالبيض"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 150
+      },
+      "recipe_note": "Egyptian home side, cauliflower dipped in egg and flour then fried (absorbed oil included)",
+      "ingredients": [
+        {
+          "fdc_id": 170397,
+          "grams": 300
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 168894,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 40
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "salata-baladi",
+      "name_en": "Egyptian salad (salata baladi)",
+      "name_ar": "سلطة بلدي",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "salata baladi",
+        "egyptian salad"
+      ],
+      "aliases_ar": [
+        "سلطه بلدى",
+        "سلطة خضرا"
+      ],
+      "portion": {
+        "name_en": "bowl (small)",
+        "name_ar": "طبق صغير",
+        "grams": 150
+      },
+      "recipe_note": "Egyptian everyday salad with lemon and a little olive oil",
+      "ingredients": [
+        {
+          "fdc_id": 170457,
+          "grams": 200
+        },
+        {
+          "fdc_id": 168409,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 40
+        },
+        {
+          "fdc_id": 170427,
+          "grams": 50
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 15
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 20
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "tahina-sauce",
+      "name_en": "Tahini sauce (tahina)",
+      "name_ar": "طحينة",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "tahini sauce",
+        "tahina"
+      ],
+      "aliases_ar": [
+        "طحينه",
+        "طحينة بالليمون"
+      ],
+      "portion": {
+        "name_en": "2 tablespoons",
+        "name_ar": "ملعقتان كبيرتان",
+        "grams": 30
+      },
+      "recipe_note": "Sesame paste thinned with water, lemon and garlic",
+      "ingredients": [
+        {
+          "fdc_id": 168604,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 80
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 25
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 5
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "chicken-pane",
+      "name_en": "Breaded chicken cutlet (Egyptian frakh pane)",
+      "name_ar": "فراخ بانيه",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "chicken pane",
+        "breaded chicken"
+      ],
+      "aliases_ar": [
+        "بانيه",
+        "فراخ بانيه مقلية"
+      ],
+      "portion": {
+        "name_en": "cutlet",
+        "name_ar": "قطعة",
+        "grams": 150
+      },
+      "recipe_note": "Egyptian home recipe, chicken breast in egg and breadcrumbs, pan-fried (absorbed oil included)",
+      "ingredients": [
+        {
+          "fdc_id": 171477,
+          "grams": 400
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 174928,
+          "grams": 60
+        },
+        {
+          "fdc_id": 168894,
+          "grams": 20
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 40
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "hummus-el-sham",
+      "name_en": "Hummus el sham (hot spiced chickpea drink)",
+      "name_ar": "حمص الشام",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "homos el sham",
+        "hot chickpea drink"
+      ],
+      "aliases_ar": [
+        "حمص شام",
+        "حمص الشام بالليمون"
+      ],
+      "portion": {
+        "name_en": "cup",
+        "name_ar": "كوب",
+        "grams": 250
+      },
+      "recipe_note": "Egyptian winter street drink: chickpeas in their broth with lemon, cumin and chili",
+      "ingredients": [
+        {
+          "fdc_id": 173757,
+          "grams": 200
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 300
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170497,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "shorbet-lesan-asfour",
+      "name_en": "Chicken orzo soup (Egyptian shorbet lesan asfour)",
+      "name_ar": "شوربة لسان عصفور",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "orzo soup",
+        "lesan asfour"
+      ],
+      "aliases_ar": [
+        "شوربه لسان عصفور",
+        "شوربة فراخ"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Egyptian home soup, chicken broth with orzo pasta and shredded chicken",
+      "ingredients": [
+        {
+          "fdc_id": 174536,
+          "grams": 800
+        },
+        {
+          "fdc_id": 169737,
+          "grams": 150
+        },
+        {
+          "fdc_id": 171477,
+          "grams": 80
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 10
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 30
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "batates-sandwich",
+      "name_en": "Fried potato sandwich in baladi bread",
+      "name_ar": "ساندويتش بطاطس",
+      "category": "Fast foods",
+      "aliases_en": [
+        "potato sandwich",
+        "batates sandwich"
+      ],
+      "aliases_ar": [
+        "سندوتش بطاطس",
+        "ساندوتش بطاطس محمرة"
+      ],
+      "portion": {
+        "name_en": "sandwich",
+        "name_ar": "ساندويتش",
+        "grams": 250
+      },
+      "recipe_note": "Egyptian street sandwich: baladi bread, french fries, tomato and tahini",
+      "ingredients": [
+        {
+          "fdc_id": 174916,
+          "grams": 90
+        },
+        {
+          "fdc_id": 170118,
+          "grams": 120
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 30
+        },
+        {
+          "fdc_id": 168604,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "egg-sandwich",
+      "name_en": "Boiled egg sandwich in baladi bread",
+      "name_ar": "ساندويتش بيض",
+      "category": "Fast foods",
+      "aliases_en": [
+        "egg sandwich"
+      ],
+      "aliases_ar": [
+        "سندوتش بيض",
+        "ساندوتش بيض مسلوق"
+      ],
+      "portion": {
+        "name_en": "sandwich",
+        "name_ar": "ساندويتش",
+        "grams": 220
+      },
+      "recipe_note": "Egyptian street breakfast sandwich",
+      "ingredients": [
+        {
+          "fdc_id": 174916,
+          "grams": 90
+        },
+        {
+          "fdc_id": 173424,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 30
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "mujaddara",
+      "name_en": "Mujaddara (Levantine lentils and rice with fried onions)",
+      "name_ar": "مجدرة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "mujadara",
+        "mjaddara",
+        "mudardara"
+      ],
+      "aliases_ar": [
+        "مجدره",
+        "مدردرة"
+      ],
+      "portion": {
+        "name_en": "plate (medium)",
+        "name_ar": "طبق متوسط",
+        "grams": 300
+      },
+      "recipe_note": "Levantine home recipe, onions fried in olive oil",
+      "ingredients": [
+        {
+          "fdc_id": 172421,
+          "grams": 300
+        },
+        {
+          "fdc_id": 168878,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 50
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "fattet-hummus",
+      "name_en": "Fattet hummus (chickpeas, yogurt and toasted bread)",
+      "name_ar": "فتة حمص",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "fatteh hummus",
+        "fatet hummus"
+      ],
+      "aliases_ar": [
+        "فته حمص",
+        "فتة الحمص"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Levantine breakfast dish with garlic yogurt, tahini, ghee and almonds",
+      "ingredients": [
+        {
+          "fdc_id": 173757,
+          "grams": 250
+        },
+        {
+          "fdc_id": 171284,
+          "grams": 250
+        },
+        {
+          "fdc_id": 168604,
+          "grams": 30
+        },
+        {
+          "fdc_id": 174915,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173412,
+          "grams": 20
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 8
+        },
+        {
+          "fdc_id": 170567,
+          "grams": 20
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "muhammara",
+      "name_en": "Muhammara (Levantine red pepper and walnut dip)",
+      "name_ar": "محمرة",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "muhamara",
+        "red pepper dip"
+      ],
+      "aliases_ar": [
+        "محمره",
+        "محمرة حلبية"
+      ],
+      "portion": {
+        "name_en": "2 tablespoons",
+        "name_ar": "ملعقتان كبيرتان",
+        "grams": 30
+      },
+      "recipe_note": "Aleppo-style dip; bottled pomegranate juice stands in for pomegranate molasses",
+      "ingredients": [
+        {
+          "fdc_id": 170108,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170187,
+          "grams": 100
+        },
+        {
+          "fdc_id": 174928,
+          "grams": 40
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 40
+        },
+        {
+          "fdc_id": 167787,
+          "grams": 30
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 10
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        },
+        {
+          "fdc_id": 170497,
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "slug": "batata-harra",
+      "name_en": "Batata harra (Lebanese spicy potatoes)",
+      "name_ar": "بطاطا حرة",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "batata hara",
+        "spicy potatoes"
+      ],
+      "aliases_ar": [
+        "بطاطا حاره",
+        "بطاطس حارة"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 200
+      },
+      "recipe_note": "Lebanese side: potatoes tossed with olive oil, garlic, coriander and chili",
+      "ingredients": [
+        {
+          "fdc_id": 170440,
+          "grams": 500
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 40
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 15
+        },
+        {
+          "fdc_id": 169997,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170497,
+          "grams": 15
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "loubieh-bi-zeit",
+      "name_en": "Green beans in olive oil (Levantine loubieh bi zeit)",
+      "name_ar": "لوبية بالزيت",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "loubieh",
+        "green beans olive oil"
+      ],
+      "aliases_ar": [
+        "لوبيه بزيت",
+        "فاصوليا بالزيت"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 200
+      },
+      "recipe_note": "Levantine vegetarian dish served at room temperature",
+      "ingredients": [
+        {
+          "fdc_id": 169141,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 45
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "kafta-bil-sayniyeh",
+      "name_en": "Kafta bil sayniyeh (baked kafta with potatoes and tomato)",
+      "name_ar": "كفتة بالصينية",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "kofta tray",
+        "kafta bel saniyeh"
+      ],
+      "aliases_ar": [
+        "كفته بالصينيه",
+        "صينية كفتة بالبطاطس"
+      ],
+      "portion": {
+        "name_en": "plate (medium)",
+        "name_ar": "طبق متوسط",
+        "grams": 300
+      },
+      "recipe_note": "Levantine tray bake of minced beef, potatoes and tomato sauce",
+      "ingredients": [
+        {
+          "fdc_id": 171799,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170440,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 60
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 15
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "saloona",
+      "name_en": "Saloona (Gulf lamb and vegetable stew)",
+      "name_ar": "صالونة",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "salona",
+        "saloona lamb"
+      ],
+      "aliases_ar": [
+        "صالونه",
+        "مرق خضار باللحم"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 350
+      },
+      "recipe_note": "Gulf home stew of lamb, potato, courgette and carrot in tomato broth",
+      "ingredients": [
+        {
+          "fdc_id": 172485,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170440,
+          "grams": 200
+        },
+        {
+          "fdc_id": 169291,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170393,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170459,
+          "grams": 30
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 200
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        }
+      ]
+    },
+    {
+      "slug": "thareed",
+      "name_en": "Thareed (Gulf bread soaked in lamb and vegetable stew)",
+      "name_ar": "ثريد",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "tharid",
+        "threed"
+      ],
+      "aliases_ar": [
+        "ثريد لحم",
+        "ثريد رمضان"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 350
+      },
+      "recipe_note": "Gulf Ramadan dish; white pita stands in for regag bread",
+      "ingredients": [
+        {
+          "fdc_id": 172485,
+          "grams": 200
+        },
+        {
+          "fdc_id": 174915,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170440,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169291,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 60
+        },
+        {
+          "fdc_id": 170459,
+          "grams": 20
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 250
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "balaleet",
+      "name_en": "Balaleet (Gulf sweet saffron vermicelli with omelette)",
+      "name_ar": "بلاليط",
+      "category": "Sweets",
+      "aliases_en": [
+        "balalit",
+        "sweet vermicelli"
+      ],
+      "aliases_ar": [
+        "بلاليط بالبيض",
+        "شعيرية حلوة"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 200
+      },
+      "recipe_note": "Gulf breakfast: sweetened vermicelli with cardamom and saffron topped with a thin omelette",
+      "ingredients": [
+        {
+          "fdc_id": 169737,
+          "grams": 300
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 60
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 25
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 100
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 10
+        },
+        {
+          "fdc_id": 170919,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170934,
+          "grams": 0.2
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "chicken-biryani-gulf",
+      "name_en": "Chicken biryani (Gulf style)",
+      "name_ar": "برياني دجاج",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "biryani",
+        "chicken briyani"
+      ],
+      "aliases_ar": [
+        "برياني",
+        "برياني دجاج خليجي"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 400
+      },
+      "recipe_note": "Gulf home recipe of spiced rice layered with chicken, fried onions, yogurt and tomato",
+      "ingredients": [
+        {
+          "fdc_id": 168878,
+          "grams": 400
+        },
+        {
+          "fdc_id": 172388,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 150
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 40
+        },
+        {
+          "fdc_id": 171284,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170919,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "machboos-rubyan",
+      "name_en": "Shrimp machboos (Gulf spiced rice with shrimp)",
+      "name_ar": "مكبوس روبيان",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "machboos shrimp",
+        "mchboos rubyan"
+      ],
+      "aliases_ar": [
+        "مجبوس روبيان",
+        "مكبوس ربيان"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 400
+      },
+      "recipe_note": "Gulf home recipe of spiced rice cooked with shrimp",
+      "ingredients": [
+        {
+          "fdc_id": 168878,
+          "grams": 400
+        },
+        {
+          "fdc_id": 175180,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 100
+        },
+        {
+          "fdc_id": 172336,
+          "grams": 30
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        },
+        {
+          "fdc_id": 170919,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "aseeda",
+      "name_en": "Aseeda (Gulf flour and date sweet with ghee)",
+      "name_ar": "عصيدة",
+      "category": "Sweets",
+      "aliases_en": [
+        "asida",
+        "aseeda dates"
+      ],
+      "aliases_ar": [
+        "عصيده",
+        "عصيدة تمر"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 150
+      },
+      "recipe_note": "Gulf sweet porridge of flour, dates, ghee, cardamom and saffron",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 300
+        },
+        {
+          "fdc_id": 171726,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173412,
+          "grams": 50
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170919,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170934,
+          "grams": 0.2
+        }
+      ]
+    },
+    {
+      "slug": "khabeesa",
+      "name_en": "Khabeesa (Gulf toasted flour sweet with saffron)",
+      "name_ar": "خبيصة",
+      "category": "Sweets",
+      "aliases_en": [
+        "khabisa",
+        "khabees"
+      ],
+      "aliases_ar": [
+        "خبيصه",
+        "خبيص"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 100
+      },
+      "recipe_note": "Gulf sweet of flour toasted in ghee then cooked with sugar syrup, cardamom and saffron",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 200
+        },
+        {
+          "fdc_id": 173412,
+          "grams": 80
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 120
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170919,
+          "grams": 2
+        },
+        {
+          "fdc_id": 170934,
+          "grams": 0.3
+        }
+      ]
+    },
+    {
+      "slug": "couscous-chicken-vegetables",
+      "name_en": "Couscous with chicken and vegetables (Moroccan)",
+      "name_ar": "كسكس بالدجاج والخضار",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "couscous royal",
+        "moroccan couscous"
+      ],
+      "aliases_ar": [
+        "كسكسي بالخضرة",
+        "كسكس مغربي"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 450
+      },
+      "recipe_note": "Moroccan Friday couscous with chicken, carrot, courgette, cabbage and chickpeas",
+      "ingredients": [
+        {
+          "fdc_id": 169700,
+          "grams": 400
+        },
+        {
+          "fdc_id": 172388,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170393,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169291,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169975,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173757,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 30
+        },
+        {
+          "fdc_id": 174536,
+          "grams": 300
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "harira",
+      "name_en": "Harira (Moroccan tomato, lentil and chickpea soup)",
+      "name_ar": "حريرة",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "harira soup",
+        "hrira"
+      ],
+      "aliases_ar": [
+        "حريره",
+        "شوربة حريرة"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 350
+      },
+      "recipe_note": "Moroccan Ramadan soup with lamb, lentils, chickpeas, herbs and a flour thickener",
+      "ingredients": [
+        {
+          "fdc_id": 172421,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173757,
+          "grams": 150
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170459,
+          "grams": 30
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 169997,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 20
+        },
+        {
+          "fdc_id": 168894,
+          "grams": 25
+        },
+        {
+          "fdc_id": 172485,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 600
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "slug": "zaalouk",
+      "name_en": "Zaalouk (Moroccan eggplant and tomato salad)",
+      "name_ar": "زعلوك",
+      "category": "Vegetables and vegetable products",
+      "aliases_en": [
+        "zaalouk",
+        "zalouk"
+      ],
+      "aliases_ar": [
+        "زعلوك مغربي",
+        "سلطة باذنجان مغربية"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 150
+      },
+      "recipe_note": "Moroccan cooked salad with garlic, cumin, paprika and olive oil",
+      "ingredients": [
+        {
+          "fdc_id": 169229,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 300
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 40
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 171329,
+          "grams": 3
+        },
+        {
+          "fdc_id": 169997,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "kefta-tagine-eggs",
+      "name_en": "Kefta tagine with eggs (Moroccan)",
+      "name_ar": "طاجين كفتة بالبيض",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "kefta tajine",
+        "meatball tagine"
+      ],
+      "aliases_ar": [
+        "طاجين الكفتة",
+        "طاجين كفته بالبيض"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 300
+      },
+      "recipe_note": "Moroccan meatballs simmered in spiced tomato sauce with eggs",
+      "ingredients": [
+        {
+          "fdc_id": 171799,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 400
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 80
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 25
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 2
+        },
+        {
+          "fdc_id": 171329,
+          "grams": 3
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "chicken-tagine-olives-lemon",
+      "name_en": "Chicken tagine with olives and preserved lemon (Moroccan)",
+      "name_ar": "طاجين دجاج بالزيتون والليمون",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "chicken tajine",
+        "djaj mqualli"
+      ],
+      "aliases_ar": [
+        "طاجين دجاج",
+        "دجاج بالزيتون"
+      ],
+      "portion": {
+        "name_en": "serving",
+        "name_ar": "حصة",
+        "grams": 300
+      },
+      "recipe_note": "Moroccan tagine; fresh lemon peel stands in for preserved lemon",
+      "ingredients": [
+        {
+          "fdc_id": 173625,
+          "grams": 600
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 200
+        },
+        {
+          "fdc_id": 169096,
+          "grams": 100
+        },
+        {
+          "fdc_id": 167749,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 30
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 169997,
+          "grams": 15
+        },
+        {
+          "fdc_id": 174536,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170934,
+          "grams": 0.3
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        }
+      ]
+    },
+    {
+      "slug": "msemen",
+      "name_en": "Msemen (Moroccan layered flatbread)",
+      "name_ar": "مسمن",
+      "category": "Baked products",
+      "aliases_en": [
+        "msemmen",
+        "rghaif"
+      ],
+      "aliases_ar": [
+        "مسمن مغربي",
+        "رغايف"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 80
+      },
+      "recipe_note": "Moroccan pan-cooked layered flatbread (dough water reduced to the baked weight)",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 300
+        },
+        {
+          "fdc_id": 169715,
+          "grams": 100
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 180
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 40
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 30
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 5
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 5
+        },
+        {
+          "fdc_id": 175043,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "lablabi",
+      "name_en": "Lablabi (Tunisian chickpea soup with bread)",
+      "name_ar": "لبلابي",
+      "category": "Soups, sauces, and gravies",
+      "aliases_en": [
+        "leblebi",
+        "lablabi soup"
+      ],
+      "aliases_ar": [
+        "لبلابي تونسي",
+        "لبلبي"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 350
+      },
+      "recipe_note": "Tunisian street breakfast: chickpeas in garlic broth over bread with egg, cumin and harissa-style chili",
+      "ingredients": [
+        {
+          "fdc_id": 173757,
+          "grams": 300
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 400
+        },
+        {
+          "fdc_id": 174915,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 30
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 10
+        },
+        {
+          "fdc_id": 170923,
+          "grams": 3
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 4
+        },
+        {
+          "fdc_id": 170497,
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "slug": "chebakia",
+      "name_en": "Chebakia (Moroccan sesame and honey cookies)",
+      "name_ar": "شباكية",
+      "category": "Sweets",
+      "aliases_en": [
+        "chabakia",
+        "shebakia"
+      ],
+      "aliases_ar": [
+        "شباكيه",
+        "مخرقة"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 30
+      },
+      "recipe_note": "Moroccan Ramadan sweet, fried then soaked in honey (absorbed oil included)",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170150,
+          "grams": 80
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 40
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 60
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 250
+        },
+        {
+          "fdc_id": 171320,
+          "grams": 3
+        },
+        {
+          "fdc_id": 170934,
+          "grams": 0.2
+        }
+      ]
+    },
+    {
+      "slug": "sellou",
+      "name_en": "Sellou (Moroccan toasted flour, almond and sesame sweet)",
+      "name_ar": "سلّو",
+      "category": "Sweets",
+      "aliases_en": [
+        "sfouf",
+        "slilou"
+      ],
+      "aliases_ar": [
+        "سلو",
+        "سفوف"
+      ],
+      "portion": {
+        "name_en": "2 tablespoons",
+        "name_ar": "ملعقتان كبيرتان",
+        "grams": 30
+      },
+      "recipe_note": "Moroccan energy-dense sweet of toasted flour, almonds, sesame, butter and sugar",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170567,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170150,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 120
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 120
+        },
+        {
+          "fdc_id": 171320,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "balah-el-sham",
+      "name_en": "Balah el sham (fried choux pastry in syrup)",
+      "name_ar": "بلح الشام",
+      "category": "Sweets",
+      "aliases_en": [
+        "balah elsham",
+        "tulumba"
+      ],
+      "aliases_ar": [
+        "بلح شام",
+        "طلومبة"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 25
+      },
+      "recipe_note": "Egyptian sweet: choux dough fried (absorbed oil included) and dipped in sugar syrup",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 230
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 40
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 150
+        },
+        {
+          "fdc_id": 171025,
+          "grams": 80
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 250
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "eish-el-saraya",
+      "name_en": "Eish el saraya (bread pudding in syrup with cream)",
+      "name_ar": "عيش السرايا",
+      "category": "Sweets",
+      "aliases_en": [
+        "aish el saraya",
+        "palace bread"
+      ],
+      "aliases_ar": [
+        "عيش السرايه",
+        "عيش سرايا"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 120
+      },
+      "recipe_note": "Egyptian and Levantine dessert of syrup-soaked bread under a cream layer with pistachios",
+      "ingredients": [
+        {
+          "fdc_id": 174924,
+          "grams": 200
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 200
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 100
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 40
+        },
+        {
+          "fdc_id": 170859,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171265,
+          "grams": 100
+        },
+        {
+          "fdc_id": 169698,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170185,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "halawet-el-jibn",
+      "name_en": "Halawet el jibn (sweet cheese rolls with cream)",
+      "name_ar": "حلاوة الجبن",
+      "category": "Sweets",
+      "aliases_en": [
+        "halawet el jeben",
+        "cheese rolls"
+      ],
+      "aliases_ar": [
+        "حلاوة جبن",
+        "حلاوة الجبنة"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 60
+      },
+      "recipe_note": "Syrian dessert of semolina-cheese dough rolled around cream, with syrup and pistachios",
+      "ingredients": [
+        {
+          "fdc_id": 169715,
+          "grams": 120
+        },
+        {
+          "fdc_id": 170845,
+          "grams": 250
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170859,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170185,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "kunafa-with-nuts",
+      "name_en": "Kunafa with nuts",
+      "name_ar": "كنافة بالمكسرات",
+      "category": "Sweets",
+      "aliases_en": [
+        "konafa nuts",
+        "kunafa walnuts"
+      ],
+      "aliases_ar": [
+        "كنافه بالمكسرات",
+        "كنافة بالجوز"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 100
+      },
+      "recipe_note": "Egyptian and Levantine dessert; phyllo stands in for shredded kataifi dough (same flour dough, similar composition)",
+      "ingredients": [
+        {
+          "fdc_id": 172791,
+          "grams": 300
+        },
+        {
+          "fdc_id": 173412,
+          "grams": 120
+        },
+        {
+          "fdc_id": 170187,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170185,
+          "grams": 50
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 250
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 120
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "sweet-couscous-kuskusi",
+      "name_en": "Sweet couscous with raisins and nuts (Egyptian kuskusi)",
+      "name_ar": "كسكسي بالسكر",
+      "category": "Sweets",
+      "aliases_en": [
+        "kuskusi",
+        "sweet couscous"
+      ],
+      "aliases_ar": [
+        "كسكسي حلو",
+        "كسكسى بالسكر والمكسرات"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 200
+      },
+      "recipe_note": "Egyptian sweet couscous with butter, sugar, raisins, coconut, almonds and milk",
+      "ingredients": [
+        {
+          "fdc_id": 169700,
+          "grams": 400
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 40
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 60
+        },
+        {
+          "fdc_id": 168165,
+          "grams": 50
+        },
+        {
+          "fdc_id": 168586,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170567,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171265,
+          "grams": 100
+        }
+      ]
+    },
+    {
+      "slug": "meghli",
+      "name_en": "Meghli (spiced rice flour pudding)",
+      "name_ar": "مغلي",
+      "category": "Sweets",
+      "aliases_en": [
+        "moghli",
+        "meghli pudding"
+      ],
+      "aliases_ar": [
+        "مغلى",
+        "مغلي لبناني"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 200
+      },
+      "recipe_note": "Levantine pudding of rice flour, sugar and cinnamon topped with coconut and nuts",
+      "ingredients": [
+        {
+          "fdc_id": 169714,
+          "grams": 120
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173647,
+          "grams": 1000
+        },
+        {
+          "fdc_id": 171320,
+          "grams": 8
+        },
+        {
+          "fdc_id": 170170,
+          "grams": 30
+        },
+        {
+          "fdc_id": 170187,
+          "grams": 30
+        },
+        {
+          "fdc_id": 170185,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170567,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "date-nut-balls",
+      "name_en": "Date and nut balls",
+      "name_ar": "كرات التمر بالمكسرات",
+      "category": "Sweets",
+      "aliases_en": [
+        "date balls",
+        "date bites"
+      ],
+      "aliases_ar": [
+        "كرات تمر",
+        "تمر بالمكسرات"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 25
+      },
+      "recipe_note": "No-bake sweet of dates, walnuts, almonds, coconut, sesame and cocoa",
+      "ingredients": [
+        {
+          "fdc_id": 171726,
+          "grams": 300
+        },
+        {
+          "fdc_id": 170187,
+          "grams": 60
+        },
+        {
+          "fdc_id": 170567,
+          "grams": 60
+        },
+        {
+          "fdc_id": 170170,
+          "grams": 30
+        },
+        {
+          "fdc_id": 170150,
+          "grams": 20
+        },
+        {
+          "fdc_id": 169593,
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "slug": "petit-four",
+      "name_en": "Petit four (Egyptian butter cookies)",
+      "name_ar": "بيتي فور",
+      "category": "Sweets",
+      "aliases_en": [
+        "petit four",
+        "butter cookies"
+      ],
+      "aliases_ar": [
+        "بيتيفور",
+        "بسكويت بيتي فور"
+      ],
+      "portion": {
+        "name_en": "piece",
+        "name_ar": "قطعة",
+        "grams": 15
+      },
+      "recipe_note": "Egyptian bakery butter cookies",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 300
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 200
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 170876,
+          "grams": 30
+        },
+        {
+          "fdc_id": 173471,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "fakhfakhina",
+      "name_en": "Fruit salad with cream (Egyptian fakhfakhina)",
+      "name_ar": "فخفخينا",
+      "category": "Sweets",
+      "aliases_en": [
+        "fruit salad cream",
+        "fakhfakhina"
+      ],
+      "aliases_ar": [
+        "فخفخينا بالقشطة",
+        "سلطة فواكه"
+      ],
+      "portion": {
+        "name_en": "cup",
+        "name_ar": "كوب",
+        "grams": 250
+      },
+      "recipe_note": "Egyptian juice-shop fruit salad with orange juice, cream and honey",
+      "ingredients": [
+        {
+          "fdc_id": 173944,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169910,
+          "grams": 150
+        },
+        {
+          "fdc_id": 167762,
+          "grams": 100
+        },
+        {
+          "fdc_id": 169098,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170859,
+          "grams": 50
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "spaghetti-bolognese",
+      "name_en": "Spaghetti bolognese",
+      "name_ar": "سباغيتي بولونيز",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "spaghetti meat sauce",
+        "bolognese"
+      ],
+      "aliases_ar": [
+        "سباجيتي باللحمة",
+        "مكرونة بولونيز"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 400
+      },
+      "recipe_note": "Western home recipe with minced beef, tomato sauce and parmesan",
+      "ingredients": [
+        {
+          "fdc_id": 169737,
+          "grams": 400
+        },
+        {
+          "fdc_id": 174034,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170054,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 60
+        },
+        {
+          "fdc_id": 169230,
+          "grams": 8
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 15
+        },
+        {
+          "fdc_id": 171247,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "grilled-cheese-sandwich",
+      "name_en": "Grilled cheese sandwich",
+      "name_ar": "ساندويتش جبنة مشوي",
+      "category": "Fast foods",
+      "aliases_en": [
+        "grilled cheese",
+        "cheese toastie"
+      ],
+      "aliases_ar": [
+        "توست جبنة",
+        "ساندوتش جبنه مشوي"
+      ],
+      "portion": {
+        "name_en": "sandwich",
+        "name_ar": "ساندويتش",
+        "grams": 110
+      },
+      "recipe_note": "White bread with cheddar, toasted in butter",
+      "ingredients": [
+        {
+          "fdc_id": 174924,
+          "grams": 60
+        },
+        {
+          "fdc_id": 173414,
+          "grams": 40
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "slug": "club-sandwich",
+      "name_en": "Club sandwich (chicken and turkey, no pork)",
+      "name_ar": "كلوب ساندويتش",
+      "category": "Fast foods",
+      "aliases_en": [
+        "club sandwich",
+        "chicken club"
+      ],
+      "aliases_ar": [
+        "كلوب سندوتش",
+        "ساندوتش كلوب"
+      ],
+      "portion": {
+        "name_en": "sandwich",
+        "name_ar": "ساندويتش",
+        "grams": 280
+      },
+      "recipe_note": "Café-style triple-decker with chicken, turkey, cheddar, lettuce, tomato and mayonnaise",
+      "ingredients": [
+        {
+          "fdc_id": 174924,
+          "grams": 90
+        },
+        {
+          "fdc_id": 172941,
+          "grams": 60
+        },
+        {
+          "fdc_id": 171477,
+          "grams": 50
+        },
+        {
+          "fdc_id": 173414,
+          "grams": 20
+        },
+        {
+          "fdc_id": 169247,
+          "grams": 15
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171009,
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "slug": "pancakes",
+      "name_en": "Pancakes (plain)",
+      "name_ar": "بان كيك",
+      "category": "Baked products",
+      "aliases_en": [
+        "pancake",
+        "hotcakes"
+      ],
+      "aliases_ar": [
+        "بانكيك",
+        "بان كيك سادة"
+      ],
+      "portion": {
+        "name_en": "3 pancakes",
+        "name_ar": "3 قطع",
+        "grams": 150
+      },
+      "recipe_note": "Classic batter of flour, milk, egg, sugar and butter (no syrup)",
+      "ingredients": [
+        {
+          "fdc_id": 168894,
+          "grams": 125
+        },
+        {
+          "fdc_id": 171265,
+          "grams": 240
+        },
+        {
+          "fdc_id": 171287,
+          "grams": 50
+        },
+        {
+          "fdc_id": 169655,
+          "grams": 25
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 30
+        },
+        {
+          "fdc_id": 172803,
+          "grams": 7
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 2
+        }
+      ]
+    },
+    {
+      "slug": "chicken-caesar-salad",
+      "name_en": "Chicken caesar salad",
+      "name_ar": "سلطة سيزر بالدجاج",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "caesar salad",
+        "chicken caesar"
+      ],
+      "aliases_ar": [
+        "سلطة سيزر",
+        "سيزر سالاد"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 300
+      },
+      "recipe_note": "Romaine, grilled chicken, parmesan, caesar dressing and croutons",
+      "ingredients": [
+        {
+          "fdc_id": 169247,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171477,
+          "grams": 120
+        },
+        {
+          "fdc_id": 171247,
+          "grams": 20
+        },
+        {
+          "fdc_id": 169055,
+          "grams": 40
+        },
+        {
+          "fdc_id": 174924,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 5
+        }
+      ]
+    },
+    {
+      "slug": "chicken-wrap",
+      "name_en": "Chicken wrap",
+      "name_ar": "راب دجاج",
+      "category": "Fast foods",
+      "aliases_en": [
+        "chicken wrap",
+        "tortilla wrap"
+      ],
+      "aliases_ar": [
+        "راب فراخ",
+        "تورتيلا دجاج"
+      ],
+      "portion": {
+        "name_en": "wrap",
+        "name_ar": "قطعة",
+        "grams": 250
+      },
+      "recipe_note": "Flour tortilla with grilled chicken, lettuce, tomato, cheddar and mayonnaise",
+      "ingredients": [
+        {
+          "fdc_id": 175037,
+          "grams": 70
+        },
+        {
+          "fdc_id": 171477,
+          "grams": 100
+        },
+        {
+          "fdc_id": 169247,
+          "grams": 20
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171009,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173414,
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "slug": "tuna-sandwich",
+      "name_en": "Tuna sandwich",
+      "name_ar": "ساندويتش تونة",
+      "category": "Fast foods",
+      "aliases_en": [
+        "tuna sandwich",
+        "tuna mayo sandwich"
+      ],
+      "aliases_ar": [
+        "سندوتش تونة",
+        "ساندوتش تونه"
+      ],
+      "portion": {
+        "name_en": "sandwich",
+        "name_ar": "ساندويتش",
+        "grams": 185
+      },
+      "recipe_note": "White bread with canned tuna, mayonnaise, lettuce and tomato",
+      "ingredients": [
+        {
+          "fdc_id": 174924,
+          "grams": 60
+        },
+        {
+          "fdc_id": 173709,
+          "grams": 80
+        },
+        {
+          "fdc_id": 171009,
+          "grams": 15
+        },
+        {
+          "fdc_id": 169247,
+          "grams": 10
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "mac-and-cheese",
+      "name_en": "Macaroni and cheese",
+      "name_ar": "ماك آند تشيز",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "mac n cheese",
+        "mac and cheese"
+      ],
+      "aliases_ar": [
+        "مكرونة بالجبنة",
+        "ماك اند تشيز"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 250
+      },
+      "recipe_note": "Pasta in a cheddar cheese sauce",
+      "ingredients": [
+        {
+          "fdc_id": 169737,
+          "grams": 300
+        },
+        {
+          "fdc_id": 173414,
+          "grams": 120
+        },
+        {
+          "fdc_id": 171265,
+          "grams": 200
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 30
+        },
+        {
+          "fdc_id": 168894,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 3
+        }
+      ]
+    },
+    {
+      "slug": "steak-and-fries",
+      "name_en": "Beef steak with fries",
+      "name_ar": "ستيك لحم مع بطاطس",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "steak frites",
+        "steak and chips"
+      ],
+      "aliases_ar": [
+        "ستيك",
+        "ستيك مع بطاطس محمرة"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 360
+      },
+      "recipe_note": "Grilled sirloin steak with oven fries and butter",
+      "ingredients": [
+        {
+          "fdc_id": 168729,
+          "grams": 200
+        },
+        {
+          "fdc_id": 170118,
+          "grams": 150
+        },
+        {
+          "fdc_id": 173410,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 2
+        }
+      ]
+    },
+    {
+      "slug": "oatmeal-banana-peanut-butter",
+      "name_en": "Oatmeal with banana and peanut butter",
+      "name_ar": "شوفان بالموز وزبدة الفول السوداني",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "oatmeal banana",
+        "porridge peanut butter"
+      ],
+      "aliases_ar": [
+        "شوفان بالموز",
+        "شوفان بزبدة الفول السوداني"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 375
+      },
+      "recipe_note": "Healthy breakfast of oats cooked in water with banana, peanut butter and honey",
+      "ingredients": [
+        {
+          "fdc_id": 173905,
+          "grams": 250
+        },
+        {
+          "fdc_id": 173944,
+          "grams": 100
+        },
+        {
+          "fdc_id": 172470,
+          "grams": 16
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 10
+        }
+      ]
+    },
+    {
+      "slug": "chicken-rice-broccoli",
+      "name_en": "Grilled chicken with rice and broccoli",
+      "name_ar": "دجاج مشوي مع أرز وبروكلي",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "chicken rice broccoli",
+        "meal prep chicken"
+      ],
+      "aliases_ar": [
+        "فراخ وارز وبروكلي",
+        "وجبة دايت دجاج"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 405
+      },
+      "recipe_note": "Classic fitness meal-prep plate",
+      "ingredients": [
+        {
+          "fdc_id": 171477,
+          "grams": 150
+        },
+        {
+          "fdc_id": 168878,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169967,
+          "grams": 100
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 5
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "salmon-quinoa-vegetables",
+      "name_en": "Salmon with quinoa and vegetables",
+      "name_ar": "سلمون مع كينوا وخضار",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "salmon quinoa",
+        "salmon bowl"
+      ],
+      "aliases_ar": [
+        "سلمون وكينوا",
+        "وجبة سلمون"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 445
+      },
+      "recipe_note": "Baked salmon with quinoa, broccoli and carrot",
+      "ingredients": [
+        {
+          "fdc_id": 175168,
+          "grams": 150
+        },
+        {
+          "fdc_id": 168917,
+          "grams": 150
+        },
+        {
+          "fdc_id": 169967,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170393,
+          "grams": 50
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 5
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 10
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "greek-yogurt-berries-honey",
+      "name_en": "Greek yogurt with berries and honey",
+      "name_ar": "زبادي يوناني بالتوت والعسل",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "yogurt bowl",
+        "greek yogurt berries"
+      ],
+      "aliases_ar": [
+        "زبادي يوناني بالفواكه",
+        "بول زبادي"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 385
+      },
+      "recipe_note": "Full-fat Greek yogurt with blueberries, strawberries, honey and oats",
+      "ingredients": [
+        {
+          "fdc_id": 171304,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171711,
+          "grams": 75
+        },
+        {
+          "fdc_id": 167762,
+          "grams": 75
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 15
+        },
+        {
+          "fdc_id": 173904,
+          "grams": 20
+        }
+      ]
+    },
+    {
+      "slug": "tuna-salad-healthy",
+      "name_en": "Tuna salad with vegetables",
+      "name_ar": "سلطة تونة بالخضار",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "tuna salad",
+        "healthy tuna salad"
+      ],
+      "aliases_ar": [
+        "سلطة تونه",
+        "سلطة تونة دايت"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 445
+      },
+      "recipe_note": "Water-packed tuna with lettuce, cucumber, tomato, corn, olive oil and lemon",
+      "ingredients": [
+        {
+          "fdc_id": 173709,
+          "grams": 120
+        },
+        {
+          "fdc_id": 169247,
+          "grams": 100
+        },
+        {
+          "fdc_id": 168409,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 80
+        },
+        {
+          "fdc_id": 169214,
+          "grams": 40
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 10
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 15
+        }
+      ]
+    },
+    {
+      "slug": "lentil-salad",
+      "name_en": "Lentil salad",
+      "name_ar": "سلطة عدس",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "lentil salad",
+        "adas salad"
+      ],
+      "aliases_ar": [
+        "سلطة العدس",
+        "سلطة عدس بجبة"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 250
+      },
+      "recipe_note": "Cooked brown lentils with tomato, cucumber, parsley, onion, olive oil and lemon",
+      "ingredients": [
+        {
+          "fdc_id": 172421,
+          "grams": 250
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 80
+        },
+        {
+          "fdc_id": 168409,
+          "grams": 80
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 15
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 15
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 2
+        }
+      ]
+    },
+    {
+      "slug": "egg-white-omelette-vegetables",
+      "name_en": "Egg white omelette with vegetables",
+      "name_ar": "أومليت بياض البيض بالخضار",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "egg white omelet",
+        "egg white omelette"
+      ],
+      "aliases_ar": [
+        "اومليت بياض",
+        "بياض بيض بالخضار"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 335
+      },
+      "recipe_note": "Egg whites with spinach, tomato and pepper cooked in a little olive oil",
+      "ingredients": [
+        {
+          "fdc_id": 172183,
+          "grams": 200
+        },
+        {
+          "fdc_id": 168463,
+          "grams": 50
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 50
+        },
+        {
+          "fdc_id": 170427,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 5
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "chickpea-salad",
+      "name_en": "Chickpea salad",
+      "name_ar": "سلطة حمص",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "chickpea salad",
+        "garbanzo salad"
+      ],
+      "aliases_ar": [
+        "سلطة الحمص",
+        "سلطة حمص بالخضار"
+      ],
+      "portion": {
+        "name_en": "bowl",
+        "name_ar": "طبق",
+        "grams": 250
+      },
+      "recipe_note": "Chickpeas with cucumber, tomato, parsley, onion, olive oil and lemon",
+      "ingredients": [
+        {
+          "fdc_id": 173757,
+          "grams": 250
+        },
+        {
+          "fdc_id": 168409,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170457,
+          "grams": 100
+        },
+        {
+          "fdc_id": 170416,
+          "grams": 15
+        },
+        {
+          "fdc_id": 170000,
+          "grams": 30
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 15
+        },
+        {
+          "fdc_id": 167747,
+          "grams": 20
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 2
+        }
+      ]
+    },
+    {
+      "slug": "sweet-potato-chicken",
+      "name_en": "Sweet potato with grilled chicken",
+      "name_ar": "بطاطا حلوة مع دجاج مشوي",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "sweet potato chicken",
+        "chicken sweet potato"
+      ],
+      "aliases_ar": [
+        "بطاطا حلوة وفراخ",
+        "وجبة بطاطا ودجاج"
+      ],
+      "portion": {
+        "name_en": "plate",
+        "name_ar": "طبق",
+        "grams": 355
+      },
+      "recipe_note": "Baked sweet potato with grilled chicken breast",
+      "ingredients": [
+        {
+          "fdc_id": 168483,
+          "grams": 200
+        },
+        {
+          "fdc_id": 171477,
+          "grams": 150
+        },
+        {
+          "fdc_id": 171413,
+          "grams": 5
+        },
+        {
+          "fdc_id": 173468,
+          "grams": 1
+        }
+      ]
+    },
+    {
+      "slug": "overnight-oats",
+      "name_en": "Overnight oats",
+      "name_ar": "شوفان منقوع",
+      "category": "Meals, entrees, and side dishes",
+      "aliases_en": [
+        "overnight oats",
+        "soaked oats"
+      ],
+      "aliases_ar": [
+        "شوفان بالحليب",
+        "أوفرنايت أوتس"
+      ],
+      "portion": {
+        "name_en": "jar",
+        "name_ar": "برطمان",
+        "grams": 320
+      },
+      "recipe_note": "Oats soaked in milk with Greek yogurt, banana and honey",
+      "ingredients": [
+        {
+          "fdc_id": 173904,
+          "grams": 50
+        },
+        {
+          "fdc_id": 171265,
+          "grams": 150
+        },
+        {
+          "fdc_id": 171304,
+          "grams": 50
+        },
+        {
+          "fdc_id": 173944,
+          "grams": 60
+        },
+        {
+          "fdc_id": 169640,
+          "grams": 10
+        }
+      ]
+    }
+  ]
+}
