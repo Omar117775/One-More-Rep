@@ -50,7 +50,8 @@
     @unless($daysLocked)
         @php
             $valueLabels = collect(\App\Enums\Enums\ExerciseMetricType::cases())->merge(\App\Enums\Enums\CardioActivityType::cases())->mapWithKeys(fn ($c) => [$c->value => Label::of($c->value)])->all();
-            $builderData = ['catalog' => $catalog, 'categories' => $categories, 'cardioTypes' => $cardioTypes, 'days' => $initialDays];
+            $dayErrors = collect($errors->getMessages())->filter(fn ($m, $k) => preg_match('/^days\.\d+\.exercises$/', $k))->mapWithKeys(fn ($m, $k) => [(int) explode('.', $k)[1] => $m[0]])->all();
+            $builderData = ['catalog' => $catalog, 'categories' => $categories, 'cardioTypes' => $cardioTypes, 'days' => $initialDays, 'dayErrors' => (object) $dayErrors];
         @endphp
         <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
         <script nonce="{{ $cspNonce ?? '' }}">
@@ -211,7 +212,7 @@
                     return row;
                 }
 
-                function dayBlock(values) {
+                function dayBlock(values, index) {
                     const dayNumber = el('select', { class: 'form-field', 'data-f': 'day_number' },
                         weekdays.map((w, i) => option(i + 1, (i + 1) + ' - ' + w, Number(values.day_number) === i + 1)));
                     const exercises = el('div', { 'data-role': 'exercises' });
@@ -223,6 +224,7 @@
                         el('div', { class: 'form-grid' }, [field(T['Weekday'], dayNumber), field(T['Day name'], input('name', 'text', values.name, { required: 'required', minlength: 2, maxlength: 100 }))]),
                         el('div', { class: 'builder-title', text: T['Exercises'], style: 'margin-top: 14px;' }),
                         exercises,
+                        ...(data.dayErrors && data.dayErrors[index] !== undefined ? [el('p', { class: 'form-error', id: 'f-days-' + index + '-exercises-error', text: data.dayErrors[index] })] : []),
                         el('div', { class: 'builder-title', text: T['Planned cardio'] }),
                         cardio,
                         el('div', { class: 'row-actions' }, [addExercise, addCardio, remove]),
@@ -252,7 +254,7 @@
                     });
                 }
 
-                (data.days || []).forEach((d) => daysEl.appendChild(dayBlock(d)));
+                (data.days || []).forEach((d, i) => daysEl.appendChild(dayBlock(d, i)));
                 document.getElementById('add-day').addEventListener('click', () => daysEl.appendChild(dayBlock({ day_number: daysEl.children.length + 1, exercises: [], cardio_items: [] })));
                 document.getElementById('program-form').addEventListener('submit', reindex);
             })();

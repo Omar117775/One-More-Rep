@@ -14,7 +14,7 @@
                     {{ __('until :utc UTC', ['utc' => $current->ends_at->utc()->format('Y-m-d H:i')]) }}
                 </p>
                 <p class="text-muted fs-secondary mt-xs">
-                    {{ __('Features: Workout :features, Nutrition :features2.', ['features' => $features['workout'] ? 'included' : 'not included', 'features2' => $features['nutrition'] ? 'included' : 'not included']) }}
+                    {{ __('Features: Workout :features, Nutrition :features2.', ['features' => $features['workout'] ? __('included') : __('not included'), 'features2' => $features['nutrition'] ? __('included') : __('not included')]) }}
                 </p>
             @else
                 <p><span class="badge badge-inactive">{{ __('No active subscription') }}</span></p>
@@ -29,9 +29,9 @@
                 <div class="mb-md">
                     <strong>{{ $plan->name }}</strong>
                     <div class="text-muted fs-secondary">
-                        {{ __(':currency for :duration_value :duration_unit', ['currency' => \App\Support\Money::display($plan->price_minor, $plan->currency), 'duration_value' => $plan->duration_value, 'duration_unit' => $plan->duration_unit->value]) }}
+                        {{ __(':currency for :duration_value :duration_unit', ['currency' => \App\Support\Money::display($plan->price_minor, $plan->currency), 'duration_value' => $plan->duration_value, 'duration_unit' => Label::lower($plan->duration_unit->value)]) }}
                         @if ($plan->includes_workout || $plan->includes_nutrition)
-                            {{ __('— includes :implode', ['implode' => collect([$plan->includes_workout ? __('Workout') : null, $plan->includes_nutrition ? __('Nutrition') : null])->filter()->implode(' and ')]) }}
+                            {{ __('— includes :implode', ['implode' => $plan->includes_workout && $plan->includes_nutrition ? __(':first and :second', ['first' => __('Workout'), 'second' => __('Nutrition')]) : ($plan->includes_workout ? __('Workout') : ($plan->includes_nutrition ? __('Nutrition') : ''))]) }}
                         @endif
                     </div>
                     @if ($plan->description)
@@ -54,22 +54,14 @@
                     @if ($testMode)
                         <div class="alert alert-warning" role="status">{{ __('TEST MODE — no real money, no card needed') }}</div>
                     @endif
-                    <form class="flex flex-col gap-sm maxw-lg" action="{{ route('coach.subscription.checkout') }}" method="POST">
+                    <form class="form-stack maxw-lg" action="{{ route('coach.subscription.checkout') }}" method="POST">
                         @csrf
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
-                        <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
-                            @foreach ($plans as $plan)
-                                <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>
-                                    {{ $plan->name }} — {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <select aria-label="{{ __('Payment method') }}" class="field" name="method" required>
-                            @foreach ($methods as $method)
-                                <option value="{{ $method }}">{{ $method === 'wallet' ? __('Mobile wallet') : __('Card') }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="btn-gold">{{ __('Pay online') }}</button>
+                        <x-form.select name="plan_id" :label="__('Plan')" required
+                            :options="$plans->mapWithKeys(fn ($plan) => [$plan->id => $plan->name.' — '.\App\Support\Money::display($plan->price_minor, $plan->currency)])->all()" />
+                        <x-form.select name="method" :label="__('Payment method')" required
+                            :options="collect($methods)->mapWithKeys(fn ($method) => [$method => $method === 'wallet' ? __('Mobile wallet') : __('Card')])->all()" />
+                        <div class="form-actions"><button type="submit" class="btn-gold">{{ __('Pay online') }}</button></div>
                     </form>
                 @else
                     <p class="text-muted" role="status">{{ __('Online payments are not available right now. Please try again later.') }}</p>

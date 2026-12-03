@@ -57,11 +57,16 @@
                     @endforeach
                     @foreach($day->cardioItems as $cardio)
                         <tr>
-                            <td><span class="badge badge-gold">{{ __('Cardio') }}</span> {{ Label::of($cardio->activity_type->value) }}</td>
+                            <td>
+                                <span class="badge badge-gold">{{ __('Cardio') }}</span> {{ Label::of($cardio->activity_type->value) }}
+                                @if ($cardio->notes)
+                                    <div class="muted fs-secondary">{{ $cardio->notes }}</div>
+                                @endif
+                            </td>
                             <td>—</td><td>—</td><td>—</td>
                             <td>{{ $cardio->target_duration_seconds ?? '—' }}</td>
                             <td>{{ $cardio->target_distance_km ?? '—' }}</td>
-                            <td class="muted">{{ $cardio->notes }}</td>
+                            <td>—</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -79,22 +84,10 @@
                 <form action="{{ route('coach.assignments.store') }}" method="POST" class="form-grid">
                     @csrf
                     <input type="hidden" name="program_id" value="{{ $program->id }}">
-                    <div>
-                        <label class="form-label" for="trainee_id">{{ __('Trainee') }}</label>
-                        <select id="trainee_id" name="trainee_id" class="form-field" required>
-                            @foreach($trainees as $trainee)
-                                <option value="{{ $trainee->id }}" @selected((int) old('trainee_id') === $trainee->id)>{{ $trainee->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label" for="starts_on">{{ __('Starts on') }}</label>
-                        <input id="starts_on" type="date" name="starts_on" value="{{ old('starts_on', now()->toDateString()) }}" class="form-field" required>
-                    </div>
-                    <div>
-                        <label class="form-label" for="ends_on">{{ __('Ends on (optional)') }}</label>
-                        <input id="ends_on" type="date" name="ends_on" value="{{ old('ends_on') }}" class="form-field">
-                    </div>
+                    {{-- E2E 2026-12-03: errors were shown only in the banner; components put them under the field. --}}
+                    <x-form.select name="trainee_id" id="trainee_id" :label="__('Trainee')" :options="$trainees->pluck('name', 'id')->all()" required />
+                    <x-form.input name="starts_on" id="starts_on" type="date" :label="__('Starts on')" :value="now()->toDateString()" required />
+                    <x-form.input name="ends_on" id="ends_on" type="date" :label="__('Ends on (optional)')" />
                     <div>
                         <button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ __('Assign') }}</button>
                     </div>

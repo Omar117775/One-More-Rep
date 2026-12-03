@@ -45,6 +45,15 @@ class StoreWorkoutProgramRequest extends FormRequest
         ];
     }
 
+    /** E2E 2026-12-03: the raw path "days.0.exercises" reached the Arabic dashboard banner. */
+    public function messages(): array
+    {
+        return [
+            'days.*.exercises.required' => __('Add at least one exercise to this day.'),
+            'days.*.exercises.min' => __('Add at least one exercise to this day.'),
+        ];
+    }
+
     /** Planned cardio on a day (PRODUCT_DECISIONS_R1 #4): targets only, actuals live on sessions. */
     protected function cardioRules(): array
     {

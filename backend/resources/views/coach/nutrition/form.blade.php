@@ -45,7 +45,9 @@
     </form>
 
     @php
-        $builderData = ['units' => $units, 'days' => $initialDays];
+        // E2E 2026-12-03: "days.0.meals" errors reached only the banner; the builder shows them inside the day / meal.
+        $pathErrors = collect($errors->getMessages())->filter(fn ($m, $k) => preg_match('/^days\.\d+\.meals(\.\d+\.items)?$/', $k))->map(fn ($m) => $m[0])->all();
+        $builderData = ['units' => $units, 'unitLabels' => collect($units)->mapWithKeys(fn ($u) => [$u => Label::lower($u)])->all(), 'days' => $initialDays, 'pathErrors' => (object) $pathErrors];
     @endphp
     <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
     <script nonce="{{ $cspNonce ?? '' }}">
@@ -109,9 +111,14 @@
                 return node;
             }
 
+            function errorFor(path) {
+                const message = data.pathErrors ? data.pathErrors[path] : undefined;
+                return message === undefined ? [] : [el('p', { class: 'form-error', id: 'f-' + path.replaceAll('.', '-') + '-error', text: message })];
+            }
+
             function itemRow(values) {
                 const unit = el('select', { class: 'form-field', 'data-f': 'unit', required: 'required' },
-                    data.units.map((u) => option(u, u, u === (values.unit || 'g'))));
+                    data.units.map((u) => option(u, (data.unitLabels && data.unitLabels[u]) || u, u === (values.unit || 'g'))));
                 const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove food'] });
                 const row = el('div', { class: 'builder-item', 'data-kind': 'item' }, [
                     el('div', { class: 'form-grid' }, [
@@ -129,7 +136,7 @@
                 return row;
             }
 
-            function mealRow(values) {
+            function mealRow(values, path) {
                 const items = el('div', { 'data-role': 'items' });
                 const addItem = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add food'] });
                 const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove meal'] });
@@ -141,6 +148,7 @@
                     ]),
                     el('div', { class: 'builder-title mt-compact', text: T['Foods'] }),
                     items,
+                    ...(path ? errorFor(path + '.items') : []),
                     el('div', { class: 'row-actions' }, [addItem, remove]),
                 ]);
                 (values.items || []).forEach((i) => items.appendChild(itemRow(i)));
@@ -149,7 +157,7 @@
                 return row;
             }
 
-            function dayBlock(values) {
+            function dayBlock(values, index) {
                 const dow = el('select', { class: 'form-field', 'data-f': 'day_of_week' },
                     [option('', T['Every day'], values.day_of_week === null || values.day_of_week === undefined || values.day_of_week === '')]
                         .concat(weekdays.map((w, i) => option(i + 1, (i + 1) + ' - ' + w, Number(values.day_of_week) === i + 1))));
@@ -160,9 +168,10 @@
                     el('div', { class: 'form-grid' }, [field(T['Day'], dow)]),
                     el('div', { class: 'builder-title mt-lg', text: T['Meals'] }),
                     meals,
+                    ...(index !== undefined ? errorFor('days.' + index + '.meals') : []),
                     el('div', { class: 'row-actions' }, [addMeal, remove]),
                 ]);
-                (values.meals || []).forEach((m) => meals.appendChild(mealRow(m)));
+                (values.meals || []).forEach((m, j) => meals.appendChild(mealRow(m, index !== undefined ? 'days.' + index + '.meals.' + j : null)));
                 addMeal.addEventListener('click', () => meals.appendChild(mealRow({})));
                 remove.addEventListener('click', () => block.remove());
                 return block;
@@ -187,7 +196,7 @@
                 });
             }
 
-            (data.days || []).forEach((d) => daysEl.appendChild(dayBlock(d)));
+            (data.days || []).forEach((d, i) => daysEl.appendChild(dayBlock(d, i)));
             document.getElementById('add-day').addEventListener('click', () => daysEl.appendChild(dayBlock({ day_of_week: null, meals: [] })));
             document.getElementById('nutrition-form').addEventListener('submit', reindex);
         })();

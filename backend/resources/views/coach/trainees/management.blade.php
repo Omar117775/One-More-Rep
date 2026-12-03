@@ -7,22 +7,10 @@
                 <form action="{{ route('coach.assignments.store') }}" method="POST" class="form-grid">
                     @csrf
                     <input type="hidden" name="trainee_id" value="{{ $trainee->id }}">
-                    <div>
-                        <label class="form-label" for="assign_program">{{ __('Program') }}</label>
-                        <select id="assign_program" name="program_id" class="form-field" required>
-                            @foreach($availablePrograms as $program)
-                                <option value="{{ $program->id }}" @selected((int) old('program_id') === $program->id)>{{ $program->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label" for="starts_on">{{ __('Starts on') }}</label>
-                        <input id="starts_on" type="date" name="starts_on" value="{{ old('starts_on', now()->toDateString()) }}" class="form-field" required>
-                    </div>
-                    <div>
-                        <label class="form-label" for="ends_on">{{ __('Ends on (optional)') }}</label>
-                        <input id="ends_on" type="date" name="ends_on" value="{{ old('ends_on') }}" class="form-field">
-                    </div>
+                    {{-- E2E 2026-12-03: errors were shown only in the banner; components put them under the field. --}}
+                    <x-form.select name="program_id" id="assign_program" :label="__('Program')" :options="$availablePrograms->pluck('name', 'id')->all()" required />
+                    <x-form.input name="starts_on" id="starts_on" type="date" :label="__('Starts on')" :value="now()->toDateString()" required />
+                    <x-form.input name="ends_on" id="ends_on" type="date" :label="__('Ends on (optional)')" />
                     <div><button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ __('Assign') }}</button></div>
                 </form>
             @endif
@@ -75,22 +63,9 @@
             @else
                 <form action="{{ route('coach.trainees.schedule.generate', $trainee->id) }}" method="POST" class="form-grid">
                     @csrf
-                    <div>
-                        <label class="form-label" for="assignment_id">{{ __('Assignment') }}</label>
-                        <select id="assignment_id" name="assignment_id" class="form-field" required>
-                            @foreach($activeAssignments as $assignment)
-                                <option value="{{ $assignment->id }}" @selected((int) old('assignment_id') === $assignment->id)>{{ $assignment->program->name ?? __('Program') }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="form-label" for="gen_from">{{ __('From') }}</label>
-                        <input id="gen_from" type="date" name="from" value="{{ old('from', $agendaFrom) }}" class="form-field" required>
-                    </div>
-                    <div>
-                        <label class="form-label" for="gen_to">{{ __('To') }}</label>
-                        <input id="gen_to" type="date" name="to" value="{{ old('to', $agendaTo) }}" class="form-field" required>
-                    </div>
+                    <x-form.select name="assignment_id" id="assignment_id" :label="__('Assignment')" :options="$activeAssignments->mapWithKeys(fn ($a) => [$a->id => $a->program->name ?? __('Program')])->all()" required />
+                    <x-form.input name="from" id="gen_from" type="date" :label="__('From')" :value="$agendaFrom" required />
+                    <x-form.input name="to" id="gen_to" type="date" :label="__('To')" :value="$agendaTo" required />
                     <div><button type="submit" class="btn-gold" @disabled(! $coachCanManage)>{{ __('Generate') }}</button></div>
                 </form>
                 <p class="muted mt-compact">{{ __('Up to 92 days ahead. Existing entries are never duplicated.') }}</p>

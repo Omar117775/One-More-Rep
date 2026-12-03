@@ -61,6 +61,17 @@ class StoreNutritionPlanRequest extends FormRequest
         ];
     }
 
+    /** E2E 2026-12-03: raw paths such as "days.0.meals" reached the Arabic dashboard. */
+    public function messages(): array
+    {
+        return [
+            'days.*.meals.required' => __('Add at least one meal to this day.'),
+            'days.*.meals.min' => __('Add at least one meal to this day.'),
+            'days.*.meals.*.items.required' => __('Add at least one food to this meal.'),
+            'days.*.meals.*.items.min' => __('Add at least one food to this meal.'),
+        ];
+    }
+
     /** @return array<string, mixed> */
     protected function prohibitedRules(): array
     {

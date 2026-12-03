@@ -18,7 +18,7 @@
                 @forelse($exercises as $ex)
                     <tr>
                         <td><strong>{{ $ex->name }}</strong></td>
-                        <td><span class="badge badge-gold">{{ Label::of($ex->muscle_group) }}</span></td>
+                        <td><span class="badge badge-gold">{{ Label::muscle($ex->muscle_group) }}</span></td>
                         <td>{{ Label::of($ex->equipment ?? __('None')) }}</td>
                         <td class="maxw-sm fs-label text-muted">
                             {{ \Illuminate\Support\Str::limit($ex->instructions, 70) }}
@@ -43,23 +43,20 @@
             <p class="text-muted fs-secondary mb-md">
                 {{ __('Can\'t find an exercise? Ask the super admin to add it to the library. You can use it in programs once it is approved.') }}
             </p>
-            <form class="flex flex-col gap-sm maxw-lg" action="{{ route('coach.exercise-requests.store') }}" method="POST">
+            <form class="form-stack maxw-lg" action="{{ route('coach.exercise-requests.store') }}" method="POST">
                 @csrf
-                <input aria-label="{{ __('Exercise name') }}" class="field" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="120" placeholder="{{ __('Exercise name') }}">
-                <select aria-label="{{ __('Muscle group') }}" class="field" name="muscle_group" required>
-                    @foreach ($muscleGroups as $group)
-                        <option value="{{ $group }}" {{ old('muscle_group') === $group ? 'selected' : '' }}>{{ Label::of($group) }}</option>
-                    @endforeach
-                </select>
-                <select aria-label="{{ __('Equipment') }}" class="field" name="equipment">
-                    <option value="">{{ __('No equipment specified') }}</option>
-                    @foreach ($equipment as $item)
-                        <option value="{{ $item }}" {{ old('equipment') === $item ? 'selected' : '' }}>{{ Label::of($item) }}</option>
-                    @endforeach
-                </select>
-                <textarea aria-label="{{ __('Instructions (optional)') }}" class="field" name="instructions" rows="3" maxlength="5000" placeholder="{{ __('Instructions (optional)') }}">{{ old('instructions') }}</textarea>
-                <textarea aria-label="{{ __('Why is it needed? (optional)') }}" class="field" name="justification" rows="2" maxlength="1000" placeholder="{{ __('Why is it needed? (optional)') }}">{{ old('justification') }}</textarea>
-                <button type="submit" class="btn-gold btn-compact">{{ __('Submit Request') }}</button>
+                @php($labelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::of($v)])->all())
+                @php($muscleLabelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::muscle($v)])->all())
+                <x-form.input name="name" :label="__('Exercise name')" required minlength="2" maxlength="120" />
+                <div class="form-row">
+                    <x-form.select name="muscle_group" :label="__('Muscle group')" :options="$muscleLabelled($muscleGroups)" required />
+                    <x-form.select name="equipment" :label="__('Equipment')" :placeholder="__('No equipment specified')" :options="$labelled($equipment)" />
+                </div>
+                <x-form.textarea name="instructions" :label="__('Instructions (optional)')" rows="3" maxlength="5000" />
+                <x-form.textarea name="justification" :label="__('Why is it needed? (optional)')" rows="2" maxlength="1000" />
+                <div class="form-actions">
+                    <button type="submit" class="btn-gold btn-compact">{{ __('Submit Request') }}</button>
+                </div>
             </form>
         </div>
     </x-card>
@@ -73,7 +70,7 @@
                 @forelse ($myRequests as $req)
                     <tr>
                         <td><strong>{{ $req->name }}</strong></td>
-                        <td><span class="badge badge-gold">{{ Label::of($req->muscle_group) }}</span></td>
+                        <td><span class="badge badge-gold">{{ Label::muscle($req->muscle_group) }}</span></td>
                         <td>
                             <span class="badge {{ $req->status->value === 'approved' ? 'badge-active' : ($req->status->value === 'rejected' ? 'badge-danger' : 'badge-gold') }}">
                                 {{ Label::of($req->status->value) }}
@@ -101,7 +98,7 @@
                     @foreach ($legacyPrivate as $ex)
                         <tr>
                             <td><strong>{{ $ex->name }}</strong></td>
-                            <td><span class="badge badge-gold">{{ Label::of($ex->muscle_group) }}</span></td>
+                            <td><span class="badge badge-gold">{{ Label::muscle($ex->muscle_group) }}</span></td>
                             <td>{{ Label::of($ex->equipment ?? __('None')) }}</td>
                         </tr>
                     @endforeach
