@@ -311,7 +311,8 @@
         .filter-bar { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; min-width: 0; }
         .filter-bar > .field, .filter-bar > select, .filter-bar > input { flex: 1 1 160px; min-width: 0; }
         /* Inline form rows: fields share the row and keep room for their placeholder text */
-        .flex > .field:not(.w-sm):not(.w-md), .row-actions > .field:not(.w-sm):not(.w-md) { flex: 1 1 200px; min-width: 0; }
+        /* Row layouts only: in a column flex the 200px basis would become the field HEIGHT. */
+        .flex:not(.flex-col) > .field:not(.w-sm):not(.w-md), .row-actions > .field:not(.w-sm):not(.w-md) { flex: 1 1 200px; min-width: 0; }
 
         /* ---------- Layout helpers used by views ---------- */
         .muted { color: var(--color-text-muted); font-size: var(--text-sm); }

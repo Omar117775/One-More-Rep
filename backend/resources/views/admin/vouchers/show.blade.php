@@ -40,9 +40,10 @@
     <x-card :title="__('Availability')" class="mb-lg">
         <div class="p-lg">
             @if ($voucher->is_active)
-                <form class="flex gap-sm" action="{{ route('admin.vouchers.deactivate', $voucher->id) }}" method="POST">
+                {{-- E2E 2026-12-03: a blank reason was reported only in the top banner; the component puts it under the field. --}}
+                <form action="{{ route('admin.vouchers.deactivate', $voucher->id) }}" method="POST">
                     @csrf
-                    <input aria-label="{{ __('Reason') }}" class="field" type="text" name="reason" required minlength="3" maxlength="1000" placeholder="{{ __('Reason for deactivating') }}">
+                    <x-form.input name="reason" id="voucher-deactivate-reason" :label="__('Reason for deactivating')" required minlength="3" maxlength="1000" />
                     <button type="submit" class="btn-outline">{{ __('Deactivate') }}</button>
                 </form>
             @else

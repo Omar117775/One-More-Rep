@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\ExerciseMuscleGroup;
 use App\Support\Localization\Label;
 use BackedEnum;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class LocalizationCompletenessTest extends TestCase
     /** Terms rendered through App\Support\Localization\Label that are not enum values (lowercase, spaces for underscores). */
     private const DYNAMIC_TERMS = [
         'available', 'band', 'consumed', 'extracting', 'female', 'in progress', 'inactive', 'included', 'male',
-        'not included', 'public', 'quadriceps', 'refund', 'requested', 'slice', 'succeeded', 'under review',
+        'not included', 'partial', 'full', 'public', 'quadriceps', 'refund', 'requested', 'slice', 'succeeded', 'under review',
         'unpublished', 'void', 'weeks',
     ];
 
@@ -105,6 +106,11 @@ class LocalizationCompletenessTest extends TestCase
             $keys[] = $term;
             $keys[] = ucfirst($term);
             $keys[] = ucwords($term);
+        }
+
+        // Label::muscle tries "Muscle group: X" first (a muscle value can collide with an interface word, e.g. "Back").
+        foreach (ExerciseMuscleGroup::cases() as $case) {
+            $keys[] = 'Muscle group: '.ucfirst(str_replace('_', ' ', $case->value));
         }
 
         return $keys;

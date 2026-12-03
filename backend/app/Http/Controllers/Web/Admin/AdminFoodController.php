@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\Enums\AliasLocale;
+use App\Enums\Enums\AliasSource;
 use App\Enums\Enums\FoodKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveFoodPortionRequest;
@@ -124,9 +125,12 @@ class AdminFoodController extends Controller
     {
         $food = Food::query()->findOrFail($id);
         $this->authorize('update', $food);
-        $this->foods->removeAlias($request->user(), $food, FoodAlias::query()->where('food_id', $food->id)->findOrFail($alias));
+        $row = FoodAlias::query()->where('food_id', $food->id)->findOrFail($alias);
+        // A curated alias is kept as a rejected tombstone (FoodService::removeAlias), so say so instead of "removed".
+        $rejected = $row->source === AliasSource::CURATED_LIST;
+        $this->foods->removeAlias($request->user(), $food, $row);
 
-        return back()->with('success', __('Alias removed.'));
+        return back()->with('success', $rejected ? __('Alias rejected. It stays hidden from search and matching.') : __('Alias removed.'));
     }
 
     public function approveAlias(Request $request, int $id, int $alias): RedirectResponse

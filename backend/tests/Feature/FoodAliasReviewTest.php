@@ -644,4 +644,21 @@ class FoodAliasReviewTest extends FeatureTestCase
         $this->assertNull($result['match']);
         $this->assertEqualsCanonicalizing([$this->tuna->id, $second->id], array_map(fn (Food $f) => $f->id, array_slice($result['candidates'], 0, 2)));
     }
+
+    /** E2E 2026-12-03: rejecting a curated alias kept it as rejected but the flash said "Alias removed". */
+    public function test_the_flash_says_rejected_for_a_curated_alias_and_removed_for_an_admin_alias(): void
+    {
+        $admin = $this->createSuperAdmin();
+        $food = $this->makeFood();
+        $curated = $this->makeAlias($food, 'curated name', 'en', 'pending');
+        $manual = $this->makeAlias($food, 'manual name', 'en');
+
+        $this->actingAs($admin)->delete("/admin/foods/{$food->id}/aliases/{$curated->id}")
+            ->assertSessionHas('success', __('Alias rejected. It stays hidden from search and matching.'));
+        $this->assertSame('rejected', $curated->fresh()->status->value);
+
+        $this->actingAs($admin)->delete("/admin/foods/{$food->id}/aliases/{$manual->id}")
+            ->assertSessionHas('success', __('Alias removed.'));
+        $this->assertNull(FoodAlias::query()->find($manual->id));
+    }
 }

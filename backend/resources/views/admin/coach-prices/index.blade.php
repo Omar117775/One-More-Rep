@@ -10,24 +10,20 @@
             <p class="text-muted fs-secondary mb-md">
                 {{ __('Overrides the price of a coaching service plan for one coach. Changes are kept as history. Untick "available" to stop trainees buying that plan for this coach. Remove the override to use the plan price again.') }}
             </p>
-            <form class="flex gap-sm flex-wrap" action="{{ route('admin.coach-prices.store') }}" method="POST">
+            <form class="form-stack maxw-lg" action="{{ route('admin.coach-prices.store') }}" method="POST">
                 @csrf
-                <select aria-label="{{ __('Coach') }}" class="field" name="coach_id" required>
-                    <option value="">{{ __('Select coach') }}</option>
-                    @foreach ($coaches as $coach)
-                        <option value="{{ $coach->id }}" {{ (string) old('coach_id') === (string) $coach->id ? 'selected' : '' }}>{{ $coach->name }}</option>
-                    @endforeach
-                </select>
-                <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
-                    <option value="">{{ __('Select service plan') }}</option>
-                    @foreach ($plans as $plan)
-                        <option value="{{ $plan->id }}" {{ (string) old('plan_id') === (string) $plan->id ? 'selected' : '' }}>{{ $plan->name }} ({{ Label::lower($plan->service->value) }}, {{ \App\Support\Money::display($plan->price_minor, $plan->currency) }})</option>
-                    @endforeach
-                </select>
-                <input aria-label="{{ __('Price, e.g. 150.00') }}" class="field" type="text" name="price" value="{{ old('price') }}" inputmode="decimal" placeholder="{{ __('Price, e.g. 150.00') }}" required>
-                <label class="flex gap-xs"><input type="checkbox" name="is_available" value="1" checked> {{ __('Available') }}</label>
-                <input aria-label="{{ __('Reason (optional)') }}" class="field" type="text" name="reason" value="{{ old('reason') }}" maxlength="500" placeholder="{{ __('Reason (optional)') }}">
-                <button type="submit" class="btn-gold btn-compact">{{ __('Save price') }}</button>
+                <div class="form-row">
+                    <x-form.select name="coach_id" :label="__('Coach')" :placeholder="__('Select coach')" required
+                        :options="$coaches->mapWithKeys(fn ($coach) => [$coach->id => $coach->name])->all()" />
+                    <x-form.select name="plan_id" :label="__('Plan')" :placeholder="__('Select service plan')" required
+                        :options="$plans->mapWithKeys(fn ($plan) => [$plan->id => $plan->name.' ('.Label::lower($plan->service->value).', '.\App\Support\Money::display($plan->price_minor, $plan->currency).')'])->all()" />
+                </div>
+                <div class="form-row">
+                    <x-form.input name="price" :label="__('Price, e.g. 150.00')" inputmode="decimal" required />
+                    <x-form.input name="reason" :label="__('Reason (optional)')" maxlength="500" />
+                </div>
+                <x-form.checkbox name="is_available" :label="__('Available')" checked />
+                <div class="form-actions"><button type="submit" class="btn-gold btn-compact">{{ __('Save price') }}</button></div>
             </form>
         </div>
     </x-card>

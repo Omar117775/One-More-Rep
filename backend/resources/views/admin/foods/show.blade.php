@@ -34,7 +34,7 @@
                 <tbody>
                     <tr>
                         <td>{{ $food->kcal }}</td><td>{{ $food->protein_g }}</td><td>{{ $food->carbs_g }}</td><td>{{ $food->fat_g }}</td>
-                        <td>{{ $food->fiber_g ?? 'unknown' }}</td><td>{{ $food->sodium_mg ?? 'unknown' }}</td>
+                        <td>{{ $food->fiber_g ?? __('Unknown') }}</td><td>{{ $food->sodium_mg ?? __('Unknown') }}</td>
                     </tr>
                 </tbody>
             </x-table>
@@ -84,20 +84,20 @@
             </tbody>
         </x-table>
         <div class="p-lg">
-            <form class="flex flex-wrap gap-sm" action="{{ route('admin.foods.portions.store', $food->id) }}" method="POST">
+            <form class="form-stack" action="{{ route('admin.foods.portions.store', $food->id) }}" method="POST">
                 @csrf
-                <input aria-label="{{ __('Name, e.g. 1 slice') }}" class="field" type="text" name="name_en" required maxlength="120" placeholder="{{ __('Name, e.g. 1 slice') }}">
-                <input aria-label="{{ __('Arabic name') }}" class="field" type="text" name="name_ar" maxlength="120" placeholder="{{ __('Arabic name') }}" dir="auto">
-                <input aria-label="{{ __('Grams') }}" class="field w-md" type="number" step="0.01" min="0.01" name="grams" required placeholder="{{ __('Grams') }}">
-                <select aria-label="{{ __('Source') }}" class="field" name="source" required>
-                    <option value="admin">{{ __('Admin entry') }}</option>
-                    <option value="owner_dataset">{{ __('Owner dataset') }}</option>
-                    <option value="usda_fdc">{{ __('USDA FoodData Central') }}</option>
-                </select>
-                <input aria-label="{{ __('Source note (required)') }}" class="field" type="text" name="source_note" required minlength="3" maxlength="500" placeholder="{{ __('Source note (required)') }}">
-                <input type="hidden" name="is_default" value="0">
-                <label class="fs-secondary flex gap-compact items-center"><input type="checkbox" name="is_default" value="1"> {{ __('Default') }}</label>
-                <button type="submit" class="btn-gold btn-compact">{{ __('Add portion') }}</button>
+                <div class="form-row">
+                    <x-form.input name="name_en" id="f-portion-name-en" :label="__('Name, e.g. 1 slice')" required maxlength="120" />
+                    <x-form.input name="name_ar" id="f-portion-name-ar" :label="__('Arabic name')" maxlength="120" dir="auto" />
+                    <x-form.input name="grams" id="f-portion-grams" type="number" :label="__('Grams')" step="0.01" min="0.01" required />
+                </div>
+                <div class="form-row">
+                    <x-form.select name="source" id="f-portion-source" :label="__('Source')" required
+                        :options="['admin' => __('Admin entry'), 'owner_dataset' => __('Owner dataset'), 'usda_fdc' => __('USDA FoodData Central')]" />
+                    <x-form.input name="source_note" id="f-portion-source-note" :label="__('Source note (required)')" required minlength="3" maxlength="500" />
+                </div>
+                <x-form.checkbox name="is_default" id="f-portion-default" :label="__('Default')" unchecked="0" />
+                <div class="form-actions"><button type="submit" class="btn-gold btn-compact">{{ __('Add portion') }}</button></div>
             </form>
         </div>
     </x-card>
@@ -133,15 +133,14 @@
             </tbody>
         </x-table>
         <div class="p-lg">
-            <form class="flex flex-wrap gap-sm" action="{{ route('admin.foods.aliases.store', $food->id) }}" method="POST">
+            <form class="form-stack" action="{{ route('admin.foods.aliases.store', $food->id) }}" method="POST">
                 @csrf
-                <input aria-label="{{ __('Alias') }}" class="field" type="text" name="alias" required maxlength="200" placeholder="{{ __('Alias') }}" dir="auto">
-                <select aria-label="{{ __('Locale') }}" class="field" name="locale" required>
-                    @foreach ($locales as $locale)
-                        <option value="{{ $locale }}">{{ \App\Support\Localization\Label::locale($locale) }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn-gold btn-compact">{{ __('Add alias') }}</button>
+                <div class="form-row">
+                    <x-form.input name="alias" :label="__('Alias')" required maxlength="200" dir="auto" />
+                    <x-form.select name="locale" :label="__('Locale')" required
+                        :options="collect($locales)->mapWithKeys(fn ($locale) => [$locale => \App\Support\Localization\Label::locale($locale)])->all()" />
+                </div>
+                <div class="form-actions"><button type="submit" class="btn-gold btn-compact">{{ __('Add alias') }}</button></div>
             </form>
         </div>
     </x-card>

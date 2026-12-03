@@ -56,7 +56,9 @@
                     @endforelse
                 </div>
             @endif
-            @if ($user->id !== Auth::id() && ! $user->isSuperAdmin())
+            @if ($user->account_deleted_at !== null)
+                <p class="text-muted fs-label mt-compact">{{ __('Account deleted') }}</p>
+            @elseif ($user->id !== Auth::id() && ! $user->isSuperAdmin())
                 <form class="mt-compact" action="{{ route('admin.users.toggle', $user->id) }}" method="POST">
                     @csrf
                     <button type="submit" class="btn-outline btn-xs {{ $user->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}">
@@ -64,17 +66,20 @@
                     </button>
                 </form>
                 @if ($user->account_deleted_at === null)
-                    <details class="mt-compact">
+                    {{-- E2E 2026-12-03: a blank reason closed the panel and was reported in the subscription card below. --}}
+                    <details class="mt-compact" {{ $errors->getBag('deleteAccount')->any() ? 'open' : '' }}>
                         <summary class="btn-outline btn-xs btn-outline-danger">{{ __('Delete Account') }}</summary>
                         <form class="mt-compact" action="{{ route('admin.users.delete', $user->id) }}" method="POST">
                             @csrf
                             <p class="text-muted">{{ __('Permanently de-identifies this account and erases its personal data. Payments and audit records are kept. Active relationships and pending payments must be resolved first.') }}</p>
                             <label for="delete-reason">{{ __('Reason (required)') }}</label>
-                            <textarea id="delete-reason" name="reason" required minlength="3" maxlength="1000" rows="2"></textarea>
+                            <textarea id="delete-reason" name="reason" required minlength="3" maxlength="1000" rows="2" {!! $errors->getBag('deleteAccount')->has('reason') ? 'class="is-invalid" aria-invalid="true" aria-describedby="delete-reason-error"' : '' !!}>{{ $errors->getBag('deleteAccount')->any() ? old('reason') : '' }}</textarea>
+                            <x-form.error name="reason" id="delete-reason-error" bag="deleteAccount" />
                             <label for="delete-confirm">
-                                <input type="checkbox" id="delete-confirm" name="confirm" value="1" required>
+                                <input type="checkbox" id="delete-confirm" name="confirm" value="1" required {!! $errors->getBag('deleteAccount')->has('confirm') ? 'aria-invalid="true" aria-describedby="delete-confirm-error"' : '' !!}>
                                 {{ __('I confirm this account must be deleted. This cannot be undone.') }}
                             </label>
+                            <x-form.error name="confirm" id="delete-confirm-error" bag="deleteAccount" />
                             <button type="submit" class="btn-outline btn-xs btn-outline-danger">{{ __('Delete Account Permanently') }}</button>
                         </form>
                     </details>
@@ -86,7 +91,7 @@
     <x-card :title="__('Relationship history')" class="mb-lg">
         <x-table>
             <thead>
-                <tr><th>{{ __('Trainee') }}</th><th>{{ __('Coach') }}</th><th>{{ __('Status') }}</th><th>{{ __('Started') }}</th><th>{{ __('Ended') }}</th></tr>
+                <tr><th>{{ __('Trainee') }}</th><th>{{ __('Coach') }}</th><th>{{ __('Status') }}</th><th>{{ __('Started') }}</th><th>{{ __('End date') }}</th></tr>
             </thead>
             <tbody>
                 @forelse ($history as $rel)
@@ -145,7 +150,9 @@
                 </tbody>
             </x-table>
             <div class="p-row">
-                @if ($grantablePlans->isEmpty())
+                @if ($user->account_deleted_at !== null)
+                    <p class="text-muted fs-secondary">{{ __('A deleted account cannot receive a subscription.') }}</p>
+                @elseif ($grantablePlans->isEmpty())
                     <p class="text-muted fs-secondary">{!! __('No active :type plans exist. :link to grant a subscription.', ['type' => e(Label::lower($subscriptionAccountType->value)), 'link' => '<a class="text-gold" href="'.e(route('admin.subscription-plans.create')).'">'.e(__('Create one')).'</a>']) !!}</p>
                 @else
                     <form class="flex gap-compact flex-wrap" action="{{ route('admin.users.subscriptions.grant', $user->id) }}" method="POST">
@@ -175,7 +182,7 @@
                     <tr>
                         <td>{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
                         <td>{{ $log->actor?->name ?? __('System') }}</td>
-                        <td><span class="badge badge-gold">{{ $log->action }}</span></td>
+                        <td><span class="badge badge-gold">{{ Label::action($log->action) }}</span></td>
                         <td>@include('admin.partials.audit-metadata', ['metadata' => $log->metadata])</td>
                     </tr>
                 @empty

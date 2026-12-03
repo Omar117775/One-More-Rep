@@ -27,7 +27,7 @@
                         <td>{{ $req->requester?->name }}<br><span class="fs-label text-muted"><bdi>{{ $req->requester?->email }}</bdi></span></td>
                         <td>
                             <strong>{{ $req->name }}</strong><br>
-                            <span class="badge badge-gold">{{ Label::of($req->muscle_group) }}</span>
+                            <span class="badge badge-gold">{{ Label::muscle($req->muscle_group) }}</span>
                             @if ($req->justification)
                                 <div class="fs-label text-muted mt-xs maxw-sm">{{ $req->justification }}</div>
                             @endif
@@ -42,33 +42,27 @@
                         </td>
                         <td>
                             @if ($req->status->value === 'pending')
-                                <form class="flex flex-col gap-compact maxw-sm mb-sm" action="{{ route('admin.exercise-requests.approve', $req->id) }}" method="POST">
+                                @php($labelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::of($v)])->all())
+                                @php($muscleLabelled = fn (array $values) => collect($values)->mapWithKeys(fn ($v) => [$v => Label::muscle($v)])->all())
+                                {{-- Several requests per page: ids are prefixed per request; values are the request's own (no old input). --}}
+                                <form class="form-stack maxw-sm mb-sm" action="{{ route('admin.exercise-requests.approve', $req->id) }}" method="POST">
                                     @csrf
-                                    <input aria-label="{{ __('Name') }}" class="field" type="text" name="name" value="{{ $req->name }}" required minlength="2" maxlength="120">
-                                    <select aria-label="{{ __('Muscle group') }}" class="field" name="muscle_group">
-                                        @foreach ($muscleGroups as $group)
-                                            <option value="{{ $group }}" {{ $req->muscle_group === $group ? 'selected' : '' }}>{{ Label::of($group) }}</option>
-                                        @endforeach
-                                    </select>
-                                    <select aria-label="{{ __('Equipment') }}" class="field" name="equipment">
-                                        <option value="">{{ __('No equipment specified') }}</option>
-                                        @foreach ($equipment as $item)
-                                            <option value="{{ $item }}" {{ $req->equipment === $item ? 'selected' : '' }}>{{ Label::of($item) }}</option>
-                                        @endforeach
-                                    </select>
-                                    <textarea aria-label="{{ __('Instructions') }}" class="field" name="instructions" rows="2" maxlength="5000">{{ $req->instructions }}</textarea>
-                                    <button type="submit" class="btn-gold btn-compact">{{ __('Approve') }}</button>
+                                    <x-form.input name="name" :id="'req-'.$req->id.'-name'" :label="__('Name')" :value="$req->name" :old="false" required minlength="2" maxlength="120" class="field-compact" />
+                                    <x-form.select name="muscle_group" :id="'req-'.$req->id.'-muscle'" :label="__('Muscle group')" :options="$muscleLabelled($muscleGroups)" :selected="$req->muscle_group" :old="false" class="field-compact" />
+                                    <x-form.select name="equipment" :id="'req-'.$req->id.'-equipment'" :label="__('Equipment')" :placeholder="__('No equipment specified')" :options="$labelled($equipment)" :selected="$req->equipment" :old="false" class="field-compact" />
+                                    <x-form.textarea name="instructions" :id="'req-'.$req->id.'-instructions'" :label="__('Instructions')" :value="$req->instructions" :old="false" rows="2" maxlength="5000" />
+                                    <div class="form-actions"><button type="submit" class="btn-gold btn-compact">{{ __('Approve') }}</button></div>
                                 </form>
-                                <form class="flex flex-col gap-compact maxw-sm" action="{{ route('admin.exercise-requests.reject', $req->id) }}" method="POST">
+                                <form class="form-stack maxw-sm" action="{{ route('admin.exercise-requests.reject', $req->id) }}" method="POST">
                                     @csrf
-                                    <input aria-label="{{ __('Rejection reason') }}" class="field" type="text" name="reason" required minlength="2" maxlength="1000" placeholder="{{ __('Rejection reason') }}">
-                                    <button type="submit" class="btn-outline">{{ __('Reject') }}</button>
+                                    <x-form.input name="reason" :id="'req-'.$req->id.'-reason'" :label="__('Rejection reason')" :old="false" required minlength="2" maxlength="1000" class="field-compact" />
+                                    <div class="form-actions"><button type="submit" class="btn-outline">{{ __('Reject') }}</button></div>
                                 </form>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <x-table-empty :cols="4">{{ __('No :status requests.', ['status' => $status]) }}</x-table-empty>
+                    <x-table-empty :cols="4">{{ __('No :status requests.', ['status' => Label::lower($status)]) }}</x-table-empty>
                 @endforelse
             </tbody>
         </x-table>

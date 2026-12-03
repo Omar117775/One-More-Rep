@@ -10,18 +10,16 @@
             <p class="text-muted fs-secondary mb-md">
                 {{ __('Codes belong to one plan and are not tied to a user. Whoever redeems a code first gets the plan, starting at redemption. Unused codes can be viewed, copied and exported until they are redeemed, revoked or expired.') }}
             </p>
-            <form class="flex flex-col gap-sm maxw-md" action="{{ route('admin.activation-batches.store') }}" method="POST">
+            <form class="form-stack maxw-md" action="{{ route('admin.activation-batches.store') }}" method="POST">
                 @csrf
-                <select aria-label="{{ __('Plan') }}" class="field" name="plan_id" required>
-                    <option value="">{{ __('Select a plan') }}</option>
-                    @foreach ($plans as $plan)
-                        <option value="{{ $plan->id }}" {{ (string) old('plan_id', $filters['plan_id'] ?? '') === (string) $plan->id ? 'selected' : '' }}>{{ $plan->name }} ({{ $plan->duration_value }} {{ Label::lower($plan->duration_unit->value) }})</option>
-                    @endforeach
-                </select>
-                <input aria-label="{{ __('Quantity (1-5000)') }}" class="field" type="number" name="quantity" value="{{ old('quantity', 10) }}" min="1" max="5000" required placeholder="{{ __('Quantity (1-5000)') }}">
-                <input aria-label="{{ __('Valid for (days, 1-730) - empty means no expiry') }}" class="field" type="number" name="expires_in_days" value="{{ old('expires_in_days') }}" min="1" max="730" placeholder="{{ __('Valid for (days, 1-730) - empty means no expiry') }}">
-                <input aria-label="{{ __('Note (optional)') }}" class="field" type="text" name="note" value="{{ old('note') }}" maxlength="500" placeholder="{{ __('Note (optional)') }}">
-                <div><button type="submit" class="btn-gold btn-compact">{{ __('Generate') }}</button></div>
+                <x-form.select name="plan_id" :label="__('Plan')" :placeholder="__('Select a plan')" :selected="$filters['plan_id'] ?? null" required
+                    :options="$plans->mapWithKeys(fn ($plan) => [$plan->id => $plan->name.' ('.$plan->duration_value.' '.Label::lower($plan->duration_unit->value).')'])->all()" />
+                <div class="form-row">
+                    <x-form.input name="quantity" type="number" :label="__('Quantity (1-5000)')" :value="10" min="1" max="5000" required />
+                    <x-form.input name="expires_in_days" type="number" :label="__('Valid for (days, 1-730) - empty means no expiry')" min="1" max="730" />
+                </div>
+                <x-form.input name="note" :label="__('Note (optional)')" maxlength="500" />
+                <div class="form-actions"><button type="submit" class="btn-gold btn-compact">{{ __('Generate') }}</button></div>
             </form>
         </div>
     </x-card>
