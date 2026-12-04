@@ -1,0 +1,58 @@
+# Builds an UNSIGNED iOS .ipa of the Flutter app on a macOS runner (no Mac needed locally).
+# Install it on a test iPhone with Sideloadly, which signs it with your own Apple ID.
+# Manual trigger only: Actions -> "iOS unsigned IPA" -> Run workflow.
+# The API base URL is public (no secrets here); signing happens on your PC, never in CI.
+name: iOS unsigned IPA
+
+on:
+  # Pushing a change to this file on staging also builds once (registers the workflow before it reaches main).
+  push:
+    branches: [staging]
+    paths: ['.github/workflows/ios-unsigned-ipa.yml']
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "API base URL baked into the build"
+        required: true
+        default: "https://one-more-rep-psi.vercel.app/api/v1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build iOS (release, no codesign)
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url || 'https://one-more-rep-psi.vercel.app/api/v1' }}
+        run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Package .ipa
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr OneMoreRep-unsigned.ipa Payload
+          ls -lh OneMoreRep-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneMoreRep-unsigned-ipa
+          path: mobile/OneMoreRep-unsigned.ipa
+          retention-days: 7
