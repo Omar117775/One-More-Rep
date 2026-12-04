@@ -3,6 +3,19 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+/*
+ * Neon's pooled host ("-pooler.") runs PgBouncer in transaction mode: server connections are shared between
+ * clients, so PDO's server-side statement names (pdo_stmt_00000001, ...) collide. pdo_pgsql hides the resulting
+ * "already exists" (42P05) by deallocating and retrying, which works outside a transaction but leaves a transaction
+ * aborted, so the next statement fails with SQLSTATE 25P02 (registration returned 500 on Vercel, 2026-12-04).
+ * Emulated prepares send no named statements. DB_EMULATE_PREPARES overrides the host check either way; the direct
+ * host (migrations, imports) keeps server-side prepares.
+ */
+$pgsqlEmulatePrepares = filter_var(
+    env('DB_EMULATE_PREPARES', str_contains((string) (env('DB_URL') ?: env('DB_HOST', '')), '-pooler.')),
+    FILTER_VALIDATE_BOOL,
+);
+
 return [
 
     /*
@@ -97,6 +110,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => [PDO::ATTR_EMULATE_PREPARES => $pgsqlEmulatePrepares],
         ],
 
         'pgsql_testing' => [
