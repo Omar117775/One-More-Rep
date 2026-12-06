@@ -491,4 +491,129 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('max wait and synchronous results', () {
+    testWidgets('queued forever: stops at 3 min, cancels, Retry re-submits', (
+      tester,
+    ) async {
+      final ai = FakeAiRepository();
+      final vm = _vm(ai);
+      await vm.send('plan', intent: AiIntent.workoutPlan);
+      expect(vm.drafting, isTrue);
+      await tester.pump(aiPlanMaxWait - const Duration(seconds: 1));
+      expect(vm.drafting, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(vm.drafting, isFalse);
+      expect(vm.pending, isFalse);
+      final gets = ai.planGets;
+      expect(ai.planCancels, ['req-1']);
+      final entry = vm.entries.single;
+      expect(entry.failure?.kind, AiFailureKind.planTimeout);
+      expect(entry.failure!.retryable, isTrue);
+      await tester.pump(const Duration(minutes: 2));
+      expect(ai.planGets, gets, reason: 'polling stopped');
+      await vm.retry(entry);
+      expect(ai.planCreates, hasLength(2));
+      expect(ai.planCreates[1]['content'], ai.planCreates[0]['content']);
+      expect(ai.planCreates[1]['intent'], AiIntent.workoutPlan);
+      vm.dispose();
+    });
+
+    testWidgets('timeout message and Retry show in English and Arabic', (
+      tester,
+    ) async {
+      for (final arabic in [false, true]) {
+        final ai = FakeAiRepository();
+        await _open(tester, ai, arabic: arabic);
+        await tester.tap(
+          find.text(
+            arabic ? 'ابنِ لي برنامج 4 أيام' : 'Build me a 4-day split',
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(aiPlanMaxWait + const Duration(seconds: 1));
+        await tester.pump(const Duration(milliseconds: 50));
+        final strings = arabic ? _ar : _en;
+        expect(
+          find.text(
+            strings.aiFailureText(const AiFailure(AiFailureKind.planTimeout)),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(strings.retry), findsOneWidget);
+        await tester.tap(find.text(strings.retry));
+        await tester.pump();
+        expect(ai.planCreates, hasLength(2));
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(aiPlanMaxWait + const Duration(minutes: 1));
+      }
+      expect(
+        _en.aiFailureText(const AiFailure(AiFailureKind.planTimeout)),
+        'Spartan is taking too long to build this plan. Please try again.',
+      );
+      expect(
+        _ar.aiFailureText(const AiFailure(AiFailureKind.planTimeout)),
+        'سبارتان أخد وقت طويل في تجهيز الخطة. حاول تاني.',
+      );
+    });
+
+    testWidgets('an initial succeeded response shows the plan, no polling', (
+      tester,
+    ) async {
+      final ai = FakeAiRepository()..planCreateResult = _done('workout_plan');
+      ai.details['101'] = _detail([
+        _userJson(1, 'Build me a 4-day split'),
+        aiPlanResultJson('workout_plan'),
+      ]);
+      await _open(tester, ai);
+      await _sendPlan(tester, 'x');
+      expect(find.text(_en.aiChooseWorkout), findsOneWidget);
+      expect(find.text(_en.aiDrafting), findsNothing);
+      await tester.pump(const Duration(seconds: 30));
+      expect(ai.planGets, 0);
+    });
+
+    testWidgets('an initial ai_timeout failure shows the message and Retry', (
+      tester,
+    ) async {
+      final ai = FakeAiRepository()
+        ..planCreateResult = aiPlanRequest(
+          'req-1',
+          'failed',
+          errorCode: 'ai_timeout',
+        );
+      await _open(tester, ai);
+      await _sendPlan(tester, 'x');
+      expect(
+        find.text(
+          _en.aiFailureText(const AiFailure(AiFailureKind.providerError)),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(_en.retry), findsOneWidget);
+      expect(ai.planGets, 0);
+    });
+
+    testWidgets('an initial ai_unavailable failure shows message and Retry', (
+      tester,
+    ) async {
+      final ai = FakeAiRepository()
+        ..planCreateResult = aiPlanRequest(
+          'req-1',
+          'failed',
+          errorCode: 'ai_unavailable',
+        );
+      await _open(tester, ai);
+      await _sendPlan(tester, 'x');
+      expect(
+        find.text(
+          _en.aiFailureText(const AiFailure(AiFailureKind.unavailable)),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(_en.retry), findsOneWidget);
+    });
+  });
 }

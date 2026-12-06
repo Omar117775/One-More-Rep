@@ -56,6 +56,9 @@ const aiPollSchedule = [
   Duration(seconds: 10),
 ];
 
+/// Longest a plan request may stay open, measured from when tracking began.
+const aiPlanMaxWait = Duration(minutes: 3);
+
 /// Consecutive transient polling failures before the connection error shows.
 const aiMaxPollFailures = 5;
 
@@ -366,6 +369,8 @@ class SpartanAiViewModel extends ChangeNotifier {
   Object? _trackedConversation;
   ChatEntry? _trackedEntry;
   Timer? _timer;
+  Timer? _maxWaitTimer;
+  bool _maxWaitSynced = false;
   int _token = 0;
   int _pollStep = 0;
   int _pollFailures = 0;
@@ -390,6 +395,8 @@ class SpartanAiViewModel extends ChangeNotifier {
     _token++;
     _timer?.cancel();
     _timer = null;
+    _maxWaitTimer?.cancel();
+    _maxWaitTimer = null;
     _trackedId = null;
     _pollStep = 0;
     _pollFailures = 0;
@@ -411,11 +418,36 @@ class SpartanAiViewModel extends ChangeNotifier {
     _pending = true;
     planRequestStore.write(conversationId, requestId);
     _notify();
+    _armMaxWait(initial?.createdAt);
     if (initial != null) {
       _handleRequest(initial, _token);
     } else {
       _poll(_token);
     }
+  }
+
+  void _armMaxWait(DateTime? created) {
+    var remaining = aiPlanMaxWait;
+    // A resumed request counts from the server creation time when known.
+    if (created != null) {
+      final left = aiPlanMaxWait - DateTime.now().difference(created);
+      if (left < remaining) remaining = left.isNegative ? Duration.zero : left;
+    }
+    _maxWaitTimer?.cancel();
+    final token = _token;
+    _maxWaitTimer = Timer(remaining, () => _onMaxWait(token));
+    _maxWaitSynced = created != null;
+  }
+
+  /// The request stayed open too long: stop polling, cancel it on a best-effort
+  /// basis and show the timeout failure with Retry.
+  Future<void> _onMaxWait(int token) async {
+    final id = _trackedId;
+    if (id == null || token != _token) return;
+    unawaited(
+      repository.cancelPlanRequest(id).then<void>((_) {}, onError: (_) {}),
+    );
+    await _finish(failure: const AiFailure(AiFailureKind.planTimeout));
   }
 
   void _schedule(AiPlanRequest? request) {
@@ -468,6 +500,9 @@ class SpartanAiViewModel extends ChangeNotifier {
     switch (request.status) {
       case AiPlanRequestStatus.queued:
       case AiPlanRequestStatus.running:
+        if (!_maxWaitSynced && request.createdAt != null) {
+          _armMaxWait(request.createdAt);
+        }
         _schedule(request);
       case AiPlanRequestStatus.canceled:
         await _finish();

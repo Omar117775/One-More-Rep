@@ -765,6 +765,7 @@ class AiPlanRequest {
     this.attempts = 0,
     this.pollAfterSeconds,
     this.resultMessage,
+    this.createdAt,
   });
 
   final String id;
@@ -779,6 +780,9 @@ class AiPlanRequest {
 
   /// The assistant message, present only when [status] is succeeded.
   final AiMessage? resultMessage;
+
+  /// Server creation time, when sent; used to bound a resumed request's wait.
+  final DateTime? createdAt;
 
   factory AiPlanRequest.fromJson(dynamic raw) {
     final data = raw is Map && raw['data'] is Map ? raw['data'] : raw;
@@ -795,6 +799,7 @@ class AiPlanRequest {
       attempts: parseInt(data['attempts']) ?? 0,
       pollAfterSeconds: parseInt(data['poll_after_seconds']),
       resultMessage: result is Map ? AiMessage.fromJson(result) : null,
+      createdAt: parseDate(data['created_at']),
     );
   }
 }

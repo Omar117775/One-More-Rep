@@ -114,6 +114,9 @@ class FakeAiRepository implements AiRepository {
   /// Error thrown by the next createPlanRequest.
   Object? planCreateError;
 
+  /// Response of createPlanRequest (default: queued).
+  AiPlanRequest? planCreateResult;
+
   /// Scripted responses of getPlanRequest, consumed in order; the last one
   /// repeats. An entry that is an Exception is thrown.
   final List<Object> planPolls = [];
@@ -137,7 +140,8 @@ class FakeAiRepository implements AiRepository {
       'context': context?.toJson(),
     });
     if (planCreateError != null) throw planCreateError!;
-    return aiPlanRequest('req-1', 'queued', intent: intent.wire);
+    return planCreateResult ??
+        aiPlanRequest('req-1', 'queued', intent: intent.wire);
   }
 
   @override

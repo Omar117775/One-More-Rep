@@ -51,6 +51,9 @@ enum AiFailureKind {
   /// failed with `ai_budget_exhausted`: today's allowance is used up.
   dailyLimit,
 
+  /// A plan request was still open after [aiPlanMaxWait]; it was canceled.
+  planTimeout,
+
   /// Any other validation or server error; [AiFailure.message] has the text.
   other,
 }
@@ -95,6 +98,7 @@ class AiFailure {
     AiFailureKind.unavailable ||
     AiFailureKind.providerError ||
     AiFailureKind.invalidOutput ||
+    AiFailureKind.planTimeout ||
     AiFailureKind.other => true,
     _ => false,
   };

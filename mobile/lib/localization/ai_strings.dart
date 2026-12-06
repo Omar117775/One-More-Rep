@@ -264,6 +264,10 @@ extension AiStrings on AppStrings {
       "You've reached today's Spartan AI limit. Nothing was saved. Try again tomorrow.",
       'وصلت إلى حد سبارتان AI اليوم. لم يتم حفظ شيء. حاول مرة أخرى غدًا.',
     ),
+    AiFailureKind.planTimeout => _t(
+      'Spartan is taking too long to build this plan. Please try again.',
+      'سبارتان أخد وقت طويل في تجهيز الخطة. حاول تاني.',
+    ),
     AiFailureKind.other => localizedError(failure.message ?? errorGeneric),
   };
 

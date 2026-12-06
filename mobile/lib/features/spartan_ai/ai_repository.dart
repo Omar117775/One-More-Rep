@@ -33,7 +33,8 @@ abstract class AiRepository {
     AiChatContext? context,
   });
 
-  /// `POST /ai/plan-requests` (202). 409 `ai_plan_request_open` carries
+  /// `POST /ai/plan-requests` (202). The plan is drafted synchronously, so the
+  /// response may already be `succeeded` or `failed`. 409 `ai_plan_request_open` carries
   /// `open_request_id`; 429 daily limit; 503 `ai_unavailable`.
   Future<AiPlanRequest> createPlanRequest(
     Object? conversationId, {
@@ -64,6 +65,10 @@ abstract class AiRepository {
 
 /// A model answer takes two provider calls; allow more than the default 20 s.
 const aiSendTimeout = Duration(seconds: 90);
+
+/// Creating a plan request drafts the plan synchronously on the server
+/// (10-90 s), so the POST gets a longer budget.
+const aiPlanCreateTimeout = Duration(seconds: 120);
 
 class ApiAiRepository implements AiRepository {
   ApiAiRepository(this._client);
@@ -133,6 +138,7 @@ class ApiAiRepository implements AiRepository {
         'content': content,
         if (context != null && !context.isEmpty) 'context': context.toJson(),
       },
+      timeout: aiPlanCreateTimeout,
     ),
   );
 
