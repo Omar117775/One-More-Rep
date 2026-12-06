@@ -45,7 +45,7 @@
                         <x-form.checkbox name="includes_nutrition" unchecked="0" :checked="$includesNutrition" :label="__('Nutrition (own nutrition plans, AI nutrition plans)')" />
                     </fieldset>
                     <x-form.textarea name="payment_instructions" :label="__('Payment instructions shown to the trainee before activation (plain text, optional, up to 4000 characters)')" :value="$plan?->payment_instructions" rows="5" maxlength="4000"
-                        :help="__('Platform trainee plans are sold in days (1 to 730). The trainee pays outside the app, receives an activation code from the administrator, and redeems it. Instructions are shown verbatim as plain text.')" />
+                        :help="__('Platform trainee plans are sold in days (1 to 730). Trainees buy online at checkout. In testing, the mock gateway (labelled TEST) completes the payment; a 100% voucher activates the plan without contacting any gateway. Instructions are shown verbatim as plain text.')" />
                 @endif
                 <x-form.help>{{ __('A coaching service plan is bought by a trainee for one specific coach and grants that service for the period; it never grants a platform subscription. The service cannot be changed once a payment or subscription exists. Prices are global per service, not per coach.') }}</x-form.help>
                 <x-form.help>{{ __('Limits: up to 3650 days, 120 months or 10 years. Changing a plan never changes existing subscriptions; they keep the name, duration and price they were created with.') }}</x-form.help>

@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\VerificationCodeNotification;
 use App\Services\Auth\RegistrationService;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -45,7 +45,7 @@ class RegistrationTest extends FeatureTestCase
         $this->assertNotNull($user->traineeProfile);
         $this->assertTrue(AuditLog::query()->where('action', 'user.registered')->where('entity_id', $user->id)->exists());
         $this->assertStringNotContainsString('Password123', json_encode(AuditLog::query()->get()->toArray()));
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, VerificationCodeNotification::class);
 
         // The token works, and the gate answers activation_required (not a 401).
         $this->withHeader('Authorization', 'Bearer '.$response->json('data.token'))->getJson('/api/v1/auth/me')

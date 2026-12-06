@@ -28,7 +28,7 @@ class ActivationGateTest extends FeatureTestCase
         'api/v1/health',
         'api/v1/auth/login', 'api/v1/auth/register', 'api/v1/auth/forgot-password', 'api/v1/auth/reset-password',
         'api/v1/auth/email/verify/{id}/{hash}', 'api/v1/auth/me', 'api/v1/auth/logout', 'api/v1/auth/logout-all',
-        'api/v1/auth/email/verification-notification',
+        'api/v1/auth/email/verification-notification', 'api/v1/auth/email/verify-code',
         'api/v1/auth/account/delete', // Google Play: an unactivated trainee must be able to delete their account
         'api/v1/activation', 'api/v1/activation/requests', 'api/v1/activation-codes/redeem',
         'api/v1/activation/plans', // PLAN_CODES decision 8: the plan list a trainee needs BEFORE activation

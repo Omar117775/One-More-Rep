@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\VerificationCodeNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
@@ -37,7 +37,7 @@ class EmailVerificationTest extends FeatureTestCase
         $response = $this->postJson('/api/v1/auth/email/verification-notification');
 
         $response->assertStatus(200);
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, VerificationCodeNotification::class);
     }
 
     public function test_verification_notification_not_sent_when_already_verified(): void

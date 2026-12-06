@@ -12,11 +12,12 @@ All authorization is enforced server-side (middleware, gates, policies, scoped q
 | `POST /api/v1/auth/forgot-password` | public | public | public | Generic response (no enumeration) |
 | `POST /api/v1/auth/reset-password` | public | public | public | Revokes all tokens on success; verifies the email if not yet verified |
 | `GET/POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password` (web) | guests only | guests only | guests only | Standalone Laravel pages for first-password setup and forgotten-password reset; `throttle:password`; generic responses |
-| `GET /api/v1/auth/email/verify/{id}/{hash}` | self | self | self | Signed URL + `auth:sanctum` |
+| `GET /api/v1/auth/email/verify/{id}/{hash}` | self | self | self | Public (opened from a mail client): signed URL (validated in the controller) + constant-time hash; HTML page for browsers, JSON for API clients |
 | `GET /api/v1/auth/me` | self | self | self | `auth:sanctum`, `active` |
 | `POST /api/v1/auth/logout` | self | self | self | Revokes current token |
 | `POST /api/v1/auth/logout-all` | self | self | self | Revokes all tokens |
-| `POST /api/v1/auth/email/verification-notification` | self | self | self | Rate limited |
+| `POST /api/v1/auth/email/verification-notification` | self | self | self | Issues a new six-digit code; 429 `code_resend_cooldown` with `retry_after` (60 s cooldown, 5/hour from `auth_codes` rows) |
+| `POST /api/v1/auth/email/verify-code` | self | self | self | `auth:sanctum`, `active`, `throttle:code-verify`; own code only; max 5 attempts per code, 15 min expiry |
 | `GET /api/v1/profile` | self | self | self | Own profile only |
 | `PATCH /api/v1/profile` | self | self | self | Own profile only; privilege fields prohibited |
 | `GET /api/v1/coach/trainees` | denied | assigned only | denied | Coach routes are coach-only; paginated |

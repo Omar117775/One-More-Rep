@@ -101,8 +101,8 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['throttle:api', 'throttle:register'])->post('/auth/register', [RegisterController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/forgot-password', [ForgotPasswordController::class, 'store']);
     Route::middleware(['throttle:api', 'throttle:password'])->post('/auth/reset-password', [ResetPasswordController::class, 'store']);
-    // PUBLIC: opened from a mail client, so no bearer. Signed URL + constant-time hash check in the controller.
-    Route::middleware(['signed', 'throttle:api'])->get('/auth/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->name('verification.verify');
+    // PUBLIC: opened from a mail client, so no bearer. The signature (valid/expired) and the constant-time hash check are done in the controller so an expired link renders a page.
+    Route::middleware(['throttle:api'])->get('/auth/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->name('verification.verify');
 
     // Authenticated
     Route::middleware(['auth:sanctum', 'active', 'throttle:api'])->group(function () {
@@ -112,6 +112,7 @@ Route::prefix('v1')->group(function () {
         // Account deletion stays open to every authenticated active role (no activation gate, no subscription middleware).
         Route::post('/auth/account/delete', [AccountDeletionController::class, 'store'])->middleware('throttle:account-deletion');
         Route::middleware(['throttle:verification'])->post('/auth/email/verification-notification', [EmailVerificationController::class, 'send']);
+        Route::middleware(['throttle:code-verify'])->post('/auth/email/verify-code', [EmailVerificationController::class, 'verifyCode']);
 
         // Activation (owner decision H): open to an unactivated trainee (no `verified`, no `activated`).
         Route::middleware(['role:trainee'])->group(function () {

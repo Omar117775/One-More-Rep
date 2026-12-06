@@ -56,6 +56,23 @@ Set these in Vercel → Project → Settings → Environment Variables. Never pu
 | `AI_PROVIDER` | `groq` for now (`GROQ_API_KEY`). Switch to `xai` with `AI_FALLBACK_PROVIDER=groq` once xAI credits exist. |
 | `LOG_CHANNEL` | `stderr` (already the default in the image) |
 
+### Email (Brevo SMTP relay)
+
+Registration, "resend code" and "forgot password" send six-digit codes by email, synchronously inside the request (a deferred task would be lost when the container scales to zero). Until SMTP is configured the default `MAIL_MAILER=log` only writes the mail to the log, so users never receive a code. Brevo needs no domain of your own: verify one sender address in Brevo and use it as `MAIL_FROM_ADDRESS`.
+
+| Key | Value |
+|---|---|
+| `MAIL_MAILER` | `smtp` |
+| `MAIL_HOST` | `smtp-relay.brevo.com` |
+| `MAIL_PORT` | `587` |
+| `MAIL_USERNAME` | **secret**: the Brevo SMTP login (Brevo → SMTP & API) |
+| `MAIL_PASSWORD` | **secret**: the Brevo SMTP key (not your account password) |
+| `MAIL_FROM_ADDRESS` | the sender address verified in Brevo |
+| `MAIL_FROM_NAME` | `One More Rep` |
+| `MAIL_TIMEOUT` | optional, seconds, default `10` (a slow relay must not hang the request) |
+| `LOG_LEVEL` | `info` (a failed send is logged as a warning with the exception class only, never the address or the code) |
+
+The Brevo free plan allows **300 emails per day**: enough for testing, a hard ceiling for launch. A failed send never fails registration (still `201`); the user requests a new code (60 s cooldown, 5 codes per hour and 10 per day per purpose, 10 wrong codes per day per purpose, counted from the `auth_codes` table so it also works with `CACHE_STORE=file`).
 > **What `CACHE_STORE=file` costs on Vercel** (acceptable for test data only; `app:production-check` warns):
 > - **Rate limits are per instance.** Login, register, password and voucher throttles, and the voucher distinct-account markers (`DiscountVoucherService`), count separately on each instance and reset on scale-to-zero. This weakens the AGENTS.md voucher rate-limit rule.
 > - **Food-photo/text parse then confirm can fail.** The parse result and the confirm lock live in the cache (`FoodParseConfirmService`). With several instances running, a confirm landing on a different instance returns 404, and the user simply parses again.

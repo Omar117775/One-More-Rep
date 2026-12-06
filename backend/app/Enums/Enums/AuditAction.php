@@ -116,6 +116,9 @@ enum AuditAction: string
     case ADMIN_AUDIT_LOGS_VIEWED = 'admin.audit_logs_viewed';
     case USER_ACTIVATED = 'user.activated';
     case USER_EMAIL_VERIFIED = 'user.email_verified';
+    case AUTH_CODE_ISSUED = 'auth.code_issued';
+    case AUTH_CODE_VERIFICATION_FAILED = 'auth.code_verification_failed';
+    case AUTH_PASSWORD_RESET_BY_CODE = 'auth.password_reset_by_code';
     case ACTIVATION_REQUESTED = 'activation_request.created';
     case ACTIVATION_REQUEST_FULFILLED = 'activation_request.fulfilled';
     case ACTIVATION_REQUEST_CANCELED = 'activation_request.canceled';

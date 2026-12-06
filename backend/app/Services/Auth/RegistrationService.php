@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Enums\Enums\AuditAction;
+use App\Enums\Enums\AuthCodePurpose;
 use App\Models\Role;
 use App\Models\TraineeProfile;
 use App\Models\User;
@@ -18,11 +19,14 @@ use Illuminate\Support\Facades\RateLimiter;
  * Public trainee self-registration (owner decision G). Coaches and super admins stay admin-created.
  *
  * The account is created inactive for the gate (activated_at NULL) and with an unverified email. The role is
- * always trainee, whatever the client sent. The verification mail is deferred until after the response.
+ * always trainee, whatever the client sent. The six-digit verification code is mailed synchronously.
  */
 class RegistrationService
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly AuthCodeService $authCodes,
+    ) {}
 
     /** Keyed digest: the address itself never appears in a cache key. */
     public static function emailLimitKey(string $email): string
@@ -76,8 +80,9 @@ class RegistrationService
 
         RateLimiter::hit($limitKey, 86400);
 
-        // Q-L9: deferred until after the response; a mail problem never undoes the account.
-        defer(fn () => $user->sendEmailVerificationNotification());
+        // Sent synchronously (a deferred task is lost on a scale-to-zero host). A mail problem never undoes the account:
+        // issueAndSend logs the exception class only and the user can request a new code.
+        $this->authCodes->issueAndSend($user, AuthCodePurpose::EMAIL_VERIFICATION);
 
         return $user;
     }

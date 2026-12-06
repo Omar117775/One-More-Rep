@@ -38,35 +38,47 @@ class PasswordResetService
                 'password_confirmation' => $passwordConfirmation,
                 'token' => $token,
             ],
-            function (User $user, string $password) use ($channel) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->setRememberToken(Str::random(60));
-
-                // A valid reset token proves control of the inbox, so it also verifies the email.
-                // This does NOT verify the identity of the person; it is only evidence of mailbox control.
-                // The email column is deliberately never written by this workflow.
-                if ($user->email_verified_at === null) {
-                    $user->forceFill(['email_verified_at' => now()]);
-                }
-
-                $isFirstPasswordSet = $this->isFirstPasswordSet($user);
-
-                $user->save();
-                $user->tokens()->delete();
-                $this->revokeWebSessions($user);
-
-                if ($isFirstPasswordSet) {
-                    $this->logFirstPasswordSet($user, $channel);
-                } else {
-                    $this->auditLogger->log($user, AuditAction::AUTH_PASSWORD_RESET->value, $user, [
-                        'target_user_id' => $user->id,
-                    ]);
-                }
-
-                event(new PasswordReset($user));
-            }
+            fn (User $user, string $password) => $this->applyReset($user, $password, $channel)
         );
+    }
+
+    /**
+     * Completes a reset for an already-verified user (the email-code flow proved mailbox control).
+     */
+    public function resetForUser(User $user, string $password, string $channel = 'api'): void
+    {
+        $this->applyReset($user, $password, $channel);
+        Password::broker()->deleteToken($user);
+    }
+
+    private function applyReset(User $user, string $password, string $channel): void
+    {
+        $user->forceFill([
+            'password' => Hash::make($password),
+        ])->setRememberToken(Str::random(60));
+
+        // A valid reset token proves control of the inbox, so it also verifies the email.
+        // This does NOT verify the identity of the person; it is only evidence of mailbox control.
+        // The email column is deliberately never written by this workflow.
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now()]);
+        }
+
+        $isFirstPasswordSet = $this->isFirstPasswordSet($user);
+
+        $user->save();
+        $user->tokens()->delete();
+        $this->revokeWebSessions($user);
+
+        if ($isFirstPasswordSet) {
+            $this->logFirstPasswordSet($user, $channel);
+        } else {
+            $this->auditLogger->log($user, AuditAction::AUTH_PASSWORD_RESET->value, $user, [
+                'target_user_id' => $user->id,
+            ]);
+        }
+
+        event(new PasswordReset($user));
     }
 
     private function userAudits(User $user)

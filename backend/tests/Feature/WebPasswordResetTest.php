@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\PasswordResetCodeNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -206,7 +207,7 @@ class WebPasswordResetTest extends FeatureTestCase
         Notification::fake();
         $user = $this->createTrainee(['email' => 'mail@example.com']);
 
-        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'mail@example.com'])->assertStatus(200);
+        $this->post('/forgot-password', ['email' => 'mail@example.com'])->assertRedirect();
 
         $token = $this->capturedToken($user);
         $notification = new ResetPassword($token);
@@ -308,7 +309,7 @@ class WebPasswordResetTest extends FeatureTestCase
 
         $this->assertSame($known->getStatusCode(), $unknown->getStatusCode());
         $this->assertSame($known->getContent(), $unknown->getContent());
-        Notification::assertSentToTimes($user, ResetPassword::class, 1);
+        Notification::assertSentToTimes($user, PasswordResetCodeNotification::class, 1);
         Notification::assertCount(1);
     }
 

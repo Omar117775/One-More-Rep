@@ -18,8 +18,10 @@ use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Localization\Label;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\AliasLoader;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +30,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -80,7 +83,9 @@ class AppServiceProvider extends ServiceProvider
         // Q-H1: lazy loads are bugs (N+1). Throws outside production; production keeps lazy loading as a safe fallback.
         Model::preventLazyLoading(! $this->app->isProduction());
 
-        Password::defaults(fn () => Password::min(10)->letters()->numbers());
+        // uncompromised(): HIBP k-anonymity range lookup; NotPwnedVerifier fails open (no result) when the service is down.
+        Password::defaults(fn () => Password::min(10)->letters()->numbers()->uncompromised());
+        $this->app->bind(UncompromisedVerifier::class, fn ($app) => new NotPwnedVerifier($app->make(HttpFactory::class), 3));
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
@@ -269,6 +274,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('code-bulk-revoke', function (Request $request) {
             return Limit::perHour(30)->by('code-bulk-revoke:'.($request->user()?->id ?: $request->ip()));
+        });
+
+        // Code verification per user (the real limit is the DB-backed attempt counter on the code row).
+        RateLimiter::for('code-verify', function (Request $request) {
+            return Limit::perMinute(10)->by('code-verify:'.($request->user()?->id ?: $request->ip()));
         });
 
         RateLimiter::for('verification', function (Request $request) {

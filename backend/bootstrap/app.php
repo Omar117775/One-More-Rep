@@ -16,6 +16,7 @@ use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetWebLocale;
 use App\Http\Middleware\TrustHostsFromConfig;
 use App\Http\Middleware\TrustProxiesFromConfig;
+use App\Support\Logging\QueryExceptionContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -103,13 +104,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // S-L6: a QueryException message embeds the SQL and its bindings (payer data). Log SQLSTATE and
-        // connection only, and stop the default reporter.
+        // S-L6: a QueryException message embeds the SQL and its bindings (payer data, addresses, sometimes the connection
+        // URL). Log the class, SQLSTATE, connection and a sanitised, truncated driver message, and stop the default reporter.
         $exceptions->report(function (QueryException $e) {
-            Log::error('Database query failed.', [
-                'sqlstate' => $e->errorInfo[0] ?? null,
-                'connection' => $e->getConnectionName(),
-            ]);
+            Log::error('Database query failed.', QueryExceptionContext::from($e));
         })->stop();
 
         // Q-M9: one JSON error shape {message, code, errors?}; 40P01/40001 render as 409 conflict_retry.

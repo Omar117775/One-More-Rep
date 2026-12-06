@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\PasswordResetCodeNotification;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
@@ -95,7 +95,7 @@ class AuthFlowTest extends FeatureTestCase
         $response = $this->postJson('/api/v1/auth/forgot-password', ['email' => 'reset@example.com']);
         $response->assertStatus(200);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, PasswordResetCodeNotification::class);
     }
 
     public function test_logout_revokes_current_token(): void

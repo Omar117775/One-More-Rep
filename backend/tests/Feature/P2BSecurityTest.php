@@ -196,7 +196,7 @@ class P2BSecurityTest extends FeatureTestCase
     {
         Log::shouldReceive('error')->once()->withArgs(function (string $message, array $context): bool {
             return $message === 'Database query failed.'
-                && array_keys($context) === ['sqlstate', 'connection']
+                && array_keys($context) === ['exception', 'sqlstate', 'connection', 'message']
                 && $context['sqlstate'] === '23505'
                 && ! str_contains(json_encode($context), 'secret@example.com');
         });

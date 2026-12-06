@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\PasswordResetCodeNotification;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -114,6 +114,6 @@ class PasswordResetTest extends FeatureTestCase
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'notify@example.com'])
             ->assertStatus(200);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, PasswordResetCodeNotification::class);
     }
 }
