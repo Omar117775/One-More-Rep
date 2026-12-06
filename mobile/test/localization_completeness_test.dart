@@ -217,6 +217,7 @@ void main() {
     'checkout_strings.dart',
     'count_strings.dart',
     'food_log_strings.dart',
+    'loader_strings.dart',
     'onboarding_strings.dart',
     'performance_strings.dart',
     'plan_strings.dart',

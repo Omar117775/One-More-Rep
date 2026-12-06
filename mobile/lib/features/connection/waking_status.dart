@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import '../../core/app_config.dart';
 import '../../design/tokens.dart';
 import '../../localization/connection_strings.dart';
+import '../../components/spartan_loader.dart';
 
-/// Cold-start status: a spinner with "Getting your account ready...", and after
+/// Cold-start status: the helmet loader with "Getting your account ready...", and after
 /// [hintAfter] a second line explaining that the server is waking up. Shared by
 /// the splash and the connection gate; carries no actions (retries are
 /// automatic, see ConnectivityService).
@@ -46,13 +47,7 @@ class _WakingStatusState extends State<WakingStatus> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox.square(
-            dimension: AppSpacing.lg,
-            child: CircularProgressIndicator(
-              key: ValueKey('waking-spinner'),
-              strokeWidth: 2.6,
-            ),
-          ),
+          const SpartanLoader(key: ValueKey('waking-spinner')),
           const SizedBox(height: AppSpacing.md),
           Text(
             strings.wakeTitle,

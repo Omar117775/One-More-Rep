@@ -5,6 +5,7 @@ import '../design/motion/app_motion.dart';
 import '../design/tokens.dart';
 import '../localization/app_strings.dart';
 import '../design/app_icons.dart';
+import 'spartan_loader.dart';
 
 /// Shared async-state widgets: loading spinner, error panel with retry,
 /// empty-state panel with optional action, skeleton placeholders and a
@@ -25,7 +26,7 @@ class OmrLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(strokeWidth: 2.6),
+            const SpartanLoader(),
             if (label != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(

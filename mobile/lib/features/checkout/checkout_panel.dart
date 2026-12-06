@@ -4,7 +4,6 @@ import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/metal_text.dart';
 import '../../components/omr_code_field.dart';
-import '../../components/states.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
 import '../../design/app_icons.dart';
@@ -19,6 +18,7 @@ import 'checkout_preview.dart';
 import 'checkout_repository.dart';
 import 'checkout_view_model.dart';
 import 'test_mode_banner.dart';
+import '../../components/spartan_loader.dart';
 
 /// Server-priced checkout for one plan: summary, voucher, price lines, and
 /// either "Activate for free" (final amount 0, no payment UI at all) or the
@@ -132,7 +132,7 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
             ),
             const SizedBox(height: AppSpacing.md),
             if (vm.phase == CheckoutPhase.loading)
-              const OmrSkeletonList(count: 2)
+              const Center(child: SpartanLoader())
             else if (vm.phase == CheckoutPhase.loadFailed)
               _LoadFailed(vm: vm)
             else if (quote != null) ...[

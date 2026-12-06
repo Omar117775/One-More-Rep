@@ -32,6 +32,9 @@ abstract final class AppMotion {
   /// Companion alert/pulse loop period.
   static const Duration companionPulse = Duration(milliseconds: 900);
 
+  /// One full [SpartanLoader] loop (draw, fill, retract).
+  static const Duration loaderCycle = Duration(milliseconds: 2400);
+
   /// Very slow ambient loop (splash embers).
   static const Duration ambientLoop = Duration(milliseconds: 14000);
 

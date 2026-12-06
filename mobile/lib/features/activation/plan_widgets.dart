@@ -14,6 +14,7 @@ import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/plan_strings.dart';
 import '../subscriptions/subscription_labels.dart';
+import '../../components/spartan_loader.dart';
 
 /// "30 days" from `duration_days`; otherwise the unit and value ("3 months").
 String planDurationLabel(AppStrings strings, ActivationPlan plan) {
@@ -173,7 +174,7 @@ class _PlansListState extends State<PlansList> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const OmrSkeletonList();
+              return const Center(child: SpartanLoader());
             }
             if (snapshot.hasError) {
               final error = snapshot.error;
