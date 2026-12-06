@@ -43,6 +43,8 @@ class PlanRequestController extends Controller
 
         $conversation = AiConversation::query()->ownedBy($user->id)->findOrFail((int) $request->validated('conversation_id'));
 
+        AiPlanRequest::expireStale($user->id);
+
         $open = $this->slotHolder($user->id);
         if ($open !== null) {
             throw $this->openConflict($open);
@@ -77,18 +79,28 @@ class PlanRequestController extends Controller
         try {
             GenerateAiPlan::dispatch($planRequest->id);
         } catch (Throwable) {
-            AiPlanRequest::query()->whereKey($planRequest->id)->update([
+            // Only a request that is still open is failed here: on the sync connection the job may already have finished
+            // the row (real error code stored), which must be returned as is.
+            $changed = AiPlanRequest::query()->whereKey($planRequest->id)->whereIn('status', AiPlanRequest::OPEN)->update([
                 'status' => AiPlanRequest::STATUS_FAILED, 'error_code' => 'ai_unavailable', 'finished_at' => now(), 'updated_at' => now(),
             ]);
 
-            throw new AiUnavailableException;
+            if ($changed > 0) {
+                throw new AiUnavailableException;
+            }
         }
 
-        return (new AiPlanRequestResource($planRequest->fresh()->load('resultMessage')))->response()->setStatusCode(202);
+        $fresh = $planRequest->fresh()->load('resultMessage');
+
+        // Finished inside the request (sync connection): 200 with the final state; otherwise accepted for a worker.
+        return (new AiPlanRequestResource($fresh))->response()->setStatusCode($fresh->isOpen() ? 202 : 200);
     }
 
     public function show(Request $request, string $planRequest): AiPlanRequestResource
     {
+        // A stuck request of this owner is failed (ai_timeout) before it is read, so the client never polls forever.
+        AiPlanRequest::expireStale($request->user()->id);
+
         return new AiPlanRequestResource($this->owned($request, $planRequest));
     }
 

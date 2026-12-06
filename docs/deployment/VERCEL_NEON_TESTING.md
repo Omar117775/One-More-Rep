@@ -51,10 +51,19 @@ Set these in Vercel → Project → Settings → Environment Variables. Never pu
 | `SESSION_DRIVER` / `SESSION_SECURE_COOKIE` | `database` (shared by every instance; only dashboard requests touch it, so Neon still sleeps when nobody uses the dashboards) / `true` |
 | `QUEUE_CONNECTION` | `sync` |
 | `RUN_MIGRATIONS` / `RUN_SCHEDULER` / `RUN_QUEUE_WORKER` | `false` / `false` / `false` |
+| `AI_PLAN_QUEUE_CONNECTION` / `AI_PLAN_JOB_TIMEOUT` | `sync` / `90`. Vercel has no queue worker, so Spartan plan generation runs inside the `POST /ai/plan-requests` request (the response is already `succeeded`/`failed`, HTTP 200). Without `sync` the job would sit in `jobs` forever. The model deadline is `max(30, timeout - 30)` = 60 s; the function duration limit must stay above ~90 s. |
+| `AI_PLAN_STALE_AFTER` (optional) | seconds after which a queued/running plan request is failed as `ai_timeout`. Default (unset/0) is `2 x AI_PLAN_JOB_TIMEOUT + 30 + 60` = 270 s; a set value never goes below `AI_PLAN_JOB_TIMEOUT + 60`. |
 | `UPLOADS_ENABLED` | `false` |
 | `PAYMENTS_GATEWAY` | `mock` (labelled TEST MODE; never in `production`) |
 | `AI_PROVIDER` | `groq` for now (`GROQ_API_KEY`). Switch to `xai` with `AI_FALLBACK_PROVIDER=groq` once xAI credits exist. |
 | `LOG_CHANNEL` | `stderr` (already the default in the image) |
+
+### AI plan requests without a worker
+
+- With `AI_PLAN_QUEUE_CONNECTION=sync` the job makes one attempt (no retry, never re-queued) and ends `succeeded`, or `failed` with its real `error_code` (`ai_timeout`, `ai_unavailable`, `ai_invalid_output`, ...).
+- Stale handling: an open request older than the stale window (queued: from `created_at`, running: from `started_at`) is failed as `ai_timeout` by one atomic conditional update, owner-scoped, when its owner reads it (`GET /ai/plan-requests/{id}`) and before a new request's open-slot check. A request left behind by a killed container therefore never blocks or hangs the user.
+- Cleanup (dry run by default, prints counts by status, safe on production):
+  `php artisan ai:plan-requests:expire-stale` then `php artisan ai:plan-requests:expire-stale --apply --operator="<name>"` (writes an audit log row). The scheduler is off on Vercel, so run it by hand if needed.
 
 ### Email (Brevo SMTP relay)
 

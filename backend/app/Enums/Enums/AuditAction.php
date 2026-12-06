@@ -36,6 +36,7 @@ enum AuditAction: string
     case EXERCISE_CATALOG_IMPORTED = 'exercise_catalog.imported';
     case EXERCISE_CONTENT_IMPORTED = 'exercise_content.imported';
     case EXERCISE_ARABIC_IMPORTED = 'exercise_arabic.imported';
+    case AI_PLAN_REQUESTS_EXPIRED = 'ai_plan_request.expired_stale';
     case EXERCISE_CONTENT_REVIEWED = 'exercise.content_reviewed';
     case EXERCISE_ARABIC_CONTENT_REVIEWED = 'exercise.content_ar_reviewed';
     case EXERCISE_REQUEST_SUBMITTED = 'exercise_request.submitted';

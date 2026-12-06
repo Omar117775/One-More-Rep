@@ -148,6 +148,9 @@ return [
         'timeout' => (int) env('AI_PLAN_JOB_TIMEOUT', 600),
         'call_timeout' => (int) env('AI_PLAN_CALL_TIMEOUT', 540),
         'daily_limit' => (int) env('AI_PLAN_DAILY_LIMIT', 10),
+        // A queued/running request older than this is failed as `ai_timeout` (owner read, new request, and the
+        // `ai:plan-requests:expire-stale` command). 0 = derived: GenerateAiPlan::slotWindowSeconds() + 60.
+        'stale_after' => (int) env('AI_PLAN_STALE_AFTER', 0),
     ],
 
     'max_conversations_per_user' => 100,

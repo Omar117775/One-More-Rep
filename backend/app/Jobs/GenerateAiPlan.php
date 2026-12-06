@@ -71,6 +71,12 @@ class GenerateAiPlan implements ShouldQueue
         $this->onQueue('ai');
     }
 
+    /** True when the job runs inside the dispatching request (queue driver `sync`): no worker, no retry. */
+    private function runsInline(): bool
+    {
+        return config('queue.connections.'.($this->connection ?? config('queue.default')).'.driver') === 'sync';
+    }
+
     public function backoff(): int
     {
         return 30;
@@ -160,7 +166,8 @@ class GenerateAiPlan implements ShouldQueue
         } catch (Throwable $e) {
             $code = self::errorCodeFor($e);
 
-            if (self::isRetryable($e) && $this->attempts() < $this->tries) {
+            // Inline (sync) run: one attempt only. Re-queueing would leave the row open with no worker to ever pick it up.
+            if (! $this->runsInline() && self::isRetryable($e) && $this->attempts() < $this->tries) {
                 AiPlanRequest::query()->whereKey($requestId)->where('status', AiPlanRequest::STATUS_RUNNING)
                     ->update(['status' => AiPlanRequest::STATUS_QUEUED, 'updated_at' => now()]);
 
