@@ -32,7 +32,7 @@ class PasswordResetTest extends FeatureTestCase
         ]);
 
         $response->assertStatus(200);
-        $response->assertJsonFragment(['message' => 'If the account exists, a reset link has been sent.']);
+        $response->assertJsonFragment(['message' => 'If the account exists, a reset code has been sent.']);
         Notification::assertNothingSent();
     }
 

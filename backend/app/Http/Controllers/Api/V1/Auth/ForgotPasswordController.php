@@ -35,6 +35,6 @@ class ForgotPasswordController extends Controller
             usleep(($floorMs - $elapsedMs) * 1000);
         }
 
-        return response()->json(['message' => __('If the account exists, a reset link has been sent.')]);
+        return response()->json(['message' => __('If the account exists, a reset code has been sent.')]);
     }
 }
