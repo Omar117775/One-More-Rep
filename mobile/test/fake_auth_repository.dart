@@ -78,16 +78,67 @@ class FakeAuthRepository implements AuthRepository {
     );
   }
 
+  /// Seconds the next [resendVerification] reports as the cooldown.
+  int resendCooldown = 60;
+
+  /// Next [resendVerification] failure (e.g. a 429 `ApiException`), if any.
+  ApiException? resendError;
+
   @override
-  Future<void> resendVerification() async {
+  Future<int> resendVerification() async {
     resendCalls++;
+    final error = resendError;
+    if (error != null) throw error;
+    return resendCooldown;
+  }
+
+  /// Next [verifyEmailCode] failure (e.g. a 422 `ApiException`), if any.
+  ApiException? verifyError;
+  String? lastVerifyCode;
+  int verifyCalls = 0;
+
+  /// Runs after a successful [verifyEmailCode] (tests flip server state here).
+  void Function()? onVerified;
+
+  @override
+  Future<void> verifyEmailCode(String code) async {
+    verifyCalls++;
+    lastVerifyCode = code;
+    final error = verifyError;
+    if (error != null) throw error;
+    onVerified?.call();
   }
 
   String? lastForgotPasswordEmail;
+  int forgotCalls = 0;
+  ApiException? forgotError;
 
   @override
   Future<void> forgotPassword({required String email}) async {
+    forgotCalls++;
+    final error = forgotError;
+    if (error != null) throw error;
     lastForgotPasswordEmail = email;
+  }
+
+  ApiException? resetError;
+  Map<String, String>? lastReset;
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final error = resetError;
+    if (error != null) throw error;
+    lastReset = {
+      'email': email,
+      'code': code,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+    };
   }
 
   @override

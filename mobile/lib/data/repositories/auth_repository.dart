@@ -22,11 +22,27 @@ abstract class AuthRepository {
     String deviceName = 'One More Rep Trainee App',
   });
 
-  /// Requests a password-reset email. The backend answers generically.
+  /// Requests a password-reset email with a 6-digit code. The backend answers
+  /// generically.
   Future<void> forgotPassword({required String email});
 
-  /// Resends the email verification message (needed before redeeming a code).
-  Future<void> resendVerification();
+  /// POST /auth/reset-password. Throws `ApiException` (422 on `code` or
+  /// `password`, 429).
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  });
+
+  /// Sends a new verification code email. Returns the seconds before the next
+  /// resend is allowed (0 when already verified). Throws `ApiException` 429
+  /// `code_resend_cooldown` with `retryAfterSeconds`.
+  Future<int> resendVerification();
+
+  /// POST /auth/email/verify-code. Throws `ApiException` 422 with
+  /// `fieldErrors['code']` on a wrong, expired or locked code.
+  Future<void> verifyEmailCode(String code);
 
   Future<User> me();
 
@@ -95,8 +111,34 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> resendVerification() async {
-    await _client.post('/auth/email/verification-notification');
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await _client.post(
+      '/auth/reset-password',
+      body: {
+        'email': email,
+        'code': code,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      },
+    );
+  }
+
+  @override
+  Future<int> resendVerification() async {
+    final body = await _client.post('/auth/email/verification-notification');
+    final data = body is Map ? body['data'] : null;
+    final wait = data is Map ? data['resend_available_in'] : null;
+    return wait is num ? wait.toInt() : 60;
+  }
+
+  @override
+  Future<void> verifyEmailCode(String code) async {
+    await _client.post('/auth/email/verify-code', body: {'code': code});
   }
 
   @override

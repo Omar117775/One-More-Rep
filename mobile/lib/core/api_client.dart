@@ -221,9 +221,11 @@ class ApiClient {
       code: code,
       feature: feature,
       openRequestId: openId,
-      retryAfterSeconds: int.tryParse(
-        response.headers['retry-after']?.trim() ?? '',
-      ),
+      retryAfterSeconds:
+          int.tryParse(response.headers['retry-after']?.trim() ?? '') ??
+          (decoded is Map && decoded['retry_after'] is num
+              ? (decoded['retry_after'] as num).toInt()
+              : null),
     );
   }
 }

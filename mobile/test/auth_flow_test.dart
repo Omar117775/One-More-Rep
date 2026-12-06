@@ -61,7 +61,7 @@ void main() {
       expect(finished, isTrue);
     });
 
-    testWidgets('ForgotPasswordScreen requests a reset link from the API', (
+    testWidgets('ForgotPasswordScreen requests a reset code from the API', (
       tester,
     ) async {
       var back = false;
@@ -81,13 +81,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('RESET PASSWORD'), findsOneWidget);
-      expect(find.text('SEND RESET LINK'), findsOneWidget);
+      expect(find.text('SEND RESET CODE'), findsOneWidget);
 
       await tester.tap(find.byType(IconButton).first);
       expect(back, isTrue);
 
       await tester.enterText(find.byType(TextField).at(0), 'spartan@fit.com');
-      await tester.tap(find.text('SEND RESET LINK'));
+      await tester.tap(find.text('SEND RESET CODE'));
       await tester.pumpAndSettle();
 
       expect(auth.lastForgotPasswordEmail, 'spartan@fit.com');

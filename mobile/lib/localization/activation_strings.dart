@@ -74,8 +74,8 @@ extension ActivationStrings on AppStrings {
   String get actVerifyTitle =>
       _t('Verify your email first', 'تحقق من بريدك الإلكتروني أولًا');
   String get actVerifyBody => _t(
-    'We sent a verification link to your email. Open it, then come back to choose your plan.',
-    'أرسلنا رابط تحقق إلى بريدك الإلكتروني. افتحه ثم عد لاختيار خطتك.',
+    'We sent a 6-digit code to your email. Enter it below, then choose your plan.',
+    'أرسلنا رمزًا من ٦ أرقام إلى بريدك الإلكتروني. أدخله أدناه ثم اختر خطتك.',
   );
   String get actVerifyResend =>
       _t('Resend verification email', 'إعادة إرسال رسالة التحقق');
@@ -86,6 +86,52 @@ extension ActivationStrings on AppStrings {
   String get actVerifyStill => _t(
     'Your email is not verified yet.',
     'لم يتم التحقق من بريدك الإلكتروني بعد.',
+  );
+
+  // One-time codes (email verification and password reset).
+  String get otpCodeLabel => _t('6-digit code', 'الرمز المكوّن من ٦ أرقام');
+  String get otpCodeInvalidLength =>
+      _t('Enter the 6-digit code.', 'أدخل الرمز المكوّن من ٦ أرقام.');
+  String get otpVerify => _t('Verify', 'تحقق');
+  String get otpResend => _t('Resend code', 'إعادة إرسال الرمز');
+  String otpResendIn(String time) =>
+      _t('Resend code in $time', 'إعادة الإرسال خلال $time');
+  String get otpResent =>
+      _t('A new code was sent to your email.', 'تم إرسال رمز جديد إلى بريدك.');
+  String get otpVerifyFailed => _t(
+    'The code is incorrect or has expired.',
+    'الرمز غير صحيح أو منتهي الصلاحية.',
+  );
+  String get otpRateLimited => _t(
+    'Too many attempts. Please wait a moment and try again.',
+    'محاولات كثيرة. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.',
+  );
+
+  // Password reset with a code.
+  String get resetSendCode => _t('SEND RESET CODE', 'إرسال رمز الاستعادة');
+  String get resetCodeSent => _t(
+    'If the account exists, a 6-digit code was sent to your email.',
+    'إذا كان الحساب موجودًا، فقد أُرسل رمز من ٦ أرقام إلى بريدك.',
+  );
+  String get resetCodeSubtitle => _t(
+    'Enter the 6-digit code we emailed you and choose a new password.',
+    'أدخل الرمز المكوّن من ٦ أرقام الذي أرسلناه إلى بريدك واختر كلمة مرور جديدة.',
+  );
+  String get resetNewPassword => _t('New password', 'كلمة المرور الجديدة');
+  String get resetSubmit => _t('Reset password', 'تعيين كلمة المرور');
+  String get resetUseOtherEmail =>
+      _t('Use a different email', 'استخدم بريدًا إلكترونيًا آخر');
+  String get resetSuccess => _t(
+    'Your password was changed. Sign in with the new one.',
+    'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.',
+  );
+  String get resetFailed => _t(
+    'Could not reset your password. Please try again.',
+    'تعذر تعيين كلمة المرور. يرجى المحاولة مرة أخرى.',
+  );
+  String get passwordBreached => _t(
+    'This password appeared in a data breach. Choose a different one.',
+    'كلمة المرور هذه ظهرت في تسريب بيانات. اختر كلمة مرور مختلفة.',
   );
 
   // Success moment.

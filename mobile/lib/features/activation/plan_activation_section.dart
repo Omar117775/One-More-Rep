@@ -4,6 +4,7 @@ import '../../components/buttons.dart';
 import '../../components/common.dart';
 import '../../components/metal_text.dart';
 import '../../components/omr_code_field.dart';
+import '../../components/otp_widgets.dart';
 import '../../components/status_chip.dart';
 import '../../core/api_exception.dart';
 import '../../core/app_scope.dart';
@@ -14,6 +15,7 @@ import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/activation_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/connection_strings.dart';
 import '../../localization/plan_strings.dart';
 import '../checkout/checkout_preview.dart';
 import '../checkout/checkout_panel.dart';
@@ -67,12 +69,14 @@ class CodeErrorLine extends StatelessWidget {
   }
 }
 
-/// Prompt shown while the email is unverified: resend the link or re-check
-/// after verifying. Never blocks code entry.
+/// Prompt shown while the email is unverified: enter the emailed 6-digit
+/// code, resend it (with a cooldown) or re-check after using the old link.
+/// Never blocks code entry.
 class VerifyEmailCard extends StatefulWidget {
   const VerifyEmailCard({this.onVerified, super.key});
 
-  /// Called when /auth/me reports the email as verified.
+  /// Called once the email is verified (code accepted, or /auth/me reports
+  /// it). Parents reload everything that depends on verification here.
   final VoidCallback? onVerified;
 
   @override
@@ -82,28 +86,109 @@ class VerifyEmailCard extends StatefulWidget {
 enum _Notice { none, sent, still }
 
 class _VerifyEmailCardState extends State<VerifyEmailCard> {
-  bool _busy = false;
+  final _formKey = GlobalKey<FormState>();
+  final _code = TextEditingController();
+  final _cooldown = ResendCooldown();
+  bool _verifying = false;
+  bool _resending = false;
+  bool _rechecking = false;
   _Notice _notice = _Notice.none;
+  String? _error;
+
+  bool get _busy => _verifying || _resending || _rechecking;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _cooldown.dispose();
+    super.dispose();
+  }
+
+  /// Server message first (field `code`, then the message), then a fallback.
+  String _describe(ApiException error, AppStrings strings) {
+    if (error.isNetwork) return ConnectionStrings.of(context).messageFor(error);
+    final field = error.fieldErrors['code'];
+    if (field != null && field.isNotEmpty) return field.first;
+    final hasMessage =
+        error.message.isNotEmpty &&
+        requestFailedCodeOfMessage(error.message) == null;
+    if (hasMessage) return error.message;
+    return error.isRateLimited
+        ? strings.otpRateLimited
+        : strings.otpVerifyFailed;
+  }
+
+  Future<void> _verify() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final controller = AppScope.of(context);
+    final strings = AppStrings.of(context);
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _verifying = true;
+      _error = null;
+      _notice = _Notice.none;
+    });
+    try {
+      await controller.auth.verifyEmailCode(_code.text.trim());
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _verifying = false;
+        _error = _describe(error, strings);
+      });
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _verifying = false;
+        _error = strings.otpVerifyFailed;
+      });
+      return;
+    }
+    try {
+      await controller.refreshUser();
+    } catch (_) {
+      // The code was accepted; the parent reloads the state below.
+    }
+    if (!mounted) return;
+    setState(() => _verifying = false);
+    widget.onVerified?.call();
+  }
 
   Future<void> _resend() async {
     final controller = AppScope.of(context);
-    setState(() => _busy = true);
+    final strings = AppStrings.of(context);
+    setState(() {
+      _resending = true;
+      _error = null;
+      _notice = _Notice.none;
+    });
     var notice = _Notice.sent;
+    String? error;
     try {
-      await controller.auth.resendVerification();
+      _cooldown.start(await controller.auth.resendVerification());
+    } on ApiException catch (e) {
+      notice = _Notice.none;
+      error = _describe(e, strings);
+      if (e.isRateLimited) _cooldown.start(e.retryAfterSeconds ?? 60);
     } catch (_) {
       notice = _Notice.none;
+      error = strings.errorGeneric;
     }
     if (!mounted) return;
     setState(() {
-      _busy = false;
+      _resending = false;
       _notice = notice;
+      _error = error;
     });
   }
 
   Future<void> _recheck() async {
     final controller = AppScope.of(context);
-    setState(() => _busy = true);
+    setState(() {
+      _rechecking = true;
+      _error = null;
+    });
     var verified = false;
     try {
       verified = (await controller.refreshUser()).emailVerified != false;
@@ -112,7 +197,7 @@ class _VerifyEmailCardState extends State<VerifyEmailCard> {
     }
     if (!mounted) return;
     setState(() {
-      _busy = false;
+      _rechecking = false;
       _notice = verified ? _Notice.none : _Notice.still;
     });
     if (verified) widget.onVerified?.call();
@@ -122,58 +207,83 @@ class _VerifyEmailCardState extends State<VerifyEmailCard> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final message = switch (_notice) {
-      _Notice.sent => strings.actVerifySent,
+      _Notice.sent => strings.otpResent,
       _Notice.still => strings.actVerifyStill,
       _Notice.none => null,
     };
     return OmrCard(
       key: const ValueKey('verify-email-prompt'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                AppIcons.verifiedUser,
-                color: AppColors.warning,
-                size: AppIconSizes.md,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    AppIcons.verifiedUser,
+                    color: AppColors.warning,
+                    size: AppIconSizes.md,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(strings.actVerifyTitle, style: AppText.title),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(strings.actVerifyBody, style: AppText.secondary),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(strings.actVerifyTitle, style: AppText.title),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(strings.actVerifyBody, style: AppText.secondary),
-                  ],
+              const SizedBox(height: AppSpacing.md),
+              OmrOtpField(
+                key: const ValueKey('verify-code-field'),
+                controller: _code,
+                label: strings.otpCodeLabel,
+                emptyMessage: strings.otpCodeInvalidLength,
+                enabled: !_verifying,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                CodeErrorLine(text: _error!),
+              ],
+              if (message != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(message, style: AppText.caption),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              OmrButton(
+                key: const ValueKey('verify-code-submit'),
+                label: strings.otpVerify,
+                icon: AppIcons.arrowForward,
+                loading: _verifying,
+                onPressed: _busy ? null : _verify,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              OmrResendCodeButton(
+                key: const ValueKey('verify-code-resend'),
+                cooldown: _cooldown,
+                busy: _resending,
+                onPressed: _resend,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              OmrButton(
+                label: strings.actVerifyRefresh,
+                variant: OmrButtonVariant.ghost,
+                loading: _rechecking,
+                onPressed: _busy ? null : _recheck,
               ),
             ],
           ),
-          if (message != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Semantics(
-              liveRegion: true,
-              child: Text(message, style: AppText.caption),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          OmrButton(
-            label: strings.actVerifyResend,
-            icon: AppIcons.send,
-            variant: OmrButtonVariant.secondary,
-            loading: _busy,
-            onPressed: _busy ? null : _resend,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          OmrButton(
-            label: strings.actVerifyRefresh,
-            variant: OmrButtonVariant.ghost,
-            onPressed: _busy ? null : _recheck,
-          ),
-        ],
+        ),
       ),
     );
   }

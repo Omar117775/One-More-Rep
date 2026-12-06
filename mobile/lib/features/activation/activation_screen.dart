@@ -40,6 +40,9 @@ class _ActivationScreenState extends State<ActivationScreen> {
   bool _emailUnverifiedFromServer = false;
   ActivationPlan? _selected;
 
+  /// Bumped after the email is verified so the plans list reloads.
+  int _plansEpoch = 0;
+
   String? _codeError;
 
   @override
@@ -67,6 +70,16 @@ class _ActivationScreenState extends State<ActivationScreen> {
     } catch (_) {
       // The cached state from /auth/me stays visible.
     }
+  }
+
+  /// Email just verified (code or link): reload /auth/me (done by the card),
+  /// /activation and the plans together, without an app restart.
+  void _onEmailVerified() {
+    setState(() {
+      _emailUnverifiedFromServer = false;
+      _plansEpoch++;
+    });
+    _refreshStatus();
   }
 
   Future<void> _redeem() async {
@@ -126,13 +139,13 @@ class _ActivationScreenState extends State<ActivationScreen> {
           _WhyCard(strings: strings),
           const SizedBox(height: AppSpacing.md),
           if (unverified) ...[
-            VerifyEmailCard(
-              onVerified: () =>
-                  setState(() => _emailUnverifiedFromServer = false),
-            ),
+            VerifyEmailCard(onVerified: _onEmailVerified),
             const SizedBox(height: AppSpacing.md),
           ],
-          PlansList(onChoose: (plan) => setState(() => _selected = plan)),
+          PlansList(
+            key: ValueKey('plans-list-$_plansEpoch'),
+            onChoose: (plan) => setState(() => _selected = plan),
+          ),
           const SizedBox(height: AppSpacing.lg),
           LegacyCodeEntry(
             child: _CodeCard(

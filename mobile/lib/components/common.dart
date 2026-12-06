@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../design/app_icons.dart';
 import '../design/motion/pressable_scale.dart';
@@ -263,12 +264,24 @@ class OmrTextField extends StatelessWidget {
     this.onChanged,
     this.textInputAction,
     this.textDirection,
+    this.inputFormatters,
+    this.maxLength,
+    this.autofillHints,
     super.key,
   });
 
   final String label;
   final TextEditingController? controller;
   final String? Function(String?)? validator;
+
+  /// Optional input filters (e.g. digits only for one-time codes).
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Hard character limit; the length counter is hidden.
+  final int? maxLength;
+
+  /// Autofill hints (e.g. one-time code); needs an enclosing AutofillGroup.
+  final Iterable<String>? autofillHints;
   final TextInputType? keyboardType;
   final bool obscure;
   final bool enabled;
@@ -300,8 +313,12 @@ class OmrTextField extends StatelessWidget {
           enabled: enabled,
           onChanged: onChanged,
           textInputAction: textInputAction,
+          inputFormatters: inputFormatters,
+          maxLength: maxLength,
+          autofillHints: autofillHints,
           autovalidateMode: autoValidate ?? AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
+            counterText: maxLength == null ? null : '',
             hintText: hintText,
             suffixIcon: suffixIcon,
           ),

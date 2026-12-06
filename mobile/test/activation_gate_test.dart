@@ -833,11 +833,14 @@ void main() {
       );
       expect(field.enabled, isTrue);
 
-      await tester.ensureVisible(find.text(en.actVerifyResend));
-      await tester.tap(find.text(en.actVerifyResend));
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(en.otpResend));
+      await tester.tap(find.text(en.otpResend));
+      await tester.pump();
+      await tester.pump();
       expect(auth.resendCalls, 1);
-      expect(_text(en.actVerifySent), findsOneWidget);
+      expect(_text(en.otpResent), findsOneWidget);
+      // The resend cooldown timer ends with the screen.
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('a server 403 "not verified" on redeem opens the prompt', (
