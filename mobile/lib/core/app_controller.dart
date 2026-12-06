@@ -37,6 +37,9 @@ import '../features/records/personal_records_repository.dart';
 import '../features/schedule/schedule_repository.dart';
 import '../features/subscriptions/api_subscription_repository.dart';
 import '../features/subscriptions/subscription_repository.dart';
+import '../features/reminders/notification_gateway.dart';
+import '../features/reminders/reminder_service.dart';
+import '../features/reminders/reminder_store.dart';
 import '../localization/app_strings.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
@@ -66,6 +69,7 @@ class AppController extends ChangeNotifier {
     CustomExerciseRepository? customExercises,
     ProfileRepository? profile,
     SubscriptionRepository? subscriptions,
+    ReminderService? reminders,
     ProgramRepository? programs,
     ScheduleRepository? schedule,
     PersonalRecordsRepository? personalRecords,
@@ -132,6 +136,14 @@ class AppController extends ChangeNotifier {
     this.customExercises = customExercises ?? ApiCustomExerciseRepository(api);
     this.profile = profile ?? ApiProfileRepository(api);
     this.subscriptions = subscriptions ?? ApiSubscriptionRepository(api);
+    this.reminders =
+        reminders ??
+        ReminderService(
+          gateway: LocalNotificationGateway(),
+          store: const PrefsReminderStore(),
+        );
+    this.reminders.loadSubscriptionEnd ??= () async =>
+        (await this.subscriptions.overview()).current?.endsAt;
     this.programs = programs ?? ApiProgramRepository(api);
     this.schedule = schedule ?? ApiScheduleRepository(api);
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
@@ -190,6 +202,9 @@ class AppController extends ChangeNotifier {
   late final FoodLogRepository foodLog;
   late final AchievementsRepository achievements;
   late final AiRepository ai;
+
+  /// Local reminders scheduled on this device (no server).
+  late final ReminderService reminders;
   late final AiContextStore aiContext;
   late final AiPlanRequestStore aiPlanRequests;
 
@@ -267,7 +282,11 @@ class AppController extends ChangeNotifier {
 
   void setLocale(Locale locale) {
     _localeChosen = true;
-    if (_applyLocale(locale)) localeStore.write(_locale.languageCode);
+    if (_applyLocale(locale)) {
+      localeStore.write(_locale.languageCode);
+      // Scheduled reminder texts follow the app language.
+      unawaited(reminders.onLocaleChanged(strings));
+    }
   }
 
   bool _applyLocale(Locale locale) {
@@ -608,6 +627,8 @@ class AppController extends ChangeNotifier {
     restTimer.clear();
     _activationCelebrating = false;
     await aiContext.write(AiChatContext.empty);
+    // Nothing keeps firing for a signed-out or deleted account.
+    await reminders.onSignedOut();
     await aiPlanRequests.clearAll();
     user = null;
     this.accountDeleted = accountDeleted;

@@ -584,6 +584,8 @@ class _SessionLogScreenState extends State<SessionLogScreen>
         );
       }
       _submitted = true;
+      // A finished workout moves the "no workout in 3 days" nudge forward.
+      if (finish) unawaited(controller.reminders.onWorkoutLogged());
       _draftTimer?.cancel();
       final store = _drafts;
       final key = _draftKey;

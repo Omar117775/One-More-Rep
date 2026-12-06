@@ -12,11 +12,13 @@ import '../../design/app_icons.dart';
 import '../../design/brand/spartan_emblem.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/reminder_strings.dart';
 import '../../localization/onboarding_strings.dart';
 import '../auth/onboarding_screen.dart';
 import '../coach/coach_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
+import '../reminders/reminder_settings_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
 import 'legal_section.dart';
 
@@ -93,6 +95,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: strings.notificationsTitle,
                       onTap: () => _push(const NotificationsScreen()),
                     ),
+                  OmrListRow(
+                    key: const ValueKey('settings-reminders-row'),
+                    leadingIcon: AppIcons.timer,
+                    title: strings.remSettingsRow,
+                    subtitle: strings.remSettingsRowSub,
+                    onTap: () => _push(
+                      ReminderSettingsScreen(service: controller.reminders),
+                    ),
+                  ),
                   OmrListRow(
                     leadingIcon: AppIcons.play,
                     title: strings.onbReplay,

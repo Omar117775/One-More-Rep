@@ -221,6 +221,7 @@ void main() {
     'onboarding_strings.dart',
     'performance_strings.dart',
     'plan_strings.dart',
+    'reminder_strings.dart',
     'schedule_strings.dart',
   ];
 

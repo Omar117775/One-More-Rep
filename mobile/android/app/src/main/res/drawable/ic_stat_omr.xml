@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome status-bar icon for reminders: the One More Rep helmet silhouette (original artwork). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,44 C26,14 74,14 76,44 C70,24 30,24 24,44 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M30,80 L29,52 C29,35 38,27 50,27 C62,27 71,35 71,52 L70,80 L57,84 L55,61 L64,58 L64,51 L36,51 L36,58 L45,61 L43,84 Z" />
+</vector>

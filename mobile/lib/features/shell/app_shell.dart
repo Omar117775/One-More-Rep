@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../../core/app_scope.dart';
 
 import '../../design/app_icons.dart';
 import '../../design/motion/app_motion.dart';
@@ -6,7 +10,10 @@ import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../home/home_screen.dart';
 import '../nutrition/nutrition_screen.dart';
+import '../progress/progress_screen.dart';
+import '../reminders/reminder_service.dart';
 import '../settings/settings_screen.dart';
+import '../subscriptions/subscriptions_screen.dart';
 import '../train/train_screen.dart';
 import 'shell_tabs.dart';
 import 'spartan_ai_screen.dart';
@@ -28,8 +35,61 @@ class _Destination {
   final IconData activeIcon;
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _index = AppTab.home.index;
+  ReminderService? _reminders;
+  StreamSubscription<String>? _reminderTaps;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reminders != null) return;
+    final reminders = AppScope.of(context).reminders;
+    _reminders = reminders;
+    _reminderTaps = reminders.taps.listen((_) => _openReminderRoute());
+    unawaited(
+      reminders.init(AppStrings.of(context)).then((_) => _openReminderRoute()),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_reminders?.onResumed());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reminderTaps?.cancel();
+    super.dispose();
+  }
+
+  /// Deep link of a tapped reminder: workout and food-log reminders switch
+  /// tabs; weigh-in opens progress (measurements); subscription opens plans.
+  void _openReminderRoute() {
+    if (!mounted) return;
+    final route = _reminders?.takePendingRoute();
+    switch (route) {
+      case 'workout':
+        _goTo(AppTab.workout.index);
+      case 'food_log':
+        _goTo(AppTab.nutrition.index);
+      case 'measurements':
+        ProgressScreen.pushStandalone(context);
+      case 'plans':
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const SubscriptionsScreen()),
+        );
+    }
+  }
 
   static const List<_Destination> _destinations = [
     _Destination(AppIcons.home, AppIcons.homeActive),
