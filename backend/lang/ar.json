@@ -1933,6 +1933,7 @@
     "Open the One More Rep app and request a new verification code.": "افتح تطبيق One More Rep واطلب رمز تحقق جديداً.",
     "Open the One More Rep app": "افتح تطبيق One More Rep",
     "Auth code issued": "إصدار رمز بريد إلكتروني",
+    "Ai plan request expired stale": "إنهاء طلبات خطط الذكاء الاصطناعي المتوقفة",
     "Auth code verification failed": "فشل التحقق من رمز البريد الإلكتروني",
     "Auth password reset by code": "إعادة تعيين كلمة المرور برمز البريد",
     "Auth code": "رمز بريد إلكتروني",
