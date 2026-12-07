@@ -16,7 +16,9 @@ import '../../core/parsing.dart';
 import '../../core/uuid.dart';
 import '../../design/tokens.dart';
 import '../../data/models/assignment.dart';
+import '../../data/models/last_performance.dart';
 import '../../data/models/workout_session.dart';
+import 'last_performance_logic.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/performance_strings.dart';
 import '../programs/program_draft.dart' show metricUsesDuration, metricUsesReps;
@@ -194,6 +196,13 @@ class _SessionLogScreenState extends State<SessionLogScreen>
   DateTime? _startedAt;
   bool _dirty = false;
   bool _submitted = false;
+  // In-progress server session of this day being continued (PATCHed on save
+  // instead of creating a second session).
+  WorkoutSessionModel? _resumed;
+  // Last completed performance per exercise ("$exerciseId").
+  Map<String, LastPerformance> _last = const {};
+  // True while values are written programmatically (prefill, not user edits).
+  bool _applying = false;
 
   @override
   void initState() {
@@ -273,8 +282,135 @@ class _SessionLogScreenState extends State<SessionLogScreen>
       }
     }
     _notesController.addListener(_onEdited);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _offerRestore());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
+
+  Future<void> _bootstrap() async {
+    if (!mounted) return;
+    if (!widget.isEditing) await _prefillFromHistory();
+    if (!mounted) return;
+    await _offerRestore();
+  }
+
+  /// Continues this day's in-progress server session when there is one, and
+  /// pre-fills the other exercises from their last performance (the program
+  /// targets stay the fallback). Network failures keep the target values.
+  Future<void> _prefillFromHistory() async {
+    final train = AppScope.of(context).train;
+    final keys = {
+      for (final p in _plannedExercises) '${p.exerciseId ?? p.exercise.id}',
+    };
+    WorkoutSessionModel? resumed;
+    try {
+      for (final s in await train.sessions()) {
+        if (s.isCompleted || s.sets.isEmpty) continue;
+        if ('${s.workoutAssignmentId}' != '${widget.assignment!.id}') continue;
+        final belongsToDay = s.sets.every(
+          (set) => keys.contains('${set.exerciseId ?? set.exercise.id}'),
+        );
+        if (!belongsToDay) continue;
+        final newer =
+            resumed == null ||
+            (s.startedAt?.isAfter(
+                  resumed.startedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+                ) ??
+                false);
+        if (newer) resumed = s;
+      }
+    } catch (_) {}
+    List<LastPerformance> last = const [];
+    try {
+      last = await train.lastPerformance([
+        for (final p in _plannedExercises) p.exerciseId ?? p.exercise.id,
+      ]);
+    } catch (_) {}
+    if (!mounted || _dirty) return;
+    _applying = true;
+    try {
+      setState(() {
+        _last = {for (final l in last) '${l.exerciseId}': l};
+        if (resumed != null) {
+          _resumed = resumed;
+          _startedAt = resumed.startedAt ?? _startedAt;
+          _notesController.text = resumed.notes ?? '';
+        }
+        for (final planned in _plannedExercises) {
+          final key = planned.exerciseId ?? planned.exercise.id;
+          final saved =
+              resumed?.sets
+                  .where((s) => '${s.exerciseId ?? s.exercise.id}' == '$key')
+                  .toList() ??
+              <SessionSet>[];
+          saved.sort((a, b) => a.setNumber.compareTo(b.setNumber));
+          if (saved.isNotEmpty) {
+            // Disposed after the frame: the old fields are still mounted.
+            final old = [...?_rowsPerExercise[key]];
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              for (final row in old) {
+                row.dispose();
+              }
+            });
+            _rowsPerExercise[key] = [
+              for (final set in saved)
+                _rowFrom(
+                  planned,
+                  set.setNumber,
+                  resolvePrefill(
+                    planned: planned,
+                    setNumber: set.setNumber,
+                    metricType: set.effectiveMetricType,
+                    session: set,
+                  ),
+                  metricType: set.effectiveMetricType,
+                  completed: set.isCompleted,
+                  notes: set.notes,
+                ),
+            ];
+          } else {
+            final perf = _last['$key'];
+            for (final row in _rowsPerExercise[key] ?? <_LoggedRow>[]) {
+              final v = resolvePrefill(
+                planned: planned,
+                setNumber: row.setNumber,
+                metricType: row.metricType,
+                last: perf,
+              );
+              row.repsController.text = v.reps;
+              row.weightController.text = v.weight;
+              row.durationController.text = v.duration;
+              row.distanceController.text = v.distance;
+            }
+          }
+        }
+        for (final rows in _rowsPerExercise.values) {
+          for (final row in rows) {
+            row.attach(_onEdited);
+          }
+        }
+      });
+    } finally {
+      _applying = false;
+    }
+  }
+
+  _LoggedRow _rowFrom(
+    ProgramExercise planned,
+    int setNumber,
+    PrefillValues v, {
+    required String metricType,
+    required bool completed,
+    String? notes,
+  }) => _LoggedRow(
+    exerciseId: planned.exerciseId ?? planned.exercise.id,
+    setNumber: setNumber,
+    metricType: metricType,
+    repsController: TextEditingController(text: v.reps),
+    weightController: TextEditingController(text: v.weight),
+    durationController: TextEditingController(text: v.duration),
+    distanceController: TextEditingController(text: v.distance),
+    completed: completed,
+    notes: notes,
+  );
 
   @override
   void didChangeDependencies() {
@@ -311,6 +447,7 @@ class _SessionLogScreenState extends State<SessionLogScreen>
   );
 
   void _onEdited() {
+    if (_applying) return;
     _dirty = true;
     _draftTimer?.cancel();
     _draftTimer = Timer(const Duration(milliseconds: 500), _flushDraft);
@@ -563,7 +700,7 @@ class _SessionLogScreenState extends State<SessionLogScreen>
       final now = DateTime.now();
       final start = _startedAt;
       final WorkoutSessionModel saved;
-      if (widget.session == null) {
+      if (widget.session == null && _resumed == null) {
         saved = await controller.train.createSession(
           assignmentId: widget.assignment!.id,
           // Never after the save time (device clock changes).
@@ -576,7 +713,7 @@ class _SessionLogScreenState extends State<SessionLogScreen>
         );
       } else {
         saved = await controller.train.updateSession(
-          widget.session!.id,
+          (widget.session ?? _resumed)!.id,
           notes: _notesController.text,
           reason: _reasonController.text,
           completedAt: finish ? now : null,
@@ -723,6 +860,7 @@ class _SessionLogScreenState extends State<SessionLogScreen>
           for (final planned in _plannedExercises)
             _ExerciseSection(
               planned: planned,
+              last: _last['${planned.exerciseId ?? planned.exercise.id}'],
               rows: _rowsPerExercise,
               onChanged: _onRowsChanged,
               onSetToggled: _onSetToggled,
@@ -757,10 +895,12 @@ class _ExerciseSection extends StatefulWidget {
     required this.rows,
     required this.onChanged,
     required this.onSetToggled,
+    this.last,
     this.showSetNotes = false,
   });
 
   final bool showSetNotes;
+  final LastPerformance? last;
   final ProgramExercise planned;
   final Map<Object?, List<_LoggedRow>> rows;
   final VoidCallback onChanged;
@@ -886,6 +1026,7 @@ class _ExerciseSectionState extends State<_ExerciseSection> {
                 index: i,
                 row: _rows[i],
                 planned: widget.planned,
+                last: widget.last,
                 showNotes: widget.showSetNotes,
                 onToggled: (value) {
                   setState(() => _rows[i].setCompleted(value));
@@ -905,11 +1046,15 @@ class _RowWidget extends StatelessWidget {
     required this.row,
     required this.onToggled,
     this.planned,
+    this.last,
     this.showNotes = false,
   });
 
   /// Shows the per-set note field (correcting a past session).
   final bool showNotes;
+
+  /// Last completed performance of this exercise (null when unknown).
+  final LastPerformance? last;
 
   final int index;
   final _LoggedRow row;
@@ -991,6 +1136,57 @@ class _RowWidget extends StatelessWidget {
                   isDense: true,
                 ),
               ),
+            ),
+          if (last?.forSet(row.setNumber) != null)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                row.repsController,
+                row.weightController,
+                row.durationController,
+                row.distanceController,
+              ]),
+              builder: (context, _) {
+                final set = last!.forSet(row.setNumber)!;
+                final text = lastTimeText(
+                  strings,
+                  set,
+                  last!.performedAt,
+                  row.metricType,
+                );
+                if (text.isEmpty) return const SizedBox.shrink();
+                final better = improvementText(
+                  strings,
+                  set,
+                  row.metricType,
+                  reps: parseInt(row.repsController.text),
+                  load: parseDecimal(row.weightController.text),
+                  duration: parseInt(row.durationController.text),
+                  distance: parseDecimal(row.distanceController.text),
+                );
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.xl + AppSpacing.xs,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        text,
+                        key: Key('set-last-${row.setNumber}'),
+                        style: AppText.microLabel,
+                      ),
+                      if (better != null)
+                        Text(
+                          better,
+                          key: Key('set-better-${row.setNumber}'),
+                          style: AppText.microLabel.copyWith(
+                            color: AppColors.success,
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           if (planned != null)
             ListenableBuilder(

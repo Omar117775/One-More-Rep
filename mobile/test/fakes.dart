@@ -1,6 +1,7 @@
 import 'package:mobile/data/models/analytics_summary.dart';
 import 'package:mobile/data/models/assignment.dart';
 import 'package:mobile/data/models/cardio_entry.dart';
+import 'package:mobile/data/models/last_performance.dart';
 import 'package:mobile/data/models/progress_entry.dart';
 import 'package:mobile/data/models/workout_session.dart';
 import 'package:mobile/data/models/user.dart';
@@ -58,6 +59,17 @@ class FakeTrainRepository implements TrainRepository {
 
   @override
   Future<bool> deleteSession(Object? sessionId) async => true;
+
+  List<LastPerformance> lastPerformanceToReturn = const [];
+  final List<List<Object?>> lastPerformanceCalls = [];
+
+  @override
+  Future<List<LastPerformance>> lastPerformance(
+    List<Object?> exerciseIds,
+  ) async {
+    lastPerformanceCalls.add(exerciseIds);
+    return lastPerformanceToReturn;
+  }
 
   @override
   Future<WorkoutSessionModel> updateSession(

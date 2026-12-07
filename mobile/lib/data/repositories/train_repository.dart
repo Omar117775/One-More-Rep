@@ -1,6 +1,7 @@
 import 'package:mobile/core/api_client.dart';
 import 'package:mobile/core/parsing.dart';
 import 'package:mobile/data/models/assignment.dart';
+import 'package:mobile/data/models/last_performance.dart';
 import 'package:mobile/data/models/workout_session.dart';
 import 'package:mobile/data/repositories/pagination_helper.dart';
 
@@ -30,6 +31,9 @@ abstract class TrainRepository {
   });
 
   Future<bool> deleteSession(Object? sessionId);
+
+  /// Last completed performance per exercise (never-completed ones omitted).
+  Future<List<LastPerformance>> lastPerformance(List<Object?> exerciseIds);
 }
 
 class ApiTrainRepository implements TrainRepository {
@@ -124,6 +128,22 @@ class ApiTrainRepository implements TrainRepository {
   Future<bool> deleteSession(Object? sessionId) async {
     await _client.delete('/trainee/sessions/$sessionId');
     return true;
+  }
+
+  @override
+  Future<List<LastPerformance>> lastPerformance(
+    List<Object?> exerciseIds,
+  ) async {
+    final ids = exerciseIds.where((id) => id != null).take(50).toList();
+    if (ids.isEmpty) return const [];
+    final body = await _client.get(
+      '/trainee/performance/last',
+      query: {
+        for (var i = 0; i < ids.length; i++) 'exercise_ids[$i]': '${ids[i]}',
+      },
+    );
+    final data = body is Map ? body['data'] : body;
+    return mapList(data, LastPerformance.fromJson);
   }
 
   dynamic _dataOf(dynamic body) =>

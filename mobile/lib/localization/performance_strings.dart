@@ -7,6 +7,11 @@ extension PerformanceStrings on AppStrings {
 
   String _t(String en, String ar) => _ar ? ar : en;
 
+  // "Last time" hints in the workout session.
+  String get lastTimeLabel => _t('Last time: {value}', 'آخر مرة: {value}');
+  String get lastTimeRepsUnit => _t('reps', 'عدة');
+  String get vsLastTimeSuffix => _t('vs last time', 'عن آخر مرة');
+
   String get perfTitle => _t('Performance progress', 'تقدم الأداء');
   String get perfSubtitle => _t(
     'Real numbers from your logged sets',
