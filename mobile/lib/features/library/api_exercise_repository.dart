@@ -11,6 +11,11 @@ class ApiExerciseRepository
 
   final ApiClient _client;
 
+  /// Arabic UI: prefer the server's `*_ar` fields where they are filled.
+  bool get _arabic => _client.languageCode?.call() == 'ar';
+
+  Exercise _parse(Map raw) => parseExercise(raw, arabic: _arabic);
+
   @override
   Future<List<Exercise>> exercises({
     String? category,
@@ -26,7 +31,7 @@ class ApiExerciseRepository
         query: query,
       ),
     );
-    return entries.whereType<Map>().map(parseExercise).toList(growable: false);
+    return entries.whereType<Map>().map(_parse).toList(growable: false);
   }
 
   @override
@@ -47,14 +52,14 @@ class ApiExerciseRepository
         'include_custom': '1',
       },
     );
-    return entries.whereType<Map>().map(parseExercise).toList(growable: false);
+    return entries.whereType<Map>().map(_parse).toList(growable: false);
   }
 
   @override
   Future<Exercise> exercise(String id) async {
     final body = await _client.get('/exercises/$id');
     final data = body is Map && body['data'] is Map ? body['data'] : body;
-    return parseExercise(data is Map ? data : const {});
+    return _parse(data is Map ? data : const {});
   }
 
   @override
@@ -67,22 +72,27 @@ class ApiExerciseRepository
         : const [];
     return entries
         .whereType<Map>()
-        .map(parseExerciseCategory)
+        .map((raw) => parseExerciseCategory(raw, arabic: _arabic))
         .where((c) => c.slug.isNotEmpty)
         .toList(growable: false);
   }
 }
 
-ExerciseCategory parseExerciseCategory(Map raw) => ExerciseCategory(
-  slug: raw['slug']?.toString() ?? '',
-  name: raw['name']?.toString() ?? '',
-  exercisesCount: parseInt(raw['exercises_count']) ?? 0,
-);
+ExerciseCategory parseExerciseCategory(Map raw, {bool arabic = false}) =>
+    ExerciseCategory(
+      slug: raw['slug']?.toString() ?? '',
+      name: _localized(raw, 'name', arabic) ?? '',
+      exercisesCount: parseInt(raw['exercises_count']) ?? 0,
+    );
 
 /// Maps an `ExerciseResource` payload. Backend muscle groups without a
 /// dedicated UI bucket fold into the nearest one (biceps/triceps -> arms,
 /// glutes -> legs); `cardio` maps to a cardio-typed full-body entry.
-Exercise parseExercise(Map raw) {
+///
+/// With [arabic], each text field uses its `*_ar` twin when that is filled
+/// (falling back to English per field), and [Exercise.contentStatus] follows
+/// `content_ar_status`, so draft Arabic text keeps its draft badge.
+Exercise parseExercise(Map raw, {bool arabic = false}) {
   final muscle = raw['muscle_group']?.toString() ?? '';
   final group = switch (muscle) {
     'chest' => ExerciseGroup.chest,
@@ -93,13 +103,15 @@ Exercise parseExercise(Map raw) {
     'core' => ExerciseGroup.core,
     _ => ExerciseGroup.fullBody,
   };
+  final showsArabic =
+      arabic && (raw['name_ar']?.toString().trim().isNotEmpty ?? false);
   return Exercise(
     id: raw['id']?.toString() ?? '',
-    name: raw['name']?.toString() ?? '',
+    name: _localized(raw, 'name', arabic) ?? '',
     group: group,
     equipment: _humanize(raw['equipment']?.toString()),
     isCardio: muscle == 'cardio',
-    instructions: raw['instructions']?.toString() ?? '',
+    instructions: _localized(raw, 'instructions', arabic) ?? '',
     metricType: raw['metric_type']?.toString() ?? 'weight_reps',
     categorySlugs: raw['categories'] is List
         ? [
@@ -111,9 +123,7 @@ Exercise parseExercise(Map raw) {
         ? [
             for (final c in raw['categories'] as List)
               if (c is Map && c['slug'] != null)
-                (c['name']?.toString().isNotEmpty ?? false)
-                    ? c['name'].toString()
-                    : c['slug'].toString(),
+                _localized(c, 'name', arabic) ?? c['slug'].toString(),
           ]
         : const [],
     difficulty: switch (raw['difficulty']?.toString()) {
@@ -122,20 +132,41 @@ Exercise parseExercise(Map raw) {
       'advanced' => ExerciseDifficulty.advanced,
       _ => null,
     },
-    description: raw['description']?.toString().trim() ?? '',
+    description: _localized(raw, 'description', arabic) ?? '',
     primaryMuscles: _stringList(raw['primary_muscles']),
     secondaryMuscles: _stringList(raw['secondary_muscles']),
-    commonMistakes: _stringList(raw['common_mistakes']),
-    safetyNotes: _stringList(raw['safety_notes']),
+    commonMistakes: _localizedList(raw, 'common_mistakes', arabic),
+    safetyNotes: _localizedList(raw, 'safety_notes', arabic),
     imageUrl: _nonEmpty(raw['image_url']),
     imageCredit: _nonEmpty(raw['image_credit']),
     videoUrl: _httpsUrl(raw['video_url']),
     isCustom: raw['is_custom'] == true,
     isRetired: raw['is_retired'] == true,
-    contentStatus: raw['content_status']?.toString() == 'reviewed'
+    contentStatus:
+        raw[showsArabic ? 'content_ar_status' : 'content_status']?.toString() ==
+            'reviewed'
         ? 'reviewed'
         : 'draft',
   );
+}
+
+/// `raw[key_ar]` when [arabic] and it is non-blank, else `raw[key]`; trimmed,
+/// null when both are blank.
+String? _localized(Map raw, String key, bool arabic) {
+  if (arabic) {
+    final ar = raw['${key}_ar']?.toString().trim() ?? '';
+    if (ar.isNotEmpty) return ar;
+  }
+  final en = raw[key]?.toString().trim() ?? '';
+  return en.isEmpty ? null : en;
+}
+
+List<String> _localizedList(Map raw, String key, bool arabic) {
+  if (arabic) {
+    final ar = _stringList(raw['${key}_ar']);
+    if (ar.isNotEmpty) return ar;
+  }
+  return _stringList(raw[key]);
 }
 
 /// Query parameters for GET /exercises: `q`, `category`, `difficulty`.
