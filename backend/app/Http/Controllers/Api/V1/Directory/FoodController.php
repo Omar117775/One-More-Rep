@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1\Directory;
 
 use App\Enums\Enums\FoodKind;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Nutrition\FoodPickerRequest;
 use App\Http\Resources\FoodResource;
 use App\Models\Food;
+use App\Services\Nutrition\Food\FoodPickerSearch;
 use App\Services\Nutrition\Food\FoodSearch;
 use App\Support\Pagination\PaginationConfig;
 use Illuminate\Http\JsonResponse;
@@ -33,6 +35,15 @@ class FoodController extends Controller
             ->paginate(PaginationConfig::perPage($filters['per_page'] ?? null));
 
         return FoodResource::collection($page)->response();
+    }
+
+    /**
+     * Picker for nutrition plans: same matching as index, but the user's own recent foods and the most used foods come
+     * first within equal relevance. Each food carries per-100 g macros and portions, `recently_used` is the caller's own.
+     */
+    public function picker(FoodPickerRequest $request, FoodPickerSearch $picker): JsonResponse
+    {
+        return $request->results($picker)->response();
     }
 
     public function show(Request $request, int $food): JsonResponse

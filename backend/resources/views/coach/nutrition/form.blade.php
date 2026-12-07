@@ -47,7 +47,7 @@
     @php
         // E2E 2026-12-03: "days.0.meals" errors reached only the banner; the builder shows them inside the day / meal.
         $pathErrors = collect($errors->getMessages())->filter(fn ($m, $k) => preg_match('/^days\.\d+\.meals(\.\d+\.items)?$/', $k))->map(fn ($m) => $m[0])->all();
-        $builderData = ['units' => $units, 'unitLabels' => collect($units)->mapWithKeys(fn ($u) => [$u => Label::lower($u)])->all(), 'days' => $initialDays, 'pathErrors' => (object) $pathErrors];
+        $builderData = ['searchUrl' => route('coach.foods.search'), 'locale' => app()->getLocale(), 'units' => $units, 'unitLabels' => collect($units)->mapWithKeys(fn ($u) => [$u => Label::lower($u)])->all(), 'days' => $initialDays, 'pathErrors' => (object) $pathErrors];
     @endphp
     <script type="application/json" id="builder-data" nonce="{{ $cspNonce ?? '' }}">@json($builderData)</script>
     <script nonce="{{ $cspNonce ?? '' }}">
@@ -79,6 +79,16 @@
                 'Remove day' => __('Remove day'),
                 'Day' => __('Day'),
                 'Meals' => __('Meals'),
+                'Search the food library' => __('Search the food library'),
+                'Search foods' => __('Search foods'),
+                'No foods found' => __('No foods found'),
+                'Recently used' => __('Recently used'),
+                'Portion' => __('Portion'),
+                'Grams' => __('Grams'),
+                'Add selected food' => __('Add selected food'),
+                'Estimate only. The server calculates the saved values from the food library.' => __('Estimate only. The server calculates the saved values from the food library.'),
+                'Search failed. You can still add the food as free text.' => __('Search failed. You can still add the food as free text.'),
+                'per 100 g' => __('per 100 g'),
             ]) }};
             const data = JSON.parse(document.getElementById('builder-data').textContent);
             const weekdays = [T['Monday'], T['Tuesday'], T['Wednesday'], T['Thursday'], T['Friday'], T['Saturday'], T['Sunday']];
@@ -136,6 +146,135 @@
                 return row;
             }
 
+            const arabic = String(data.locale || '').startsWith('ar');
+            const foodName = (f) => (arabic && f.name_ar) ? f.name_ar : f.name_en;
+            const portionName = (p) => (arabic && p.name_ar) ? p.name_ar : p.name_en;
+            const round1 = (n) => Math.round(n * 10) / 10;
+
+            function hidden(f, value) {
+                const node = el('input', { type: 'hidden', 'data-f': f });
+                node.value = (value === null || value === undefined) ? '' : value;
+                return node;
+            }
+
+            // A food of the library: the server recomputes grams, macros and name when saving; the values here are only what was shown.
+            function foodRow(values) {
+                const remove = el('button', { type: 'button', class: 'btn-danger btn-small', text: T['Remove food'] });
+                const amount = values.portion_label
+                    ? values.quantity + ' × ' + values.portion_label + ' (' + values.grams + ' g)'
+                    : values.grams + ' g';
+                const macros = values.kcal + ' ' + T['kcal'] + ' · ' + T['Protein (g)'] + ' ' + values.protein_g + ' · ' + T['Carbs (g)'] + ' ' + values.carbs_g + ' · ' + T['Fat (g)'] + ' ' + values.fat_g;
+                const row = el('div', { class: 'builder-item', 'data-kind': 'item' }, [
+                    el('div', { class: 'builder-title', text: values.food_name }),
+                    el('div', { class: 'muted', text: amount }),
+                    el('div', { class: 'muted', text: macros }),
+                    hidden('food_id', values.food_id), hidden('food_portion_id', values.food_portion_id),
+                    hidden('grams', values.grams), hidden('quantity', values.quantity), hidden('unit', values.unit),
+                    hidden('food_name', values.food_name), hidden('kcal', values.kcal), hidden('protein_g', values.protein_g),
+                    hidden('carbs_g', values.carbs_g), hidden('fat_g', values.fat_g),
+                    el('div', { class: 'mt-compact' }, [remove]),
+                ]);
+                remove.addEventListener('click', () => row.remove());
+                return row;
+            }
+
+            // Search-and-add: search the library, choose portion + quantity, add. Free text stays available via "Add food".
+            function foodPicker(items) {
+                const search = el('input', { type: 'search', class: 'form-field', maxlength: 100, autocomplete: 'off', placeholder: T['Search foods'], 'aria-label': T['Search the food library'] });
+                const status = el('p', { class: 'muted', role: 'status' });
+                const results = el('div', { class: 'food-results' });
+                const chosen = el('div', { class: 'food-chosen' });
+                let timer = null;
+                let seq = 0;
+
+                function choose(food) {
+                    chosen.replaceChildren();
+                    results.replaceChildren();
+                    const per = food.per_100g;
+                    const portions = food.portions || [];
+                    const select = el('select', { class: 'form-field' }, [option('', T['Grams'], true)]
+                        .concat(portions.map((p) => option(p.id, portionName(p) + ' (' + p.grams + ' g)', p.is_default))));
+                    const defaultPortion = portions.find((p) => p.is_default) || null;
+                    if (defaultPortion) select.value = String(defaultPortion.id);
+                    const qty = el('input', { type: 'number', class: 'form-field', min: '0.01', max: '99999', step: '0.01', value: defaultPortion ? '1' : '100' });
+                    const preview = el('p', { class: 'muted' });
+                    const add = el('button', { type: 'button', class: 'btn-gold btn-small', text: T['Add selected food'] });
+
+                    const current = () => {
+                        const portion = portions.find((p) => String(p.id) === select.value) || null;
+                        const q = Number(qty.value);
+                        const grams = portion ? Math.round(portion.grams * q * 100) / 100 : q;
+                        return { portion: portion, q: q, grams: grams };
+                    };
+                    const refresh = () => {
+                        const c = current();
+                        const ok = c.q > 0 && c.grams > 0 && c.grams <= 20000;
+                        add.disabled = ! ok;
+                        const k = (v) => (v === null || v === undefined) ? 0 : v * c.grams / 100;
+                        preview.textContent = ok
+                            ? Math.round(k(per.kcal)) + ' ' + T['kcal'] + ' · ' + T['Protein (g)'] + ' ' + round1(k(per.protein_g)) + ' · ' + T['Carbs (g)'] + ' ' + round1(k(per.carbs_g)) + ' · ' + T['Fat (g)'] + ' ' + round1(k(per.fat_g)) + ' — ' + T['Estimate only. The server calculates the saved values from the food library.']
+                            : '';
+                    };
+                    select.addEventListener('change', () => { qty.value = select.value === '' ? '100' : '1'; refresh(); });
+                    qty.addEventListener('input', refresh);
+                    add.addEventListener('click', () => {
+                        const c = current();
+                        const k = (v) => (v === null || v === undefined) ? 0 : v * c.grams / 100;
+                        items.appendChild(foodRow({
+                            food_id: food.id,
+                            food_portion_id: c.portion ? c.portion.id : '',
+                            portion_label: c.portion ? portionName(c.portion) : '',
+                            quantity: c.q,
+                            grams: c.grams,
+                            unit: c.portion ? 'serving' : 'g',
+                            food_name: foodName(food),
+                            kcal: Math.round(k(per.kcal)),
+                            protein_g: round1(k(per.protein_g)),
+                            carbs_g: round1(k(per.carbs_g)),
+                            fat_g: round1(k(per.fat_g)),
+                        }));
+                        chosen.replaceChildren();
+                        search.value = '';
+                        status.textContent = '';
+                    });
+                    chosen.appendChild(el('div', { class: 'builder-item' }, [
+                        el('div', { class: 'builder-title', text: foodName(food) + ' · ' + per.kcal + ' ' + T['kcal'] + ' ' + T['per 100 g'] }),
+                        el('div', { class: 'form-grid' }, [field(T['Portion'], select), field(T['Quantity'], qty)]),
+                        preview, add,
+                    ]));
+                    refresh();
+                }
+
+                async function run() {
+                    const term = search.value.trim();
+                    if (term.length === 1) return;
+                    const mine = ++seq;
+                    const url = data.searchUrl + '?per_page=8&locale=' + encodeURIComponent(arabic ? 'ar' : 'en') + (term ? '&q=' + encodeURIComponent(term) : '');
+                    try {
+                        const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+                        if (! response.ok) throw new Error('search');
+                        const body = await response.json();
+                        if (mine !== seq) return;
+                        results.replaceChildren();
+                        status.textContent = body.data.length === 0 ? T['No foods found'] : '';
+                        body.data.forEach((food) => {
+                            const label = foodName(food) + ' · ' + food.per_100g.kcal + ' ' + T['kcal'] + ' ' + T['per 100 g'] + (food.recently_used ? ' · ' + T['Recently used'] : '');
+                            const pick = el('button', { type: 'button', class: 'btn-outline btn-small', text: label });
+                            pick.addEventListener('click', () => choose(food));
+                            results.appendChild(pick);
+                        });
+                    } catch (e) {
+                        if (mine === seq) status.textContent = T['Search failed. You can still add the food as free text.'];
+                    }
+                }
+
+                search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 300); });
+                search.addEventListener('focus', () => { if (search.value.trim() === '' && results.childElementCount === 0) run(); });
+                search.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+
+                return el('div', { class: 'food-picker' }, [field(T['Search the food library'], search), status, results, chosen]);
+            }
+
             function mealRow(values, path) {
                 const items = el('div', { 'data-role': 'items' });
                 const addItem = el('button', { type: 'button', class: 'btn-outline btn-small', text: T['Add food'] });
@@ -147,11 +286,12 @@
                         field(T['Notes'], input('notes', 'text', values.notes, { maxlength: 1000 })),
                     ]),
                     el('div', { class: 'builder-title mt-compact', text: T['Foods'] }),
+                    foodPicker(items),
                     items,
                     ...(path ? errorFor(path + '.items') : []),
                     el('div', { class: 'row-actions' }, [addItem, remove]),
                 ]);
-                (values.items || []).forEach((i) => items.appendChild(itemRow(i)));
+                (values.items || []).forEach((i) => items.appendChild(i.food_id ? foodRow(i) : itemRow(i)));
                 addItem.addEventListener('click', () => items.appendChild(itemRow({})));
                 remove.addEventListener('click', () => row.remove());
                 return row;

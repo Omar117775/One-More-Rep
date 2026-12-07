@@ -190,6 +190,8 @@ Errors use the standard shape `{message, code, errors?}`.
 
 `GET /api/v1/foods/{id}` returns `{"data": {...same food, plus "ingredients": [{"food_id", "name_en", "grams"}] for a recipe}}`. Admins additionally get `is_active`, `aliases`, `reviewed_at`, `reviewed_by`, timestamps. Inactive or deleted foods are 404 for non-admins.
 
+Plan picker (2026-12-07): `GET /api/v1/foods/picker` (and `GET /coach/foods/search` for the dashboard) uses the same matching as `/foods`, caps `per_page` at 50, orders the caller's own recent foods and then the most used foods first within equal relevance, and adds `recently_used` to each row. Nutrition plan items may reference a food (`food_id`, `food_portion_id`, `grams`); the backend computes the macros: see `docs/architecture/NUTRITION.md`.
+
 `GET /api/v1/trainee/food-log?date=2026-11-04`
 
 ```json

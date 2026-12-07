@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** A free-form food item. kcal and macros are for the stated quantity. */
+/**
+ * A food item. kcal and macros are for the stated quantity. Free text, or (food_id set) a food of the food database:
+ * then grams and macros are computed by the backend from the food (NutritionItemFoodResolver).
+ */
 class NutritionItem extends Model
 {
     use RecordsSoftDeleter;
@@ -21,6 +24,7 @@ class NutritionItem extends Model
         return [
             'unit' => FoodUnit::class,
             'quantity' => 'float',
+            'grams' => 'float',
             'kcal' => 'float',
             'protein_g' => 'float',
             'carbs_g' => 'float',

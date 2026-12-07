@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Web\Coach;
 use App\Enums\Enums\CoachService;
 use App\Enums\Enums\FoodUnit;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Nutrition\FoodPickerRequest;
 use App\Http\Requests\Nutrition\StoreNutritionPlanRequest;
 use App\Http\Requests\Nutrition\UpdateNutritionPlanRequest;
 use App\Models\NutritionPlan;
 use App\Services\Coaching\CoachTraineeAccess;
+use App\Services\Nutrition\Food\FoodPickerSearch;
 use App\Services\Nutrition\NutritionPlanService;
 use App\Services\Nutrition\NutritionTotals;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,6 +30,12 @@ class CoachNutritionController extends Controller
         private readonly NutritionTotals $totals,
         private readonly CoachTraineeAccess $access,
     ) {}
+
+    /** Food picker of the plan builder (JSON, same contract as GET /api/v1/foods/picker). Reads the shared catalog only. */
+    public function foods(FoodPickerRequest $request, FoodPickerSearch $picker): JsonResponse
+    {
+        return $request->results($picker)->response();
+    }
 
     public function create(Request $request, int $trainee): View
     {
@@ -107,6 +116,9 @@ class CoachNutritionController extends Controller
                     'meal_time' => $meal->timeLabel(),
                     'notes' => $meal->notes,
                     'items' => $meal->items->map(fn ($item) => [
+                        'food_id' => $item->food_id,
+                        'food_portion_id' => $item->food_portion_id,
+                        'grams' => $item->grams,
                         'food_name' => $item->food_name,
                         'quantity' => $item->quantity,
                         'unit' => $item->unit->value,

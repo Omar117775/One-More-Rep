@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\Exercise;
+use App\Models\Food;
+use App\Models\NutritionItem;
 use App\Models\NutritionPlan;
 use App\Models\User;
 use App\Models\WorkoutAssignment;
@@ -272,6 +274,48 @@ class AiAdoptionTest extends FeatureTestCase
         $this->assertNull($plan->relationship_id);
         $this->assertDatabaseHas('ai_plan_adoptions', ['ai_message_id' => $message, 'plan_type' => 'nutrition', 'nutrition_plan_id' => $plan->id]);
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'ai.plan_adopted')->count());
+    }
+
+    public function test_adopted_items_are_linked_to_their_foods_with_server_computed_grams_and_macros(): void
+    {
+        $message = $this->planMessage('nutrition_plan');
+        $structured = AiMessage::query()->findOrFail($message)->structured;
+        $stored = array_merge(...array_column($structured['days'][0]['meals'], 'items'));
+
+        $this->postJson("/api/v1/ai/messages/{$message}/adopt-nutrition")->assertCreated();
+
+        $items = NutritionItem::query()->orderBy('id')->get();
+        $this->assertCount(count($stored), $items);
+        foreach ($items as $item) {
+            $this->assertNotNull($item->food_id);
+            $this->assertNotNull($item->grams);
+            $this->assertNull($item->food_portion_id);
+        }
+        // Same numbers as the stored (catalog-computed) plan, now recomputed from the food rows.
+        $this->assertEqualsWithDelta(array_sum(array_column($stored, 'kcal')), $items->sum('kcal'), 0.01);
+        $this->assertEqualsWithDelta(array_sum(array_column($stored, 'protein_g')), $items->sum('protein_g'), 0.01);
+    }
+
+    public function test_adoption_recomputes_macros_from_the_food_and_falls_back_when_a_food_is_gone(): void
+    {
+        $message = $this->planMessage('nutrition_plan');
+        $row = AiMessage::query()->findOrFail($message);
+        $structured = $row->structured;
+        // Tamper with the stored numbers of the first item and deactivate the food of the second one.
+        $structured['days'][0]['meals'][0]['items'][0]['kcal'] = 1;
+        $second = $structured['days'][0]['meals'][0]['items'][1];
+        $row->forceFill(['structured' => $structured])->save();
+        $first = $structured['days'][0]['meals'][0]['items'][0];
+        Food::query()->whereKey($second['food_id'])->update(['is_active' => false]);
+
+        $this->postJson("/api/v1/ai/messages/{$message}/adopt-nutrition")->assertCreated();
+
+        $linked = NutritionItem::query()->where('food_id', $first['food_id'])->first();
+        $this->assertGreaterThan(1, $linked->kcal);
+        $fallback = NutritionItem::query()->where('food_name', $second['food'])->first();
+        $this->assertNull($fallback->food_id);
+        $this->assertNull($fallback->grams);
+        $this->assertEquals($second['kcal'], $fallback->kcal);
     }
 
     public function test_legacy_nutrition_plans_with_model_numbers_are_not_adopted(): void

@@ -162,6 +162,7 @@ class NutritionPlanResolver
             'days.*.meals.*.items.*.carbs_g' => ['required', 'numeric', 'min:0', 'max:1000'],
             'days.*.meals.*.items.*.fat_g' => ['required', 'numeric', 'min:0', 'max:1000'],
             'days.*.meals.*.items.*.food_id' => ['required', 'integer'],
+            'days.*.meals.*.items.*.grams' => ['nullable', 'numeric', 'gt:0', 'max:20000'],
         ]);
 
         if ($validator->fails()) {
@@ -182,6 +183,9 @@ class NutritionPlanResolver
                     'protein_g' => round((float) $item['protein_g'], 1),
                     'carbs_g' => round((float) $item['carbs_g'], 1),
                     'fat_g' => round((float) $item['fat_g'], 1),
+                    // Kept so adoption can link the item to the food and recompute its macros from the food database.
+                    'food_id' => (int) $item['food_id'],
+                    'grams' => isset($item['grams']) ? round((float) $item['grams'], 2) : null,
                 ], $meal['items'])];
             }
 

@@ -232,6 +232,10 @@ class PlanAdoptionService
                         'protein_g' => $item['protein_g'],
                         'carbs_g' => $item['carbs_g'],
                         'fat_g' => $item['fat_g'],
+                        // Grounding: a matched catalog food links the item (NutritionPlanService recomputes grams and macros from it,
+                        // and falls back to these stored values only if the food is no longer available).
+                        'food_id' => $item['food_id'] ?? null,
+                        'grams' => $item['grams'] ?? null,
                         'sort_order' => $itemIndex,
                     ];
                 }

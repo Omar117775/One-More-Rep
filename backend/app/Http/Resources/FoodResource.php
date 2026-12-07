@@ -76,6 +76,8 @@ class FoodResource extends JsonResource
                 'source' => $a->source->value,
                 'source_note' => $a->source_note,
             ])->values()),
+            // Picker only: true when the caller already used this food in their own plans.
+            'recently_used' => $this->when(array_key_exists('recently_used', $this->resource->getAttributes()), fn () => (bool) $this->resource->getAttribute('recently_used')),
             'is_active' => $this->when($admin, $this->is_active),
             'reviewed_at' => $this->when($admin, fn () => $this->reviewed_at?->toIso8601String()),
             'reviewed_by' => $this->when($admin, $this->reviewed_by),

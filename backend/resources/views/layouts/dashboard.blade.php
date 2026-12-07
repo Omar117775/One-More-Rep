@@ -329,6 +329,8 @@
             margin-bottom: var(--space-4);
         }
         .builder-item { background: var(--color-surface); padding: var(--space-3); margin-bottom: var(--space-3); border-radius: var(--radius-md); }
+        .food-picker { margin-bottom: var(--space-3); }
+        .food-results { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
         .builder-title { font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--color-primary-text); margin-bottom: var(--space-3); }
 
         .empty-state { text-align: center; color: var(--color-text-muted); padding: var(--space-10) var(--space-6); font-size: var(--text-base); }

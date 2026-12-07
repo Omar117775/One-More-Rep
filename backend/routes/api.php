@@ -142,6 +142,7 @@ Route::prefix('v1')->group(function () {
             // Food database (read-only search): activated trainees, coaches and admins. No numbers are ever invented here.
             Route::middleware(['role:coach,trainee,super_admin', 'throttle:food-search'])->group(function () {
                 Route::get('/foods', [FoodDirectoryController::class, 'index']);
+                Route::get('/foods/picker', [FoodDirectoryController::class, 'picker']);
                 Route::get('/foods/{food}', [FoodDirectoryController::class, 'show'])->whereNumber('food');
             });
 

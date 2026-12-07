@@ -86,6 +86,7 @@ Route::middleware(['auth', 'web.verified', 'active', 'role:coach'])->prefix('coa
     Route::get('/trainees/{trainee}', [CoachDashboardController::class, 'showTrainee'])->whereNumber('trainee')->name('trainees.show');
     Route::get('/trainees/{trainee}/nutrition/create', [CoachNutritionController::class, 'create'])->whereNumber('trainee')->name('nutrition.create');
     Route::get('/trainees/{trainee}/nutrition/{plan}/edit', [CoachNutritionController::class, 'edit'])->whereNumber(['trainee', 'plan'])->name('nutrition.edit');
+    Route::get('/foods/search', [CoachNutritionController::class, 'foods'])->middleware('throttle:food-search')->name('foods.search');
     Route::get('/programs', [CoachProgramController::class, 'index'])->name('programs');
     Route::get('/programs/create', [CoachProgramController::class, 'create'])->name('programs.create');
     Route::get('/programs/{id}', [CoachProgramController::class, 'show'])->whereNumber('id')->name('programs.show');

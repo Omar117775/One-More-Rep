@@ -38,6 +38,7 @@ class NutritionPlanService
         private readonly AuditLogger $auditLogger,
         private readonly CoachServiceAccess $access,
         private readonly NutritionTotals $totals,
+        private readonly NutritionItemFoodResolver $foodItems,
     ) {}
 
     // ------------------------------------------------------------------ coach
@@ -123,7 +124,7 @@ class NutritionPlanService
             ]);
             $plan->save();
 
-            $counts = $this->insertTree($plan, $data['days']);
+            $counts = $this->insertTree($plan, $data['days'], $source === NutritionSource::AI);
             $this->auditLogger->log($locked, AuditAction::NUTRITION_PLAN_CREATED->value, $plan, $this->meta($plan) + $counts);
 
             return $this->load($plan);
@@ -296,9 +297,11 @@ class NutritionPlanService
      *
      * @return array{days: int, meals: int, items: int}
      */
-    private function insertTree(NutritionPlan $plan, array $days): array
+    private function insertTree(NutritionPlan $plan, array $days, bool $lenientFoods = false): array
     {
         $this->assertDayShape($days);
+        // Food items: grams and macros are computed here from the food database; client values are never stored.
+        $days = $this->foodItems->resolveTree($days, $lenientFoods);
         $counts = ['days' => 0, 'meals' => 0, 'items' => 0];
 
         foreach ($days as $dayData) {
@@ -326,13 +329,16 @@ class NutritionPlanService
                 foreach ($this->ordered($mealData['items']) as $itemIndex => $itemData) {
                     $rows[] = [
                         'nutrition_meal_id' => $meal->id,
+                        'food_id' => $itemData['food_id'],
+                        'food_portion_id' => $itemData['food_portion_id'],
                         'food_name' => $itemData['food_name'],
                         'quantity' => $itemData['quantity'],
                         'unit' => $itemData['unit'],
+                        'grams' => $itemData['grams'],
                         'kcal' => $itemData['kcal'],
-                        'protein_g' => $itemData['protein_g'] ?? 0,
-                        'carbs_g' => $itemData['carbs_g'] ?? 0,
-                        'fat_g' => $itemData['fat_g'] ?? 0,
+                        'protein_g' => $itemData['protein_g'],
+                        'carbs_g' => $itemData['carbs_g'],
+                        'fat_g' => $itemData['fat_g'],
                         'sort_order' => $itemIndex,
                         'created_at' => $now,
                         'updated_at' => $now,

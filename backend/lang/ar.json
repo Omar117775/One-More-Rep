@@ -1939,5 +1939,17 @@
     "Auth code": "رمز بريد إلكتروني",
     "Email verification": "تأكيد البريد الإلكتروني",
     "Password reset": "إعادة تعيين كلمة المرور",
-    "Hello,": "مرحباً،"
+    "Hello,": "مرحباً،",
+    "Search the food library": "البحث في مكتبة الأطعمة",
+    "Search foods": "ابحث عن طعام",
+    "No foods found": "لا توجد أطعمة مطابقة",
+    "Recently used": "استُخدم مؤخراً",
+    "Portion": "الحصة",
+    "Add selected food": "إضافة الطعام المحدد",
+    "Estimate only. The server calculates the saved values from the food library.": "تقدير فقط. يحسب الخادم القيم المحفوظة من مكتبة الأطعمة.",
+    "Search failed. You can still add the food as free text.": "فشل البحث. يمكنك إضافة الطعام كنص حر.",
+    "per 100 g": "لكل 100 جم",
+    "Enter how many portions.": "أدخل عدد الحصص.",
+    "This food has incomplete nutrition data and cannot be added.": "بيانات التغذية لهذا الطعام غير مكتملة ولا يمكن إضافته.",
+    "The amount must be between 0 and :max g.": "يجب أن تكون الكمية بين 0 و :max جم."
 }

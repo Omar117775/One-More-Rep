@@ -43,6 +43,10 @@ class NutritionPlanResource extends JsonResource
                     'totals' => $meal->computedTotals,
                     'items' => $meal->items->map(fn ($item) => [
                         'id' => $item->id,
+                        // Additive: set when the item is a food-database food (grams and macros then computed by the backend); null for free text.
+                        'food_id' => $item->food_id,
+                        'food_portion_id' => $item->food_portion_id,
+                        'grams' => $item->grams,
                         'food_name' => $item->food_name,
                         'quantity' => $item->quantity,
                         'unit' => $item->unit->value,
