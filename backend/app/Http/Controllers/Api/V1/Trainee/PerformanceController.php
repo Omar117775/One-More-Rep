@@ -45,6 +45,17 @@ class PerformanceController extends Controller
         return response()->json(['data' => $this->performance->progress($request->user(), $exercise, (int) ($params['sessions'] ?? 10))]);
     }
 
+    /** Latest completed performance per requested exercise (pre-fill). Always the caller's own data. */
+    public function last(Request $request): JsonResponse
+    {
+        $params = $request->validate([
+            'exercise_ids' => ['required', 'array', 'min:1', 'max:50'],
+            'exercise_ids.*' => ['required', 'integer', 'min:1'],
+        ]);
+
+        return response()->json(['data' => $this->performance->lastPerformance($request->user(), $params['exercise_ids'])]);
+    }
+
     public function summary(Request $request): JsonResponse
     {
         $params = $request->validate(['period' => ['sometimes', Rule::in(array_keys(PerformanceProgressService::PERIODS))]]);

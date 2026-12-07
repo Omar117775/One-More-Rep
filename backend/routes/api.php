@@ -253,6 +253,7 @@ Route::prefix('v1')->group(function () {
 
         // Performance progress (owner decision J): read-only, owner-scoped, same-configuration comparisons.
         Route::get('/performance/summary', [TraineePerformanceController::class, 'summary']);
+        Route::get('/performance/last', [TraineePerformanceController::class, 'last']);
         Route::get('/performance/exercises/{exercise}/history', [TraineePerformanceController::class, 'history'])->whereNumber('exercise');
         Route::get('/performance/exercises/{exercise}/progress', [TraineePerformanceController::class, 'progress'])->whereNumber('exercise');
 

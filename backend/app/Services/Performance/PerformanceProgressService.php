@@ -86,6 +86,61 @@ class PerformanceProgressService
     }
 
     /**
+     * "Last time" pre-fill: per requested exercise, the sets of the most recent COMPLETED session (live, not deleted)
+     * of this trainee. In-progress sessions (completed_at NULL) are excluded. One query: DENSE_RANK over the sessions
+     * of each exercise (newest completion first, session id as tie-break) keeps rank 1. Exercises never done are omitted.
+     *
+     * @param  list<int>  $exerciseIds
+     * @return list<array<string, mixed>>
+     */
+    public function lastPerformance(User $trainee, array $exerciseIds): array
+    {
+        $exerciseIds = array_values(array_unique(array_map('intval', $exerciseIds)));
+
+        if ($exerciseIds === []) {
+            return [];
+        }
+
+        $in = implode(',', array_fill(0, count($exerciseIds), '?'));
+
+        $rows = DB::select(
+            "SELECT t.* FROM (
+                SELECT s.id, s.workout_session_id, s.exercise_id, s.set_number, s.metric_type, s.weight_kg, s.added_load_kg,
+                    s.reps, s.duration_seconds, s.distance_km, s.performed_at, ws.completed_at AS session_completed_at,
+                    DENSE_RANK() OVER (PARTITION BY s.exercise_id ORDER BY ws.completed_at DESC, ws.id DESC) AS rnk
+                FROM workout_sets s
+                INNER JOIN workout_sessions ws ON ws.id = s.workout_session_id AND ws.trainee_id = s.trainee_id
+                WHERE s.trainee_id = ? AND s.exercise_id IN ({$in}) AND s.is_completed = ?
+                    AND ws.completed_at IS NOT NULL AND ws.deleted_at IS NULL
+            ) t WHERE t.rnk = 1 ORDER BY t.exercise_id, t.set_number, t.id",
+            [$trainee->id, ...$exerciseIds, true],
+        );
+
+        $grouped = [];
+        foreach ($rows as $r) {
+            $grouped[(int) $r->exercise_id]['session_id'] = (int) $r->workout_session_id;
+            $grouped[(int) $r->exercise_id]['performed_at'] = $this->iso($r->session_completed_at);
+            $grouped[(int) $r->exercise_id]['sets'][] = [
+                'set_number' => (int) $r->set_number,
+                'metric_type' => $r->metric_type,
+                'weight_kg' => $this->decimal($r->weight_kg),
+                'added_load_kg' => $this->decimal($r->added_load_kg),
+                'reps' => $r->reps === null ? null : (int) $r->reps,
+                'duration_seconds' => $r->duration_seconds === null ? null : (int) $r->duration_seconds,
+                'distance_km' => $this->decimal($r->distance_km),
+                'performed_at' => $this->iso($r->performed_at),
+            ];
+        }
+
+        $out = [];
+        foreach ($grouped as $exerciseId => $g) {
+            $out[] = ['exercise_id' => $exerciseId] + $g;
+        }
+
+        return $out;
+    }
+
+    /**
      * Per-session aggregates of the last `$sessions` sessions (oldest first), each with deltas against the previous
      * session that has the SAME configuration.
      *
