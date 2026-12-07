@@ -1,0 +1,5671 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (coffee drinks with sizes in ml, milk options and sweetening; iced cups include ice in the stated weight). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "espresso-single",
+   "name_en": "Espresso (single shot), no sugar",
+   "name_ar": "إسبريسو، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "espresso shot",
+    "single espresso"
+   ],
+   "aliases_ar": [
+    "اسبريسو",
+    "قهوة اسبريسو",
+    "سنجل اسبريسو"
+   ],
+   "portions": [
+    {
+     "name_en": "shot (30 ml)",
+     "name_ar": "شوت (30 مل)",
+     "grams": 30
+    }
+   ],
+   "recipe_note": "One shot of brewed restaurant espresso (USDA), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "espresso-single-sugar",
+   "name_en": "Espresso (single shot), 1 tsp sugar",
+   "name_ar": "إسبريسو، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "espresso shot",
+    "single espresso"
+   ],
+   "aliases_ar": [
+    "اسبريسو",
+    "قهوة اسبريسو",
+    "سنجل اسبريسو"
+   ],
+   "portions": [
+    {
+     "name_en": "shot (30 ml)",
+     "name_ar": "شوت (30 مل)",
+     "grams": 30
+    }
+   ],
+   "recipe_note": "One shot of brewed restaurant espresso (USDA), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "espresso-double",
+   "name_en": "Double espresso (doppio), no sugar",
+   "name_ar": "دبل إسبريسو، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "doppio",
+    "double shot espresso"
+   ],
+   "aliases_ar": [
+    "دبل اسبريسو",
+    "دوبيو"
+   ],
+   "portions": [
+    {
+     "name_en": "double shot (60 ml)",
+     "name_ar": "دبل شوت (60 مل)",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Two shots of brewed restaurant espresso (USDA), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "espresso-double-sugar",
+   "name_en": "Double espresso (doppio), 1 tsp sugar",
+   "name_ar": "دبل إسبريسو، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "doppio",
+    "double shot espresso"
+   ],
+   "aliases_ar": [
+    "دبل اسبريسو",
+    "دوبيو"
+   ],
+   "portions": [
+    {
+     "name_en": "double shot (60 ml)",
+     "name_ar": "دبل شوت (60 مل)",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Two shots of brewed restaurant espresso (USDA), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "ristretto",
+   "name_en": "Ristretto (short espresso shot)",
+   "name_ar": "ريستريتو",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "ristretto"
+   ],
+   "aliases_ar": [
+    "ريستريتو",
+    "ريستريتو قهوة"
+   ],
+   "portions": [
+    {
+     "name_en": "shot (20 ml)",
+     "name_ar": "شوت (20 مل)",
+     "grams": 20
+    }
+   ],
+   "recipe_note": "Short espresso shot, modelled as USDA restaurant espresso",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "lungo",
+   "name_en": "Lungo (long espresso)",
+   "name_ar": "لونجو",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "lungo"
+   ],
+   "aliases_ar": [
+    "لونجو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (60 ml)",
+     "name_ar": "كوب (60 مل)",
+     "grams": 60
+    },
+    {
+     "name_en": "large (110 ml)",
+     "name_ar": "كبير (110 مل)",
+     "grams": 110
+    }
+   ],
+   "recipe_note": "Long espresso shot, modelled as USDA restaurant espresso diluted 1:1 with water",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "americano",
+   "name_en": "Americano (hot), no sugar",
+   "name_ar": "أمريكانو ساخن، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caffe americano",
+    "long black"
+   ],
+   "aliases_ar": [
+    "امريكانو",
+    "قهوة أمريكانو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso topped with hot water; size changes the water, so per 100 g values are for a medium cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "americano-sugar",
+   "name_en": "Americano (hot), 1 tsp sugar",
+   "name_ar": "أمريكانو ساخن، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caffe americano",
+    "long black"
+   ],
+   "aliases_ar": [
+    "امريكانو",
+    "قهوة أمريكانو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso topped with hot water; size changes the water, so per 100 g values are for a medium cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-americano",
+   "name_en": "Iced americano, no sugar",
+   "name_ar": "آيس أمريكانو، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced americano coffee"
+   ],
+   "aliases_ar": [
+    "ايس امريكانو",
+    "أمريكانو بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 384
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 288
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, cold water and ice (ice counted in the cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "iced-americano-sugar",
+   "name_en": "Iced americano, 1 tsp sugar",
+   "name_ar": "آيس أمريكانو، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced americano coffee"
+   ],
+   "aliases_ar": [
+    "ايس امريكانو",
+    "أمريكانو بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 384
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 288
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, cold water and ice (ice counted in the cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "brewed-coffee",
+   "name_en": "Brewed filter coffee, no sugar",
+   "name_ar": "قهوة فلتر، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "drip coffee",
+    "filter coffee",
+    "black coffee"
+   ],
+   "aliases_ar": [
+    "قهوة فلتر",
+    "قهوة سادة",
+    "قهوة أمريكية"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "large mug (350 ml)",
+     "name_ar": "كوب كبير (350 مل)",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Brewed coffee (USDA, tap water), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "brewed-coffee-sugar",
+   "name_en": "Brewed filter coffee, 1 tsp sugar",
+   "name_ar": "قهوة فلتر، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "drip coffee",
+    "filter coffee",
+    "black coffee"
+   ],
+   "aliases_ar": [
+    "قهوة فلتر",
+    "قهوة سادة",
+    "قهوة أمريكية"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "large mug (350 ml)",
+     "name_ar": "كوب كبير (350 مل)",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Brewed coffee (USDA, tap water), no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "cold-brew",
+   "name_en": "Cold brew coffee over ice, no sugar",
+   "name_ar": "كولد برو، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cold brew",
+    "cold brew coffee"
+   ],
+   "aliases_ar": [
+    "كولد برو",
+    "قهوة باردة مخمرة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Cold brew concentrate diluted with water and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 220
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "cold-brew-sugar",
+   "name_en": "Cold brew coffee over ice, 1 tsp sugar",
+   "name_ar": "كولد برو، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cold brew",
+    "cold brew coffee"
+   ],
+   "aliases_ar": [
+    "كولد برو",
+    "قهوة باردة مخمرة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Cold brew concentrate diluted with water and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 220
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-whole",
+   "name_en": "Cappuccino (whole milk), unsweetened",
+   "name_ar": "كابتشينو بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino whole milk",
+    "cafe cappuccino whole milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب كامل الدسم",
+    "كابوتشينو حليب كامل الدسم",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 210
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-whole-s1",
+   "name_en": "Cappuccino (whole milk), 1 tsp sugar",
+   "name_ar": "كابتشينو بحليب كامل الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino whole milk",
+    "cafe cappuccino whole milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب كامل الدسم",
+    "كابوتشينو حليب كامل الدسم",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 210
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-skim",
+   "name_en": "Cappuccino (skimmed milk), unsweetened",
+   "name_ar": "كابتشينو بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino skimmed milk",
+    "cafe cappuccino skimmed milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب خالي الدسم",
+    "كابوتشينو حليب خالي الدسم",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 210
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-skim-s1",
+   "name_en": "Cappuccino (skimmed milk), 1 tsp sugar",
+   "name_ar": "كابتشينو بحليب خالي الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino skimmed milk",
+    "cafe cappuccino skimmed milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب خالي الدسم",
+    "كابوتشينو حليب خالي الدسم",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 210
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-almond",
+   "name_en": "Cappuccino (almond milk (plant)), unsweetened",
+   "name_ar": "كابتشينو بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino almond milk",
+    "cafe cappuccino almond milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب اللوز",
+    "كابوتشينو حليب اللوز",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 210
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-almond-s1",
+   "name_en": "Cappuccino (almond milk (plant)), 1 tsp sugar",
+   "name_ar": "كابتشينو بحليب اللوز (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino almond milk",
+    "cafe cappuccino almond milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب اللوز",
+    "كابوتشينو حليب اللوز",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 210
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-soy",
+   "name_en": "Cappuccino (soy milk (plant)), unsweetened",
+   "name_ar": "كابتشينو بحليب الصويا (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino soy milk",
+    "cafe cappuccino soy milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب الصويا",
+    "كابوتشينو حليب الصويا",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 210
+    }
+   ]
+  },
+  {
+   "slug": "cappuccino-soy-s1",
+   "name_en": "Cappuccino (soy milk (plant)), 1 tsp sugar",
+   "name_ar": "كابتشينو بحليب الصويا (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cappuccino soy milk",
+    "cafe cappuccino soy milk",
+    "cappuccino",
+    "cafe cappuccino"
+   ],
+   "aliases_ar": [
+    "كابتشينو حليب الصويا",
+    "كابوتشينو حليب الصويا",
+    "كابتشينو",
+    "كابوتشينو"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 281
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 187
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 374
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk and foam; foam is air so a cup weighs less than its volume (0.78 g/ml). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 210
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "latte-whole",
+   "name_en": "Caffe latte (whole milk), unsweetened",
+   "name_ar": "لاتيه بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte whole milk",
+    "cafe latte whole milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب كامل الدسم",
+    "قهوة لاتيه حليب كامل الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "latte-whole-s1",
+   "name_en": "Caffe latte (whole milk), 1 tsp sugar",
+   "name_ar": "لاتيه بحليب كامل الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte whole milk",
+    "cafe latte whole milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب كامل الدسم",
+    "قهوة لاتيه حليب كامل الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "latte-whole-s2",
+   "name_en": "Caffe latte (whole milk), 2 tsp sugar",
+   "name_ar": "لاتيه بحليب كامل الدسم، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte whole milk",
+    "cafe latte whole milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب كامل الدسم",
+    "قهوة لاتيه حليب كامل الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "latte-skim",
+   "name_en": "Caffe latte (skimmed milk), unsweetened",
+   "name_ar": "لاتيه بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte skimmed milk",
+    "cafe latte skimmed milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب خالي الدسم",
+    "قهوة لاتيه حليب خالي الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "latte-skim-s1",
+   "name_en": "Caffe latte (skimmed milk), 1 tsp sugar",
+   "name_ar": "لاتيه بحليب خالي الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte skimmed milk",
+    "cafe latte skimmed milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب خالي الدسم",
+    "قهوة لاتيه حليب خالي الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "latte-skim-s2",
+   "name_en": "Caffe latte (skimmed milk), 2 tsp sugar",
+   "name_ar": "لاتيه بحليب خالي الدسم، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte skimmed milk",
+    "cafe latte skimmed milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب خالي الدسم",
+    "قهوة لاتيه حليب خالي الدسم",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "latte-almond",
+   "name_en": "Caffe latte (almond milk (plant)), unsweetened",
+   "name_ar": "لاتيه بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte almond milk",
+    "cafe latte almond milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب اللوز",
+    "قهوة لاتيه حليب اللوز",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "latte-almond-s1",
+   "name_en": "Caffe latte (almond milk (plant)), 1 tsp sugar",
+   "name_ar": "لاتيه بحليب اللوز (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte almond milk",
+    "cafe latte almond milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب اللوز",
+    "قهوة لاتيه حليب اللوز",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "latte-almond-s2",
+   "name_en": "Caffe latte (almond milk (plant)), 2 tsp sugar",
+   "name_ar": "لاتيه بحليب اللوز (نباتي)، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte almond milk",
+    "cafe latte almond milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب اللوز",
+    "قهوة لاتيه حليب اللوز",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "latte-soy",
+   "name_en": "Caffe latte (soy milk (plant)), unsweetened",
+   "name_ar": "لاتيه بحليب الصويا (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte soy milk",
+    "cafe latte soy milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب الصويا",
+    "قهوة لاتيه حليب الصويا",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "latte-soy-s1",
+   "name_en": "Caffe latte (soy milk (plant)), 1 tsp sugar",
+   "name_ar": "لاتيه بحليب الصويا (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte soy milk",
+    "cafe latte soy milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب الصويا",
+    "قهوة لاتيه حليب الصويا",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "latte-soy-s2",
+   "name_en": "Caffe latte (soy milk (plant)), 2 tsp sugar",
+   "name_ar": "لاتيه بحليب الصويا (نباتي)، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "latte soy milk",
+    "cafe latte soy milk",
+    "latte",
+    "cafe latte",
+    "caffe latte"
+   ],
+   "aliases_ar": [
+    "لاتيه حليب الصويا",
+    "قهوة لاتيه حليب الصويا",
+    "لاتيه",
+    "قهوة لاتيه",
+    "كافي لاتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso with steamed milk, thin foam. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 300
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "flat-white-whole",
+   "name_en": "Flat white (whole milk), unsweetened",
+   "name_ar": "فلات وايت بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "flat white whole milk",
+    "flat white"
+   ],
+   "aliases_ar": [
+    "فلات وايت حليب كامل الدسم",
+    "فلات وايت"
+   ],
+   "portions": [
+    {
+     "name_en": "small (170 ml)",
+     "name_ar": "صغير (170 مل)",
+     "grams": 170
+    },
+    {
+     "name_en": "large (240 ml)",
+     "name_ar": "كبير (240 مل)",
+     "grams": 245
+    }
+   ],
+   "recipe_note": "Double espresso with a little steamed microfoam milk; 170 ml cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 110
+    }
+   ]
+  },
+  {
+   "slug": "flat-white-skim",
+   "name_en": "Flat white (skimmed milk), unsweetened",
+   "name_ar": "فلات وايت بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "flat white skimmed milk",
+    "flat white"
+   ],
+   "aliases_ar": [
+    "فلات وايت حليب خالي الدسم",
+    "فلات وايت"
+   ],
+   "portions": [
+    {
+     "name_en": "small (170 ml)",
+     "name_ar": "صغير (170 مل)",
+     "grams": 170
+    },
+    {
+     "name_en": "large (240 ml)",
+     "name_ar": "كبير (240 مل)",
+     "grams": 245
+    }
+   ],
+   "recipe_note": "Double espresso with a little steamed microfoam milk; 170 ml cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 110
+    }
+   ]
+  },
+  {
+   "slug": "flat-white-almond",
+   "name_en": "Flat white (almond milk (plant)), unsweetened",
+   "name_ar": "فلات وايت بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "flat white almond milk",
+    "flat white"
+   ],
+   "aliases_ar": [
+    "فلات وايت حليب اللوز",
+    "فلات وايت"
+   ],
+   "portions": [
+    {
+     "name_en": "small (170 ml)",
+     "name_ar": "صغير (170 مل)",
+     "grams": 170
+    },
+    {
+     "name_en": "large (240 ml)",
+     "name_ar": "كبير (240 مل)",
+     "grams": 245
+    }
+   ],
+   "recipe_note": "Double espresso with a little steamed microfoam milk; 170 ml cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 110
+    }
+   ]
+  },
+  {
+   "slug": "flat-white-soy",
+   "name_en": "Flat white (soy milk (plant)), unsweetened",
+   "name_ar": "فلات وايت بحليب الصويا (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "flat white soy milk",
+    "flat white"
+   ],
+   "aliases_ar": [
+    "فلات وايت حليب الصويا",
+    "فلات وايت"
+   ],
+   "portions": [
+    {
+     "name_en": "small (170 ml)",
+     "name_ar": "صغير (170 مل)",
+     "grams": 170
+    },
+    {
+     "name_en": "large (240 ml)",
+     "name_ar": "كبير (240 مل)",
+     "grams": 245
+    }
+   ],
+   "recipe_note": "Double espresso with a little steamed microfoam milk; 170 ml cup",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 110
+    }
+   ]
+  },
+  {
+   "slug": "cortado-whole",
+   "name_en": "Cortado (whole milk), unsweetened",
+   "name_ar": "كورتادو بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cortado whole milk",
+    "gibraltar whole milk",
+    "cortado",
+    "gibraltar"
+   ],
+   "aliases_ar": [
+    "كورتادو حليب كامل الدسم",
+    "كورتادو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (120 ml)",
+     "name_ar": "كوب (120 مل)",
+     "grams": 122
+    }
+   ],
+   "recipe_note": "Espresso cut with an equal amount of warm milk, 120 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "cortado-skim",
+   "name_en": "Cortado (skimmed milk), unsweetened",
+   "name_ar": "كورتادو بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cortado skimmed milk",
+    "gibraltar skimmed milk",
+    "cortado",
+    "gibraltar"
+   ],
+   "aliases_ar": [
+    "كورتادو حليب خالي الدسم",
+    "كورتادو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (120 ml)",
+     "name_ar": "كوب (120 مل)",
+     "grams": 122
+    }
+   ],
+   "recipe_note": "Espresso cut with an equal amount of warm milk, 120 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "cortado-almond",
+   "name_en": "Cortado (almond milk (plant)), unsweetened",
+   "name_ar": "كورتادو بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cortado almond milk",
+    "gibraltar almond milk",
+    "cortado",
+    "gibraltar"
+   ],
+   "aliases_ar": [
+    "كورتادو حليب اللوز",
+    "كورتادو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (120 ml)",
+     "name_ar": "كوب (120 مل)",
+     "grams": 122
+    }
+   ],
+   "recipe_note": "Espresso cut with an equal amount of warm milk, 120 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "cortado-soy",
+   "name_en": "Cortado (soy milk (plant)), unsweetened",
+   "name_ar": "كورتادو بحليب الصويا (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cortado soy milk",
+    "gibraltar soy milk",
+    "cortado",
+    "gibraltar"
+   ],
+   "aliases_ar": [
+    "كورتادو حليب الصويا",
+    "كورتادو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (120 ml)",
+     "name_ar": "كوب (120 مل)",
+     "grams": 122
+    }
+   ],
+   "recipe_note": "Espresso cut with an equal amount of warm milk, 120 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "macchiato-whole",
+   "name_en": "Espresso macchiato (whole milk), unsweetened",
+   "name_ar": "ماكياتو بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "macchiato whole milk",
+    "caffe macchiato whole milk",
+    "macchiato",
+    "caffe macchiato"
+   ],
+   "aliases_ar": [
+    "ماكياتو حليب كامل الدسم",
+    "إسبريسو ماكياتو حليب كامل الدسم",
+    "ماكياتو",
+    "إسبريسو ماكياتو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (60 ml)",
+     "name_ar": "كوب (60 مل)",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Espresso marked with a spoon of milk foam",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 45
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "macchiato-skim",
+   "name_en": "Espresso macchiato (skimmed milk), unsweetened",
+   "name_ar": "ماكياتو بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "macchiato skimmed milk",
+    "caffe macchiato skimmed milk",
+    "macchiato",
+    "caffe macchiato"
+   ],
+   "aliases_ar": [
+    "ماكياتو حليب خالي الدسم",
+    "إسبريسو ماكياتو حليب خالي الدسم",
+    "ماكياتو",
+    "إسبريسو ماكياتو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (60 ml)",
+     "name_ar": "كوب (60 مل)",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Espresso marked with a spoon of milk foam",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 45
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-whole",
+   "name_en": "Iced latte (whole milk), unsweetened",
+   "name_ar": "آيس لاتيه بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte whole milk",
+    "iced caffe latte whole milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب كامل الدسم",
+    "لاتيه بارد حليب كامل الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-whole-s1",
+   "name_en": "Iced latte (whole milk), 1 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب كامل الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte whole milk",
+    "iced caffe latte whole milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب كامل الدسم",
+    "لاتيه بارد حليب كامل الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-whole-s2",
+   "name_en": "Iced latte (whole milk), 2 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب كامل الدسم، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte whole milk",
+    "iced caffe latte whole milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب كامل الدسم",
+    "لاتيه بارد حليب كامل الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-skim",
+   "name_en": "Iced latte (skimmed milk), unsweetened",
+   "name_ar": "آيس لاتيه بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte skimmed milk",
+    "iced caffe latte skimmed milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب خالي الدسم",
+    "لاتيه بارد حليب خالي الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-skim-s1",
+   "name_en": "Iced latte (skimmed milk), 1 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب خالي الدسم، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte skimmed milk",
+    "iced caffe latte skimmed milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب خالي الدسم",
+    "لاتيه بارد حليب خالي الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-skim-s2",
+   "name_en": "Iced latte (skimmed milk), 2 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب خالي الدسم، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte skimmed milk",
+    "iced caffe latte skimmed milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب خالي الدسم",
+    "لاتيه بارد حليب خالي الدسم",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-almond",
+   "name_en": "Iced latte (almond milk (plant)), unsweetened",
+   "name_ar": "آيس لاتيه بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte almond milk",
+    "iced caffe latte almond milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب اللوز",
+    "لاتيه بارد حليب اللوز",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-almond-s1",
+   "name_en": "Iced latte (almond milk (plant)), 1 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب اللوز (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte almond milk",
+    "iced caffe latte almond milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب اللوز",
+    "لاتيه بارد حليب اللوز",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-almond-s2",
+   "name_en": "Iced latte (almond milk (plant)), 2 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب اللوز (نباتي)، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte almond milk",
+    "iced caffe latte almond milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب اللوز",
+    "لاتيه بارد حليب اللوز",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-soy",
+   "name_en": "Iced latte (soy milk (plant)), unsweetened",
+   "name_ar": "آيس لاتيه بحليب الصويا (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte soy milk",
+    "iced caffe latte soy milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب الصويا",
+    "لاتيه بارد حليب الصويا",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-soy-s1",
+   "name_en": "Iced latte (soy milk (plant)), 1 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب الصويا (نباتي)، بسكرة معلقة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte soy milk",
+    "iced caffe latte soy milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب الصويا",
+    "لاتيه بارد حليب الصويا",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-latte-soy-s2",
+   "name_en": "Iced latte (soy milk (plant)), 2 tsp sugar",
+   "name_ar": "آيس لاتيه بحليب الصويا (نباتي)، معلقتين سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced latte soy milk",
+    "iced caffe latte soy milk",
+    "iced latte",
+    "iced caffe latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه حليب الصويا",
+    "لاتيه بارد حليب الصويا",
+    "ايس لاتيه",
+    "لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk and ice (ice counted in cup weight), medium cup 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172446,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "mocha-whole",
+   "name_en": "Mocha (whole milk), unsweetened",
+   "name_ar": "موكا بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cafe mocha whole milk",
+    "mochaccino whole milk",
+    "cafe mocha",
+    "mochaccino"
+   ],
+   "aliases_ar": [
+    "موكا حليب كامل الدسم",
+    "كافيه موكا حليب كامل الدسم",
+    "موكا",
+    "كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 228
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 456
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 270
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "mocha-skim",
+   "name_en": "Mocha (skimmed milk), unsweetened",
+   "name_ar": "موكا بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cafe mocha skimmed milk",
+    "mochaccino skimmed milk",
+    "cafe mocha",
+    "mochaccino"
+   ],
+   "aliases_ar": [
+    "موكا حليب خالي الدسم",
+    "كافيه موكا حليب خالي الدسم",
+    "موكا",
+    "كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 228
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 456
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 270
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "mocha-almond",
+   "name_en": "Mocha (almond milk (plant)), unsweetened",
+   "name_ar": "موكا بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "cafe mocha almond milk",
+    "mochaccino almond milk",
+    "cafe mocha",
+    "mochaccino"
+   ],
+   "aliases_ar": [
+    "موكا حليب اللوز",
+    "كافيه موكا حليب اللوز",
+    "موكا",
+    "كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 228
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 456
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 270
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "iced-mocha-whole",
+   "name_en": "Iced mocha (whole milk), unsweetened",
+   "name_ar": "آيس موكا بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced cafe mocha whole milk",
+    "iced mochaccino whole milk",
+    "iced cafe mocha",
+    "iced mochaccino"
+   ],
+   "aliases_ar": [
+    "ايس موكا حليب كامل الدسم",
+    "ايس كافيه موكا حليب كامل الدسم",
+    "ايس موكا",
+    "ايس كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "iced-mocha-skim",
+   "name_en": "Iced mocha (skimmed milk), unsweetened",
+   "name_ar": "آيس موكا بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced cafe mocha skimmed milk",
+    "iced mochaccino skimmed milk",
+    "iced cafe mocha",
+    "iced mochaccino"
+   ],
+   "aliases_ar": [
+    "ايس موكا حليب خالي الدسم",
+    "ايس كافيه موكا حليب خالي الدسم",
+    "ايس موكا",
+    "ايس كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "iced-mocha-almond",
+   "name_en": "Iced mocha (almond milk (plant)), unsweetened",
+   "name_ar": "آيس موكا بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced cafe mocha almond milk",
+    "iced mochaccino almond milk",
+    "iced cafe mocha",
+    "iced mochaccino"
+   ],
+   "aliases_ar": [
+    "ايس موكا حليب اللوز",
+    "ايس كافيه موكا حليب اللوز",
+    "ايس موكا",
+    "ايس كافيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and chocolate syrup, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "white-mocha-whole",
+   "name_en": "White chocolate mocha (whole milk), unsweetened",
+   "name_ar": "وايت موكا بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "white mocha whole milk",
+    "white mocha"
+   ],
+   "aliases_ar": [
+    "وايت موكا حليب كامل الدسم",
+    "موكا بيضاء حليب كامل الدسم",
+    "وايت موكا",
+    "موكا بيضاء"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, white chocolate and sugar. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 260
+    },
+    {
+     "fdc_id": 167571,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "white-mocha-skim",
+   "name_en": "White chocolate mocha (skimmed milk), unsweetened",
+   "name_ar": "وايت موكا بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "white mocha skimmed milk",
+    "white mocha"
+   ],
+   "aliases_ar": [
+    "وايت موكا حليب خالي الدسم",
+    "موكا بيضاء حليب خالي الدسم",
+    "وايت موكا",
+    "موكا بيضاء"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, white chocolate and sugar. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 260
+    },
+    {
+     "fdc_id": 167571,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "white-mocha-almond",
+   "name_en": "White chocolate mocha (almond milk (plant)), unsweetened",
+   "name_ar": "وايت موكا بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "white mocha almond milk",
+    "white mocha"
+   ],
+   "aliases_ar": [
+    "وايت موكا حليب اللوز",
+    "موكا بيضاء حليب اللوز",
+    "وايت موكا",
+    "موكا بيضاء"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, white chocolate and sugar. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 260
+    },
+    {
+     "fdc_id": 167571,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "caramel-macchiato-whole",
+   "name_en": "Caramel macchiato (whole milk), unsweetened",
+   "name_ar": "كراميل ماكياتو بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caramel macchiato whole milk",
+    "caramel macchiato"
+   ],
+   "aliases_ar": [
+    "كراميل ماكياتو حليب كامل الدسم",
+    "ماكياتو كراميل حليب كامل الدسم",
+    "كراميل ماكياتو",
+    "ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 270
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 7.2
+    }
+   ]
+  },
+  {
+   "slug": "caramel-macchiato-skim",
+   "name_en": "Caramel macchiato (skimmed milk), unsweetened",
+   "name_ar": "كراميل ماكياتو بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caramel macchiato skimmed milk",
+    "caramel macchiato"
+   ],
+   "aliases_ar": [
+    "كراميل ماكياتو حليب خالي الدسم",
+    "ماكياتو كراميل حليب خالي الدسم",
+    "كراميل ماكياتو",
+    "ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 270
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 7.2
+    }
+   ]
+  },
+  {
+   "slug": "caramel-macchiato-almond",
+   "name_en": "Caramel macchiato (almond milk (plant)), unsweetened",
+   "name_ar": "كراميل ماكياتو بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caramel macchiato almond milk",
+    "caramel macchiato"
+   ],
+   "aliases_ar": [
+    "كراميل ماكياتو حليب اللوز",
+    "ماكياتو كراميل حليب اللوز",
+    "كراميل ماكياتو",
+    "ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 240
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 480
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 270
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 7.2
+    }
+   ]
+  },
+  {
+   "slug": "iced-caramel-macchiato-whole",
+   "name_en": "Iced caramel macchiato (whole milk), unsweetened",
+   "name_ar": "آيس كراميل ماكياتو بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced caramel macchiato whole milk",
+    "iced caramel macchiato"
+   ],
+   "aliases_ar": [
+    "ايس كراميل ماكياتو حليب كامل الدسم",
+    "ايس ماكياتو كراميل حليب كامل الدسم",
+    "ايس كراميل ماكياتو",
+    "ايس ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 107.2
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    }
+   ]
+  },
+  {
+   "slug": "iced-caramel-macchiato-skim",
+   "name_en": "Iced caramel macchiato (skimmed milk), unsweetened",
+   "name_ar": "آيس كراميل ماكياتو بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced caramel macchiato skimmed milk",
+    "iced caramel macchiato"
+   ],
+   "aliases_ar": [
+    "ايس كراميل ماكياتو حليب خالي الدسم",
+    "ايس ماكياتو كراميل حليب خالي الدسم",
+    "ايس كراميل ماكياتو",
+    "ايس ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 107.2
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    }
+   ]
+  },
+  {
+   "slug": "iced-caramel-macchiato-almond",
+   "name_en": "Iced caramel macchiato (almond milk (plant)), unsweetened",
+   "name_ar": "آيس كراميل ماكياتو بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced caramel macchiato almond milk",
+    "iced caramel macchiato"
+   ],
+   "aliases_ar": [
+    "ايس كراميل ماكياتو حليب اللوز",
+    "ايس ماكياتو كراميل حليب اللوز",
+    "ايس كراميل ماكياتو",
+    "ايس ماكياتو كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, vanilla syrup and caramel drizzle, served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 170
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 107.2
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10.8
+    }
+   ]
+  },
+  {
+   "slug": "hazelnut-latte-whole",
+   "name_en": "Hazelnut latte (whole milk), unsweetened",
+   "name_ar": "لاتيه بالبندق بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "hazelnut latte whole milk",
+    "hazelnut coffee whole milk",
+    "hazelnut latte",
+    "hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "لاتيه بندق حليب كامل الدسم",
+    "لاتيه بالبندق حليب كامل الدسم",
+    "لاتيه بندق",
+    "لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "hazelnut-latte-skim",
+   "name_en": "Hazelnut latte (skimmed milk), unsweetened",
+   "name_ar": "لاتيه بالبندق بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "hazelnut latte skimmed milk",
+    "hazelnut coffee skimmed milk",
+    "hazelnut latte",
+    "hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "لاتيه بندق حليب خالي الدسم",
+    "لاتيه بالبندق حليب خالي الدسم",
+    "لاتيه بندق",
+    "لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "hazelnut-latte-almond",
+   "name_en": "Hazelnut latte (almond milk (plant)), unsweetened",
+   "name_ar": "لاتيه بالبندق بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "hazelnut latte almond milk",
+    "hazelnut coffee almond milk",
+    "hazelnut latte",
+    "hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "لاتيه بندق حليب اللوز",
+    "لاتيه بالبندق حليب اللوز",
+    "لاتيه بندق",
+    "لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-hazelnut-latte-whole",
+   "name_en": "Iced hazelnut latte (whole milk), unsweetened",
+   "name_ar": "آيس لاتيه بالبندق بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced hazelnut latte whole milk",
+    "iced hazelnut coffee whole milk",
+    "iced hazelnut latte",
+    "iced hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه بندق حليب كامل الدسم",
+    "ايس لاتيه بالبندق حليب كامل الدسم",
+    "ايس لاتيه بندق",
+    "ايس لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-hazelnut-latte-skim",
+   "name_en": "Iced hazelnut latte (skimmed milk), unsweetened",
+   "name_ar": "آيس لاتيه بالبندق بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced hazelnut latte skimmed milk",
+    "iced hazelnut coffee skimmed milk",
+    "iced hazelnut latte",
+    "iced hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه بندق حليب خالي الدسم",
+    "ايس لاتيه بالبندق حليب خالي الدسم",
+    "ايس لاتيه بندق",
+    "ايس لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-hazelnut-latte-almond",
+   "name_en": "Iced hazelnut latte (almond milk (plant)), unsweetened",
+   "name_ar": "آيس لاتيه بالبندق بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced hazelnut latte almond milk",
+    "iced hazelnut coffee almond milk",
+    "iced hazelnut latte",
+    "iced hazelnut coffee"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه بندق حليب اللوز",
+    "ايس لاتيه بالبندق حليب اللوز",
+    "ايس لاتيه بندق",
+    "ايس لاتيه بالبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and hazelnut-flavour syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "vanilla-latte-whole",
+   "name_en": "Vanilla latte (whole milk), unsweetened",
+   "name_ar": "لاتيه بالفانيليا بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "vanilla latte whole milk",
+    "french vanilla latte whole milk",
+    "vanilla latte",
+    "french vanilla latte"
+   ],
+   "aliases_ar": [
+    "لاتيه فانيليا حليب كامل الدسم",
+    "لاتيه بالفانيليا حليب كامل الدسم",
+    "لاتيه فانيليا",
+    "لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "vanilla-latte-skim",
+   "name_en": "Vanilla latte (skimmed milk), unsweetened",
+   "name_ar": "لاتيه بالفانيليا بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "vanilla latte skimmed milk",
+    "french vanilla latte skimmed milk",
+    "vanilla latte",
+    "french vanilla latte"
+   ],
+   "aliases_ar": [
+    "لاتيه فانيليا حليب خالي الدسم",
+    "لاتيه بالفانيليا حليب خالي الدسم",
+    "لاتيه فانيليا",
+    "لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "vanilla-latte-almond",
+   "name_en": "Vanilla latte (almond milk (plant)), unsweetened",
+   "name_ar": "لاتيه بالفانيليا بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "vanilla latte almond milk",
+    "french vanilla latte almond milk",
+    "vanilla latte",
+    "french vanilla latte"
+   ],
+   "aliases_ar": [
+    "لاتيه فانيليا حليب اللوز",
+    "لاتيه بالفانيليا حليب اللوز",
+    "لاتيه فانيليا",
+    "لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup). Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 280
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-vanilla-latte-whole",
+   "name_en": "Iced vanilla latte (whole milk), unsweetened",
+   "name_ar": "آيس لاتيه بالفانيليا بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced vanilla latte whole milk",
+    "iced french vanilla latte whole milk",
+    "iced vanilla latte",
+    "iced french vanilla latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه فانيليا حليب كامل الدسم",
+    "ايس لاتيه بالفانيليا حليب كامل الدسم",
+    "ايس لاتيه فانيليا",
+    "ايس لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-vanilla-latte-skim",
+   "name_en": "Iced vanilla latte (skimmed milk), unsweetened",
+   "name_ar": "آيس لاتيه بالفانيليا بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced vanilla latte skimmed milk",
+    "iced french vanilla latte skimmed milk",
+    "iced vanilla latte",
+    "iced french vanilla latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه فانيليا حليب خالي الدسم",
+    "ايس لاتيه بالفانيليا حليب خالي الدسم",
+    "ايس لاتيه فانيليا",
+    "ايس لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "iced-vanilla-latte-almond",
+   "name_en": "Iced vanilla latte (almond milk (plant)), unsweetened",
+   "name_ar": "آيس لاتيه بالفانيليا بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced vanilla latte almond milk",
+    "iced french vanilla latte almond milk",
+    "iced vanilla latte",
+    "iced french vanilla latte"
+   ],
+   "aliases_ar": [
+    "ايس لاتيه فانيليا حليب اللوز",
+    "ايس لاتيه بالفانيليا حليب اللوز",
+    "ايس لاتيه فانيليا",
+    "ايس لاتيه بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and vanilla syrup (sugar syrup), served over ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 180
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 110.0
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    }
+   ]
+  },
+  {
+   "slug": "irish-latte-nonalc-whole",
+   "name_en": "Irish-style latte (non-alcoholic) (whole milk), unsweetened",
+   "name_ar": "لاتيه أيرش (بدون كحول) بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "irish cream latte whole milk",
+    "irish latte non alcoholic whole milk",
+    "irish cream latte",
+    "irish latte non alcoholic"
+   ],
+   "aliases_ar": [
+    "لاتيه ايرش حليب كامل الدسم",
+    "لاتيه أيرش كريم بدون كحول حليب كامل الدسم",
+    "لاتيه ايرش",
+    "لاتيه أيرش كريم بدون كحول"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, Irish-cream-flavour syrup and a little cream; contains no alcohol. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 270
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "irish-latte-nonalc-skim",
+   "name_en": "Irish-style latte (non-alcoholic) (skimmed milk), unsweetened",
+   "name_ar": "لاتيه أيرش (بدون كحول) بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "irish cream latte skimmed milk",
+    "irish latte non alcoholic skimmed milk",
+    "irish cream latte",
+    "irish latte non alcoholic"
+   ],
+   "aliases_ar": [
+    "لاتيه ايرش حليب خالي الدسم",
+    "لاتيه أيرش كريم بدون كحول حليب خالي الدسم",
+    "لاتيه ايرش",
+    "لاتيه أيرش كريم بدون كحول"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, Irish-cream-flavour syrup and a little cream; contains no alcohol. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 270
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "irish-latte-nonalc-almond",
+   "name_en": "Irish-style latte (non-alcoholic) (almond milk (plant)), unsweetened",
+   "name_ar": "لاتيه أيرش (بدون كحول) بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "irish cream latte almond milk",
+    "irish latte non alcoholic almond milk",
+    "irish cream latte",
+    "irish latte non alcoholic"
+   ],
+   "aliases_ar": [
+    "لاتيه ايرش حليب اللوز",
+    "لاتيه أيرش كريم بدون كحول حليب اللوز",
+    "لاتيه ايرش",
+    "لاتيه أيرش كريم بدون كحول"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk, Irish-cream-flavour syrup and a little cream; contains no alcohol. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 270
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15.0
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 10.0
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "vanilla-latte-sugarfree",
+   "name_en": "Vanilla latte (whole milk), sugar-free syrup",
+   "name_ar": "لاتيه بالفانيليا بالحليب كامل الدسم، شراب بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "vanilla latte sugar free",
+    "vanilla latte sf"
+   ],
+   "aliases_ar": [
+    "لاتيه دايت",
+    "لاتيه بدون سكر"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso and steamed whole milk with sugar-free flavour syrup (no energy counted for the sweetener); medium 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 280
+    }
+   ]
+  },
+  {
+   "slug": "hazelnut-latte-sugarfree",
+   "name_en": "Hazelnut latte (whole milk), sugar-free syrup",
+   "name_ar": "لاتيه بالبندق بالحليب كامل الدسم، شراب بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "hazelnut latte sugar free",
+    "hazelnut latte sf"
+   ],
+   "aliases_ar": [
+    "لاتيه دايت",
+    "لاتيه بدون سكر"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 367
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 245
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 490
+    }
+   ],
+   "recipe_note": "Espresso and steamed whole milk with sugar-free flavour syrup (no energy counted for the sweetener); medium 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 280
+    }
+   ]
+  },
+  {
+   "slug": "spanish-latte-whole",
+   "name_en": "Spanish latte (whole milk), unsweetened",
+   "name_ar": "سبانش لاتيه بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "spanish latte whole milk",
+    "cafe con leche condensada whole milk",
+    "spanish latte",
+    "cafe con leche condensada"
+   ],
+   "aliases_ar": [
+    "سبانش لاتيه حليب كامل الدسم",
+    "لاتيه اسباني حليب كامل الدسم",
+    "سبانش لاتيه",
+    "لاتيه اسباني"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 378
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 252
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 504
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and sweetened condensed milk. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 230
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "spanish-latte-skim",
+   "name_en": "Spanish latte (skimmed milk), unsweetened",
+   "name_ar": "سبانش لاتيه بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "spanish latte skimmed milk",
+    "cafe con leche condensada skimmed milk",
+    "spanish latte",
+    "cafe con leche condensada"
+   ],
+   "aliases_ar": [
+    "سبانش لاتيه حليب خالي الدسم",
+    "لاتيه اسباني حليب خالي الدسم",
+    "سبانش لاتيه",
+    "لاتيه اسباني"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 378
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 252
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 504
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and sweetened condensed milk. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 230
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "spanish-latte-almond",
+   "name_en": "Spanish latte (almond milk (plant)), unsweetened",
+   "name_ar": "سبانش لاتيه بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "spanish latte almond milk",
+    "cafe con leche condensada almond milk",
+    "spanish latte",
+    "cafe con leche condensada"
+   ],
+   "aliases_ar": [
+    "سبانش لاتيه حليب اللوز",
+    "لاتيه اسباني حليب اللوز",
+    "سبانش لاتيه",
+    "لاتيه اسباني"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (360 ml)",
+     "name_ar": "وسط (360 مل)",
+     "grams": 378
+    },
+    {
+     "name_en": "small (240 ml)",
+     "name_ar": "صغير (240 مل)",
+     "grams": 252
+    },
+    {
+     "name_en": "large (480 ml)",
+     "name_ar": "كبير (480 مل)",
+     "grams": 504
+    }
+   ],
+   "recipe_note": "Espresso, steamed milk and sweetened condensed milk. Medium cup 360 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 230
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "iced-spanish-latte-whole",
+   "name_en": "Iced Spanish latte (whole milk), unsweetened",
+   "name_ar": "آيس سبانش لاتيه بحليب كامل الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced spanish latte whole milk",
+    "iced spanish latte"
+   ],
+   "aliases_ar": [
+    "ايس سبانش لاتيه حليب كامل الدسم",
+    "سبانش لاتيه بارد حليب كامل الدسم",
+    "ايس سبانش لاتيه",
+    "سبانش لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk, sweetened condensed milk and ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "iced-spanish-latte-skim",
+   "name_en": "Iced Spanish latte (skimmed milk), unsweetened",
+   "name_ar": "آيس سبانش لاتيه بحليب خالي الدسم، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced spanish latte skimmed milk",
+    "iced spanish latte"
+   ],
+   "aliases_ar": [
+    "ايس سبانش لاتيه حليب خالي الدسم",
+    "سبانش لاتيه بارد حليب خالي الدسم",
+    "ايس سبانش لاتيه",
+    "سبانش لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk, sweetened condensed milk and ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "iced-spanish-latte-almond",
+   "name_en": "Iced Spanish latte (almond milk (plant)), unsweetened",
+   "name_ar": "آيس سبانش لاتيه بحليب اللوز (نباتي)، بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced spanish latte almond milk",
+    "iced spanish latte"
+   ],
+   "aliases_ar": [
+    "ايس سبانش لاتيه حليب اللوز",
+    "سبانش لاتيه بارد حليب اللوز",
+    "ايس سبانش لاتيه",
+    "سبانش لاتيه بارد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Espresso, cold milk, sweetened condensed milk and ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171275,
+     "grams": 45
+    }
+   ]
+  },
+  {
+   "slug": "frappe-greek-sketo",
+   "name_en": "Greek frappe, plain (sketo)",
+   "name_ar": "فرابيه يوناني سادة",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "greek frappe",
+    "nescafe frappe"
+   ],
+   "aliases_ar": [
+    "فرابيه",
+    "نسكافيه فرابيه"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 480
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 600
+    }
+   ],
+   "recipe_note": "Instant coffee foam with water and ice, no sugar, no milk",
+   "ingredients": [
+    {
+     "fdc_id": 171893,
+     "grams": 4
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "slug": "frappe-greek-metrio",
+   "name_en": "Greek frappe, medium sweet with milk",
+   "name_ar": "فرابيه يوناني مظبوط بالحليب",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "greek frappe with milk"
+   ],
+   "aliases_ar": [
+    "فرابيه مظبوط",
+    "فرابيه بالحليب"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 480
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 600
+    }
+   ],
+   "recipe_note": "Instant coffee foam, 1 tbsp whole milk-evaporated style, sugar, ice",
+   "ingredients": [
+    {
+     "fdc_id": 171893,
+     "grams": 4
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "frappe-greek-glyko",
+   "name_en": "Greek frappe, sweet with milk",
+   "name_ar": "فرابيه يوناني زيادة سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "sweet greek frappe"
+   ],
+   "aliases_ar": [
+    "فرابيه سكر زيادة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 480
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 600
+    }
+   ],
+   "recipe_note": "Instant coffee foam, milk, double sugar, ice",
+   "ingredients": [
+    {
+     "fdc_id": 171893,
+     "grams": 4
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 16
+    }
+   ]
+  },
+  {
+   "slug": "frappe-coffee-blended",
+   "name_en": "Coffee frappe (blended with ice and cream)",
+   "name_ar": "فرابتشينو قهوة",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "frappuccino coffee",
+    "blended coffee",
+    "iced blended coffee"
+   ],
+   "aliases_ar": [
+    "فرابتشينو",
+    "فرابيه قهوة",
+    "آيس بلندد"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended brewed coffee, whole milk, sugar, ice and whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 120
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "frappe-mocha-blended",
+   "name_en": "Mocha frappe (blended)",
+   "name_ar": "فرابتشينو موكا",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "mocha frappuccino",
+    "chocolate coffee frappe"
+   ],
+   "aliases_ar": [
+    "فرابتشينو موكا",
+    "فرابيه موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, whole milk, chocolate syrup, ice and whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 110
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 35
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "frappe-caramel-blended",
+   "name_en": "Caramel frappe (blended)",
+   "name_ar": "فرابتشينو كراميل",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "caramel frappuccino"
+   ],
+   "aliases_ar": [
+    "فرابتشينو كراميل",
+    "فرابيه كراميل"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, whole milk, caramel sauce, ice and whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 110
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 168841,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "frappe-vanilla-blended",
+   "name_en": "Vanilla frappe (blended)",
+   "name_ar": "فرابتشينو فانيليا",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "vanilla frappuccino",
+    "vanilla coffee frappe"
+   ],
+   "aliases_ar": [
+    "فرابتشينو فانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, whole milk, vanilla and sugar with ice. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 110
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 110
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173471,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "frappe-white-mocha-blended",
+   "name_en": "White chocolate mocha frappe",
+   "name_ar": "فرابتشينو وايت موكا",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "white mocha frappuccino"
+   ],
+   "aliases_ar": [
+    "فرابتشينو وايت موكا"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, whole milk, white chocolate, ice and whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 110
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 167571,
+     "grams": 25
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "frappe-java-chip",
+   "name_en": "Java chip frappe (blended)",
+   "name_ar": "فرابتشينو جافا تشيب",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "java chip frappuccino",
+    "chocolate chip frappe"
+   ],
+   "aliases_ar": [
+    "فرابتشينو جافا تشيب"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, milk, chocolate syrup, chocolate chips, ice and whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170272,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "frappe-coffee-light",
+   "name_en": "Coffee frappe, light (skim milk, no cream)",
+   "name_ar": "فرابتشينو قهوة لايت",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "light frappuccino"
+   ],
+   "aliases_ar": [
+    "فرابتشينو لايت"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 456
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 342
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 570
+    }
+   ],
+   "recipe_note": "Blended coffee, skim milk, a little sugar and ice, no whipped cream. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 120
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "iced-coffee-sweet-milk",
+   "name_en": "Iced coffee with milk and sugar",
+   "name_ar": "آيس كوفي بالحليب والسكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced coffee",
+    "iced coffee with milk"
+   ],
+   "aliases_ar": [
+    "ايس كوفي",
+    "آيس كوفي",
+    "قهوة مثلجة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Brewed coffee, whole milk, sugar and ice (ice in cup weight). Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "iced-coffee-black",
+   "name_en": "Iced coffee, black unsweetened",
+   "name_ar": "آيس كوفي أسود بدون سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "iced black coffee"
+   ],
+   "aliases_ar": [
+    "ايس كوفي سادة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (480 ml)",
+     "name_ar": "وسط (480 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "small (360 ml)",
+     "name_ar": "صغير (360 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "large (600 ml)",
+     "name_ar": "كبير (600 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Brewed coffee over ice (ice in cup weight), no milk or sugar. Medium 480 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 300
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "affogato",
+   "name_en": "Affogato (espresso poured over vanilla ice cream)",
+   "name_ar": "أفوجاتو",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "affogato",
+    "affogato al caffe"
+   ],
+   "aliases_ar": [
+    "أفوجاتو",
+    "افوجاتو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (single, 130 g)",
+     "name_ar": "كوب (130 جم)",
+     "grams": 130
+    },
+    {
+     "name_en": "cup (double, 160 g)",
+     "name_ar": "كوب دبل (160 جم)",
+     "grams": 160
+    }
+   ],
+   "recipe_note": "Vanilla ice cream (100 g) with one espresso shot (30 g)",
+   "ingredients": [
+    {
+     "fdc_id": 167575,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171891,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "affogato-double",
+   "name_en": "Affogato with double espresso",
+   "name_ar": "أفوجاتو دبل",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "double affogato"
+   ],
+   "aliases_ar": [
+    "أفوجاتو دبل إسبريسو"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (160 g)",
+     "name_ar": "كوب (160 جم)",
+     "grams": 160
+    }
+   ],
+   "recipe_note": "Vanilla ice cream (100 g) with double espresso (60 g)",
+   "ingredients": [
+    {
+     "fdc_id": 167575,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171891,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "turkish-coffee-sada",
+   "name_en": "Turkish coffee, plain (sada)",
+   "name_ar": "قهوة تركي سادة",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "turkish coffee",
+    "turkish coffee unsweetened",
+    "sada"
+   ],
+   "aliases_ar": [
+    "قهوة تركي",
+    "قهوة تركية",
+    "قهوة سادة"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (70 ml)",
+     "name_ar": "فنجان (70 مل)",
+     "grams": 70
+    },
+    {
+     "name_en": "large cup (100 ml)",
+     "name_ar": "فنجان كبير (100 مل)",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Turkish coffee brewed in a cezve (modelled as USDA brewed coffee) with 0 g sugar per cup. Grounds are not eaten",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 65
+    }
+   ]
+  },
+  {
+   "slug": "turkish-coffee-mazbout",
+   "name_en": "Turkish coffee, medium sweet (mazbout)",
+   "name_ar": "قهوة تركي مظبوط",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "turkish coffee",
+    "turkish coffee mazboot",
+    "medium sugar"
+   ],
+   "aliases_ar": [
+    "قهوة تركي",
+    "قهوة تركية",
+    "قهوة مظبوط"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (70 ml)",
+     "name_ar": "فنجان (70 مل)",
+     "grams": 70
+    },
+    {
+     "name_en": "large cup (100 ml)",
+     "name_ar": "فنجان كبير (100 مل)",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Turkish coffee brewed in a cezve (modelled as USDA brewed coffee) with 5 g sugar per cup. Grounds are not eaten",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 65
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "turkish-coffee-ziyada",
+   "name_en": "Turkish coffee, sweet (ziyada)",
+   "name_ar": "قهوة تركي زيادة",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "turkish coffee",
+    "turkish coffee sweet",
+    "ziada"
+   ],
+   "aliases_ar": [
+    "قهوة تركي",
+    "قهوة تركية",
+    "قهوة زيادة"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (70 ml)",
+     "name_ar": "فنجان (70 مل)",
+     "grams": 70
+    },
+    {
+     "name_en": "large cup (100 ml)",
+     "name_ar": "فنجان كبير (100 مل)",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Turkish coffee brewed in a cezve (modelled as USDA brewed coffee) with 10 g sugar per cup. Grounds are not eaten",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 65
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "turkish-coffee-milk",
+   "name_en": "Turkish coffee with milk",
+   "name_ar": "قهوة تركي بالحليب",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "turkish coffee milk"
+   ],
+   "aliases_ar": [
+    "قهوة تركي بالحليب",
+    "قهوة بلبن"
+   ],
+   "portions": [
+    {
+     "name_en": "cup (120 ml)",
+     "name_ar": "فنجان (120 مل)",
+     "grams": 122
+    }
+   ],
+   "recipe_note": "Turkish coffee with hot whole milk and 1 tsp sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "arabic-coffee-qahwa",
+   "name_en": "Arabic coffee (qahwa) with cardamom, unsweetened",
+   "name_ar": "قهوة عربية بالهيل",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "qahwa",
+    "arabic coffee",
+    "saudi coffee",
+    "gahwa"
+   ],
+   "aliases_ar": [
+    "قهوة عربية",
+    "قهوة سعودية",
+    "قهوة بالهيل",
+    "فنجان قهوة"
+   ],
+   "portions": [
+    {
+     "name_en": "finjan (50 ml)",
+     "name_ar": "فنجان (50 مل)",
+     "grams": 50
+    },
+    {
+     "name_en": "3 finjan (150 ml)",
+     "name_ar": "3 فناجين (150 مل)",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Lightly roasted coffee boiled with cardamom (modelled as brewed coffee), served in small cups without sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170919,
+     "grams": 0.3
+    }
+   ]
+  },
+  {
+   "slug": "arabic-coffee-saffron",
+   "name_en": "Arabic coffee (qahwa) with cardamom and saffron",
+   "name_ar": "قهوة عربية بالزعفران",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "qahwa saffron",
+    "khaleeji coffee"
+   ],
+   "aliases_ar": [
+    "قهوة بالزعفران",
+    "قهوة عربية زعفران"
+   ],
+   "portions": [
+    {
+     "name_en": "finjan (50 ml)",
+     "name_ar": "فنجان (50 مل)",
+     "grams": 50
+    }
+   ],
+   "recipe_note": "Brewed coffee with cardamom and a pinch of saffron, no sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170919,
+     "grams": 0.3
+    },
+    {
+     "fdc_id": 170934,
+     "grams": 0.02
+    }
+   ]
+  },
+  {
+   "slug": "arabic-coffee-sweet",
+   "name_en": "Arabic coffee with sugar",
+   "name_ar": "قهوة عربية سكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "sweet qahwa"
+   ],
+   "aliases_ar": [
+    "قهوة عربية بالسكر"
+   ],
+   "portions": [
+    {
+     "name_en": "finjan (50 ml)",
+     "name_ar": "فنجان (50 مل)",
+     "grams": 50
+    }
+   ],
+   "recipe_note": "Arabic coffee with cardamom and 1 tsp sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170919,
+     "grams": 0.3
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "nescafe-black",
+   "name_en": "Nescafe instant coffee, black",
+   "name_ar": "نسكافيه أسود",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "nescafe black",
+    "instant coffee black",
+    "nescafe"
+   ],
+   "aliases_ar": [
+    "نسكافيه",
+    "نسكافية",
+    "قهوة نسكافيه"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (200 ml)",
+     "name_ar": "مج (200 مل)",
+     "grams": 200
+    },
+    {
+     "name_en": "large mug (250 ml)",
+     "name_ar": "مج كبير (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Instant coffee (USDA, prepared with water). Per 100 g values",
+   "ingredients": [
+    {
+     "fdc_id": 174130,
+     "grams": 200
+    }
+   ]
+  },
+  {
+   "slug": "nescafe-black-sugar",
+   "name_en": "Nescafe instant coffee, black with 1 tsp sugar",
+   "name_ar": "نسكافيه أسود بسكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "nescafe with sugar",
+    "nescafe"
+   ],
+   "aliases_ar": [
+    "نسكافيه",
+    "نسكافية",
+    "قهوة نسكافيه"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (200 ml)",
+     "name_ar": "مج (200 مل)",
+     "grams": 200
+    },
+    {
+     "name_en": "large mug (250 ml)",
+     "name_ar": "مج كبير (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Instant coffee (USDA, prepared with water). Per 100 g values",
+   "ingredients": [
+    {
+     "fdc_id": 174130,
+     "grams": 200
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "nescafe-milk",
+   "name_en": "Nescafe with whole milk (no sugar)",
+   "name_ar": "نسكافيه بالحليب",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "nescafe with milk",
+    "nescafe milk",
+    "nescafe"
+   ],
+   "aliases_ar": [
+    "نسكافيه",
+    "نسكافية",
+    "قهوة نسكافيه"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (200 ml)",
+     "name_ar": "مج (200 مل)",
+     "grams": 200
+    },
+    {
+     "name_en": "large mug (250 ml)",
+     "name_ar": "مج كبير (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Instant coffee (USDA, prepared with water) with milk. Per 100 g values",
+   "ingredients": [
+    {
+     "fdc_id": 174130,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 80
+    }
+   ]
+  },
+  {
+   "slug": "nescafe-milk-sugar",
+   "name_en": "Nescafe with whole milk and 2 tsp sugar",
+   "name_ar": "نسكافيه بالحليب والسكر",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "nescafe milk sugar",
+    "nescafe"
+   ],
+   "aliases_ar": [
+    "نسكافيه",
+    "نسكافية",
+    "قهوة نسكافيه"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (200 ml)",
+     "name_ar": "مج (200 مل)",
+     "grams": 200
+    },
+    {
+     "name_en": "large mug (250 ml)",
+     "name_ar": "مج كبير (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Instant coffee (USDA, prepared with water) with milk. Per 100 g values",
+   "ingredients": [
+    {
+     "fdc_id": 174130,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 80
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "nescafe-3in1",
+   "name_en": "Nescafe 3-in-1 (sachet, coffee, creamer and sugar)",
+   "name_ar": "نسكافيه 3 في 1",
+   "category": "Beverages, coffee and coffee drinks",
+   "aliases_en": [
+    "nescafe 3in1",
+    "3 in 1 coffee",
+    "instant coffee mix",
+    "nescafe"
+   ],
+   "aliases_ar": [
+    "نسكافيه",
+    "نسكافية",
+    "قهوة نسكافيه"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (200 ml)",
+     "name_ar": "مج (200 مل)",
+     "grams": 200
+    },
+    {
+     "name_en": "large mug (250 ml)",
+     "name_ar": "مج كبير (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Instant coffee (USDA, prepared with water), creamer powder and sugar (generic 3-in-1 sachet type). Per 100 g values",
+   "ingredients": [
+    {
+     "fdc_id": 174130,
+     "grams": 170
+    },
+    {
+     "fdc_id": 171263,
+     "grams": 6
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    }
+   ]
+  }
+ ]
+}

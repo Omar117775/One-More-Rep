@@ -45,6 +45,7 @@ class ImportRecipeDishesCommand extends Command
             ['ingredient rows', $stats['ingredient_rows']],
             ['pending aliases', $stats['aliases_created']],
             ['portions', $stats['portions_created']],
+            ['backfilled (sugars, saturated fat)', $stats['dishes_backfilled']],
         ]);
 
         foreach ($stats['problems'] as $problem) {

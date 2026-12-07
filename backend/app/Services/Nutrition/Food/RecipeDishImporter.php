@@ -65,7 +65,7 @@ class RecipeDishImporter
     {
         $stats = [
             'dishes_read' => count($dishes), 'dishes_invalid' => 0, 'dishes_created' => 0, 'dishes_skipped_existing' => 0,
-            'dishes_skipped_name_taken' => 0, 'dishes_missing_ingredients' => 0, 'dishes_energy_inconsistent' => 0,
+            'dishes_skipped_name_taken' => 0, 'dishes_backfilled' => 0, 'dishes_missing_ingredients' => 0, 'dishes_energy_inconsistent' => 0,
             'ingredient_rows' => 0, 'aliases_created' => 0, 'portions_created' => 0, 'missing_fdc_ids' => [], 'problems' => [],
         ];
 
@@ -97,12 +97,18 @@ class RecipeDishImporter
             ->keyBy('source_ref');
 
         $plan = [];
+        $backfill = [];
         foreach ($valid as $slug => $dish) {
             $normalized = FoodTextNormalizer::normalize($dish['name_en']);
             $existing = Food::withTrashed()->where('kind', FoodKind::RECIPE->value)->where('source', FoodRecordSource::RECIPE->value)
-                ->where('name_en_normalized', $normalized)->exists();
-            if ($existing) {
+                ->where('name_en_normalized', $normalized)->first();
+            if ($existing !== null) {
                 $stats['dishes_skipped_existing']++;
+                // An untouched importer-created dish that predates sugars / saturated fat gets those two values filled in (nothing else).
+                if (! $existing->trashed() && $existing->sugars_g === null && $existing->sat_fat_g === null
+                    && $existing->created_by === null && $existing->reviewed_at === null) {
+                    $backfill[] = ['food' => $existing, 'dish' => $dish];
+                }
 
                 continue;
             }
@@ -133,7 +139,7 @@ class RecipeDishImporter
                 continue;
             }
 
-            $profile = $this->engine->recipePer100g(array_map(fn ($r) => ['per100g' => $r['food']->per100g(), 'grams' => $r['grams']], $rows));
+            $profile = $this->profile($dish, $rows);
             $energy = AtwaterEnergyGate::check((float) $profile['kcal'], (float) $profile['protein_g'], (float) $profile['carbs_g'], (float) $profile['fat_g'], $profile['fiber_g'] !== null ? (float) $profile['fiber_g'] : null);
             if (! $energy['ok']) {
                 $stats['dishes_energy_inconsistent']++;
@@ -145,17 +151,37 @@ class RecipeDishImporter
             $stats['dishes_created']++;
             $stats['ingredient_rows'] += count($rows);
             $stats['aliases_created'] += count($this->aliases($dish));
-            $stats['portions_created']++;
+            $stats['portions_created'] += count($this->portionList($dish));
             $plan[] = ['dish' => $dish, 'rows' => $rows, 'profile' => $profile];
+        }
+
+        $backfillPlan = [];
+        foreach ($backfill as $item) {
+            $rows = [];
+            foreach ($item['dish']['ingredients'] as $ingredient) {
+                $food = $ingredients->get((string) $ingredient['fdc_id']);
+                if ($food === null) {
+                    continue 2;
+                }
+                $rows[] = ['food' => $food, 'grams' => (float) $ingredient['grams']];
+            }
+            $profile = $this->profile($item['dish'], $rows);
+            if ($profile['sugars_g'] !== null || $profile['sat_fat_g'] !== null) {
+                $stats['dishes_backfilled']++;
+                $backfillPlan[] = ['food' => $item['food'], 'sugars_g' => $profile['sugars_g'], 'sat_fat_g' => $profile['sat_fat_g']];
+            }
         }
 
         $stats['missing_fdc_ids'] = array_map('strval', array_keys($stats['missing_fdc_ids']));
         sort($stats['missing_fdc_ids']);
 
-        if ($apply && $plan !== []) {
-            DB::transaction(function () use ($plan, $stats) {
+        if ($apply && ($plan !== [] || $backfillPlan !== [])) {
+            DB::transaction(function () use ($plan, $backfillPlan, $stats) {
                 foreach ($plan as $item) {
                     $this->write($item);
+                }
+                foreach ($backfillPlan as $item) {
+                    $item['food']->forceFill(['sugars_g' => $item['sugars_g'], 'sat_fat_g' => $item['sat_fat_g']])->save();
                 }
                 $this->audit->log(null, AuditAction::FOOD_RECIPE_DATASET_IMPORTED->value, new Food, array_diff_key($stats, ['problems' => true, 'missing_fdc_ids' => true]) + [
                     'source' => 'recipe_dishes.json',
@@ -164,6 +190,54 @@ class RecipeDishImporter
         }
 
         return $stats;
+    }
+
+    /**
+     * Per-100 g profile of the finished dish. Ingredient grams are summed as listed; when the dish states `yield_g` (cooked
+     * weight of the whole batch, e.g. raw rice listed but cooked rice served) every value is scaled by listed grams / yield.
+     * Sugars and saturated fat are carried the same way and stay null when any ingredient lacks them.
+     *
+     * @param  array<string, mixed>  $dish
+     * @param  list<array{food: Food, grams: float}>  $rows
+     * @return array<string, float|null>
+     */
+    private function profile(array $dish, array $rows): array
+    {
+        $profile = $this->engine->recipePer100g(array_map(fn ($r) => ['per100g' => $r['food']->per100g(), 'grams' => $r['grams']], $rows));
+        $total = array_sum(array_column($rows, 'grams'));
+        foreach (['sugars_g', 'sat_fat_g'] as $extra) {
+            $sum = 0.0;
+            $known = true;
+            foreach ($rows as $row) {
+                $value = $row['food']->{$extra};
+                if ($value === null) {
+                    $known = false;
+
+                    break;
+                }
+                $sum += (float) $value * $row['grams'] / 100;
+            }
+            $profile[$extra] = $known ? round($sum / $total * 100, 2) : null;
+        }
+        if (isset($dish['yield_g']) && (float) $dish['yield_g'] > 0) {
+            $factor = $total / (float) $dish['yield_g'];
+            foreach ($profile as $nutrient => $value) {
+                if ($value !== null) {
+                    $profile[$nutrient] = round($value * $factor, 2);
+                }
+            }
+        }
+
+        return $profile;
+    }
+
+    /**
+     * @param  array<string, mixed>  $dish
+     * @return list<array{name_en: string, name_ar: string, grams: float|int|string}>
+     */
+    private function portionList(array $dish): array
+    {
+        return array_values($dish['portions'] ?? [$dish['portion']]);
     }
 
     /** @param  list<string>  $seenSlugs */
@@ -181,10 +255,15 @@ class RecipeDishImporter
             'aliases_en.*' => ['string', 'min:2', 'max:120'],
             'aliases_ar' => ['present', 'array', 'max:10'],
             'aliases_ar.*' => ['string', 'min:2', 'max:120'],
-            'portion' => ['required', 'array'],
-            'portion.name_en' => ['required', 'string', 'max:120'],
-            'portion.name_ar' => ['required', 'string', 'max:120'],
-            'portion.grams' => ['required', 'numeric', 'min:1', 'max:2000'],
+            'portion' => ['required_without:portions', 'array'],
+            'portion.name_en' => ['required_with:portion', 'string', 'max:120'],
+            'portion.name_ar' => ['required_with:portion', 'string', 'max:120'],
+            'portion.grams' => ['required_with:portion', 'numeric', 'min:1', 'max:2000'],
+            'portions' => ['required_without:portion', 'array', 'min:1', 'max:8'],
+            'portions.*.name_en' => ['required', 'string', 'max:120'],
+            'portions.*.name_ar' => ['required', 'string', 'max:120'],
+            'portions.*.grams' => ['required', 'numeric', 'min:1', 'max:2000'],
+            'yield_g' => ['nullable', 'numeric', 'min:1', 'max:20000'],
             'recipe_note' => ['required', 'string', 'max:300'],
             'ingredients' => ['required', 'array', 'min:1', 'max:50'],
             'ingredients.*.fdc_id' => ['required', 'integer', 'min:1'],
@@ -201,7 +280,16 @@ class RecipeDishImporter
             return 'an ingredient appears more than once';
         }
         // Every stored string, checked as it will be stored (trimmed) and as given.
-        $texts = [$dish['name_en'], $dish['name_ar'], $dish['category'], $dish['recipe_note'], $dish['portion']['name_en'], $dish['portion']['name_ar'], ...$dish['aliases_en'], ...$dish['aliases_ar']];
+        $texts = [$dish['name_en'], $dish['name_ar'], $dish['category'], $dish['recipe_note'], ...$dish['aliases_en'], ...$dish['aliases_ar']];
+        $portionNames = [];
+        foreach ($this->portionList($dish) as $portion) {
+            $texts[] = $portion['name_en'];
+            $texts[] = $portion['name_ar'];
+            $portionNames[] = FoodTextNormalizer::normalize($portion['name_en']);
+        }
+        if (count(array_unique($portionNames)) !== count($portionNames)) {
+            return 'a portion name appears more than once';
+        }
         foreach ($texts as $text) {
             if (preg_match('/^\s*[=+\-@\t\r]/u', (string) $text)) {
                 return 'text starts with a formula character';
@@ -246,7 +334,7 @@ class RecipeDishImporter
             'name_ar_normalized' => FoodTextNormalizer::normalize($dish['name_ar']),
             'kind' => FoodKind::RECIPE->value, 'category' => $dish['category'], 'is_active' => true,
             'kcal' => $profile['kcal'], 'protein_g' => $profile['protein_g'], 'carbs_g' => $profile['carbs_g'], 'fat_g' => $profile['fat_g'],
-            'fiber_g' => $profile['fiber_g'], 'sodium_mg' => $profile['sodium_mg'],
+            'fiber_g' => $profile['fiber_g'], 'sodium_mg' => $profile['sodium_mg'], 'sugars_g' => $profile['sugars_g'], 'sat_fat_g' => $profile['sat_fat_g'],
             'data_quality' => FoodDataQuality::CALCULATED->value, 'source' => FoodRecordSource::RECIPE->value, 'source_ref' => null,
             'source_note' => mb_substr('Recipe dataset '.$dish['slug'].': computed from USDA SR Legacy ingredients. '.$dish['recipe_note'], 0, 500),
             'created_by' => null,
@@ -264,11 +352,13 @@ class RecipeDishImporter
             ])->save();
         }
 
-        (new FoodPortion)->forceFill([
-            'food_id' => $food->id, 'name_en' => $dish['portion']['name_en'], 'name_ar' => $dish['portion']['name_ar'],
-            // Portions have no 'recipe' source (food_portions_source_check): it is an operator-curated serving, like an admin one.
-            'grams' => $dish['portion']['grams'], 'is_default' => true, 'source' => FoodRecordSource::ADMIN->value,
-            'source_note' => 'Typical serving (recipe dataset recipe_dishes.json): '.$dish['slug'],
-        ])->save();
+        foreach ($this->portionList($dish) as $index => $portion) {
+            (new FoodPortion)->forceFill([
+                'food_id' => $food->id, 'name_en' => $portion['name_en'], 'name_ar' => $portion['name_ar'],
+                // Portions have no 'recipe' source (food_portions_source_check): it is an operator-curated serving, like an admin one.
+                'grams' => $portion['grams'], 'is_default' => $index === 0, 'source' => FoodRecordSource::ADMIN->value,
+                'source_note' => 'Typical serving (recipe dataset): '.$dish['slug'],
+            ])->save();
+        }
     }
 }

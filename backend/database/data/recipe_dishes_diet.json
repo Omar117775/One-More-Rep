@@ -1,0 +1,1559 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (diet meals, protein shakes and bars). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "diet-chicken-rice-salad",
+   "name_en": "Grilled chicken breast, rice and green salad",
+   "name_ar": "صدور فراخ مشوية مع رز وسلطة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "chicken rice salad",
+    "diet meal chicken"
+   ],
+   "aliases_ar": [
+    "وجبة دايت فراخ مشوية",
+    "فراخ مشوية رز وسلطة"
+   ],
+   "portions": [
+    {
+     "name_en": "meal",
+     "name_ar": "وجبة",
+     "grams": 380
+    }
+   ],
+   "recipe_note": "Grilled chicken breast 150 g, white rice 150 g, lettuce, cucumber, tomato, lemon and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 171477,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168878,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 50
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-chicken-sweet-potato-broccoli",
+   "name_en": "Chicken breast, sweet potato and broccoli",
+   "name_ar": "فراخ مع بطاطا وبروكلي",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "fitness meal chicken sweet potato"
+   ],
+   "aliases_ar": [
+    "وجبة فراخ بطاطا بروكلي"
+   ],
+   "portions": [
+    {
+     "name_en": "meal",
+     "name_ar": "وجبة",
+     "grams": 400
+    }
+   ],
+   "recipe_note": "Roasted chicken breast, baked sweet potato, steamed broccoli, olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 171477,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168483,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169967,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-beef-brown-rice-veg",
+   "name_en": "Lean beef, brown rice and vegetables",
+   "name_ar": "لحم قليل الدهن مع رز بني وخضار",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "bodybuilding meal beef rice"
+   ],
+   "aliases_ar": [
+    "لحم مشوي مع رز بني",
+    "وجبة لحم ورز بني"
+   ],
+   "portions": [
+    {
+     "name_en": "meal",
+     "name_ar": "وجبة",
+     "grams": 400
+    }
+   ],
+   "recipe_note": "Grilled lean top round 130 g, brown rice, broccoli, olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 173121,
+     "grams": 130
+    },
+    {
+     "fdc_id": 169704,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169967,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-salmon-rice-asparagus",
+   "name_en": "Salmon, brown rice and asparagus",
+   "name_ar": "سلمون مع رز بني وهليون",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "salmon rice asparagus"
+   ],
+   "aliases_ar": [
+    "سلمون مع رز بني"
+   ],
+   "portions": [
+    {
+     "name_en": "meal",
+     "name_ar": "وجبة",
+     "grams": 380
+    }
+   ],
+   "recipe_note": "Baked salmon 130 g, brown rice, asparagus",
+   "ingredients": [
+    {
+     "fdc_id": 175168,
+     "grams": 130
+    },
+    {
+     "fdc_id": 169704,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168390,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "diet-tuna-avocado-bowl",
+   "name_en": "Tuna and avocado bowl",
+   "name_ar": "بول تونة وأفوكادو",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "tuna bowl"
+   ],
+   "aliases_ar": [
+    "بول تونة",
+    "وعاء تونة وأفوكادو"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Canned tuna, avocado, cucumber, tomato, lettuce, lemon and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 173709,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171705,
+     "grams": 60
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 40
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-shrimp-veg-stirfry",
+   "name_en": "Shrimp and vegetable stir-fry",
+   "name_ar": "جمبري مع خضار سوتيه",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "shrimp stir fry"
+   ],
+   "aliases_ar": [
+    "جمبري بالخضار",
+    "جمبري سوتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Shrimp, broccoli, pepper, garlic, soy sauce and oil",
+   "ingredients": [
+    {
+     "fdc_id": 175180,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169967,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170108,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 174277,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "diet-turkey-meatballs-zucchini",
+   "name_en": "Turkey meatballs with zucchini",
+   "name_ar": "كرات ديك رومي مع كوسة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "turkey meatballs"
+   ],
+   "aliases_ar": [
+    "كرات الديك الرومي مع الكوسة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Lean ground turkey meatballs baked with zucchini and tomato sauce",
+   "ingredients": [
+    {
+     "fdc_id": 171506,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169292,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-egg-veg-scramble",
+   "name_en": "Egg and vegetable scramble",
+   "name_ar": "سكرامبل بيض بالخضار",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "veggie scramble"
+   ],
+   "aliases_ar": [
+    "بيض بالخضار",
+    "سكرامبل خضار"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Two eggs with tomato, pepper, spinach and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 171287,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168463,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "diet-egg-white-oats-omelette",
+   "name_en": "Egg-white and oats omelette",
+   "name_ar": "أومليت بياض البيض والشوفان",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "oats omelette"
+   ],
+   "aliases_ar": [
+    "أومليت الشوفان",
+    "أومليت بياض بيض"
+   ],
+   "portions": [
+    {
+     "name_en": "omelette",
+     "name_ar": "أومليت",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Egg whites with oats, spinach and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 172183,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173904,
+     "grams": 25
+    },
+    {
+     "fdc_id": 168463,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 3
+    }
+   ],
+   "yield_g": 190
+  },
+  {
+   "slug": "diet-protein-oatmeal",
+   "name_en": "Protein oatmeal with banana",
+   "name_ar": "شوفان بروتين بالموز",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "protein oats"
+   ],
+   "aliases_ar": [
+    "شوفان بالبروتين",
+    "شوفان ببروتين الواي"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Oats cooked in skim milk with whey protein and banana",
+   "ingredients": [
+    {
+     "fdc_id": 173904,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173180,
+     "grams": 25
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 60
+    }
+   ],
+   "yield_g": 340
+  },
+  {
+   "slug": "diet-protein-pancakes",
+   "name_en": "Protein pancakes (oats, egg white, banana)",
+   "name_ar": "بان كيك بروتين",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "fitness pancakes"
+   ],
+   "aliases_ar": [
+    "بان كيك بروتين",
+    "بان كيك الشوفان"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pancakes",
+     "name_ar": "3 قطع",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Oats, egg whites, banana and whey, pan-cooked",
+   "ingredients": [
+    {
+     "fdc_id": 173904,
+     "grams": 50
+    },
+    {
+     "fdc_id": 172183,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173180,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 2
+    }
+   ],
+   "yield_g": 200
+  },
+  {
+   "slug": "diet-greek-yogurt-nuts",
+   "name_en": "Greek yogurt (nonfat) with almonds and honey",
+   "name_ar": "زبادي يوناني بالمكسرات والعسل",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "greek yogurt almonds"
+   ],
+   "aliases_ar": [
+    "زبادي يوناني قليل الدسم",
+    "زبادي يوناني باللوز"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Nonfat Greek yogurt, almonds, honey",
+   "ingredients": [
+    {
+     "fdc_id": 170894,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "diet-cottage-cheese-fruit",
+   "name_en": "Cottage cheese with fruit",
+   "name_ar": "جبنة قريش بالفاكهة",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "cottage cheese bowl"
+   ],
+   "aliases_ar": [
+    "جبنة قريش بالفاكهة",
+    "قريش مع فاكهة"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Low-fat cottage cheese with strawberries and walnuts",
+   "ingredients": [
+    {
+     "fdc_id": 172182,
+     "grams": 200
+    },
+    {
+     "fdc_id": 167762,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170187,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "diet-chicken-quinoa-bowl",
+   "name_en": "Chicken and quinoa bowl",
+   "name_ar": "بول فراخ وكينوا",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "quinoa chicken bowl"
+   ],
+   "aliases_ar": [
+    "بول كينوا وفراخ",
+    "كينوا مع صدور فراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 380
+    }
+   ],
+   "recipe_note": "Grilled chicken breast, quinoa, spinach, cucumber, olive oil, lemon",
+   "ingredients": [
+    {
+     "fdc_id": 171477,
+     "grams": 130
+    },
+    {
+     "fdc_id": 168917,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168462,
+     "grams": 30
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 6
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "diet-chickpea-chicken-bowl",
+   "name_en": "Chickpea and chicken bowl",
+   "name_ar": "بول حمص وفراخ",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "chickpea chicken"
+   ],
+   "aliases_ar": [
+    "بول حمص وفراخ",
+    "حمص بالفراخ المشوية"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Chickpeas, chicken breast, tomato, cucumber, olive oil, lemon, cumin",
+   "ingredients": [
+    {
+     "fdc_id": 173757,
+     "grams": 120
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 6
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "diet-sweet-potato-tuna",
+   "name_en": "Baked sweet potato with tuna",
+   "name_ar": "بطاطا مشوية بالتونة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "sweet potato tuna"
+   ],
+   "aliases_ar": [
+    "بطاطا بالتونة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Baked sweet potato topped with tuna, Greek yogurt and herbs",
+   "ingredients": [
+    {
+     "fdc_id": 168483,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173709,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170894,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-lentil-brown-rice-bowl",
+   "name_en": "Lentils and brown rice bowl",
+   "name_ar": "عدس مع رز بني",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "lentil rice bowl"
+   ],
+   "aliases_ar": [
+    "عدس بالرز البني",
+    "بول عدس ورز بني"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Lentils, brown rice, tomato, onion, cumin and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 172421,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169704,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "diet-grilled-fish-vegetables",
+   "name_en": "Grilled fish with vegetables",
+   "name_ar": "سمك مشوي مع خضار",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "fish with vegetables diet"
+   ],
+   "aliases_ar": [
+    "سمك مشوي بالخضار",
+    "سمك دايت"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Tilapia fillet, zucchini, carrot, olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 175177,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169292,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 6
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "diet-beef-stir-fry-veg",
+   "name_en": "Beef and vegetable stir-fry",
+   "name_ar": "لحم مع خضار سوتيه",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "beef stir fry"
+   ],
+   "aliases_ar": [
+    "لحم بالخضار سوتيه"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 330
+    }
+   ],
+   "recipe_note": "Lean beef strips, broccoli, pepper, onion, soy sauce and oil",
+   "ingredients": [
+    {
+     "fdc_id": 173121,
+     "grams": 130
+    },
+    {
+     "fdc_id": 169967,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170108,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 174277,
+     "grams": 8
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "diet-light-koshari",
+   "name_en": "Light koshari (brown rice, lentils, whole-wheat pasta)",
+   "name_ar": "كشري دايت",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "healthy koshari"
+   ],
+   "aliases_ar": [
+    "كشري دايت",
+    "كشري صحي"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Brown rice, lentils, whole-wheat pasta, chickpeas and tomato sauce; no fried onions",
+   "ingredients": [
+    {
+     "fdc_id": 169704,
+     "grams": 100
+    },
+    {
+     "fdc_id": 172421,
+     "grams": 80
+    },
+    {
+     "fdc_id": 168910,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173757,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-chicken-lettuce-wraps",
+   "name_en": "Chicken lettuce wraps",
+   "name_ar": "لفائف خس بالدجاج",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "lettuce wraps"
+   ],
+   "aliases_ar": [
+    "لفائف الخس بالفراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "3 wraps",
+     "name_ar": "3 لفائف",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Chicken breast, carrot, cucumber and yogurt sauce in lettuce leaves",
+   "ingredients": [
+    {
+     "fdc_id": 171477,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170393,
+     "grams": 25
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "diet-whole-wheat-chicken-wrap",
+   "name_en": "Whole-wheat chicken wrap",
+   "name_ar": "راب فراخ بخبز القمح الكامل",
+   "category": "Fast foods",
+   "aliases_en": [
+    "healthy chicken wrap"
+   ],
+   "aliases_ar": [
+    "راب فراخ دايت",
+    "ساندوتش فراخ قمح كامل"
+   ],
+   "portions": [
+    {
+     "name_en": "wrap",
+     "name_ar": "راب",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Whole-wheat pita, grilled chicken, lettuce, tomato, Greek yogurt",
+   "ingredients": [
+    {
+     "fdc_id": 174916,
+     "grams": 70
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 90
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170894,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "diet-baked-cod-potato",
+   "name_en": "Baked cod with potato and green beans",
+   "name_ar": "سمك قد مشوي مع بطاطس",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "cod potato"
+   ],
+   "aliases_ar": [
+    "سمك مشوي مع بطاطس وفاصوليا"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Cod fillet, boiled potato, green beans, olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 171956,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170440,
+     "grams": 120
+    },
+    {
+     "fdc_id": 169141,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "diet-egg-veg-muffins",
+   "name_en": "Egg and vegetable muffins (3)",
+   "name_ar": "مافن بيض بالخضار",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "egg muffins"
+   ],
+   "aliases_ar": [
+    "مافن البيض",
+    "مافن بيض وخضار"
+   ],
+   "portions": [
+    {
+     "name_en": "3 muffins",
+     "name_ar": "3 مافن",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Eggs baked with pepper, spinach, onion and cheddar",
+   "ingredients": [
+    {
+     "fdc_id": 171287,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170108,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168462,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 15
+    }
+   ],
+   "yield_g": 130
+  },
+  {
+   "slug": "diet-oats-chia-pudding",
+   "name_en": "Oats and chia pudding",
+   "name_ar": "بودينج الشوفان والشيا",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "overnight chia oats"
+   ],
+   "aliases_ar": [
+    "بودينج الشيا",
+    "شوفان بالشيا"
+   ],
+   "portions": [
+    {
+     "name_en": "jar",
+     "name_ar": "برطمان",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "Oats and chia soaked in skim milk with honey",
+   "ingredients": [
+    {
+     "fdc_id": 173904,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170554,
+     "grams": 12
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 8
+    }
+   ],
+   "yield_g": 215
+  },
+  {
+   "slug": "diet-hummus-veggie-plate",
+   "name_en": "Hummus with vegetable sticks",
+   "name_ar": "حمص مع أصابع خضار",
+   "category": "Snacks",
+   "aliases_en": [
+    "hummus veggies"
+   ],
+   "aliases_ar": [
+    "حمص مع خضار",
+    "طبق حمص وخضار"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Hummus (chickpea, tahini, lemon) with carrot, cucumber and pepper",
+   "ingredients": [
+    {
+     "fdc_id": 173757,
+     "grams": 80
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 15
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170393,
+     "grams": 40
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170108,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "diet-rice-cakes-peanut-butter",
+   "name_en": "Rice cakes with peanut butter",
+   "name_ar": "أقراص الأرز بزبدة الفول السوداني",
+   "category": "Snacks",
+   "aliases_en": [
+    "rice cake pb"
+   ],
+   "aliases_ar": [
+    "رايس كيك بزبدة الفول السوداني"
+   ],
+   "portions": [
+    {
+     "name_en": "2 cakes",
+     "name_ar": "2 قرص",
+     "grams": 50
+    }
+   ],
+   "recipe_note": "Brown rice cakes with peanut butter",
+   "ingredients": [
+    {
+     "fdc_id": 169679,
+     "grams": 18
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "diet-trail-mix",
+   "name_en": "Trail mix (nuts, raisins, seeds)",
+   "name_ar": "خليط مكسرات وزبيب",
+   "category": "Snacks",
+   "aliases_en": [
+    "nut mix",
+    "healthy snack mix"
+   ],
+   "aliases_ar": [
+    "مكسرات مشكلة",
+    "ميكس مكسرات"
+   ],
+   "portions": [
+    {
+     "name_en": "handful",
+     "name_ar": "حفنة",
+     "grams": 30
+    },
+    {
+     "name_en": "bag",
+     "name_ar": "كيس",
+     "grams": 50
+    }
+   ],
+   "recipe_note": "Almonds, walnuts, cashews, raisins and pumpkin seeds",
+   "ingredients": [
+    {
+     "fdc_id": 170567,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170187,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170571,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170556,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "shake-whey-water",
+   "name_en": "Whey protein shake with water (1 scoop)",
+   "name_ar": "شيك بروتين واي بالماء",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "protein shake water",
+    "whey shake"
+   ],
+   "aliases_ar": [
+    "شيك بروتين بالماء",
+    "بروتين واي"
+   ],
+   "portions": [
+    {
+     "name_en": "shaker 300 ml",
+     "name_ar": "شيكر 300 مل",
+     "grams": 305
+    },
+    {
+     "name_en": "shaker 500 ml",
+     "name_ar": "شيكر 500 مل",
+     "grams": 505
+    }
+   ],
+   "recipe_note": "30 g whey protein powder (generic type) mixed with water",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 300
+    }
+   ]
+  },
+  {
+   "slug": "shake-whey-skim-milk",
+   "name_en": "Whey protein shake with skim milk",
+   "name_ar": "شيك بروتين بالحليب الخالي الدسم",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "protein shake skim milk"
+   ],
+   "aliases_ar": [
+    "شيك بروتين بالحليب"
+   ],
+   "portions": [
+    {
+     "name_en": "shaker 350 ml",
+     "name_ar": "شيكر 350 مل",
+     "grams": 360
+    }
+   ],
+   "recipe_note": "30 g whey protein powder with skim milk",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 330
+    }
+   ]
+  },
+  {
+   "slug": "shake-whey-banana-peanut",
+   "name_en": "Whey, banana and peanut butter shake",
+   "name_ar": "شيك بروتين موز وزبدة فول سوداني",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "banana protein shake"
+   ],
+   "aliases_ar": [
+    "شيك بروتين بالموز",
+    "شيك موز وبروتين"
+   ],
+   "portions": [
+    {
+     "name_en": "glass 400 ml",
+     "name_ar": "كوب 400 مل",
+     "grams": 410
+    }
+   ],
+   "recipe_note": "Whey, whole milk, banana and peanut butter",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 250
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 100
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "shake-soy-almond-milk",
+   "name_en": "Plant protein shake (soy protein, almond milk)",
+   "name_ar": "شيك بروتين نباتي",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "vegan protein shake",
+    "plant protein"
+   ],
+   "aliases_ar": [
+    "شيك بروتين نباتي",
+    "بروتين صويا بحليب اللوز"
+   ],
+   "portions": [
+    {
+     "name_en": "shaker 350 ml",
+     "name_ar": "شيكر 350 مل",
+     "grams": 345
+    }
+   ],
+   "recipe_note": "30 g soy protein powder with unsweetened almond milk",
+   "ingredients": [
+    {
+     "fdc_id": 173181,
+     "grams": 30
+    },
+    {
+     "fdc_id": 174832,
+     "grams": 315
+    }
+   ]
+  },
+  {
+   "slug": "shake-mass-gainer",
+   "name_en": "Mass gainer shake (whey, oats, banana, milk)",
+   "name_ar": "شيك زيادة وزن",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "weight gainer",
+    "bulking shake"
+   ],
+   "aliases_ar": [
+    "شيك تضخيم",
+    "مكمل زيادة الوزن"
+   ],
+   "portions": [
+    {
+     "name_en": "glass 500 ml",
+     "name_ar": "كوب 500 مل",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Whey, oats, whole milk, banana and peanut butter",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173904,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 300
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 100
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 20
+    }
+   ],
+   "yield_g": 520
+  },
+  {
+   "slug": "shake-whey-chocolate",
+   "name_en": "Chocolate whey shake",
+   "name_ar": "شيك بروتين بالشوكولاتة",
+   "category": "Beverages, protein and diet shakes",
+   "aliases_en": [
+    "chocolate protein shake"
+   ],
+   "aliases_ar": [
+    "شيك بروتين شوكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "shaker 350 ml",
+     "name_ar": "شيكر 350 مل",
+     "grams": 360
+    }
+   ],
+   "recipe_note": "Whey, cocoa and skim milk",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 6
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 320
+    }
+   ]
+  },
+  {
+   "slug": "bar-protein-generic",
+   "name_en": "Protein bar (generic, oats, whey, dates, almonds)",
+   "name_ar": "بار بروتين",
+   "category": "Snacks",
+   "aliases_en": [
+    "protein bar"
+   ],
+   "aliases_ar": [
+    "بروتين بار",
+    "لوح بروتين"
+   ],
+   "portions": [
+    {
+     "name_en": "bar",
+     "name_ar": "لوح",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Generic home-recipe type: whey, oats, dates, almonds and peanut butter",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173904,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171726,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 10
+    }
+   ],
+   "yield_g": 95
+  },
+  {
+   "slug": "bar-protein-chocolate",
+   "name_en": "Chocolate protein bar (generic)",
+   "name_ar": "بار بروتين شوكولاتة",
+   "category": "Snacks",
+   "aliases_en": [
+    "chocolate protein bar"
+   ],
+   "aliases_ar": [
+    "بروتين بار بالشوكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "bar",
+     "name_ar": "لوح",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Generic type: whey, almonds, dates, cocoa and dark chocolate coating",
+   "ingredients": [
+    {
+     "fdc_id": 173180,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171726,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170272,
+     "grams": 12
+    }
+   ],
+   "yield_g": 75
+  },
+  {
+   "slug": "bar-energy-dates-nuts",
+   "name_en": "Energy bar (dates, nuts and seeds)",
+   "name_ar": "بار طاقة بالتمر والمكسرات",
+   "category": "Snacks",
+   "aliases_en": [
+    "date nut bar"
+   ],
+   "aliases_ar": [
+    "بار طاقة",
+    "لوح تمر ومكسرات"
+   ],
+   "portions": [
+    {
+     "name_en": "bar",
+     "name_ar": "لوح",
+     "grams": 45
+    }
+   ],
+   "recipe_note": "Date paste with almonds, walnuts, sunflower seeds and oats",
+   "ingredients": [
+    {
+     "fdc_id": 171726,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170187,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170562,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173904,
+     "grams": 12
+    }
+   ]
+  }
+ ]
+}

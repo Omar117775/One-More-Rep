@@ -1,0 +1,1893 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (Egyptian and Arab sweets, Ramadan sweets). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "basbousa-coconut",
+   "name_en": "Basbousa with coconut (syrup-soaked semolina cake)",
+   "name_ar": "بسبوسة بجوز الهند",
+   "category": "Sweets",
+   "aliases_en": [
+    "basbousa coconut",
+    "harissa coconut",
+    "namoura coconut"
+   ],
+   "aliases_ar": [
+    "بسبوسة بالجوز الهند",
+    "بسبوسة جوز هند",
+    "هريسة بالنارجيل"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 90
+    },
+    {
+     "name_en": "2 pieces",
+     "name_ar": "قطعتين",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Semolina, ghee, yogurt, sugar and coconut, soaked in sugar syrup; yield for baking water loss",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 120
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 25
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 3
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 60
+    }
+   ],
+   "yield_g": 340
+  },
+  {
+   "slug": "basbousa-qishta",
+   "name_en": "Basbousa with cream (qishta) filling",
+   "name_ar": "بسبوسة بالقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "basbousa with cream",
+    "basbousa bil eshta"
+   ],
+   "aliases_ar": [
+    "بسبوسة بالقشطة",
+    "بسبوسة قشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 110
+    }
+   ],
+   "recipe_note": "Semolina cake in syrup layered with sweetened milk cream",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 105
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 35
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 3
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 55
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 8
+    }
+   ],
+   "yield_g": 400
+  },
+  {
+   "slug": "basbousa-nuts",
+   "name_en": "Basbousa with almonds",
+   "name_ar": "بسبوسة باللوز",
+   "category": "Sweets",
+   "aliases_en": [
+    "basbousa almond",
+    "basbousa with nuts"
+   ],
+   "aliases_ar": [
+    "بسبوسة باللوز",
+    "بسبوسة بالمكسرات"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 90
+    }
+   ],
+   "recipe_note": "Semolina cake in syrup, each piece topped with almond",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 120
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 20
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 3
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 60
+    }
+   ],
+   "yield_g": 340
+  },
+  {
+   "slug": "kunafa-nabulsia",
+   "name_en": "Kunafa Nabulsia (cheese kunafa, semolina crust)",
+   "name_ar": "كنافة نابلسية",
+   "category": "Sweets",
+   "aliases_en": [
+    "knafeh nabulsieh",
+    "kunafa nabulsiya",
+    "knafeh"
+   ],
+   "aliases_ar": [
+    "كنافة نابلسية",
+    "كنافة بالجبنة النابلسية",
+    "كنافة جبنة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Kataifi-style crust of semolina and butter, melted mozzarella-type cheese, sugar syrup",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 45
+    },
+    {
+     "fdc_id": 170845,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 8
+    }
+   ],
+   "yield_g": 380
+  },
+  {
+   "slug": "kunafa-mabrouma",
+   "name_en": "Kunafa mabrouma (rolled with pistachio and almond)",
+   "name_ar": "كنافة مبرومة",
+   "category": "Sweets",
+   "aliases_en": [
+    "mabrouma",
+    "kunafa mabrouma nuts",
+    "twisted kunafa"
+   ],
+   "aliases_ar": [
+    "كنافة مبرومة",
+    "مبرومة بالفستق"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 90
+    }
+   ],
+   "recipe_note": "Phyllo-based shredded dough twisted around pistachio and almond, ghee and syrup",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    }
+   ],
+   "yield_g": 260
+  },
+  {
+   "slug": "kunafa-khishneh-qishta",
+   "name_en": "Kunafa khishneh with qishta",
+   "name_ar": "كنافة خشنة بالقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "kunafa with cream",
+    "kunafa khishna"
+   ],
+   "aliases_ar": [
+    "كنافة خشنة بالقشطة",
+    "كنافة بالقشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Coarse kunafa dough with ghee, sweetened milk cream and syrup",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 8
+    }
+   ],
+   "yield_g": 300
+  },
+  {
+   "slug": "kunafa-mango-cream",
+   "name_en": "Kunafa with mango and cream",
+   "name_ar": "كنافة بالمانجو والقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "mango kunafa",
+    "kunafa mango"
+   ],
+   "aliases_ar": [
+    "كنافة مانجو",
+    "كنافة بالمانجو والقشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Modern kunafa cup: crisp kunafa, whipped cream, diced mango",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169910,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 40
+    }
+   ],
+   "yield_g": 250
+  },
+  {
+   "slug": "kunafa-chocolate-hazelnut",
+   "name_en": "Kunafa with chocolate and hazelnut",
+   "name_ar": "كنافة بالشوكولاتة والبندق",
+   "category": "Sweets",
+   "aliases_en": [
+    "chocolate kunafa",
+    "nutella kunafa"
+   ],
+   "aliases_ar": [
+    "كنافة شوكولاتة",
+    "كنافة بالشوكولاته والبندق"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Crisp kunafa with melted chocolate-hazelnut filling (milk chocolate and hazelnuts) and light syrup",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 90
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 35
+    },
+    {
+     "fdc_id": 167587,
+     "grams": 70
+    },
+    {
+     "fdc_id": 170581,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    }
+   ],
+   "yield_g": 245
+  },
+  {
+   "slug": "qatayef-fried-nuts",
+   "name_en": "Qatayef, fried, nut filled",
+   "name_ar": "قطايف مقلية بالمكسرات",
+   "category": "Sweets",
+   "aliases_en": [
+    "qatayef asafiri fried",
+    "fried qatayef"
+   ],
+   "aliases_ar": [
+    "قطايف مقلية",
+    "قطايف بالمكسرات المقلية"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 120
+    },
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 40
+    }
+   ],
+   "recipe_note": "Folded pancake with walnut, coconut and raisin filling, fried and dipped in syrup",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170187,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 10
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 8
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 85
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 200
+  },
+  {
+   "slug": "qatayef-baked-cream",
+   "name_en": "Qatayef, baked, cream filled",
+   "name_ar": "قطايف بالفرن بالقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "baked qatayef cream",
+    "qatayef bel eshta"
+   ],
+   "aliases_ar": [
+    "قطايف بالفرن",
+    "قطايف قشطة بالفرن"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 130
+    }
+   ],
+   "recipe_note": "Folded pancake with sweet cream filling, brushed with butter and baked, syrup",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 6
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 70
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 230
+  },
+  {
+   "slug": "qatayef-asafiri",
+   "name_en": "Qatayef asafiri with cream (open pancakes)",
+   "name_ar": "قطايف عصافيري بالقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "asafiri qatayef",
+    "qatayef asafiri"
+   ],
+   "aliases_ar": [
+    "قطايف عصافيري",
+    "عصافيري بالقشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "4 pieces",
+     "name_ar": "4 قطع",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Small open pancakes with qishta, pistachio and syrup",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 45
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 70
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 35
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 6
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 6
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 70
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 210
+  },
+  {
+   "slug": "om-ali-puff-pastry",
+   "name_en": "Om Ali (puff pastry, milk and nuts)",
+   "name_ar": "أم علي بعجينة الباف",
+   "category": "Sweets",
+   "aliases_en": [
+    "umm ali",
+    "um ali",
+    "om ali pastry"
+   ],
+   "aliases_ar": [
+    "أم علي",
+    "ام علي بالباف"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    },
+    {
+     "name_en": "small portion",
+     "name_ar": "حصة صغيرة",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Baked puff pastry soaked in sweet milk with cream, nuts, raisins and coconut",
+   "ingredients": [
+    {
+     "fdc_id": 172738,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 8
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "mahalabia-nuts-rose",
+   "name_en": "Mahalabia with nuts and rose water",
+   "name_ar": "مهلبية بالمكسرات وماء الورد",
+   "category": "Sweets",
+   "aliases_en": [
+    "muhallabia",
+    "mahallabiya nuts"
+   ],
+   "aliases_ar": [
+    "مهلبية بالمكسرات",
+    "مهلبية بماء الورد"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Milk pudding set with cornstarch, sugar, rose water and pistachio",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 160
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 18
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 6
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "kahk-dates-agameya",
+   "name_en": "Kahk filled with dates (agameya)",
+   "name_ar": "كحك بالعجوة",
+   "category": "Sweets",
+   "aliases_en": [
+    "kahk bel agwa",
+    "date kahk"
+   ],
+   "aliases_ar": [
+    "كحك بالعجوة",
+    "كحك عجوة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 30
+    },
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 90
+    }
+   ],
+   "recipe_note": "Butter and ghee dough filled with date paste, baked and dusted with sugar; yield for baking loss",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171726,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169656,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170150,
+     "grams": 5
+    }
+   ],
+   "yield_g": 240
+  },
+  {
+   "slug": "eid-butter-biscuits",
+   "name_en": "Eid butter biscuits",
+   "name_ar": "بسكويت العيد بالزبدة",
+   "category": "Sweets",
+   "aliases_en": [
+    "butter biscuit egyptian",
+    "eid biscuit"
+   ],
+   "aliases_ar": [
+    "بسكويت العيد",
+    "بسكوت بالزبدة"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 30
+    },
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 10
+    }
+   ],
+   "recipe_note": "Flour, butter, sugar and egg yolk biscuit; yield for baking loss",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169656,
+     "grams": 30
+    },
+    {
+     "fdc_id": 172184,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 1
+    }
+   ],
+   "yield_g": 185
+  },
+  {
+   "slug": "petit-four-chocolate-dipped",
+   "name_en": "Petit four, chocolate dipped",
+   "name_ar": "بيتي فور مغطى بالشوكولاتة",
+   "category": "Sweets",
+   "aliases_en": [
+    "petit fours chocolate",
+    "petifour"
+   ],
+   "aliases_ar": [
+    "بيتي فور شوكولاتة",
+    "بيتيفور"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 45
+    },
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 15
+    }
+   ],
+   "recipe_note": "Butter biscuit with jam center, dipped in milk chocolate",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 55
+    },
+    {
+     "fdc_id": 169656,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169641,
+     "grams": 25
+    },
+    {
+     "fdc_id": 167587,
+     "grams": 40
+    },
+    {
+     "fdc_id": 172184,
+     "grams": 10
+    }
+   ],
+   "yield_g": 250
+  },
+  {
+   "slug": "baklava-pistachio",
+   "name_en": "Baklava with pistachio",
+   "name_ar": "بقلاوة بالفستق",
+   "category": "Sweets",
+   "aliases_en": [
+    "pistachio baklava",
+    "baqlawa fostok"
+   ],
+   "aliases_ar": [
+    "بقلاوة بالفستق",
+    "بقلاوة فستق"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 40
+    },
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Phyllo layers with butter, pistachio and honey-sugar syrup",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 55
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 70
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 25
+    }
+   ],
+   "yield_g": 280
+  },
+  {
+   "slug": "maamoul-dates",
+   "name_en": "Ma'amoul with dates",
+   "name_ar": "معمول بالتمر",
+   "category": "Sweets",
+   "aliases_en": [
+    "maamoul tamr",
+    "date maamoul"
+   ],
+   "aliases_ar": [
+    "معمول بالتمر",
+    "معمول تمر"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 35
+    },
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 105
+    }
+   ],
+   "recipe_note": "Semolina and butter shell with date paste filling, baked",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171726,
+     "grams": 70
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    }
+   ],
+   "yield_g": 230
+  },
+  {
+   "slug": "maamoul-walnut",
+   "name_en": "Ma'amoul with walnuts",
+   "name_ar": "معمول بالجوز",
+   "category": "Sweets",
+   "aliases_en": [
+    "walnut maamoul",
+    "maamoul joz"
+   ],
+   "aliases_ar": [
+    "معمول بالجوز",
+    "معمول جوز"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 35
+    }
+   ],
+   "recipe_note": "Semolina and butter shell with walnut-sugar filling, baked",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170187,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    }
+   ],
+   "yield_g": 235
+  },
+  {
+   "slug": "maamoul-pistachio",
+   "name_en": "Ma'amoul with pistachio",
+   "name_ar": "معمول بالفستق",
+   "category": "Sweets",
+   "aliases_en": [
+    "pistachio maamoul",
+    "maamoul fostok"
+   ],
+   "aliases_ar": [
+    "معمول بالفستق",
+    "معمول فستق"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 35
+    }
+   ],
+   "recipe_note": "Semolina and butter shell with pistachio-sugar filling, baked",
+   "ingredients": [
+    {
+     "fdc_id": 169715,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    }
+   ],
+   "yield_g": 235
+  },
+  {
+   "slug": "halawa-pistachio",
+   "name_en": "Halawa tahiniya with pistachio",
+   "name_ar": "حلاوة طحينية بالفستق",
+   "category": "Sweets",
+   "aliases_en": [
+    "halva pistachio",
+    "halawa fostok"
+   ],
+   "aliases_ar": [
+    "حلاوة بالفستق",
+    "حلاوة طحينية فستق"
+   ],
+   "portions": [
+    {
+     "name_en": "slice",
+     "name_ar": "شريحة",
+     "grams": 50
+    },
+    {
+     "name_en": "100 g",
+     "name_ar": "100 جرام",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Sesame paste and sugar block with pistachios",
+   "ingredients": [
+    {
+     "fdc_id": 168604,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170185,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "feteer-honey",
+   "name_en": "Feteer meshaltet with honey and sugar",
+   "name_ar": "فطير مشلتت بالعسل",
+   "category": "Sweets",
+   "aliases_en": [
+    "sweet feteer",
+    "feteer asal",
+    "feteer with honey"
+   ],
+   "aliases_ar": [
+    "فطير بالعسل",
+    "فطير حلو",
+    "فطير مشلتت بالعسل والسكر"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Layered dough with ghee, served with honey and powdered sugar",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169656,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 20
+    }
+   ],
+   "yield_g": 190
+  },
+  {
+   "slug": "feteer-qishta-honey",
+   "name_en": "Feteer with qishta and honey",
+   "name_ar": "فطير بالقشطة والعسل",
+   "category": "Sweets",
+   "aliases_en": [
+    "feteer eshta asal"
+   ],
+   "aliases_ar": [
+    "فطير بالقشطة والعسل",
+    "فطير قشطة وعسل"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Layered dough with ghee, cream and honey",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 30
+    }
+   ],
+   "yield_g": 200
+  },
+  {
+   "slug": "meshabek",
+   "name_en": "Meshabek (fried batter in syrup)",
+   "name_ar": "مشبك",
+   "category": "Sweets",
+   "aliases_en": [
+    "mushabbak",
+    "meshabek egyptian",
+    "mshabak"
+   ],
+   "aliases_ar": [
+    "مشبك",
+    "مشبك بالشيرة"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 90
+    },
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 30
+    }
+   ],
+   "recipe_note": "Fried flour-starch batter lattice soaked in sugar syrup; frying oil as absorbed",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 20
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 25
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 60
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 3
+    }
+   ],
+   "yield_g": 190
+  },
+  {
+   "slug": "sahlab-nuts",
+   "name_en": "Sahlab with nuts and coconut",
+   "name_ar": "سحلب بالمكسرات",
+   "category": "Beverages",
+   "aliases_en": [
+    "salep",
+    "sahlab drink nuts"
+   ],
+   "aliases_ar": [
+    "سحلب بالمكسرات",
+    "سحلب بالمكسرات وجوز الهند"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Hot milk thickened with starch, sugar, coconut, raisins and nuts",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 230
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 6
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 6
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 4
+    },
+    {
+     "fdc_id": 171320,
+     "grams": 0.5
+    }
+   ]
+  },
+  {
+   "slug": "khoshaf",
+   "name_en": "Khoshaf (Ramadan dried fruit compote)",
+   "name_ar": "خشاف",
+   "category": "Sweets",
+   "aliases_en": [
+    "khosaf",
+    "ramadan khoshaf"
+   ],
+   "aliases_ar": [
+    "خشاف",
+    "خشاف رمضان"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    },
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Raisins, apricots, figs, prunes and nuts soaked in sweet water",
+   "ingredients": [
+    {
+     "fdc_id": 168165,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173941,
+     "grams": 30
+    },
+    {
+     "fdc_id": 174665,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168162,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "ghazl-el-banat",
+   "name_en": "Ghazl el banat (cotton candy)",
+   "name_ar": "غزل البنات",
+   "category": "Sweets",
+   "aliases_en": [
+    "cotton candy",
+    "ghazl banat"
+   ],
+   "aliases_ar": [
+    "غزل البنات",
+    "حلوى غزل البنات"
+   ],
+   "portions": [
+    {
+     "name_en": "portion",
+     "name_ar": "حصة",
+     "grams": 40
+    }
+   ],
+   "recipe_note": "Spun sugar",
+   "ingredients": [
+    {
+     "fdc_id": 169655,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "belila",
+   "name_en": "Belila (sweet wheat in milk)",
+   "name_ar": "بليلة",
+   "category": "Sweets",
+   "aliases_en": [
+    "balila",
+    "belila ramadan",
+    "sweet wheat pudding"
+   ],
+   "aliases_ar": [
+    "بليلة",
+    "بليلة بالقمح واللبن"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Cooked wheat (bulgur used) in sweet milk with raisins, coconut and nuts",
+   "ingredients": [
+    {
+     "fdc_id": 170287,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170170,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "creme-caramel",
+   "name_en": "Creme caramel (kareem karamel)",
+   "name_ar": "كريم كراميل",
+   "category": "Sweets",
+   "aliases_en": [
+    "flan",
+    "caramel custard",
+    "creme caramel egyptian"
+   ],
+   "aliases_ar": [
+    "كريم كراميل",
+    "كريم كارميل"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Baked milk and egg custard with caramelised sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173471,
+     "grams": 0.5
+    }
+   ]
+  },
+  {
+   "slug": "egyptian-sponge-cake",
+   "name_en": "Egyptian plain sponge cake (kayk)",
+   "name_ar": "كيكة اسفنجية سادة",
+   "category": "Sweets",
+   "aliases_en": [
+    "plain cake",
+    "kayk sada",
+    "vanilla sponge"
+   ],
+   "aliases_ar": [
+    "كيكة سادة",
+    "كيكة اسفنجية",
+    "كيك بالفانيليا"
+   ],
+   "portions": [
+    {
+     "name_en": "slice",
+     "name_ar": "قطعة",
+     "grams": 70
+    }
+   ],
+   "recipe_note": "Eggs, sugar, flour, oil and milk, baked; yield for baking loss",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 80
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 50
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 4
+    }
+   ],
+   "yield_g": 360
+  },
+  {
+   "slug": "sheriya-bel-laban",
+   "name_en": "Sweet vermicelli pudding",
+   "name_ar": "شعرية باللبن",
+   "category": "Sweets",
+   "aliases_en": [
+    "sheriya milk pudding",
+    "vermicelli pudding"
+   ],
+   "aliases_ar": [
+    "شعرية باللبن",
+    "شعرية بالحليب"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Cooked vermicelli pasta in sweet milk with butter and raisins",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 168165,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "ashta-qishta-cream",
+   "name_en": "Qishta / ashta (sweet milk cream)",
+   "name_ar": "قشطة",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "ashta",
+    "eshta",
+    "sweet cream filling"
+   ],
+   "aliases_ar": [
+    "قشطة",
+    "قشطة حلوة",
+    "أشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "tablespoon",
+     "name_ar": "معلقة كبيرة",
+     "grams": 20
+    },
+    {
+     "name_en": "small bowl",
+     "name_ar": "طبق صغير",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Milk, cream and cornstarch cooked and sweetened (estimate of homemade qishta)",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "atr-sugar-syrup",
+   "name_en": "Sugar syrup (shira / qatr)",
+   "name_ar": "شيرة",
+   "category": "Sweets",
+   "aliases_en": [
+    "qatr",
+    "simple syrup",
+    "sheera"
+   ],
+   "aliases_ar": [
+    "شيرة",
+    "قطر",
+    "شيرة السكر"
+   ],
+   "portions": [
+    {
+     "name_en": "tablespoon",
+     "name_ar": "معلقة كبيرة",
+     "grams": 20
+    }
+   ],
+   "recipe_note": "Sugar and water simmered with lemon juice",
+   "ingredients": [
+    {
+     "fdc_id": 169655,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 60
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 3
+    }
+   ],
+   "yield_g": 120
+  },
+  {
+   "slug": "mahalabia-chocolate",
+   "name_en": "Chocolate mahalabia",
+   "name_ar": "مهلبية بالشوكولاتة",
+   "category": "Sweets",
+   "aliases_en": [
+    "chocolate muhallabia"
+   ],
+   "aliases_ar": [
+    "مهلبية شوكولاتة",
+    "مهلبية بالشيكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Milk pudding with cocoa and cornstarch",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 160
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 18
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "zalabya-honey",
+   "name_en": "Zalabya with honey (fried dough balls)",
+   "name_ar": "زلابية بالعسل",
+   "category": "Sweets",
+   "aliases_en": [
+    "zalabia honey",
+    "luqmat asal"
+   ],
+   "aliases_ar": [
+    "زلابية بالعسل",
+    "لقمة القاضي بالعسل"
+   ],
+   "portions": [
+    {
+     "name_en": "6 pieces",
+     "name_ar": "6 قطع",
+     "grams": 90
+    }
+   ],
+   "recipe_note": "Fried yeast-batter balls with honey; frying oil as absorbed",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 30
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    }
+   ],
+   "yield_g": 150
+  },
+  {
+   "slug": "konafa-rolls-cream",
+   "name_en": "Kunafa rolls with qishta",
+   "name_ar": "لفائف كنافة بالقشطة",
+   "category": "Sweets",
+   "aliases_en": [
+    "kunafa rolls",
+    "konafa cream rolls"
+   ],
+   "aliases_ar": [
+    "كنافة مكرونة بالقشطة",
+    "لفائف كنافة"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Kunafa-dough rolls with cream filling, ghee and syrup",
+   "ingredients": [
+    {
+     "fdc_id": 172791,
+     "grams": 80
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 6
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    }
+   ],
+   "yield_g": 250
+  },
+  {
+   "slug": "dates-tahini-bites",
+   "name_en": "Dates with tahini and sesame",
+   "name_ar": "تمر بالطحينة والسمسم",
+   "category": "Sweets",
+   "aliases_en": [
+    "date tahini balls",
+    "tamr tahini"
+   ],
+   "aliases_ar": [
+    "تمر بالطحينة",
+    "تمر وطحينة وسمسم"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 قطع",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Date paste rolled with tahini and sesame (no added sugar)",
+   "ingredients": [
+    {
+     "fdc_id": 171726,
+     "grams": 60
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170151,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "qamar-eldin-pudding",
+   "name_en": "Apricot leather sheets (qamar el-din)",
+   "name_ar": "قمر الدين",
+   "category": "Sweets",
+   "aliases_en": [
+    "apricot sheets",
+    "amardeen"
+   ],
+   "aliases_ar": [
+    "قمر الدين",
+    "قمر الدين الجاف"
+   ],
+   "portions": [
+    {
+     "name_en": "sheet",
+     "name_ar": "لوح",
+     "grams": 40
+    }
+   ],
+   "recipe_note": "Dried apricot paste sheet with sugar (estimate from dried apricot and sugar)",
+   "ingredients": [
+    {
+     "fdc_id": 173941,
+     "grams": 80
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 30
+    }
+   ],
+   "yield_g": 100
+  }
+ ]
+}

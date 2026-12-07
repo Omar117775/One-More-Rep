@@ -6,7 +6,7 @@ Status: 2026-12-03. Everything here is **dry run by default**. Nothing has been 
 
 | Source | License | Status |
 |---|---|---|
-| USDA FoodData Central: **Foundation Foods** | Public domain (CC0 1.0) | ✅ In use (374 foods). `foods:import-usda <path> [--apply]`. |
+| USDA FoodData Central: **Foundation Foods** | Public domain (CC0 1.0) | ✅ In use (374 foods). `foods:import-usda <path> [--apply]`. **Downloaded and verified 2026-12-07:** `FoodData_Central_foundation_food_json_2026-10-29.zip` from `https://fdc.nal.usda.gov/fdc-datasets/` (linked from the official download page). Size 696,866 bytes; SHA-256 `dd414cc9f1a132626bad354ef6655972c78b44aff14f16114dc899708663c579`. Unzipped JSON 9,349,340 bytes. Dry run: 424 read, 364 importable, 50 skipped (no energy in source), 10 out of range, 373 portions. |
 | USDA FDC **SR Legacy** (7,793 foods) | CC0 | ✅ **Downloaded and verified 2026-12-03.** File: `FoodData_Central_sr_legacy_food_csv_2018-04.zip` from `https://fdc.nal.usda.gov/fdc-datasets/`, linked from the official download page. Size 6,074,592 bytes; SHA-256 `b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0`. The existing `foods:import-usda` reads the CSV directory as is. |
 | USDA **FNDDS** (survey foods) | CC0, but **gated by owner decision** | ⛔ Until you approve. The importer refuses `--apply` without `--approved-dataset=<token>`. |
 | Owner Arab dishes dataset (`database/data/arab_dishes.csv`, 103 dishes) | Owner-authored estimates | ✅ `foods:import-arab-dishes [--apply]`. Imported as `estimate`, unreviewed, with pending aliases. |
@@ -84,6 +84,26 @@ Status: 2026-12-03. Everything here is **dry run by default**. Nothing has been 
 - **Test-database run:** after SR Legacy `--apply`, all 66 dishes resolved. 0 skipped, 0 energy-inconsistent; 460 ingredient rows, 239 pending aliases, 66 portions.
 - **Tests:** `tests/Feature/RecipeDishImportTest.php`.
 - **Review:** the recipes are AI-assisted drafts of common home recipes. A nutritionist should review them in the food dashboard before they are marked reviewed.
+
+## Library expansion 2026-12-07 (recipe-calculated, imported unreviewed)
+
+Data files in `backend/database/data/` (the JSON/CSV files are the source of truth; every recipe lists its USDA ingredient ids and grams, so each value can be audited):
+
+| File | Items | Notes |
+|---|---|---|
+| `recipe_dishes_arab.json` | 49 | Egyptian/Arab dishes and street food |
+| `recipe_dishes_sweets.json` | 38 | Egyptian/Arab sweets |
+| `recipe_dishes_western.json` | 49 | gaps not covered by SR Legacy |
+| `recipe_dishes_diet.json` | 37 | 28 diet meals, 6 generic shakes, 3 generic bars |
+| `recipe_dishes_coffee.json` | 120 | 313 ml portions; whole, skimmed, almond and soy milk; sugar and syrup variants |
+| `recipe_dishes_drinks.json` | 57 | tea, juices, smoothies, milk and traditional drinks |
+| `food_names_ar_sr_legacy.csv` / `food_portion_names_ar_sr_legacy.csv` | 785 / 117 | Arabic SR Legacy names (medium confidence, need native review) |
+| `food_aliases_ar_sr_legacy.csv` | 474 | Egyptian aliases, pending admin approval |
+| `atwater_flagged_sr_legacy.csv` | 121 | SR foods flagged by gate 1 (67 alcoholic), imported unchanged |
+
+The recipe format gains an optional `portions` list (the first one is the default; at most 8) and `yield_g` (finished batch weight; values scale by grams / yield_g). Sugars and saturated fat are computed only when every ingredient has them, otherwise they stay null. All 350 new recipes pass gate 1. Coffee: one per-100 g profile per drink, and sizes change only the portion grams; iced cups include ice. Oat milk is absent (no SR Legacy source).
+
+Expected totals on an empty database: 8,676 foods, 15,677 portions, 3,305 aliases, 1,863 recipe ingredients; about 20 MB including indexes (E2E measured 19.7 MB).
 
 ## Neon `--apply` commands (you run them; direct host only, see `docs/deployment/VERCEL_NEON_TESTING.md`)
 

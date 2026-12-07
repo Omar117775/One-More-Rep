@@ -1,0 +1,2313 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (Egyptian and Arab savory dishes and street food). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "ful-medames-tahini",
+   "name_en": "Ful medames with tahini and lemon",
+   "name_ar": "فول مدمس بالطحينة",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "ful bel tahina",
+    "foul with tahini"
+   ],
+   "aliases_ar": [
+    "فول بالطحينة",
+    "فول بطحينة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 250
+    },
+    {
+     "name_en": "sandwich filling",
+     "name_ar": "حشو ساندوتش",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Egyptian style ful with tahini, lemon, garlic, cumin and oil",
+   "ingredients": [
+    {
+     "fdc_id": 173798,
+     "grams": 200
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 18
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "ful-iskandarani",
+   "name_en": "Ful Iskandarani (with tomato, onion and chili)",
+   "name_ar": "فول إسكندراني",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "ful eskandarani",
+    "alexandrian ful",
+    "foul iskandarani"
+   ],
+   "aliases_ar": [
+    "فول اسكندراني",
+    "فول بالطماطم والبصل"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 280
+    }
+   ],
+   "recipe_note": "Alexandria style ful with diced tomato, onion, green pepper, chili and oil",
+   "ingredients": [
+    {
+     "fdc_id": 173798,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 45
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    },
+    {
+     "fdc_id": 170497,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "ful-with-egg",
+   "name_en": "Ful medames with boiled egg",
+   "name_ar": "فول بالبيض",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "ful bel beid",
+    "foul with egg"
+   ],
+   "aliases_ar": [
+    "فول بالبيض",
+    "فول بيض مسلوق"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Ful with oil and cumin served with one boiled egg",
+   "ingredients": [
+    {
+     "fdc_id": 173798,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173424,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 6
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "ful-with-ghee",
+   "name_en": "Ful medames with butter ghee",
+   "name_ar": "فول بالسمن",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "ful bel samna",
+    "foul with ghee"
+   ],
+   "aliases_ar": [
+    "فول بالسمنة",
+    "فول بالسمن البلدي"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Ful finished with clarified butter instead of oil",
+   "ingredients": [
+    {
+     "fdc_id": 173798,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 10
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 6
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "taameya-baked",
+   "name_en": "Ta'ameya baked (not fried)",
+   "name_ar": "طعمية مخبوزة بالفرن",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "baked falafel egyptian",
+    "oven taameya"
+   ],
+   "aliases_ar": [
+    "طعمية بالفرن",
+    "طعمية مش مقلية"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 أقراص",
+     "grams": 90
+    },
+    {
+     "name_en": "piece",
+     "name_ar": "قرص",
+     "grams": 30
+    }
+   ],
+   "recipe_note": "Ful and herb mixture shaped and baked with a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 173798,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169997,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170150,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "mahshi-eggplant",
+   "name_en": "Mahshi eggplant (rice-stuffed)",
+   "name_ar": "محشي باذنجان",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "mahshi betingan",
+    "stuffed eggplant"
+   ],
+   "aliases_ar": [
+    "محشي باذنجان",
+    "باذنجان محشي"
+   ],
+   "portions": [
+    {
+     "name_en": "4 pieces",
+     "name_ar": "4 حبات",
+     "grams": 200
+    },
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Small eggplants stuffed with herbed rice and cooked in tomato sauce",
+   "ingredients": [
+    {
+     "fdc_id": 169229,
+     "grams": 200
+    },
+    {
+     "fdc_id": 168878,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172233,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170459,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "mahshi-tomato",
+   "name_en": "Mahshi tomato (rice-stuffed)",
+   "name_ar": "محشي طماطم",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "stuffed tomatoes",
+    "mahshi tamatem"
+   ],
+   "aliases_ar": [
+    "طماطم محشية",
+    "محشي طماطم"
+   ],
+   "portions": [
+    {
+     "name_en": "3 pieces",
+     "name_ar": "3 حبات",
+     "grams": 250
+    },
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Tomatoes stuffed with herbed rice, baked with oil",
+   "ingredients": [
+    {
+     "fdc_id": 170457,
+     "grams": 200
+    },
+    {
+     "fdc_id": 168878,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172233,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 25
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 12
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "slug": "fatta-with-meat",
+   "name_en": "Fatta with rice, lamb and garlic vinegar sauce",
+   "name_ar": "فتة باللحم والثوم والخل",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "fattah lahma",
+    "fatta lahma",
+    "fattet lahma"
+   ],
+   "aliases_ar": [
+    "فتة لحمة",
+    "فتة باللحم والأرز",
+    "فتة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 400
+    }
+   ],
+   "recipe_note": "Toasted bread, rice, braised meat, garlic-vinegar tomato sauce and ghee",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 150
+    },
+    {
+     "fdc_id": 174915,
+     "grams": 60
+    },
+    {
+     "fdc_id": 168667,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 6
+    },
+    {
+     "fdc_id": 173469,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "fatta-shawarma",
+   "name_en": "Fatta shawarma (chicken)",
+   "name_ar": "فتة شاورما فراخ",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "fattet shawerma"
+   ],
+   "aliases_ar": [
+    "فتة شاورما",
+    "فتة شاورما فراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 380
+    }
+   ],
+   "recipe_note": "Chicken pieces over toasted bread and rice with tomato-garlic sauce",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 130
+    },
+    {
+     "fdc_id": 174915,
+     "grams": 50
+    },
+    {
+     "fdc_id": 172388,
+     "grams": 110
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 5
+    },
+    {
+     "fdc_id": 173469,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "slug": "feteer-cheese",
+   "name_en": "Feteer meshaltet with white cheese",
+   "name_ar": "فطير مشلتت بالجبنة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "feteer gebna",
+    "cheese feteer",
+    "fiteer with cheese"
+   ],
+   "aliases_ar": [
+    "فطير بالجبنة",
+    "فطيرة جبنة",
+    "فطير مشلتت جبنة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece (medium)",
+     "name_ar": "قطعة وسط",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "Layered dough with ghee and feta-style cheese filling",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 25
+    },
+    {
+     "fdc_id": 173420,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 8
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 20
+    }
+   ],
+   "yield_g": 190
+  },
+  {
+   "slug": "feteer-minced-meat",
+   "name_en": "Feteer meshaltet with minced meat",
+   "name_ar": "فطير مشلتت باللحمة المفرومة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "feteer lahma",
+    "meat feteer"
+   ],
+   "aliases_ar": [
+    "فطير باللحمة",
+    "فطير لحمة مفرومة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece (medium)",
+     "name_ar": "قطعة وسط",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Layered dough with ghee and cooked spiced minced beef",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 25
+    },
+    {
+     "fdc_id": 174034,
+     "grams": 90
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 8
+    }
+   ],
+   "yield_g": 210
+  },
+  {
+   "slug": "kofta-grilled-skewer",
+   "name_en": "Kofta grilled (beef and lamb)",
+   "name_ar": "كفتة مشوية",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "kofta mashweya",
+    "grilled kofta",
+    "kofta skewers"
+   ],
+   "aliases_ar": [
+    "كفتة مشوية",
+    "كفتة على الفحم",
+    "كفتة"
+   ],
+   "portions": [
+    {
+     "name_en": "3 skewers",
+     "name_ar": "3 أسياخ",
+     "grams": 180
+    },
+    {
+     "name_en": "skewer",
+     "name_ar": "سيخ",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Grilled minced beef and lamb with onion and parsley, drained fat not added back",
+   "ingredients": [
+    {
+     "fdc_id": 171799,
+     "grams": 120
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "kofta-sandwich",
+   "name_en": "Kofta sandwich in baladi bread",
+   "name_ar": "ساندوتش كفتة",
+   "category": "Fast foods",
+   "aliases_en": [
+    "kofta sandwich",
+    "kofta in bread"
+   ],
+   "aliases_ar": [
+    "ساندوتش كفتة",
+    "سندوتش كفتة",
+    "كفتة بالعيش"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Grilled kofta, pita-type bread, tahini, tomato and onion",
+   "ingredients": [
+    {
+     "fdc_id": 171799,
+     "grams": 90
+    },
+    {
+     "fdc_id": 174915,
+     "grams": 70
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "kofta-tahini-oven",
+   "name_en": "Kofta bel tahina (oven baked)",
+   "name_ar": "كفتة بالطحينة في الفرن",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "kofta with tahini",
+    "kofta bil tahini"
+   ],
+   "aliases_ar": [
+    "كفتة بالطحينة",
+    "كفتة طحينة بالفرن"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Beef kofta baked with potato and tahini sauce",
+   "ingredients": [
+    {
+     "fdc_id": 174034,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170440,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "kofta-daoud-basha",
+   "name_en": "Kofta Daoud Basha (meatballs in tomato sauce)",
+   "name_ar": "داود باشا",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "daoud pasha",
+    "dawood basha",
+    "kofta tomato sauce"
+   ],
+   "aliases_ar": [
+    "داود باشا",
+    "كفتة بالصلصة",
+    "كفتة بصلصة الطماطم"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Beef meatballs simmered in tomato sauce with onion",
+   "ingredients": [
+    {
+     "fdc_id": 174034,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "kebda-fried-onion",
+   "name_en": "Kebda (fried liver with onion and pepper)",
+   "name_ar": "كبدة مقلية بالبصل",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "liver and onions",
+    "kebda mokalaya"
+   ],
+   "aliases_ar": [
+    "كبدة بالبصل",
+    "كبدة مقلية",
+    "كبدة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Beef liver pan-fried with onion, green pepper, garlic and oil",
+   "ingredients": [
+    {
+     "fdc_id": 168627,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "kebda-sandwich",
+   "name_en": "Kebda sandwich (Egyptian liver sandwich)",
+   "name_ar": "ساندوتش كبدة",
+   "category": "Fast foods",
+   "aliases_en": [
+    "liver sandwich egyptian",
+    "kebda sandwich"
+   ],
+   "aliases_ar": [
+    "سندوتش كبدة",
+    "ساندوتش كبدة اسكندراني"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "Liver with pepper and onion, tahini and baladi-type bread",
+   "ingredients": [
+    {
+     "fdc_id": 168627,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174915,
+     "grams": 70
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "mombar-stuffed",
+   "name_en": "Mombar (rice-stuffed sausage, casing ignored)",
+   "name_ar": "ممبار محشي",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "mumbar",
+    "mombar mahshi",
+    "stuffed intestines"
+   ],
+   "aliases_ar": [
+    "ممبار",
+    "ممبار محشي بالأرز"
+   ],
+   "portions": [
+    {
+     "name_en": "5 pieces",
+     "name_ar": "5 قطع",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Rice, minced lamb, butter and herb filling; natural casing not modelled (estimate)",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 130
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170416,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "roz-meammar",
+   "name_en": "Roz me'ammar (baked creamy rice)",
+   "name_ar": "رز معمر",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "roz mu'ammar",
+    "rice mo3ammar",
+    "baked rice with cream"
+   ],
+   "aliases_ar": [
+    "رز معمر",
+    "أرز معمر",
+    "رز بالقشطة والسمن"
+   ],
+   "portions": [
+    {
+     "name_en": "small pot",
+     "name_ar": "طاجن صغير",
+     "grams": 250
+    },
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Rice baked in milk, cream and butter in a clay pot",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 25
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 12
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    }
+   ]
+  },
+  {
+   "slug": "mish",
+   "name_en": "Mish (aged salty Egyptian cheese, estimate)",
+   "name_ar": "مش",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "mesh cheese",
+    "mish cheese",
+    "mish with chili"
+   ],
+   "aliases_ar": [
+    "مش",
+    "جبنة مش",
+    "مش بالشطة"
+   ],
+   "portions": [
+    {
+     "name_en": "tablespoon",
+     "name_ar": "معلقة كبيرة",
+     "grams": 20
+    },
+    {
+     "name_en": "small bowl",
+     "name_ar": "طبق صغير",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Estimate from feta, yogurt, oil and chili; real mish is fermented and varies a lot",
+   "ingredients": [
+    {
+     "fdc_id": 173420,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170497,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "aish-fino",
+   "name_en": "Aish fino (small white bread roll)",
+   "name_ar": "عيش فينو",
+   "category": "Breads",
+   "aliases_en": [
+    "fino bread",
+    "egyptian white roll",
+    "fino roll"
+   ],
+   "aliases_ar": [
+    "عيش فينو",
+    "فينو",
+    "رغيف فينو"
+   ],
+   "portions": [
+    {
+     "name_en": "roll",
+     "name_ar": "رغيف",
+     "grams": 75
+    },
+    {
+     "name_en": "2 rolls",
+     "name_ar": "2 رغيف",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Wheat flour dough, water, yeast, salt and a little oil; yield accounts for baking water loss",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 55
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    },
+    {
+     "fdc_id": 173468,
+     "grams": 1.5
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 2
+    }
+   ],
+   "yield_g": 145
+  },
+  {
+   "slug": "aish-shamsi",
+   "name_en": "Aish shamsi (sun-baked whole-wheat bread)",
+   "name_ar": "عيش شمسي",
+   "category": "Breads",
+   "aliases_en": [
+    "shamsi bread",
+    "aish shamsy",
+    "sun bread"
+   ],
+   "aliases_ar": [
+    "عيش شمسي",
+    "خبز شمسي"
+   ],
+   "portions": [
+    {
+     "name_en": "loaf",
+     "name_ar": "رغيف",
+     "grams": 90
+    }
+   ],
+   "recipe_note": "Whole-wheat flour dough, water, yeast; yield accounts for baking water loss",
+   "ingredients": [
+    {
+     "fdc_id": 168893,
+     "grams": 100
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 70
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    },
+    {
+     "fdc_id": 173468,
+     "grams": 1.5
+    }
+   ],
+   "yield_g": 150
+  },
+  {
+   "slug": "shawarma-lamb-sandwich",
+   "name_en": "Lamb shawarma sandwich",
+   "name_ar": "ساندوتش شاورما لحم ضأن",
+   "category": "Fast foods",
+   "aliases_en": [
+    "lamb shawarma",
+    "shawarma lahma dani"
+   ],
+   "aliases_ar": [
+    "شاورما ضاني",
+    "ساندوتش شاورما ضاني"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 260
+    }
+   ],
+   "recipe_note": "Roast lamb slices in pita with tahini, tomato, pickles and yogurt sauce",
+   "ingredients": [
+    {
+     "fdc_id": 172485,
+     "grams": 90
+    },
+    {
+     "fdc_id": 174915,
+     "grams": 70
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 12
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 168558,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "hummus-with-meat",
+   "name_en": "Hummus with spiced lamb and pine nuts",
+   "name_ar": "حمص باللحمة والصنوبر",
+   "category": "Legumes and legume products",
+   "aliases_en": [
+    "hummus bi lahme",
+    "hummus with meat"
+   ],
+   "aliases_ar": [
+    "حمص باللحم",
+    "حمص بلحمة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Chickpea-tahini hummus topped with spiced minced lamb and pine nuts",
+   "ingredients": [
+    {
+     "fdc_id": 173757,
+     "grams": 150
+    },
+    {
+     "fdc_id": 168604,
+     "grams": 30
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170591,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "ouzi-lamb-rice",
+   "name_en": "Ouzi (lamb and rice with nuts)",
+   "name_ar": "أوزي",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "ouzi",
+    "oozi",
+    "lamb ouzi"
+   ],
+   "aliases_ar": [
+    "أوزي",
+    "اوزي باللحم",
+    "أوزي بالأرز"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 450
+    }
+   ],
+   "recipe_note": "Spiced rice with lamb, peas, almonds and pine nuts",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 200
+    },
+    {
+     "fdc_id": 172485,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170591,
+     "grams": 6
+    },
+    {
+     "fdc_id": 170017,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "molokhia-chicken",
+   "name_en": "Molokhia with chicken",
+   "name_ar": "ملوخية بالفراخ",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "mulukhiyah chicken",
+    "molokhia bel ferakh"
+   ],
+   "aliases_ar": [
+    "ملوخية بالفراخ",
+    "ملوخية فراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Chopped jute leaves in garlic-coriander broth with chicken pieces",
+   "ingredients": [
+    {
+     "fdc_id": 168420,
+     "grams": 200
+    },
+    {
+     "fdc_id": 172388,
+     "grams": 100
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173412,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170922,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "couscous-lamb-vegetables",
+   "name_en": "Couscous with lamb and vegetables",
+   "name_ar": "كسكسي باللحم والخضار",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "couscous royale lamb",
+    "kuskus lahm"
+   ],
+   "aliases_ar": [
+    "كسكسي باللحم",
+    "كسكسي بالخضار"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 450
+    }
+   ],
+   "recipe_note": "Steamed couscous with lamb, carrot, zucchini, chickpeas and broth",
+   "ingredients": [
+    {
+     "fdc_id": 169700,
+     "grams": 200
+    },
+    {
+     "fdc_id": 172485,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169292,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173757,
+     "grams": 30
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "lamb-tagine-apricots",
+   "name_en": "Lamb tagine with apricots and almonds",
+   "name_ar": "طاجن لحم بالمشمش",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "lamb tagine prunes",
+    "tagine lahm"
+   ],
+   "aliases_ar": [
+    "طاجن لحم بالمشمش",
+    "طاجن لحم"
+   ],
+   "portions": [
+    {
+     "name_en": "tagine serving",
+     "name_ar": "طبق طاجن",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Slow-cooked lamb with onion, dried apricots, honey, almonds and broth",
+   "ingredients": [
+    {
+     "fdc_id": 172485,
+     "grams": 120
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173941,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170567,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "fish-tagine-chermoula",
+   "name_en": "Fish tagine with chermoula",
+   "name_ar": "طاجن سمك بالشرمولة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "moroccan fish tagine",
+    "sayadiya tagine"
+   ],
+   "aliases_ar": [
+    "طاجن سمك",
+    "سمك بالشرمولة"
+   ],
+   "portions": [
+    {
+     "name_en": "tagine serving",
+     "name_ar": "طبق طاجن",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Tilapia baked with tomato, pepper, potato, cilantro, lemon and oil",
+   "ingredients": [
+    {
+     "fdc_id": 175177,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170440,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 12
+    },
+    {
+     "fdc_id": 169997,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "chorba-frik",
+   "name_en": "Chorba frik (lamb and freekeh soup, bulgur stand-in)",
+   "name_ar": "شوربة فريك",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "freekeh soup",
+    "shorbet freek"
+   ],
+   "aliases_ar": [
+    "شوربة فريك",
+    "شوربة الفريك"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Cracked wheat (bulgur used for freekeh) with lamb, tomato, chickpeas and broth",
+   "ingredients": [
+    {
+     "fdc_id": 170287,
+     "grams": 60
+    },
+    {
+     "fdc_id": 172485,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 25
+    },
+    {
+     "fdc_id": 173757,
+     "grams": 30
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "kibbeh-baked-sayniyeh",
+   "name_en": "Kibbeh baked (sayniyeh)",
+   "name_ar": "كبة بالصينية",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "kibbeh bil sanieh",
+    "baked kibbeh",
+    "kebbe sayniyeh"
+   ],
+   "aliases_ar": [
+    "كبة بالصينية",
+    "كبة مشوية"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 120
+    },
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Bulgur and lamb shell with spiced lamb and pine nut filling, baked",
+   "ingredients": [
+    {
+     "fdc_id": 170287,
+     "grams": 120
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170591,
+     "grams": 8
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "kibbeh-labaniyeh",
+   "name_en": "Kibbeh labaniyeh (in yogurt sauce)",
+   "name_ar": "كبة لبنية",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "kibbeh labanieh",
+    "kibbe in yogurt"
+   ],
+   "aliases_ar": [
+    "كبة لبنية",
+    "كبة باللبن"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Kibbeh balls simmered in warm garlic yogurt sauce",
+   "ingredients": [
+    {
+     "fdc_id": 170287,
+     "grams": 80
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 150
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 5
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "manakish-lahm-baajin",
+   "name_en": "Lahm bi ajeen (meat manakish)",
+   "name_ar": "لحم بعجين",
+   "category": "Fast foods",
+   "aliases_en": [
+    "lahm baajin",
+    "sfiha lahme",
+    "meat flatbread"
+   ],
+   "aliases_ar": [
+    "لحم بعجين",
+    "لحمة بعجين"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Flour dough topped with spiced minced lamb, tomato and onion; yield for baking loss",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 172544,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 50
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 230
+  },
+  {
+   "slug": "grilled-chicken-thigh",
+   "name_en": "Grilled chicken thighs (with skin)",
+   "name_ar": "وراك فراخ مشوية",
+   "category": "Poultry Products",
+   "aliases_en": [
+    "grilled chicken thigh",
+    "farkha mashweya wark"
+   ],
+   "aliases_ar": [
+    "وراك فراخ مشوية",
+    "فراخ مشوية"
+   ],
+   "portions": [
+    {
+     "name_en": "2 thighs",
+     "name_ar": "2 فخذ",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Chicken thigh with skin, roasted or grilled with a light oil marinade",
+   "ingredients": [
+    {
+     "fdc_id": 173625,
+     "grams": 190
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "grilled-sea-bass",
+   "name_en": "Grilled sea bass with lemon",
+   "name_ar": "قاروص مشوي",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "grilled seabass",
+    "qarous mashwi"
+   ],
+   "aliases_ar": [
+    "قاروص مشوي",
+    "سمك قاروص مشوي"
+   ],
+   "portions": [
+    {
+     "name_en": "fillet",
+     "name_ar": "فيليه",
+     "grams": 180
+    },
+    {
+     "name_en": "whole fish",
+     "name_ar": "سمكة",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Sea bass grilled with olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 174228,
+     "grams": 170
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "grilled-tilapia",
+   "name_en": "Grilled tilapia",
+   "name_ar": "بلطي مشوي",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "grilled tilapia fish",
+    "boulti mashwi"
+   ],
+   "aliases_ar": [
+    "بلطي مشوي",
+    "سمك بلطي مشوي"
+   ],
+   "portions": [
+    {
+     "name_en": "fish",
+     "name_ar": "سمكة",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Tilapia grilled with oil, cumin and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 175177,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 1
+    }
+   ]
+  },
+  {
+   "slug": "grilled-mullet-bouri",
+   "name_en": "Grilled mullet (bouri)",
+   "name_ar": "بوري مشوي",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "bouri mashwi",
+    "grilled grey mullet"
+   ],
+   "aliases_ar": [
+    "بوري مشوي",
+    "سمك بوري مشوي"
+   ],
+   "portions": [
+    {
+     "name_en": "fish",
+     "name_ar": "سمكة",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Striped mullet grilled with oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 175124,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "grilled-shrimp-garlic",
+   "name_en": "Grilled shrimp with garlic and lemon",
+   "name_ar": "جمبري مشوي بالثوم",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "grilled prawns",
+    "gambari mashwi"
+   ],
+   "aliases_ar": [
+    "جمبري مشوي",
+    "جمبري بالثوم"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Shrimp pan-grilled with olive oil, garlic and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 175180,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 5
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "fried-calamari",
+   "name_en": "Fried calamari (rings)",
+   "name_ar": "كاليماري مقلي",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "fried squid",
+    "calamari rings",
+    "kalamari"
+   ],
+   "aliases_ar": [
+    "كاليماري",
+    "حلقات الكاليماري المقلية",
+    "سبيط مقلي"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Squid rings, lightly floured and fried (listed as absorbed oil)",
+   "ingredients": [
+    {
+     "fdc_id": 171982,
+     "grams": 140
+    },
+    {
+     "fdc_id": 168894,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "grilled-lamb-chops",
+   "name_en": "Grilled lamb chops",
+   "name_ar": "ريش ضاني مشوية",
+   "category": "Lamb, veal, and game products",
+   "aliases_en": [
+    "lamb ribs grilled",
+    "reesh dani"
+   ],
+   "aliases_ar": [
+    "ريش ضاني",
+    "ريش مشوية"
+   ],
+   "portions": [
+    {
+     "name_en": "3 chops",
+     "name_ar": "3 ريش",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Lamb shoulder chops grilled with salt and oil",
+   "ingredients": [
+    {
+     "fdc_id": 174325,
+     "grams": 190
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "chicken-potato-oven-tray",
+   "name_en": "Chicken and potatoes in oven tray (seneya)",
+   "name_ar": "فراخ وبطاطس في الفرن",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "chicken potato tray",
+    "farkha bel batates sineya"
+   ],
+   "aliases_ar": [
+    "فراخ بالبطاطس بالفرن",
+    "صينية فراخ وبطاطس"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 400
+    }
+   ],
+   "recipe_note": "Roast chicken thigh with potato, onion, tomato sauce and oil",
+   "ingredients": [
+    {
+     "fdc_id": 173625,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170440,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170054,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "potato-tomato-oven-tray",
+   "name_en": "Potato tray with tomato (batates bel forn)",
+   "name_ar": "صينية بطاطس بالفرن",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "batates fil forn",
+    "oven potatoes tomato"
+   ],
+   "aliases_ar": [
+    "صينية بطاطس",
+    "بطاطس بالفرن"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Potatoes roasted with tomato, onion, garlic and oil",
+   "ingredients": [
+    {
+     "fdc_id": 170440,
+     "grams": 250
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "shorbet-khodar",
+   "name_en": "Egyptian vegetable soup",
+   "name_ar": "شوربة خضار",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "vegetable soup egyptian",
+    "shorba khodar"
+   ],
+   "aliases_ar": [
+    "شوربة خضار",
+    "شوربة الخضار"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Carrot, potato, zucchini, peas and tomato in light broth",
+   "ingredients": [
+    {
+     "fdc_id": 174536,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170440,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169292,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170017,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "shorbet-firakh-shareya",
+   "name_en": "Chicken soup with vermicelli",
+   "name_ar": "شوربة فراخ بالشعرية",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "chicken vermicelli soup",
+    "shorbet farakh"
+   ],
+   "aliases_ar": [
+    "شوربة فراخ",
+    "شوربة فراخ بالشعرية"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Chicken broth, shredded chicken, vermicelli pasta and carrot",
+   "ingredients": [
+    {
+     "fdc_id": 174536,
+     "grams": 220
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169737,
+     "grams": 35
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "tomato-eggs",
+   "name_en": "Eggs with tomato (beid bel tamatem)",
+   "name_ar": "بيض بالطماطم",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "eggs tomato egyptian",
+    "beid bel tamatem"
+   ],
+   "aliases_ar": [
+    "بيض بالطماطم",
+    "بيض بالصلصة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Eggs cooked in fresh tomato, onion and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 171287,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 150
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "roz-bel-khodar",
+   "name_en": "Vegetable rice",
+   "name_ar": "رز بالخضار",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "rice with vegetables",
+    "roz bil khodar"
+   ],
+   "aliases_ar": [
+    "رز بالخضار",
+    "أرز بالخضار"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Rice with carrot, peas and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 168878,
+     "grams": 220
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170017,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "zabadi-khiar",
+   "name_en": "Yogurt cucumber salad (zabadi bel khiar)",
+   "name_ar": "زبادي بالخيار",
+   "category": "Dairy and Egg Products",
+   "aliases_en": [
+    "cucumber yogurt",
+    "tzatziki"
+   ],
+   "aliases_ar": [
+    "زبادي بالخيار",
+    "سلطة زبادي",
+    "سلطة الزبادي بالخيار"
+   ],
+   "portions": [
+    {
+     "name_en": "small bowl",
+     "name_ar": "طبق صغير",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Plain yogurt, diced cucumber, garlic and mint",
+   "ingredients": [
+    {
+     "fdc_id": 171284,
+     "grams": 120
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 2
+    },
+    {
+     "fdc_id": 173475,
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "slug": "dukkah",
+   "name_en": "Dukkah (nut and spice mix)",
+   "name_ar": "دقة",
+   "category": "Spices and Herbs",
+   "aliases_en": [
+    "duqqa",
+    "egyptian dukkah"
+   ],
+   "aliases_ar": [
+    "دقة",
+    "دقة مصرية"
+   ],
+   "portions": [
+    {
+     "name_en": "tablespoon",
+     "name_ar": "معلقة كبيرة",
+     "grams": 10
+    }
+   ],
+   "recipe_note": "Hazelnuts, sesame, coriander and cumin, dry mixed",
+   "ingredients": [
+    {
+     "fdc_id": 170581,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170150,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170922,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170923,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "toum-garlic-sauce",
+   "name_en": "Toum (garlic sauce)",
+   "name_ar": "ثومية",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "toum",
+    "garlic sauce lebanese"
+   ],
+   "aliases_ar": [
+    "ثومية",
+    "توم",
+    "صوص الثوم"
+   ],
+   "portions": [
+    {
+     "name_en": "tablespoon",
+     "name_ar": "معلقة كبيرة",
+     "grams": 15
+    }
+   ],
+   "recipe_note": "Garlic emulsified with oil and lemon juice",
+   "ingredients": [
+    {
+     "fdc_id": 169230,
+     "grams": 30
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 100
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 15
+    },
+    {
+     "fdc_id": 173468,
+     "grams": 1
+    }
+   ]
+  }
+ ]
+}

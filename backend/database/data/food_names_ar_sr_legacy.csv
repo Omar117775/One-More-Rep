@@ -1,0 +1,792 @@
+# Arabic display names for USDA FoodData Central SR Legacy (release 2018-04) staples: 785 foods (meats, poultry, fish, dairy and eggs, grains and pasta, legumes, vegetables, fruits, nuts and seeds, oils, spices, sweets, basic beverages).
+# Version 1, 2026-12-07. Applied with: php artisan foods:import-arabic-names database/data/food_names_ar_sr_legacy.csv --portions=none [--apply]   (dry run by default)
+# Same columns and rules as food_names_ar.csv: source,source_ref identify the food; name_en must equal the stored English name exactly; name_ar is the Arabic display name.
+# EVERY row is confidence=medium: the Arabic is an AI-drafted, vocabulary-composed translation of the USDA description (head noun, variety, cooking state, cut and salt state are
+# translated token by token, in the USDA order). It needs a native-speaker review before being treated as final. Colloquial Egyptian words (فراخ, رز, لحمة...) are NOT used here;
+# they are searchable aliases in food_aliases_ar_sr_legacy.csv. Excluded on purpose: pork cuts, alcohol, branded and restaurant items, baby food, "with salt" duplicates.
+source,source_ref,name_en,name_ar,confidence,note
+usda_fdc,167533,"Bagels, wheat",بيجل، قمح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167567,"Baking chocolate, unsweetened, liquid",شوكولاتة للخَبز، غير محلاة، سائل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167572,"Ice creams, vanilla, light",آيس كريم، فانيليا، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167573,"Ice creams, vanilla, rich",آيس كريم، فانيليا، غني,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167575,"Ice creams, vanilla",آيس كريم، فانيليا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167576,"Ice creams, vanilla, light, soft-serve",آيس كريم، فانيليا، خفيف، سوفت سيرف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167585,"Ice creams, chocolate, light",آيس كريم، شوكولاتة، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167587,"Candies, milk chocolate",حلوى، شوكولاتة بالحليب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167688,"Cream substitute, powdered, light",بديل الكريمة، بودرة (سكر ناعم)، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167747,"Lemon juice, raw",عصير ليمون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167753,"Prune juice, canned",عصير برقوق مجفف، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167755,"Raspberries, raw",توت العليق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167757,"Raspberries, frozen, red, sweetened",توت العليق، مجمد، أحمر، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167758,"Rhubarb, raw",راوند، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167762,"Strawberries, raw",فراولة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167763,"Tamarinds, raw",تمر هندي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167765,"Watermelon, raw",بطيخ، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167933,"Crackers, whole-wheat, reduced fat",كراكرز، قمح كامل، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,167934,"Crackers, wheat, reduced fat",كراكرز، قمح، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168097,"Cream substitute, liquid, light",بديل الكريمة، سائل، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168104,"Frozen yogurts, chocolate",زبادي مثلج، شوكولاتة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168119,"Turnip greens, canned, no salt added",ورق اللفت، معلب، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168128,"Beans, baked, canned, no salt added",فاصوليا، مخبوز، معلب، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168136,"Ice creams, chocolate, rich",آيس كريم، شوكولاتة، غني,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168149,"Fish, mackerel, salted",سمك، ماكريل، مملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168153,"Kiwifruit, green, raw",كيوي، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168155,"Limes, raw",ليمون أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168156,"Lime juice, raw",عصير ليمون أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168158,"Blueberries, dried, sweetened",توت أزرق، مجفف، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168174,"Strawberries, frozen, sweetened, sliced",فراولة، مجمد، محلى، شرائح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168195,"Clementines, raw",كليمنتين، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168199,"Plantains, green, fried",موز الطبخ، أخضر، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168209,"Raspberries, frozen, red, unsweetened",توت العليق، مجمد، أحمر، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168215,"Plantains, green, raw",موز الطبخ، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168216,"Plantains, green, boiled",موز الطبخ، أخضر، مسلوق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168383,"Canadian bacon, cooked, pan-fried",بيكون كندي، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168384,"Alfalfa seeds, sprouted, raw",بذور البرسيم، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168389,"Asparagus, raw",هليون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168390,"Asparagus, cooked, boiled, drained",هليون، مطبوخ، مسلوق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168395,"Beans, kidney, mature seeds, sprouted, cooked, boiled, drained, without salt",فاصوليا، كلى (أحمر)، بذور ناضجة، منبت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168396,"Lima beans, immature seeds, raw",فاصوليا ليما، بذور غير ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168409,"Cucumber, with peel, raw",خيار، بالقشر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168412,"Endive, raw",هندباء، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168421,"Kale, raw",كيل (كرنب أجعد)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168424,"Kohlrabi, raw",كرنب لفتي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168425,"Kohlrabi, cooked, boiled, drained, without salt",كرنب لفتي، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168427,"Lentils, sprouted, raw",عدس، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168428,"Lentils, sprouted, cooked, stir-fried, without salt",عدس، منبت، مطبوخ، مقلي بالتحريك، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168448,"Pumpkin, raw",قرع عسلي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168449,"Pumpkin, cooked, boiled, drained, without salt",قرع عسلي، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168450,"Pumpkin, canned, without salt",قرع عسلي، معلب، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168460,"Soybeans, mature seeds, sprouted, cooked, steamed",فول صويا، بذور ناضجة، منبت، مطبوخ، مطهو بالبخار,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168461,"Soybeans, mature seeds, sprouted, cooked, stir-fried",فول صويا، بذور ناضجة، منبت، مطبوخ، مقلي بالتحريك,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168462,"Spinach, raw",سبانخ، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168463,"Spinach, cooked, boiled, drained, without salt",سبانخ، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168484,"Sweet potato, cooked, boiled, without skin",بطاطا، مطبوخ، مسلوق، بدون قشرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168486,"Taro, cooked, without salt",قلقاس، مطبوخ، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168518,"Carrots, canned, no salt added, drained solids",جزر، معلب، بدون ملح مضاف، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168538,"Corn, sweet, white, raw",ذرة، حلو، أبيض، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168539,"Corn, sweet, white, cooked, boiled, drained, without salt",ذرة، حلو، أبيض، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168548,"Peppers, sweet, red, frozen, chopped, boiled, drained, without salt",فلفل، حلو، أحمر، مجمد، مقطع، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168556,Catsup,كاتشب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168559,"Pimento, canned",فلفل بيمنتو، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168561,"Pickle relish, sweet",مخلل مفروم، حلو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168575,"Grape leaves, raw",ورق عنب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168580,"Mushrooms, oyster, raw",مشروم، محار، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168585,"Nuts, coconut meat, dried (desiccated), creamed",جوز الهند (لب)، مجفف، مقشود (بالكريمة),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168586,"Nuts, coconut meat, dried (desiccated), sweetened, shredded",جوز الهند (لب)، مجفف، محلى مبشور,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168622,"Beef, variety meats and by-products, brain, raw",لحم بقري، أحشاء ومخلفات، مخ، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168623,"Beef, variety meats and by-products, brain, cooked, pan-fried",لحم بقري، أحشاء ومخلفات، مخ، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168624,"Beef, variety meats and by-products, brain, cooked, simmered",لحم بقري، أحشاء ومخلفات، مخ، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168625,"Beef, variety meats and by-products, heart, raw",لحم بقري، أحشاء ومخلفات، قلب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168626,"Beef, variety meats and by-products, liver, cooked, braised",لحم بقري، أحشاء ومخلفات، كبد، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168627,"Beef, variety meats and by-products, liver, cooked, pan-fried",لحم بقري، أحشاء ومخلفات، كبد، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168651,"Beef, ground, 70% lean meat / 30% fat, patty, cooked, broiled",لحم بقري، مطحون، 70% لحم / 30% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168652,"Beef, ground, 70% lean meat / 30% fat, raw",لحم بقري، مطحون، 70% لحم / 30% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168778,"Puddings, chocolate, ready-to-eat",بودينج، شوكولاتة، جاهز للأكل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168782,"Puddings, rice, ready-to-eat",بودينج، أرز، جاهز للأكل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168797,"Puddings, vanilla, ready-to-eat, fat free",بودينج، فانيليا، جاهز للأكل، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168799,"Puddings, chocolate, ready-to-eat, fat free",بودينج، شوكولاتة، جاهز للأكل، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168809,"Ice creams, chocolate",آيس كريم، شوكولاتة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168810,"Ice creams, strawberry",آيس كريم، فراولة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168815,"Frozen yogurts, vanilla, soft-serve",زبادي مثلج، فانيليا، سوفت سيرف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168820,Molasses,دبس سكر (عسل أسود),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168833,"Sugars, brown",سكر، بني,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168836,"Syrups, corn, dark",شراب، ذرة، داكن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168837,"Syrups, corn, light",شراب، ذرة، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168848,"Frozen yogurts, chocolate, soft-serve",زبادي مثلج، شوكولاتة، سوفت سيرف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168871,"Millet, cooked",دخن، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168872,"Oat bran, raw",نخالة الشوفان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168873,"Oat bran, cooked",نخالة الشوفان، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168877,"Rice, white, long-grain, regular, raw, enriched",أرز، أبيض، حبة طويلة، عادي، نيء، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168878,"Rice, white, long-grain, regular, enriched, cooked",أرز، أبيض، حبة طويلة، عادي، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168879,"Rice, white, medium-grain, raw, enriched",أرز، أبيض، حبة متوسطة، نيء، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168880,"Rice, white, medium-grain, enriched, cooked",أرز، أبيض، حبة متوسطة، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168882,"Rice, white, short-grain, enriched, cooked",أرز، أبيض، حبة قصيرة، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168885,"Rye flour, dark",دقيق جاودار، داكن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168887,"Rye flour, light",دقيق جاودار، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168897,"Wild rice, cooked",أرز بري، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168898,"Rice flour, brown",دقيق أرز، بني,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168903,"Macaroni, vegetable, enriched, dry",مكرونة ماكرونة، نباتي، مدعم، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168904,"Macaroni, vegetable, enriched, cooked",مكرونة ماكرونة، نباتي، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168911,"Spaghetti, spinach, dry",سباغيتي، سبانخ، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168912,"Spaghetti, spinach, cooked",سباغيتي، سبانخ، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,168917,"Quinoa, cooked",كينوا، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169051,"Cheese, mozzarella, nonfat",جبن، موزاريلا، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169074,"Tomato sauce, canned, no salt added",صلصة طماطم، معلب، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169084,"Potatoes, canned, drained solids, no salt added",بطاطس، معلب، بعد التصفية، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169091,"Mango, dried, sweetened",مانجو، مجفف، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169097,"Oranges, raw, all commercial varieties",برتقال، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169099,"Orange juice, canned, unsweetened",عصير برتقال، معلب، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169116,"Peaches, frozen, sliced, sweetened",خوخ، مجمد، شرائح، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169118,"Pears, raw",كمثرى، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169124,"Pineapple, raw, all varieties",أناناس، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169130,"Plantains, yellow, raw",موز الطبخ، أصفر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169131,"Plantains, yellow, baked",موز الطبخ، أصفر، مخبوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169134,"Pomegranates, raw",رمان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169135,"Lima beans, immature seeds, cooked, boiled, drained, without salt",فاصوليا ليما، بذور غير ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169137,"Mung beans, mature seeds, sprouted, cooked, boiled, drained, without salt",فاصوليا مونج، بذور ناضجة، منبت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169138,"Mung beans, mature seeds, sprouted, cooked, stir-fried",فاصوليا مونج، بذور ناضجة، منبت، مطبوخ، مقلي بالتحريك,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169139,"Beans, navy, mature seeds, sprouted, raw",فاصوليا، بحري (نيفي)، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169140,"Beans, navy, mature seeds, sprouted, cooked, boiled, drained, without salt",فاصوليا، بحري (نيفي)، بذور ناضجة، منبت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169145,"Beets, raw",شمندر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169146,"Beets, cooked, boiled, drained",شمندر، مطبوخ، مسلوق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169207,"Asparagus, canned, drained solids",هليون، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169209,"Asparagus, frozen, cooked, boiled, drained, without salt",هليون، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169213,"Beans, kidney, mature seeds, sprouted, raw",فاصوليا، كلى (أحمر)، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169225,"Cucumber, peeled, raw",خيار، مقشر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169228,"Eggplant, raw",باذنجان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169229,"Eggplant, cooked, boiled, drained, without salt",باذنجان، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169230,"Garlic, raw",ثوم، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169231,"Ginger root, raw",زنجبيل، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169238,"Kale, cooked, boiled, drained, without salt",كيل (كرنب أجعد)، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169240,"Kale, frozen, cooked, boiled, drained, without salt",كيل (كرنب أجعد)، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169251,"Mushrooms, white, raw",مشروم، أبيض، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169252,"Mushrooms, white, cooked, boiled, drained, without salt",مشروم، أبيض، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169253,"Mushrooms, white, stir-fried",مشروم، أبيض، مقلي بالتحريك,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169254,"Mushrooms, canned, drained solids",مشروم، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169256,"Mustard greens, raw",ورق الخردل، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169257,"Mustard greens, cooked, boiled, drained, without salt",ورق الخردل، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169259,"Mustard greens, frozen, cooked, boiled, drained, without salt",ورق الخردل، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169260,"Okra, raw",بامية، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169261,"Okra, cooked, boiled, drained, without salt",بامية، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169263,"Okra, frozen, cooked, boiled, drained, without salt",بامية، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169274,"Purslane, raw",رجلة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169275,"Purslane, cooked, boiled, drained, without salt",رجلة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169276,"Radishes, raw",فجل، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169282,"Soybeans, green, raw",فول صويا، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169283,"Soybeans, green, cooked, boiled, drained, without salt",فول صويا، أخضر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169284,"Soybeans, mature seeds, sprouted, raw",فول صويا، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169305,"Sweet potato, canned, mashed",بطاطا، معلب، مهروس,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169307,"Sweet potato, frozen, cooked, baked, without salt",بطاطا، مجمد، مطبوخ، مخبوز، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169308,"Taro, raw",قلقاس، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169383,"Peppers, sweet, yellow, raw",فلفل، حلو، أصفر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169387,"Arugula, raw",جرجير، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169389,"Cauliflower, green, raw",قرنبيط، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169390,"Cauliflower, green, cooked, no salt added",قرنبيط، أخضر، مطبوخ، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169393,"Grape leaves, canned",ورق عنب، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169402,"Mushrooms, white, microwaved",مشروم، أبيض، مطهو بالميكروويف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169414,"Seeds, flaxseed",بذور الكتان,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169448,"Beef, variety meats and by-products, heart, cooked, simmered",لحم بقري، أحشاء ومخلفات، قلب، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169449,"Beef, variety meats and by-products, kidneys, raw",لحم بقري، أحشاء ومخلفات، كلى، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169450,"Beef, variety meats and by-products, kidneys, cooked, simmered",لحم بقري، أحشاء ومخلفات، كلى، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169451,"Beef, variety meats and by-products, liver, raw",لحم بقري، أحشاء ومخلفات، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169593,"Cocoa, dry powder, unsweetened",كاكاو، بودرة جافة غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169608,"Puddings, vanilla, ready-to-eat",بودينج، فانيليا، جاهز للأكل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169640,Honey,عسل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169641,Jams and preserves,مربى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169655,"Sugars, granulated",سكر، حبيبي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169656,"Sugars, powdered",سكر، بودرة (سكر ناعم),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169658,"Sugars, maple",سكر، قيقب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169659,"Syrups, corn, high-fructose",شراب، ذرة، عالي الفركتوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169661,"Syrups, maple",شراب، قيقب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169697,"Cornmeal, whole-grain, yellow",دقيق ذرة، حبوب كاملة، أصفر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169698,Cornstarch,نشا الذرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169699,"Couscous, dry",كسكس، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169700,"Couscous, cooked",كسكس، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169701,"Hominy, canned, white",ذرة مقشرة، معلب، أبيض,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169702,"Millet, raw",دخن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169707,"Rice, white, long-grain, parboiled, enriched, dry",أرز، أبيض، حبة طويلة، مسلوق جزئيًا، مدعم، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169708,"Rice, white, long-grain, parboiled, enriched, cooked",أرز، أبيض، حبة طويلة، مسلوق جزئيًا، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169715,"Semolina, enriched",سميد، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169726,"Wild rice, raw",أرز بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169731,"Noodles, egg, dry, enriched",نودلز، بيض، جاف، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169732,"Noodles, egg, enriched, cooked",نودلز، بيض، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169733,"Noodles, egg, spinach, enriched, dry",نودلز، بيض، سبانخ، مدعم، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169734,"Noodles, egg, spinach, enriched, cooked",نودلز، بيض، سبانخ، مدعم، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169736,"Pasta, dry, enriched",مكرونة، جاف، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169748,"Corn flour, whole-grain, white",دقيق ذرة ناعم، حبوب كاملة، أبيض,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169750,"Cornmeal, whole-grain, white",دقيق ذرة، حبوب كاملة، أبيض,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169752,"Hominy, canned, yellow",ذرة مقشرة، معلب، أصفر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169768,"Potatoes, mashed, ready-to-eat",بطاطس، مهروس، جاهز للأكل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169892,"Eggplant, pickled",باذنجان، مخلل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169910,"Mangos, raw",مانجو، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169913,"Mulberries, raw",توت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169914,"Nectarines, raw",نكتارين، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169919,"Oranges, raw, with peel",برتقال، نيء، بالقشر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169925,"Tangerine juice, raw",عصير يوسفي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169926,"Papayas, raw",بابايا، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169928,"Peaches, yellow, raw",خوخ، أصفر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169949,"Plums, raw",برقوق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169957,"Mung beans, mature seeds, sprouted, raw",فاصوليا مونج، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169959,"Beans, pinto, immature seeds, frozen, cooked, boiled, drained, without salt",فاصوليا، بينتو، بذور غير ناضجة، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169966,"Beets, canned, drained solids",شمندر، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169967,"Broccoli, cooked, boiled, drained, without salt",بروكلي، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169969,"Broccoli, frozen, chopped, cooked, boiled, drained, without salt",بروكلي، مجمد، مقطع، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169971,"Brussels sprouts, cooked, boiled, drained, without salt",كرنب بروكسل، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169973,"Brussels sprouts, frozen, cooked, boiled, drained, without salt",كرنب بروكسل، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169975,"Cabbage, raw",كرنب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169976,"Cabbage, cooked, boiled, drained, without salt",كرنب، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169977,"Cabbage, red, raw",كرنب، أحمر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169978,"Cabbage, red, cooked, boiled, drained, without salt",كرنب، أحمر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169984,"Carrots, frozen, cooked, boiled, drained, without salt",جزر، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169985,"Cassava, raw",كسافا، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169986,"Cauliflower, raw",قرنبيط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169987,"Celeriac, cooked, boiled, drained, without salt",كرفس جذري، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169988,"Celery, raw",كرفس، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169989,"Celery, cooked, boiled, drained, without salt",كرفس، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169991,"Chard, swiss, raw",سلق، سويسري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169994,"Chives, raw",ثوم معمر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169996,"Collards, frozen, chopped, cooked, boiled, drained, without salt",كرنب أخضر، مجمد، مقطع، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169997,"Coriander (cilantro) leaves, raw",كزبرة خضراء، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169998,"Corn, sweet, yellow, raw",ذرة، حلو، أصفر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,169999,"Corn, sweet, yellow, cooked, boiled, drained, without salt",ذرة، حلو، أصفر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170000,"Onions, raw",بصل، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170001,"Onions, cooked, boiled, drained, without salt",بصل، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170008,"Onions, sweet, raw",بصل، حلو، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170009,"Parsnips, cooked, boiled, drained, without salt",جزر أبيض (بقدونس جذري)، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170017,"Peas, green, frozen, cooked, boiled, drained, without salt",بسلة، أخضر، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170018,"Peas and carrots, frozen, cooked, boiled, drained, without salt",بسلة وجزر، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170023,"Peppers, sweet, green, frozen, chopped, boiled, drained, without salt",فلفل، حلو، أخضر، مجمد، مقطع، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170026,"Potatoes, flesh and skin, raw",بطاطس، اللب مع القشرة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170028,"Potatoes, white, flesh and skin, raw",بطاطس، أبيض، اللب مع القشرة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170029,"Potatoes, red, flesh and skin, raw",بطاطس، أحمر، اللب مع القشرة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170033,"Potatoes, baked, flesh, without salt",بطاطس، مخبوز، اللب، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170049,"Potatoes, frozen, whole, cooked, boiled, drained, without salt",بطاطس، مجمد، كامل، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170058,"Turnips, cooked, boiled, drained, without salt",لفت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170060,"Turnips, frozen, cooked, boiled, drained, without salt",لفت، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170061,"Turnip greens, raw",ورق اللفت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170068,"Watercress, raw",رشاد الماء، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170071,"Yam, raw",يام، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170086,"Beans, pinto, mature seeds, sprouted, raw",فاصوليا، بينتو، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170087,"Beans, pinto, mature seeds, sprouted, cooked, boiled, drained, without salt",فاصوليا، بينتو، بذور ناضجة، منبت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170093,"Potatoes, baked, flesh and skin, without salt",بطاطس، مخبوز، اللب مع القشرة، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170096,"Tomatoes, yellow, raw",طماطم، أصفر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170104,"Peas, green, canned, no salt added, drained solids",بسلة، أخضر، معلب، بدون ملح مضاف، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170108,"Peppers, sweet, red, raw",فلفل، حلو، أحمر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170110,"Peppers, sweet, red, cooked, boiled, drained, without salt",فلفل، حلو، أحمر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170150,"Seeds, sesame seeds, whole, dried",سمسم، كامل، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170154,"Seeds, sunflower seed kernels, toasted, without salt",بذور عباد الشمس، محمص، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170162,"Nuts, cashew nuts, raw",كاجو، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170167,"Nuts, chestnuts, european, dried, peeled",كستناء، أوروبي، مجفف، مقشر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170169,"Nuts, coconut meat, raw",جوز الهند (لب)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170170,"Nuts, coconut meat, dried (desiccated), not sweetened",جوز الهند (لب)، مجفف، غير محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170178,"Nuts, macadamia nuts, raw",مكاديميا، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170182,"Nuts, pecans",بيكان,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170184,"Nuts, pistachio nuts, raw",فستق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170186,"Nuts, walnuts, black, dried",عين جمل (جوز)، أسود، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170187,"Nuts, walnuts, english",عين جمل (جوز)، إنجليزي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170190,"Nuts, chestnuts, european, roasted",كستناء، أوروبي، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170196,"Beef, variety meats and by-products, tongue, raw",لحم بقري، أحشاء ومخلفات، لسان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170271,"Chocolate, dark, 45- 59% cacao solids",شوكولاتة، داكنة 45-59% كاكاو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170272,"Chocolate, dark, 60-69% cacao solids",شوكولاتة، داكنة 60-69% كاكاو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170273,"Chocolate, dark, 70-85% cacao solids",شوكولاتة، داكنة 70-85% كاكاو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170287,"Bulgur, cooked",برغل، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170290,"Corn flour, whole-grain, yellow",دقيق ذرة ناعم، حبوب كاملة، أصفر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170375,"Beet greens, raw",ورق الشمندر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170376,"Beet greens, cooked, boiled, drained, without salt",ورق الشمندر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170377,"Broadbeans, immature seeds, raw",فول، بذور غير ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170378,"Broadbeans, immature seeds, cooked, boiled, drained, without salt",فول، بذور غير ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170379,"Broccoli, raw",بروكلي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170383,"Brussels sprouts, raw",كرنب بروكسل، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170393,"Carrots, raw",جزر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170394,"Carrots, cooked, boiled, drained, without salt",جزر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170397,"Cauliflower, cooked, boiled, drained, without salt",قرنبيط، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170399,"Cauliflower, frozen, cooked, boiled, drained, without salt",قرنبيط، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170400,"Celeriac, raw",كرفس جذري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170401,"Chard, swiss, cooked, boiled, drained, without salt",سلق، سويسري، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170406,"Collards, raw",كرنب أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170407,"Collards, cooked, boiled, drained, without salt",كرنب أخضر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170411,"Onions, frozen, chopped, cooked, boiled, drained, without salt",بصل، مجمد، مقطع، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170413,"Onions, frozen, whole, cooked, boiled, drained, without salt",بصل، مجمد، كامل، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170416,"Parsley, fresh",بقدونس، طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170417,"Parsnips, raw",جزر أبيض (بقدونس جذري)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170419,"Peas, green, raw",بسلة، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170420,"Peas, green, cooked, boiled, drained, without salt",بسلة، أخضر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170422,"Peas, mature seeds, sprouted, raw",بسلة، بذور ناضجة، منبت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170423,"Peas, mature seeds, sprouted, cooked, boiled, drained, without salt",بسلة، بذور ناضجة، منبت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170427,"Peppers, sweet, green, raw",فلفل، حلو، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170428,"Peppers, sweet, green, cooked, boiled, drained, without salt",فلفل، حلو، أخضر، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170434,"Potatoes, white, flesh and skin, baked",بطاطس، أبيض، اللب مع القشرة، مخبوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170435,"Potatoes, red, flesh and skin, baked",بطاطس، أحمر، اللب مع القشرة، مخبوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170444,"Potatoes, canned, drained solids",بطاطس، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170456,"Tomatoes, green, raw",طماطم، أخضر، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170465,"Turnips, raw",لفت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170466,"Turnip greens, cooked, boiled, drained, without salt",ورق اللفت، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170469,"Turnip greens, frozen, cooked, boiled, drained, without salt",ورق اللفت، مجمد، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170491,"Carrot juice, canned",عصير جزر، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170499,"Shallots, raw",شالوت، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170500,"Carrot, dehydrated",جزر، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170554,"Seeds, chia seeds, dried",بذور الشيا، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170556,"Seeds, pumpkin and squash seed kernels, dried",بذور القرع، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170557,"Seeds, pumpkin and squash seed kernels, roasted, without salt",بذور القرع، محمص بالفرن، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170562,"Seeds, sunflower seed kernels, dried",بذور عباد الشمس، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170563,"Seeds, sunflower seed kernels, dry roasted, without salt",بذور عباد الشمس، محمص جاف، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170564,"Seeds, sunflower seed kernels, oil roasted, without salt",بذور عباد الشمس، محمص بالزيت، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170567,"Nuts, almonds",لوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170568,"Nuts, almonds, blanched",لوز، مقشر بالسلق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170575,"Nuts, chestnuts, european, raw, peeled",كستناء، أوروبي، نيء، مقشر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170579,"Nuts, coconut meat, dried (desiccated), toasted",جوز الهند (لب)، مجفف، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170581,"Nuts, hazelnuts or filberts",بندق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170582,"Nuts, hazelnuts or filberts, blanched",بندق، مقشر بالسلق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170591,"Nuts, pine nuts, dried",صنوبر، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170598,"Beef, variety meats and by-products, tongue, cooked, simmered",لحم بقري، أحشاء ومخلفات، لسان، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170599,"Beef, variety meats and by-products, tripe, raw",لحم بقري، أحشاء ومخلفات، كرشة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170659,"Ice creams, vanilla, fat free",آيس كريم، فانيليا، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170685,"Buckwheat groats, roasted, dry",حنطة سوداء، محمص بالفرن، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170686,"Buckwheat groats, roasted, cooked",حنطة سوداء، محمص بالفرن، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170688,"Bulgur, dry",برغل، جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170844,"Cheese, monterey",جبن، مونتيري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170845,"Cheese, mozzarella, whole milk",جبن، موزاريلا، كامل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170850,"Cheese, provolone",جبن، بروفولون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170851,"Cheese, ricotta, whole milk",جبن، ريكوتا، كامل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170855,"Cheese, pasteurized process, swiss",جبن، مصنع مبستر، سويسري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170858,"Cream, fluid, light whipping",كريمة، سائل، خفيفة للخفق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170859,"Cream, fluid, heavy whipping",كريمة، سائل، دسمة للخفق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170865,"Dessert topping, powdered",توبينج حلوى، بودرة (سكر ناعم),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170872,"Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",حليب، دسم 1%، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170876,"Milk, dry, whole, with added vitamin D",حليب، جاف، كامل، مع فيتامين د,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170878,"Milk, canned, evaporated, nonfat, with added vitamin A and vitamin D",حليب، معلب، مبخر، خالي الدسم، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170881,"Milk, chocolate, lowfat, with added vitamin A and vitamin D",حليب، شوكولاتة، قليل الدسم، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170882,"Milk, sheep, fluid",حليب، حليب ضأن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170887,"Yogurt, plain, skim milk",زبادي، سادة، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170893,"Egg, whole, raw, frozen, salted, pasteurized",بيض، كامل، نيء، مجمد، مملح، مبستر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170901,"Yogurt, Greek, strawberry, nonfat",زبادي، يوناني، فراولة، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170902,"Yogurt, Greek, vanilla, nonfat",زبادي، يوناني، فانيليا، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170903,"Yogurt, Greek, plain, lowfat",زبادي، يوناني، سادة، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170905,"Yogurt, Greek, fruit, whole milk",زبادي، يوناني، فاكهة، كامل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170907,"Yogurt, Greek, vanilla, lowfat",زبادي، يوناني، فانيليا، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170917,"Spices, bay leaf",ورق الغار,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170919,"Spices, cardamom",هيل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170922,"Spices, coriander seed",كزبرة (بذور),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170923,"Spices, cumin seed",كمون (بذور),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170924,"Spices, curry powder",مسحوق الكاري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170926,"Spices, ginger, ground",زنجبيل، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170929,"Spices, mustard seed, ground",خردل (بذور)، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170930,"Spices, parsley, dried",بقدونس، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170931,"Spices, pepper, black",فلفل أسود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170934,"Spices, saffron",زعفران,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170935,"Spices, sage, ground",مريمية، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,170938,"Spices, thyme, dried",زعتر (ثايم)، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171015,"Oil, palm",زيت، نخيل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171016,"Oil, sesame, salad or cooking",زيت، سمسم، للسلطة والطبخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171024,"Oil, cottonseed, salad or cooking",زيت، بذرة القطن، للسلطة والطبخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171025,"Oil, sunflower, linoleic, (approx. 65%)",زيت، عباد الشمس,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171028,"Oil, grapeseed",زيت، بذور العنب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171030,"Oil, walnut",زيت، جوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171031,"Oil, almond",زيت، لوز,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171051,"Chicken, broilers or fryers, meat and skin, cooked, stewed",دجاج، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171052,"Chicken, broilers or fryers, meat only, raw",دجاج، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171053,"Chicken, broilers or fryers, meat only, cooked, fried",دجاج، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171054,"Chicken, broilers or fryers, meat only, cooked, roasted",دجاج، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171055,"Chicken, broilers or fryers, skin only, cooked, roasted",دجاج، الجلد فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171056,"Chicken, broilers or fryers, skin only, cooked, stewed",دجاج، الجلد فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171057,"Chicken, broilers or fryers, giblets, raw",دجاج، حوائج (قوانص)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171058,"Chicken, broilers or fryers, giblets, cooked, fried",دجاج، حوائج (قوانص)، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171059,"Chicken, heart, all classes, cooked, simmered",دجاج، قلب، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171060,"Chicken, liver, all classes, raw",دجاج، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171061,"Chicken, liver, all classes, cooked, simmered",دجاج، كبد، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171071,"Chicken, broilers or fryers, back, meat and skin, cooked, roasted",دجاج، ظهر، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171072,"Chicken, broilers or fryers, back, meat and skin, cooked, stewed",دجاج، ظهر، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171073,"Chicken, broilers or fryers, back, meat only, raw",دجاج، ظهر، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171074,"Chicken, broilers or fryers, back, meat only, cooked, fried",دجاج، ظهر، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171075,"Chicken, broilers or fryers, breast, meat and skin, cooked, roasted",دجاج، صدر، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171076,"Chicken, broilers or fryers, breast, meat and skin, cooked, stewed",دجاج، صدر، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171078,"Chicken, broilers or fryers, breast, meat only, cooked, fried",دجاج، صدر، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171081,"Turkey, whole, meat and skin, raw",ديك رومي، كامل، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171083,"Turkey, whole, giblets, raw",ديك رومي، كامل، حوائج (قوانص)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171084,"Turkey, whole, giblets, cooked, simmered",ديك رومي، كامل، حوائج (قوانص)، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171085,"Turkey, gizzard, all classes, raw",ديك رومي، قانصة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171086,"Turkey, whole, neck, meat only, raw",ديك رومي، كامل، رقبة، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171087,"Turkey, whole, neck, meat only, cooked, simmered",ديك رومي، كامل، رقبة، لحم فقط، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171092,"Turkey, all classes, back, meat and skin, cooked, roasted",ديك رومي، ظهر، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171093,"Turkey, all classes, breast, meat and skin, raw",ديك رومي، صدر، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171094,"Turkey, all classes, wing, meat and skin, cooked, roasted",ديك رومي، جناح، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171096,"Turkey, whole, back, meat only, raw",ديك رومي، كامل، ظهر، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171097,"Turkey, whole, back, meat only, cooked, roasted",ديك رومي، كامل، ظهر، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171098,"Turkey, whole, breast, meat only, raw",ديك رومي، كامل، صدر، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171116,"Chicken, ground, raw",دجاج، مطحون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171241,"Cheese, gouda",جبن، جودا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171243,"Cheese, limburger",جبن، ليمبورجر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171245,"Cheese, muenster",جبن، مونستر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171247,"Cheese, parmesan, grated",جبن، بارميزان، مبشور,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171249,"Cheese, romano",جبن، رومانو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171251,"Cheese, swiss",جبن، سويسري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171255,"Cream, fluid, half and half",كريمة، سائل، نصف حليب ونصف كريمة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171263,"Cream substitute, powdered",بديل الكريمة، بودرة (سكر ناعم),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171265,"Milk, whole, 3.25% milkfat, with added vitamin D",حليب، كامل الدسم 3.25%، مع فيتامين د,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171267,"Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",حليب، قليل الدسم 2%، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171272,"Milk, dry, nonfat, instant, with added vitamin A and vitamin D",حليب، جاف، خالي الدسم، سريع التحضير، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171274,"Milk, buttermilk, dried",حليب، لبن رايب (بتر ميلك)، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171275,"Milk, canned, condensed, sweetened",حليب، معلب، مكثف، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171278,"Milk, goat, fluid, with added vitamin D",حليب، ماعز، سائل، مع فيتامين د,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171282,"Whey, sweet, fluid",مصل اللبن، حلو، سائل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171283,"Whey, sweet, dried",مصل اللبن، حلو، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171284,"Yogurt, plain, whole milk",زبادي، سادة، كامل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171287,"Egg, whole, raw, fresh",بيض، كامل، نيء طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171300,"Yogurt, Greek, strawberry, lowfat",زبادي، يوناني، فراولة، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171303,"Milk, chocolate, fat free, with added vitamin A and vitamin D",حليب، شوكولاتة، خالي الدسم، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171304,"Yogurt, Greek, plain, whole milk",زبادي، يوناني، سادة، كامل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171308,"Cream, half and half, lowfat",كريمة، نصف حليب ونصف كريمة، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171316,"Spices, anise seed",يانسون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171317,"Spices, basil, dried",ريحان، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171319,"Spices, chili powder",مسحوق الفلفل الحار,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171320,"Spices, cinnamon, ground",قرفة، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171321,"Spices, cloves, ground",قرنفل، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171322,"Spices, dill weed, dried",شبت، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171323,"Spices, fennel seed",شمر (بذور),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171325,"Spices, garlic powder",ثوم بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171326,"Spices, nutmeg, ground",جوزة الطيب، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171327,"Spices, onion powder",بصل بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171328,"Spices, oregano, dried",أوريجانو، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171329,"Spices, paprika",بابريكا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171330,"Spices, poppy seed",خشخاش,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171333,"Spices, rosemary, dried",روزماري، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171401,Lard,شحم خنزير,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171410,"Oil, peanut, salad or cooking",زيت، فول سوداني، للسلطة والطبخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171411,"Oil, soybean, salad or cooking",زيت، صويا، للسلطة والطبخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171412,"Oil, coconut",زيت، جوز الهند,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171413,"Oil, olive, salad or cooking",زيت، زيتون، للسلطة والطبخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171447,"Chicken, broilers or fryers, meat and skin, raw",دجاج، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171450,"Chicken, broilers or fryers, meat and skin, cooked, roasted",دجاج، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171451,"Chicken, broilers or fryers, meat only, cooked, stewed",دجاج، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171452,"Chicken, broilers or fryers, skin only, raw",دجاج، الجلد فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171455,"Chicken, broilers or fryers, giblets, cooked, simmered",دجاج، حوائج (قوانص)، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171456,"Chicken, gizzard, all classes, raw",دجاج، قانصة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171457,"Chicken, gizzard, all classes, cooked, simmered",دجاج، قانصة، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171458,"Chicken, heart, all classes, raw",دجاج، قلب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171469,"Chicken, broilers or fryers, back, meat and skin, raw",دجاج، ظهر، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171472,"Chicken, broilers or fryers, back, meat only, cooked, roasted",دجاج، ظهر، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171473,"Chicken, broilers or fryers, back, meat only, cooked, stewed",دجاج، ظهر، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171474,"Chicken, broilers or fryers, breast, meat and skin, raw",دجاج، صدر، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171477,"Chicken, broilers or fryers, breast, meat only, cooked, roasted",دجاج، صدر، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171478,"Chicken, broilers or fryers, breast, meat only, cooked, stewed",دجاج، صدر، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171479,"Turkey, whole, meat and skin, cooked, roasted",ديك رومي، كامل، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171480,"Turkey, whole, meat only, raw",ديك رومي، كامل، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171481,"Turkey, whole, meat only, cooked, roasted",ديك رومي، كامل، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171483,"Turkey, all classes, gizzard, cooked, simmered",ديك رومي، قانصة، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171484,"Turkey, all classes, heart, raw",ديك رومي، قلب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171485,"Turkey, all classes, heart, cooked, simmered",ديك رومي، قلب، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171486,"Turkey, all classes, liver, raw",ديك رومي، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171487,"Turkey, all classes, liver, cooked, simmered",ديك رومي، كبد، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171492,"Turkey, all classes, breast, meat and skin, cooked, roasted",ديك رومي، صدر، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171493,"Turkey, all classes, leg, meat and skin, raw",ديك رومي، ساق كاملة، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171494,"Turkey, all classes, leg, meat and skin, cooked, roasted",ديك رومي، ساق كاملة، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171495,"Turkey, all classes, wing, meat and skin, raw",ديك رومي، جناح، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171496,"Turkey, whole, breast, meat only, cooked, roasted",ديك رومي، كامل، صدر، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171497,"Turkey, whole, wing, meat only, raw",ديك رومي، كامل، جناح، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171498,"Turkey, whole, wing, meat only, cooked, roasted",ديك رومي، كامل، جناح، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171505,"Turkey, Ground, raw",ديك رومي، مطحون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171506,"Turkey, Ground, cooked",ديك رومي، مطحون، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171513,"Chicken patty, frozen, cooked",برجر دجاج، مجمد، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171689,"Apples, raw, without skin",تفاح، نيء، بدون قشرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171696,"Applesauce, canned, sweetened, without salt",صلصة التفاح، معلب، محلى، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171697,"Apricots, raw",مشمش، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171703,"Apricots, frozen, sweetened",مشمش، مجمد، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171705,"Avocados, raw, all commercial varieties",أفوكادو، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171710,"Blackberries, frozen, unsweetened",توت أسود، مجمد، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171711,"Blueberries, raw",توت أزرق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171719,"Cherries, sweet, raw",كرز، حلو، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171722,"Cranberries, raw",توت بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171790,"Beef, ground, 95% lean meat / 5% fat, raw",لحم بقري، مطحون، 95% لحم / 5% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171791,"Beef, ground, 95% lean meat / 5% fat, patty, cooked, broiled",لحم بقري، مطحون، 95% لحم / 5% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171797,"Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled",لحم بقري، مطحون، 80% لحم / 20% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171849,"Bread, cinnamon",خبز، قرفة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171850,"Bread, wheat, sprouted",خبز، قمح، منبت,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171851,"Bread, wheat, sprouted, toasted",خبز، قمح، منبت، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171869,"Beverages, carbonated, tonic water",مشروبات، غازي، مياه تونيك,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171881,"Beverages, coffee, brewed, breakfast blend",مشروبات، قهوة مُحضَّرة، مزيج الفطور,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171891,"Beverages, coffee, brewed, espresso, restaurant-prepared",مشروبات، قهوة مُحضَّرة، إسبريسو، محضر في مطعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171893,"Beverages, coffee, instant, regular, powder",مشروبات، قهوة، سريع التحضير، عادي، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171910,"Beverages, tea, green, brewed, decaffeinated",مشروبات، شاي، أخضر، مُحضَّر، منزوع الكافيين,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171911,"Beverages, tea, green, ready to drink, unsweetened",مشروبات، شاي، أخضر، جاهز للشرب، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171917,"Beverages, tea, green, brewed, regular",مشروبات، شاي، أخضر، مُحضَّر، عادي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171942,"Beverages, rice milk, unsweetened",مشروبات، حليب الأرز، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171946,"Beverages, tea, hibiscus, brewed",مشروبات، شاي، كركديه، مُحضَّر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171948,"Fish, bass, striped, raw",سمك، قاروص، مخطط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171952,"Fish, carp, raw",سمك، مبروك، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171955,"Fish, cod, Atlantic, raw",سمك، قد، أطلسي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171956,"Fish, cod, Atlantic, cooked, dry heat",سمك، قد، أطلسي، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171962,"Fish, grouper, mixed species, raw",سمك، هامور، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171963,"Fish, grouper, mixed species, cooked, dry heat",سمك، هامور، أنواع مختلفة، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171964,"Fish, haddock, raw",سمك، حدوق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171966,"Crustaceans, crab, blue, canned",قشريات، سلطعون (كابوريا)، أزرق، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171972,"Crustaceans, shrimp, mixed species, canned",قشريات، جمبري، أنواع مختلفة، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171975,"Mollusks, clam, mixed species, cooked, moist heat",رخويات، محار، أنواع مختلفة، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171976,"Mollusks, clam, mixed species, canned, drained solids",رخويات، محار، أنواع مختلفة، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171977,"Mollusks, clam, mixed species, canned, liquid",رخويات، محار، أنواع مختلفة، معلب، سائل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171982,"Mollusks, squid, mixed species, cooked, fried",رخويات، حبار (كاليماري)، أنواع مختلفة، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171986,"Fish, tuna, light, canned in water, without salt, drained solids",سمك، تونة، خفيف، معلب في ماء، بدون ملح، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171987,"Fish, tuna, white, canned in oil, without salt, drained solids",سمك، تونة، أبيض، معلب في زيت، بدون ملح، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171988,"Fish, tuna, white, canned in water, without salt, drained solids",سمك، تونة، أبيض، معلب في ماء، بدون ملح، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,171998,"Fish, salmon, Atlantic, wild, cooked, dry heat",سمك، سلمون، أطلسي، بري، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172004,"Fish, trout, mixed species, cooked, dry heat",سمك، ترويت، أنواع مختلفة، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172005,"Fish, tuna, skipjack, fresh, cooked, dry heat",سمك، تونة، سكيب جاك، طازج، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172006,"Fish, tuna, yellowfin, fresh, cooked, dry heat",سمك، تونة، ييلوفين، طازج، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172175,"Cheese, blue",جبن، أزرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172177,"Cheese, brie",جبن، بري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172178,"Cheese, camembert",جبن، كممبير,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172179,"Cheese, cottage, creamed, large or small curd",جبن، كوتيج، مقشود (بالكريمة)، حبيبات كبيرة أو صغيرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172182,"Cheese, cottage, lowfat, 2% milkfat",جبن، كوتيج، قليل الدسم، دسم 2%,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172183,"Egg, white, raw, fresh",بيض، بياض، نيء طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172184,"Egg, yolk, raw, fresh",بيض، صفار، نيء طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172185,"Egg, whole, cooked, omelet",بيض، كامل، مطبوخ، أومليت,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172186,"Egg, whole, cooked, poached",بيض، كامل، مطبوخ، مسلوق (بوشيه),medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172187,"Egg, whole, cooked, scrambled",بيض، كامل، مطبوخ، سكرامبل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172188,"Egg, whole, dried",بيض، كامل، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172195,"Milk, dry, nonfat, regular, with added vitamin A and vitamin D",حليب، جاف، خالي الدسم، عادي، مع فيتامين أ ود,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172197,"Cheese, goat, hard type",جبن، ماعز، صلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172203,"Egg, white, raw, frozen, pasteurized",بيض، بياض، نيء، مجمد، مبستر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172204,"Egg, white, dried",بيض، بياض، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172207,"Cheese, cream, fat free",جبن، كريمي، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172212,"Cream, half and half, fat free",كريمة، نصف حليب ونصف كريمة، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172215,"Cheese, provolone, reduced fat",جبن، بروفولون، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172225,"Milk, buttermilk, fluid, whole",حليب، لبن رايب (بتر ميلك)، سائل، كامل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172231,"Spices, turmeric, ground",كركم، مطحون,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172232,"Basil, fresh",ريحان، طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172233,"Dill weed, fresh",شبت، طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172239,"Spearmint, dried",نعناع، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172336,"Oil, canola",زيت، كانولا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172344,"Butter, light, stick, without salt",زبدة، خفيف، قالب، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172373,"Chicken, broilers or fryers, drumstick, meat and skin, raw",دجاج، ساق، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172375,"Chicken, broilers or fryers, drumstick, meat only, cooked, fried",دجاج، ساق، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172377,"Chicken, broilers or fryers, drumstick, meat only, cooked, stewed",دجاج، ساق، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172378,"Chicken, broilers or fryers, leg, meat and skin, raw",دجاج، ساق كاملة، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172379,"Chicken, broilers or fryers, leg, meat only, cooked, fried",دجاج، ساق كاملة، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172380,"Chicken, broilers or fryers, leg, meat only, cooked, roasted",دجاج، ساق كاملة، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172381,"Chicken, broilers or fryers, leg, meat only, cooked, stewed",دجاج، ساق كاملة، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172382,"Chicken, broilers or fryers, neck, meat and skin, raw",دجاج، رقبة، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172383,"Chicken, broilers or fryers, neck, meat only, cooked, fried",دجاج، رقبة، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172384,"Chicken, broilers or fryers, neck, meat only, cooked, simmered",دجاج، رقبة، لحم فقط، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172385,"Chicken, broilers or fryers, thigh, meat and skin, raw",دجاج، فخذ، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172387,"Chicken, broilers or fryers, thigh, meat only, cooked, fried",دجاج، فخذ، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172388,"Chicken, broilers or fryers, thigh, meat only, cooked, roasted",دجاج، فخذ، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172389,"Chicken, broilers or fryers, thigh, meat only, cooked, stewed",دجاج، فخذ، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172390,"Chicken, broilers or fryers, wing, meat and skin, raw",دجاج، جناح، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172391,"Chicken, broilers or fryers, wing, meat only, cooked, fried",دجاج، جناح، لحم فقط، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172392,"Chicken, broilers or fryers, wing, meat only, cooked, roasted",دجاج، جناح، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172393,"Chicken, broilers or fryers, wing, meat only, cooked, stewed",دجاج، جناح، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172395,"Chicken, roasting, meat only, cooked, roasted",دجاج، للشوي، لحم فقط، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172396,"Chicken, roasting, giblets, raw",دجاج، للشوي، حوائج (قوانص)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172397,"Chicken, roasting, giblets, cooked, simmered",دجاج، للشوي، حوائج (قوانص)، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172400,"Chicken, stewing, meat and skin, raw",دجاج، للتسوية، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172401,"Chicken, stewing, meat and skin, cooked, stewed",دجاج، للتسوية، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172402,"Chicken, stewing, meat only, raw",دجاج، للتسوية، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172403,"Chicken, stewing, meat only, cooked, stewed",دجاج، للتسوية، لحم فقط، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172415,"Goose, liver, raw",إوز، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172418,"Quail, meat and skin, raw",سمان، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172419,"Quail, meat only, raw",سمان، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172420,"Lentils, raw",عدس، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172421,"Lentils, mature seeds, cooked, boiled, without salt",عدس، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172430,"Peanuts, all types, raw",فول سوداني، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172440,"Soybeans, mature seeds, roasted, salted",فول صويا، بذور ناضجة، محمص بالفرن، مملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172441,"Soybeans, mature seeds, dry roasted",فول صويا، بذور ناضجة، محمص جاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172451,"Tofu, fried",توفو، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172467,"Tempeh, cooked",تمبيه، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172469,"Peanut butter, chunk style, without salt",زبدة الفول السوداني، بقطع، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172470,"Peanut butter, smooth style, without salt",زبدة الفول السوداني، ناعمة، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172489,"Lamb, loin, separable lean and fat, trimmed to 1/4"" fat, choice, cooked, broiled",لحم ضأن، قطعة الخاصرة، لحم ودهن، مشذب إلى 1/4 بوصة دهن، درجة تشويس، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172490,"Lamb, loin, separable lean and fat, trimmed to 1/4"" fat, choice, cooked, roasted",لحم ضأن، قطعة الخاصرة، لحم ودهن، مشذب إلى 1/4 بوصة دهن، درجة تشويس، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172525,"Lamb, variety meats and by-products, brain, raw",لحم ضأن، أحشاء ومخلفات، مخ، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172526,"Lamb, variety meats and by-products, brain, cooked, braised",لحم ضأن، أحشاء ومخلفات، مخ، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172527,"Lamb, variety meats and by-products, heart, raw",لحم ضأن، أحشاء ومخلفات، قلب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172528,"Lamb, variety meats and by-products, heart, cooked, braised",لحم ضأن، أحشاء ومخلفات، قلب، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172529,"Veal, variety meats and by-products, heart, raw",لحم عجل، أحشاء ومخلفات، قلب، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172530,"Veal, variety meats and by-products, heart, cooked, braised",لحم عجل، أحشاء ومخلفات، قلب، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172531,"Lamb, variety meats and by-products, liver, raw",لحم ضأن، أحشاء ومخلفات، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172532,"Lamb, variety meats and by-products, liver, cooked, braised",لحم ضأن، أحشاء ومخلفات، كبد، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172533,"Lamb, variety meats and by-products, liver, cooked, pan-fried",لحم ضأن، أحشاء ومخلفات، كبد، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172534,"Veal, variety meats and by-products, liver, raw",لحم عجل، أحشاء ومخلفات، كبد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172535,"Veal, variety meats and by-products, liver, cooked, braised",لحم عجل، أحشاء ومخلفات، كبد، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172544,"Lamb, ground, cooked, broiled",لحم ضأن، مطحون، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172673,"Bread, egg",خبز، بيض,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172674,"Bread, egg, toasted",خبز، بيض، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172684,"Bread, rye",خبز، جاودار,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172685,"Bread, rye, toasted",خبز، جاودار، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172686,"Bread, wheat",خبز، قمح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172687,"Bread, wheat, toasted",خبز، قمح، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172688,"Bread, whole-wheat, commercially prepared",خبز، قمح كامل، جاهز تجاريًا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172689,"Bread, whole-wheat, commercially prepared, toasted",خبز، قمح كامل، جاهز تجاريًا، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172749,"Crackers, whole-wheat",كراكرز، قمح كامل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172753,"Danish pastry, cinnamon, enriched",معجنات دنماركية، قرفة، مدعم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172761,"Muffins, English, wheat",مافن، إنجليزي، قمح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172762,"Muffins, English, whole-wheat",مافن، إنجليزي، قمح كامل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172829,"Quail, breast, meat only, raw",سمان، صدر، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,172847,"Turkey, ground, fat free, raw",ديك رومي، مطحون، خالي الدسم، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173021,"Figs, raw",تين، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173039,"Grapefruit juice, white, raw",عصير جريب فروت، أبيض، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173045,"Guavas, strawberry, raw",جوافة، فراولة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173110,"Beef, ground, 93% lean meat / 7% fat, raw",لحم بقري، مطحون، 93% لحم / 7% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173212,"Beverages, tea, black, ready to drink, decaffeinated",مشروبات، شاي، أسود، جاهز للشرب، منزوع الكافيين,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173230,"Beverages, tea, instant, unsweetened, powder",مشروبات، شاي، سريع التحضير، غير محلاة، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173410,"Butter, salted",زبدة، مملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173416,"Cheese, colby",جبن، كولبي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173417,"Cheese, cottage, lowfat, 1% milkfat",جبن، كوتيج، قليل الدسم، دسم 1%,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173418,"Cheese, cream",جبن، كريمي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173419,"Cheese, edam",جبن، إيدام,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173420,"Cheese, feta",جبن، فيتا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173421,"Egg, yolk, raw, frozen, pasteurized",بيض، صفار، نيء، مجمد، مبستر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173423,"Egg, whole, cooked, fried",بيض، كامل، مطبوخ، مقلي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173424,"Egg, whole, cooked, hard-boiled",بيض، كامل، مطبوخ، مسلوق جيدًا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173428,"Egg, yolk, dried",بيض، صفار، مجفف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173429,"Egg substitute, powder",بديل البيض، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173430,"Butter, without salt",زبدة، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173433,"Cheese, goat, semisoft type",جبن، ماعز، شبه طري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173435,"Cheese, goat, soft type",جبن، ماعز، طري,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173436,"Egg, yolk, raw, frozen, salted, pasteurized",بيض، صفار، نيء، مجمد، مملح، مبستر,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173442,"Sour cream, reduced fat",كريمة حامضة، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173443,"Sour cream, light",كريمة حامضة، خفيف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173444,"Sour cream, fat free",كريمة حامضة، خالي الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173475,"Spearmint, fresh",نعناع، طازج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173573,"Oil, avocado",زيت، أفوكادو,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173576,"Oil, oat",زيت، شوفان,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173612,"Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted",دجاج، ساق، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173613,"Chicken, broilers or fryers, drumstick, meat and skin, cooked, stewed",دجاج، ساق، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173617,"Chicken, broilers or fryers, leg, meat and skin, cooked, roasted",دجاج، ساق كاملة، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173618,"Chicken, broilers or fryers, leg, meat and skin, cooked, stewed",دجاج، ساق كاملة، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173619,"Chicken, broilers or fryers, leg, meat only, raw",دجاج، ساق كاملة، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173623,"Chicken, broilers or fryers, neck, meat only, raw",دجاج، رقبة، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173625,"Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted",دجاج، فخذ، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173626,"Chicken, broilers or fryers, thigh, meat and skin, cooked, stewed",دجاج، فخذ، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173630,"Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",دجاج، جناح، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173631,"Chicken, broilers or fryers, wing, meat and skin, cooked, stewed",دجاج، جناح، لحم مع الجلد، مطبوخ، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173632,"Chicken, broilers or fryers, wing, meat only, raw",دجاج، جناح، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173635,"Chicken, roasting, meat and skin, cooked, roasted",دجاج، للشوي، لحم مع الجلد، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173636,"Chicken, roasting, meat only, raw",دجاج، للشوي، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173641,"Chicken, stewing, giblets, raw",دجاج، للتسوية، حوائج (قوانص)، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173642,"Chicken, stewing, giblets, cooked, simmered",دجاج، للتسوية، حوائج (قوانص)، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173647,"Beverages, water, tap, drinking",مشروبات، ماء، الصنبور، للشرب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173669,"Fish, herring, Pacific, raw",سمك، رنجة، باسيفيك، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173678,"Fish, perch, mixed species, raw",سمك، فرخ، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173679,"Fish, perch, mixed species, cooked, dry heat",سمك، فرخ، أنواع مختلفة، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173686,"Fish, salmon, Atlantic, wild, raw",سمك، سلمون، أطلسي، بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173694,"Fish, sea bass, mixed species, cooked, dry heat",سمك، قاروص، أنواع مختلفة، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173697,"Fish, shark, mixed species, raw",سمك، قرش، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173698,"Fish, snapper, mixed species, raw",سمك، سنابر، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173699,"Fish, snapper, mixed species, cooked, dry heat",سمك، سنابر، أنواع مختلفة، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173703,"Fish, swordfish, raw",سمك، أبو سيف، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173704,"Fish, swordfish, cooked, dry heat",سمك، أبو سيف، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173706,"Fish, tuna, fresh, bluefin, raw",سمك، تونة، طازج، بلوفين، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173707,"Fish, tuna, fresh, bluefin, cooked, dry heat",سمك، تونة، طازج، بلوفين، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173708,"Fish, tuna, light, canned in oil, drained solids",سمك، تونة، خفيف، معلب في زيت، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173714,"Fish, catfish, channel, wild, cooked, dry heat",سمك، سلور (كاتفيش)، قناة، بري، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173717,"Fish, trout, rainbow, farmed, raw",سمك، ترويت، قوس قزح، مستزرع، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173718,"Fish, trout, rainbow, farmed, cooked, dry heat",سمك، ترويت، قوس قزح، مستزرع، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173725,"Fish, pollock, Alaska, raw",سمك، بولوك، ألاسكا، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173726,"Fish, pollock, Alaska, cooked",سمك، بولوك، ألاسكا، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173734,"Beans, black, mature seeds, raw",فاصوليا، أسود، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173735,"Beans, black, mature seeds, cooked, boiled, without salt",فاصوليا، أسود، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173740,"Beans, kidney, all types, mature seeds, cooked, boiled, without salt",فاصوليا، كلى (أحمر)، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173741,"Beans, kidney, all types, mature seeds, canned",فاصوليا، كلى (أحمر)، بذور ناضجة، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173744,"Beans, kidney, red, mature seeds, raw",فاصوليا، كلى (أحمر)، أحمر، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173745,"Beans, navy, mature seeds, raw",فاصوليا، بحري (نيفي)، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173746,"Beans, navy, mature seeds, cooked, boiled, without salt",فاصوليا، بحري (نيفي)، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173747,"Beans, navy, mature seeds, canned",فاصوليا، بحري (نيفي)، بذور ناضجة، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173751,"Beans, yellow, mature seeds, raw",فاصوليا، أصفر، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173752,"Beans, yellow, mature seeds, cooked, boiled, without salt",فاصوليا، أصفر، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173928,"Apples, raw, without skin, cooked, boiled",تفاح، نيء، بدون قشرة، مطبوخ، مسلوق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173944,"Bananas, raw",موز، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173946,"Blackberries, raw",توت أسود، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,173951,"Blueberries, frozen, sweetened",توت أزرق، مجمد، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174030,"Beef, ground, 90% lean meat / 10% fat, raw",لحم بقري، مطحون، 90% لحم / 10% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174031,"Beef, ground, 90% lean meat / 10% fat, patty, cooked, broiled",لحم بقري، مطحون، 90% لحم / 10% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174032,"Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled",لحم بقري، مطحون، 85% لحم / 15% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174036,"Beef, ground, 80% lean meat / 20% fat, raw",لحم بقري، مطحون، 80% لحم / 20% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174037,"Beef, ground, 75% lean meat / 25% fat, raw",لحم بقري، مطحون، 75% لحم / 25% دهن، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174038,"Beef, ground, 75% lean meat / 25% fat, patty, cooked, broiled",لحم بقري، مطحون، 75% لحم / 25% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174086,"Pancakes, plain, reduced fat",بان كيك، سادة، قليل الدسم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174122,"Beverages, Cocoa mix, powder",مشروبات، مسحوق كاكاو، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174125,"Beverages, coffee, brewed, espresso, restaurant-prepared, decaffeinated",مشروبات، قهوة مُحضَّرة، إسبريسو، محضر في مطعم، منزوع الكافيين,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174128,"Beverages, tea, green, ready-to-drink, sweetened",مشروبات، شاي، أخضر، جاهز للشرب، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174133,"Beverages, coffee, instant, decaffeinated, powder",مشروبات، قهوة، سريع التحضير، منزوع الكافيين، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174144,"Beverages, tea, black, ready to drink",مشروبات، شاي، أسود، جاهز للشرب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174156,"Beverages, tea, herb, brewed, chamomile",مشروبات، شاي، أعشاب، مُحضَّر، بابونج,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174182,"Fish, anchovy, european, raw",سمك، أنشوجة، أوروبي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174183,"Fish, anchovy, european, canned in oil, drained solids",سمك، أنشوجة، أوروبي، معلب في زيت، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174185,"Fish, carp, cooked, dry heat",سمك، مبروك، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174186,"Fish, catfish, channel, wild, raw",سمك، سلور (كاتفيش)، قناة، بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174189,"Fish, cod, Atlantic, canned, solids and liquid",سمك، قد، أطلسي، معلب، الأجزاء الصلبة والسائل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174198,"Fish, haddock, cooked, dry heat",سمك، حدوق، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174199,"Fish, haddock, smoked",سمك، حدوق، مدخن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174204,"Crustaceans, crab, blue, raw",قشريات، سلطعون (كابوريا)، أزرق، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174205,"Crustaceans, crab, blue, cooked, moist heat",قشريات، سلطعون (كابوريا)، أزرق، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174206,"Crustaceans, crayfish, mixed species, wild, raw",قشريات، كركند النهر، أنواع مختلفة، بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174207,"Crustaceans, crayfish, mixed species, wild, cooked, moist heat",قشريات، كركند النهر، أنواع مختلفة، بري، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174208,"Crustaceans, lobster, northern, raw",قشريات، استاكوزا، شمالي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174209,"Crustaceans, lobster, northern, cooked, moist heat",قشريات، استاكوزا، شمالي، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174214,"Mollusks, clam, mixed species, raw",رخويات، محار، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174219,"Mollusks, oyster, Pacific, raw",رخويات، محار، باسيفيك، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174223,"Mollusks, squid, mixed species, raw",رخويات، حبار (كاليماري)، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174227,"Fish, tuna, light, canned in oil, without salt, drained solids",سمك، تونة، خفيف، معلب في زيت، بدون ملح، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174228,"Fish, bass, striped, cooked, dry heat",سمك، قاروص، مخطط، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174233,"Fish, herring, Pacific, cooked, dry heat",سمك، رنجة، باسيفيك، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174236,"Fish, mackerel, king, cooked, dry heat",سمك، ماكريل، ملك، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174237,"Fish, pollock, Atlantic, cooked, dry heat",سمك، بولوك، أطلسي، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174250,"Mollusks, oyster, Pacific, cooked, moist heat",رخويات، محار، باسيفيك، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174256,"Mung beans, mature seeds, raw",فاصوليا مونج، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174257,"Mung beans, mature seeds, cooked, boiled, without salt",فاصوليا مونج، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174270,"Soybeans, mature seeds, raw",فول صويا، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174272,Tempeh,تمبيه,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174285,"Beans, kidney, red, mature seeds, canned, drained solids",فاصوليا، كلى (أحمر)، أحمر، بذور ناضجة، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174286,"Beans, pinto, canned, drained solids",فاصوليا، بينتو، معلب، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174300,"Soybeans, mature seeds, roasted, no salt added",فول صويا، بذور ناضجة، محمص بالفرن، بدون ملح مضاف,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174322,"Lamb, rib, separable lean and fat, trimmed to 1/4"" fat, choice, cooked, broiled",لحم ضأن، ضلع، لحم ودهن، مشذب إلى 1/4 بوصة دهن، درجة تشويس، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174323,"Lamb, rib, separable lean and fat, trimmed to 1/4"" fat, choice, cooked, roasted",لحم ضأن، ضلع، لحم ودهن، مشذب إلى 1/4 بوصة دهن، درجة تشويس، مطبوخ، محمص بالفرن,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174350,"Lamb, variety meats and by-products, brain, cooked, pan-fried",لحم ضأن، أحشاء ومخلفات، مخ، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174351,"Veal, variety meats and by-products, brain, raw",لحم عجل، أحشاء ومخلفات، مخ، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174352,"Veal, variety meats and by-products, brain, cooked, braised",لحم عجل، أحشاء ومخلفات، مخ، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174353,"Veal, variety meats and by-products, brain, cooked, pan-fried",لحم عجل، أحشاء ومخلفات، مخ، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174354,"Lamb, variety meats and by-products, kidneys, raw",لحم ضأن، أحشاء ومخلفات، كلى، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174355,"Lamb, variety meats and by-products, kidneys, cooked, braised",لحم ضأن، أحشاء ومخلفات، كلى، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174356,"Veal, variety meats and by-products, kidneys, raw",لحم عجل، أحشاء ومخلفات، كلى، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174357,"Veal, variety meats and by-products, kidneys, cooked, braised",لحم عجل، أحشاء ومخلفات، كلى، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174358,"Veal, variety meats and by-products, liver, cooked, pan-fried",لحم عجل، أحشاء ومخلفات، كبد، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174366,"Lamb, variety meats and by-products, tongue, raw",لحم ضأن، أحشاء ومخلفات، لسان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174367,"Lamb, variety meats and by-products, tongue, cooked, braised",لحم ضأن، أحشاء ومخلفات، لسان، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174368,"Veal, variety meats and by-products, tongue, raw",لحم عجل، أحشاء ومخلفات، لسان، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174369,"Veal, variety meats and by-products, tongue, cooked, braised",لحم عجل، أحشاء ومخلفات، لسان، مطبوخ، مطهو ببطء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174370,"Lamb, ground, raw",لحم ضأن، مطحون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174468,"Duck, wild, meat and skin, raw",بط، بري، لحم مع الجلد، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174469,"Duck, wild, breast, meat only, raw",بط، بري، صدر، لحم فقط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174491,"Chicken, liver, all classes, cooked, pan-fried",دجاج، كبد، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174666,"Figs, dried, stewed",تين، مجفف، مطهو بالمرق,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174679,"Grapefruit juice, white, canned, sweetened",عصير جريب فروت، أبيض، معلب، محلى,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174752,"Beef, ground, 93% lean meat / 7% fat, patty, cooked, broiled",لحم بقري، مطحون، 93% لحم / 7% دهن، قرص (برجر)، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174769,"Beef, variety meats and by-products, tripe, cooked, simmered",لحم بقري، أحشاء ومخلفات، كرشة، مطبوخ، مطهو على نار هادئة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174820,"Beverages, almond milk, chocolate, ready-to-drink",مشروبات، حليب اللوز، شوكولاتة، جاهز للشرب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174842,"Beverages, carbonated, club soda",مشروبات، غازي، صودا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174852,"Beverages, carbonated, cola, regular",مشروبات، غازي، كولا، عادي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174858,"Beverages, Lemonade, powder",مشروبات، ليموناضة، بودرة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174872,"Beverages, tea, instant, decaffeinated, unsweetened",مشروبات، شاي، سريع التحضير، منزوع الكافيين، غير محلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174879,"Veal, ground, cooked, pan-fried",لحم عجل، مطحون، مطبوخ، مقلي في المقلاة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174901,"Bagels, egg",بيجل، بيض,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174925,"Bread, white, commercially prepared, toasted",خبز، أبيض، جاهز تجاريًا، محمص,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,174985,"Crackers, wheat, regular",كراكرز، قمح، عادي,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175002,"Muffins, corn, commercially prepared",مافن، ذرة، جاهز تجاريًا,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175116,"Fish, herring, Atlantic, raw",سمك، رنجة، أطلسي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175117,"Fish, herring, Atlantic, cooked, dry heat",سمك، رنجة، أطلسي، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175118,"Fish, herring, Atlantic, pickled",سمك، رنجة، أطلسي، مخلل,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175119,"Fish, mackerel, Atlantic, raw",سمك، ماكريل، أطلسي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175120,"Fish, mackerel, Atlantic, cooked, dry heat",سمك، ماكريل، أطلسي، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175122,"Fish, mackerel, king, raw",سمك، ماكريل، ملك، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175123,"Fish, mullet, striped, raw",سمك، بوري، مخطط، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175124,"Fish, mullet, striped, cooked, dry heat",سمك، بوري، مخطط، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175129,"Fish, pollock, Atlantic, raw",سمك، بولوك، أطلسي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175139,"Fish, sardine, Atlantic, canned in oil, drained solids with bone",سمك، سردين، أطلسي، معلب في زيت، بعد التصفية مع العظم,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175142,"Fish, sea bass, mixed species, raw",سمك، قاروص، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175153,"Fish, trout, mixed species, raw",سمك، ترويت، أنواع مختلفة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175154,"Fish, trout, rainbow, wild, raw",سمك، ترويت، قوس قزح، بري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175155,"Fish, trout, rainbow, wild, cooked, dry heat",سمك، ترويت، قوس قزح، بري، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175156,"Fish, tuna, fresh, skipjack, raw",سمك، تونة، طازج، سكيب جاك، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175157,"Fish, tuna, white, canned in oil, drained solids",سمك، تونة، أبيض، معلب في زيت، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175158,"Fish, tuna, white, canned in water, drained solids",سمك، تونة، أبيض، معلب في ماء، بعد التصفية,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175159,"Fish, tuna, fresh, yellowfin, raw",سمك، تونة، طازج، ييلوفين، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175165,"Fish, catfish, channel, farmed, raw",سمك، سلور (كاتفيش)، قناة، مستزرع، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175166,"Fish, catfish, channel, farmed, cooked, dry heat",سمك، سلور (كاتفيش)، قناة، مستزرع، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175167,"Fish, salmon, Atlantic, farmed, raw",سمك، سلمون، أطلسي، مستزرع، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175168,"Fish, salmon, Atlantic, farmed, cooked, dry heat",سمك، سلمون، أطلسي، مستزرع، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175169,"Crustaceans, crayfish, mixed species, farmed, raw",قشريات، كركند النهر، أنواع مختلفة، مستزرع، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175170,"Crustaceans, crayfish, mixed species, farmed, cooked, moist heat",قشريات، كركند النهر، أنواع مختلفة، مستزرع، مطبوخ، بحرارة رطبة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175176,"Fish, tilapia, raw",سمك، بلطي، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175177,"Fish, tilapia, cooked, dry heat",سمك، بلطي، مطبوخ، بحرارة جافة,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175178,"Fish, cod, Pacific, cooked",سمك، قد، باسيفيك، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175179,"Crustaceans, shrimp, raw",قشريات، جمبري، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175180,"Crustaceans, shrimp, cooked",قشريات، جمبري، مطبوخ,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175191,"Beans, great northern, mature seeds, cooked, boiled, without salt",فاصوليا، جريت نورثرن، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175192,"Beans, great northern, mature seeds, canned",فاصوليا، جريت نورثرن، بذور ناضجة، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175193,"Beans, kidney, all types, mature seeds, raw",فاصوليا، كلى (أحمر)، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175194,"Beans, kidney, red, mature seeds, cooked, boiled, without salt",فاصوليا، كلى (أحمر)، أحمر، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175200,"Beans, pinto, mature seeds, cooked, boiled, without salt",فاصوليا، بينتو، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175202,"Beans, white, mature seeds, raw",فاصوليا، أبيض، بذور ناضجة، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175203,"Beans, white, mature seeds, cooked, boiled, without salt",فاصوليا، أبيض، بذور ناضجة، مطبوخ، مسلوق، بدون ملح,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175204,"Beans, white, mature seeds, canned",فاصوليا، أبيض، بذور ناضجة، معلب,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175290,"Veal, ground, raw",لحم عجل، مطحون، نيء,medium,AI-drafted token translation of the USDA description; needs native review
+usda_fdc,175291,"Veal, ground, cooked, broiled",لحم عجل، مطحون، مطبوخ، مشوي,medium,AI-drafted token translation of the USDA description; needs native review

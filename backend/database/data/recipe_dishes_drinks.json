@@ -1,0 +1,2546 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (tea, juices, smoothies, milk drinks, traditional and soft drinks). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "black-tea-plain",
+   "name_en": "Black tea, no milk, no sugar",
+   "name_ar": "شاي أسود سادة",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "black tea",
+    "tea",
+    "shai",
+    "chai"
+   ],
+   "aliases_ar": [
+    "شاي",
+    "شاي أسود",
+    "شاي أحمر",
+    "شاي سادة"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea brewed in tap water (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "slug": "black-tea-sugar",
+   "name_en": "Black tea, 1 tsp sugar",
+   "name_ar": "شاي أسود بسكرة (معلقة سكر)",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "black tea",
+    "tea",
+    "shai",
+    "chai"
+   ],
+   "aliases_ar": [
+    "شاي",
+    "شاي أسود",
+    "شاي أحمر",
+    "شاي سادة"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea brewed in tap water (USDA) and 4 g sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "black-tea-sugar2",
+   "name_en": "Black tea, 2 tsp sugar",
+   "name_ar": "شاي أسود سكر زيادة (معلقتين)",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "black tea",
+    "tea",
+    "shai",
+    "chai"
+   ],
+   "aliases_ar": [
+    "شاي",
+    "شاي أسود",
+    "شاي أحمر",
+    "شاي سادة"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea brewed in tap water (USDA) and 8 g sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "black-tea-milk",
+   "name_en": "Black tea, with milk, no sugar",
+   "name_ar": "شاي أسود بالحليب بدون سكر",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "black tea",
+    "tea",
+    "shai",
+    "chai"
+   ],
+   "aliases_ar": [
+    "شاي",
+    "شاي أسود",
+    "شاي أحمر",
+    "شاي بلبن"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea brewed in tap water (USDA) with whole milk",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 230
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 40
+    }
+   ]
+  },
+  {
+   "slug": "black-tea-milk-sugar",
+   "name_en": "Black tea, with milk and 1 tsp sugar",
+   "name_ar": "شاي أسود بالحليب والسكر",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "black tea",
+    "tea",
+    "shai",
+    "chai"
+   ],
+   "aliases_ar": [
+    "شاي",
+    "شاي أسود",
+    "شاي أحمر",
+    "شاي بلبن"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea brewed in tap water (USDA) with whole milk and 4 g sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 230
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "shai-koshary-strong",
+   "name_en": "Egyptian strong tea with 2 spoons of sugar (shai koshary)",
+   "name_ar": "شاي كشري (شاي تقيل)",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "shai koshary",
+    "strong tea egyptian",
+    "tea 2 spoons sugar"
+   ],
+   "aliases_ar": [
+    "شاي كشري",
+    "شاي تقيل",
+    "شاي بسكرتين"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (200 ml)",
+     "name_ar": "كباية شاي (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Strong black tea in a small glass with two heaped teaspoons of sugar (about 10 g)",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 200
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "mint-tea",
+   "name_en": "Mint tea (shai bel naana)",
+   "name_ar": "شاي بالنعناع",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "shai naanaa",
+    "mint tea sugar"
+   ],
+   "aliases_ar": [
+    "شاي بالنعناع",
+    "شاي نعناع"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (200 ml)",
+     "name_ar": "كباية (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Black tea with fresh spearmint and 1 tsp sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173475,
+     "grams": 5
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "moroccan-mint-tea",
+   "name_en": "Moroccan mint tea (sweet)",
+   "name_ar": "أتاي مغربي بالنعناع",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "atay",
+    "maghrebi tea",
+    "moroccan tea"
+   ],
+   "aliases_ar": [
+    "أتاي",
+    "شاي مغربي",
+    "شاي مغربي بالنعناع"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (150 ml)",
+     "name_ar": "كباية (150 مل)",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Green tea with plenty of mint and about 3 tsp sugar per glass",
+   "ingredients": [
+    {
+     "fdc_id": 171917,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173475,
+     "grams": 6
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "slug": "green-tea",
+   "name_en": "Green tea, unsweetened",
+   "name_ar": "شاي أخضر",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "green tea"
+   ],
+   "aliases_ar": [
+    "شاي أخضر",
+    "شاي اخضر"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Brewed green tea (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 171917,
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "slug": "green-tea-honey",
+   "name_en": "Green tea with honey",
+   "name_ar": "شاي أخضر بالعسل",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "green tea with honey"
+   ],
+   "aliases_ar": [
+    "شاي أخضر بالعسل"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Brewed green tea with 1 tsp honey",
+   "ingredients": [
+    {
+     "fdc_id": 171917,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 7
+    }
+   ]
+  },
+  {
+   "slug": "karak-chai-sweet",
+   "name_en": "Chai latte (spiced tea with milk and sugar)",
+   "name_ar": "شاي لاتيه (شاي بالتوابل)",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "chai latte",
+    "masala chai",
+    "spiced milk tea"
+   ],
+   "aliases_ar": [
+    "شاي كرك",
+    "شاي لاتيه",
+    "شاي بالحليب والتوابل"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 309
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 412
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 515
+    }
+   ],
+   "recipe_note": "Black tea, whole milk, sugar and cardamom",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 120
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170919,
+     "grams": 0.2
+    }
+   ]
+  },
+  {
+   "slug": "karkadeh-unsweetened",
+   "name_en": "Karkadeh (hibiscus tea), unsweetened",
+   "name_ar": "كركديه بدون سكر",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "hibiscus tea unsweetened",
+    "karkade",
+    "roselle drink"
+   ],
+   "aliases_ar": [
+    "كركديه",
+    "كركديه سادة",
+    "كركديه بدون سكر"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 300
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 400
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 500
+    }
+   ],
+   "recipe_note": "Brewed hibiscus tea (USDA) without sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171946,
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "slug": "karkadeh-sugar-light",
+   "name_en": "Karkadeh (hibiscus), lightly sweetened (1 tbsp sugar per glass)",
+   "name_ar": "كركديه مسكر خفيف",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "hibiscus tea sugar"
+   ],
+   "aliases_ar": [
+    "كركديه بسكر"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 255
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Hibiscus tea with 12 g sugar per 250 ml",
+   "ingredients": [
+    {
+     "fdc_id": 171946,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "slug": "karkadeh-iced",
+   "name_en": "Karkadeh over ice, sweetened",
+   "name_ar": "كركديه مثلج",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "iced karkadeh",
+    "cold hibiscus"
+   ],
+   "aliases_ar": [
+    "كركديه بارد",
+    "كركديه مثلج"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 225
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 270
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 360
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 450
+    }
+   ],
+   "recipe_note": "Hibiscus tea with 20 g sugar per 250 ml, served cold with ice",
+   "ingredients": [
+    {
+     "fdc_id": 171946,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "ginger-honey-tea",
+   "name_en": "Ginger tea with honey (zangabeel)",
+   "name_ar": "زنجبيل بالعسل",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "ginger tea",
+    "zanjabeel"
+   ],
+   "aliases_ar": [
+    "زنجبيل",
+    "زنجبيل بالعسل",
+    "شاي زنجبيل"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Ginger simmered in water with 1 tsp honey",
+   "ingredients": [
+    {
+     "fdc_id": 173647,
+     "grams": 240
+    },
+    {
+     "fdc_id": 169231,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 7
+    }
+   ]
+  },
+  {
+   "slug": "chamomile-tea",
+   "name_en": "Chamomile tea (babounej)",
+   "name_ar": "شاي بابونج",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "chamomile",
+    "camomile tea"
+   ],
+   "aliases_ar": [
+    "بابونج",
+    "شاي البابونج"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Brewed chamomile (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 174156,
+     "grams": 250
+    }
+   ]
+  },
+  {
+   "slug": "anise-cinnamon-tea",
+   "name_en": "Anise or cinnamon herbal tea (yansoon / qerfa)",
+   "name_ar": "ينسون وقرفة",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "anise tea",
+    "cinnamon tea",
+    "yansoon"
+   ],
+   "aliases_ar": [
+    "ينسون",
+    "قرفة",
+    "ينسون بالقرفة"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Herbal infusion (USDA), cinnamon, with 1 tsp sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173232,
+     "grams": 245
+    },
+    {
+     "fdc_id": 171320,
+     "grams": 0.5
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "iced-tea-lemon",
+   "name_en": "Iced tea with lemon, sweetened",
+   "name_ar": "شاي مثلج بالليمون",
+   "category": "Beverages, tea and herbal infusions",
+   "aliases_en": [
+    "iced tea",
+    "lemon iced tea"
+   ],
+   "aliases_ar": [
+    "آيس تي",
+    "شاي بارد بالليمون"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 238
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 285
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 380
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 475
+    }
+   ],
+   "recipe_note": "Black tea, lemon juice and 20 g sugar per 250 ml, ice",
+   "ingredients": [
+    {
+     "fdc_id": 173227,
+     "grams": 200
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "fresh-orange-juice",
+   "name_en": "Fresh orange juice",
+   "name_ar": "عصير برتقال طازج",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "orange juice",
+    "fresh orange juice"
+   ],
+   "aliases_ar": [
+    "عصير برتقال",
+    "برتقال فريش",
+    "عصير برتقال فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Freshly squeezed orange juice (USDA raw orange juice)",
+   "ingredients": [
+    {
+     "fdc_id": 169098,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "fresh-mango-juice",
+   "name_en": "Fresh mango juice (asir mangga)",
+   "name_ar": "عصير مانجو فريش",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "mango juice",
+    "mango asir"
+   ],
+   "aliases_ar": [
+    "عصير مانجو",
+    "مانجو فريش",
+    "عصير مانجا"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Mango pulp, water and 5 g sugar",
+   "ingredients": [
+    {
+     "fdc_id": 169910,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 30
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "fresh-guava-juice",
+   "name_en": "Fresh guava juice (asir guafa)",
+   "name_ar": "عصير جوافة فريش",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "guava juice"
+   ],
+   "aliases_ar": [
+    "عصير جوافة",
+    "جوافة فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Guava pulp, water and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173044,
+     "grams": 55
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "fresh-strawberry-juice",
+   "name_en": "Fresh strawberry juice (asir farawla)",
+   "name_ar": "عصير فراولة فريش",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "strawberry juice"
+   ],
+   "aliases_ar": [
+    "عصير فراولة",
+    "فراولة فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Strawberries, water and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 167762,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 35
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "fresh-watermelon-juice",
+   "name_en": "Fresh watermelon juice",
+   "name_ar": "عصير بطيخ",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "watermelon juice"
+   ],
+   "aliases_ar": [
+    "عصير بطيخ",
+    "بطيخ فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 255
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Blended watermelon, no added sugar",
+   "ingredients": [
+    {
+     "fdc_id": 167765,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "fresh-pomegranate-juice",
+   "name_en": "Pomegranate juice",
+   "name_ar": "عصير رمان",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "pomegranate juice"
+   ],
+   "aliases_ar": [
+    "عصير رمان",
+    "رمان فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 262
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Bottled pomegranate juice (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 167787,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "fresh-carrot-juice",
+   "name_en": "Carrot juice",
+   "name_ar": "عصير جزر",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "carrot juice"
+   ],
+   "aliases_ar": [
+    "عصير جزر",
+    "جزر فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Carrot juice (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 170491,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "apple-juice-unsweetened",
+   "name_en": "Apple juice, unsweetened",
+   "name_ar": "عصير تفاح",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "apple juice"
+   ],
+   "aliases_ar": [
+    "عصير تفاح",
+    "تفاح فريش"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Apple juice (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 173933,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "lemon-mint-juice",
+   "name_en": "Lemon and mint juice (limonada bel naanaa)",
+   "name_ar": "ليمون بالنعناع",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "lemon mint",
+    "limonada nana",
+    "mint lemonade"
+   ],
+   "aliases_ar": [
+    "ليمون بالنعناع",
+    "عصير ليمون بالنعناع",
+    "ليمونادة"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 255
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Lemon juice, mint, sugar and water",
+   "ingredients": [
+    {
+     "fdc_id": 167747,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173475,
+     "grams": 5
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 65
+    }
+   ]
+  },
+  {
+   "slug": "lemonade-sweetened",
+   "name_en": "Lemonade, sweetened",
+   "name_ar": "ليموناضة",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "lemonade"
+   ],
+   "aliases_ar": [
+    "ليموناضة",
+    "عصير ليمون"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Lemon juice, sugar and water",
+   "ingredients": [
+    {
+     "fdc_id": 167747,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 9
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 76
+    }
+   ]
+  },
+  {
+   "slug": "sugarcane-juice",
+   "name_en": "Sugarcane juice (asab)",
+   "name_ar": "عصير قصب",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "sugar cane juice",
+    "asab",
+    "asab ganna"
+   ],
+   "aliases_ar": [
+    "عصير قصب",
+    "قصب",
+    "عصير القصب"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 265
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 318
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 530
+    }
+   ],
+   "recipe_note": "Estimate: fresh cane juice is about 17 g sugar per 100 ml; modelled as sugar and water",
+   "ingredients": [
+    {
+     "fdc_id": 169655,
+     "grams": 17
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 83
+    }
+   ]
+  },
+  {
+   "slug": "tamarind-juice",
+   "name_en": "Tamarind drink (tamr hindi)",
+   "name_ar": "عصير تمر هندي",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "tamarind drink",
+    "tamr hindi"
+   ],
+   "aliases_ar": [
+    "تمر هندي",
+    "عصير تمر هندي"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Tamarind pulp, sugar and water",
+   "ingredients": [
+    {
+     "fdc_id": 167763,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 84
+    }
+   ]
+  },
+  {
+   "slug": "coconut-water",
+   "name_en": "Coconut water, unsweetened",
+   "name_ar": "ماء جوز الهند",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "coconut water"
+   ],
+   "aliases_ar": [
+    "ماء جوز الهند",
+    "مياه جوز الهند"
+   ],
+   "portions": [
+    {
+     "name_en": "can (330 ml)",
+     "name_ar": "علبة (330 مل)",
+     "grams": 330
+    },
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Coconut water (USDA)",
+   "ingredients": [
+    {
+     "fdc_id": 174831,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "orange-carrot-juice",
+   "name_en": "Orange and carrot juice",
+   "name_ar": "عصير برتقال وجزر",
+   "category": "Beverages, fruit and vegetable juices",
+   "aliases_en": [
+    "orange carrot"
+   ],
+   "aliases_ar": [
+    "برتقال وجزر",
+    "عصير برتقال بالجزر"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Half orange juice, half carrot juice",
+   "ingredients": [
+    {
+     "fdc_id": 169098,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170491,
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "slug": "smoothie-strawberry-banana-yogurt",
+   "name_en": "Strawberry banana yogurt smoothie",
+   "name_ar": "سموذي فراولة وموز بالزبادي",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "strawberry banana smoothie"
+   ],
+   "aliases_ar": [
+    "سموذي فراولة وموز",
+    "سموذي"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Strawberries, banana and whole-milk yogurt with ice (ice counted as water)",
+   "ingredients": [
+    {
+     "fdc_id": 167762,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 80
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "smoothie-mango-yogurt",
+   "name_en": "Mango yogurt smoothie (lassi style)",
+   "name_ar": "سموذي مانجو بالزبادي",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "mango lassi",
+    "mango smoothie"
+   ],
+   "aliases_ar": [
+    "مانجو لاسي",
+    "سموذي مانجو"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 262
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Mango, whole-milk yogurt, water and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 169910,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "smoothie-green-spinach",
+   "name_en": "Green smoothie (spinach, banana, apple)",
+   "name_ar": "سموذي أخضر بالسبانخ",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "green smoothie",
+    "spinach smoothie"
+   ],
+   "aliases_ar": [
+    "سموذي أخضر",
+    "سموذي سبانخ"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 255
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 306
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 408
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 510
+    }
+   ],
+   "recipe_note": "Raw spinach, banana, apple and water",
+   "ingredients": [
+    {
+     "fdc_id": 168462,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171688,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 40
+    }
+   ]
+  },
+  {
+   "slug": "smoothie-peanut-butter-banana",
+   "name_en": "Peanut butter banana smoothie",
+   "name_ar": "سموذي موز وزبدة فول سوداني",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "pb banana smoothie"
+   ],
+   "aliases_ar": [
+    "سموذي زبدة الفول السوداني",
+    "سموذي موز بزبدة الفول"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 262
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Banana, whole milk, peanut butter",
+   "ingredients": [
+    {
+     "fdc_id": 173944,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 90
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "smoothie-berry-skim",
+   "name_en": "Mixed berry smoothie with skim milk",
+   "name_ar": "سموذي توت بالحليب الخالي الدسم",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "berry smoothie"
+   ],
+   "aliases_ar": [
+    "سموذي توت",
+    "سموذي بيري"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 309
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 412
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 515
+    }
+   ],
+   "recipe_note": "Strawberry, blueberry, skim milk and yogurt",
+   "ingredients": [
+    {
+     "fdc_id": 167762,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171711,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171269,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170886,
+     "grams": 30
+    }
+   ]
+  },
+  {
+   "slug": "avocado-milk-shake",
+   "name_en": "Avocado milkshake (asir avocado bel laban)",
+   "name_ar": "عصير أفوكادو باللبن",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "avocado juice milk",
+    "avocado shake"
+   ],
+   "aliases_ar": [
+    "أفوكادو باللبن",
+    "عصير أفوكادو",
+    "أفوكادو بلبن"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 262
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Avocado, whole milk and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171705,
+     "grams": 45
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 45
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "banana-milk-shake",
+   "name_en": "Banana milkshake (moz bel laban)",
+   "name_ar": "موز باللبن",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "banana milk",
+    "banana shake"
+   ],
+   "aliases_ar": [
+    "موز باللبن",
+    "موز بلبن",
+    "ميلك شيك موز"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 262
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Banana, whole milk and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 173944,
+     "grams": 45
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 50
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "date-milk-shake",
+   "name_en": "Date milkshake (tamr bel laban)",
+   "name_ar": "تمر باللبن",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "date shake",
+    "dates and milk"
+   ],
+   "aliases_ar": [
+    "تمر باللبن",
+    "شيك تمر",
+    "ميلك شيك تمر"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 265
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 318
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 424
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 530
+    }
+   ],
+   "recipe_note": "Dates blended with whole milk",
+   "ingredients": [
+    {
+     "fdc_id": 171726,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 85
+    }
+   ]
+  },
+  {
+   "slug": "milkshake-vanilla",
+   "name_en": "Vanilla milkshake",
+   "name_ar": "ميلك شيك فانيليا",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "vanilla shake"
+   ],
+   "aliases_ar": [
+    "ميلك شيك فانيليا",
+    "ميلك شيك"
+   ],
+   "portions": [
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Vanilla ice cream and whole milk",
+   "ingredients": [
+    {
+     "fdc_id": 167575,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 40
+    }
+   ]
+  },
+  {
+   "slug": "milkshake-chocolate",
+   "name_en": "Chocolate milkshake",
+   "name_ar": "ميلك شيك شوكولاتة",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "chocolate shake"
+   ],
+   "aliases_ar": [
+    "ميلك شيك شوكولاتة",
+    "شيك شيكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Chocolate ice cream, whole milk and chocolate syrup",
+   "ingredients": [
+    {
+     "fdc_id": 168809,
+     "grams": 55
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 38
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 7
+    }
+   ]
+  },
+  {
+   "slug": "milkshake-strawberry",
+   "name_en": "Strawberry milkshake",
+   "name_ar": "ميلك شيك فراولة",
+   "category": "Beverages, smoothies and milkshakes",
+   "aliases_en": [
+    "strawberry shake"
+   ],
+   "aliases_ar": [
+    "ميلك شيك فراولة"
+   ],
+   "portions": [
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 420
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 315
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 525
+    }
+   ],
+   "recipe_note": "Vanilla ice cream, whole milk and strawberries",
+   "ingredients": [
+    {
+     "fdc_id": 167575,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 30
+    },
+    {
+     "fdc_id": 167762,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "hot-chocolate-milk",
+   "name_en": "Hot chocolate with whole milk",
+   "name_ar": "هوت شوكولاتة بالحليب",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "hot cocoa",
+    "hot chocolate"
+   ],
+   "aliases_ar": [
+    "هوت شوكليت",
+    "شوكولاتة ساخنة",
+    "كاكاو بالحليب"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 206
+    }
+   ],
+   "recipe_note": "Whole milk, cocoa powder and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 92
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 3
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "warm-milk-honey",
+   "name_en": "Warm milk with honey",
+   "name_ar": "لبن دافئ بالعسل",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "milk and honey"
+   ],
+   "aliases_ar": [
+    "حليب بالعسل",
+    "لبن بالعسل"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 206
+    }
+   ],
+   "recipe_note": "Whole milk with 1 tsp honey",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 96
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "ayran-laban-drink",
+   "name_en": "Ayran / salted yogurt drink",
+   "name_ar": "لبن رايب مخفوق (عيران)",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "ayran",
+    "laban ayran",
+    "salty yogurt drink"
+   ],
+   "aliases_ar": [
+    "عيران",
+    "لبن رايب",
+    "لبن مخفوق"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 309
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 412
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 515
+    }
+   ],
+   "recipe_note": "Plain yogurt diluted with water and a pinch of salt",
+   "ingredients": [
+    {
+     "fdc_id": 171284,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173468,
+     "grams": 0.3
+    }
+   ]
+  },
+  {
+   "slug": "flavoured-milk-sweetened",
+   "name_en": "Sweetened flavoured milk (generic)",
+   "name_ar": "حليب بنكهة محلى",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "flavoured milk"
+   ],
+   "aliases_ar": [
+    "حليب بالنكهات",
+    "لبن بنكهة"
+   ],
+   "portions": [
+    {
+     "name_en": "box (200 ml)",
+     "name_ar": "علبة (200 مل)",
+     "grams": 208
+    },
+    {
+     "name_en": "bottle (250 ml)",
+     "name_ar": "زجاجة (250 مل)",
+     "grams": 260
+    }
+   ],
+   "recipe_note": "Whole milk with 8 g sugar and 3 g cocoa per 100 ml (generic type)",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 89
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "soy-milk-sweetened",
+   "name_en": "Soy milk, sweetened with sugar (generic)",
+   "name_ar": "حليب الصويا محلى",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "soy milk sweetened"
+   ],
+   "aliases_ar": [
+    "لبن الصويا",
+    "حليب صويا بالسكر"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 258
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 309
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 412
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 515
+    }
+   ],
+   "recipe_note": "Soy milk (USDA original) with 4 g sugar per 100 ml",
+   "ingredients": [
+    {
+     "fdc_id": 172446,
+     "grams": 96
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "sahlab-milk-plain",
+   "name_en": "Hot sahlab with milk and sugar",
+   "name_ar": "سحلب بالحليب",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "sahlab"
+   ],
+   "aliases_ar": [
+    "سحلب",
+    "سحلب بالحليب والسكر"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 208
+    }
+   ],
+   "recipe_note": "Whole milk thickened with starch and sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 230
+    },
+    {
+     "fdc_id": 169698,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 12
+    }
+   ]
+  },
+  {
+   "slug": "hot-milk-coffee-sada",
+   "name_en": "Café au lait (hot milk coffee, 1 tsp sugar)",
+   "name_ar": "قهوة بالحليب",
+   "category": "Beverages, milk drinks",
+   "aliases_en": [
+    "milk coffee"
+   ],
+   "aliases_ar": [
+    "قهوة بلبن",
+    "قهوة بالحليب"
+   ],
+   "portions": [
+    {
+     "name_en": "mug (250 ml)",
+     "name_ar": "مج (250 مل)",
+     "grams": 255
+    },
+    {
+     "name_en": "cup (200 ml)",
+     "name_ar": "كوب (200 مل)",
+     "grams": 204
+    }
+   ],
+   "recipe_note": "Equal parts brewed coffee and hot whole milk with 1 tsp sugar",
+   "ingredients": [
+    {
+     "fdc_id": 171890,
+     "grams": 120
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 120
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "soft-drink-cola-large",
+   "name_en": "Cola, regular (restaurant fountain)",
+   "name_ar": "كولا",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "cola drink",
+    "coca cola",
+    "pepsi"
+   ],
+   "aliases_ar": [
+    "كولا",
+    "بيبسي",
+    "كوكاكولا"
+   ],
+   "portions": [
+    {
+     "name_en": "can (330 ml)",
+     "name_ar": "علبة (330 مل)",
+     "grams": 330
+    },
+    {
+     "name_en": "bottle (500 ml)",
+     "name_ar": "زجاجة (500 مل)",
+     "grams": 500
+    },
+    {
+     "name_en": "large cup (650 ml)",
+     "name_ar": "كوب كبير (650 مل)",
+     "grams": 585
+    }
+   ],
+   "recipe_note": "USDA cola, regular, with portion sizes common in Egypt (can 330 ml)",
+   "ingredients": [
+    {
+     "fdc_id": 174852,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "soft-drink-lemon-lime",
+   "name_en": "Lemon-lime soda (7UP / Sprite type)",
+   "name_ar": "مشروب غازي ليمون",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "sprite",
+    "7up",
+    "lemon lime soda"
+   ],
+   "aliases_ar": [
+    "سفن اب",
+    "سبرايت",
+    "مشروب ليمون غازي"
+   ],
+   "portions": [
+    {
+     "name_en": "can (330 ml)",
+     "name_ar": "علبة (330 مل)",
+     "grams": 330
+    },
+    {
+     "name_en": "bottle (500 ml)",
+     "name_ar": "زجاجة (500 مل)",
+     "grams": 500
+    }
+   ],
+   "recipe_note": "USDA lemon-lime soda",
+   "ingredients": [
+    {
+     "fdc_id": 173206,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "soft-drink-diet-cola",
+   "name_en": "Diet cola (zero sugar)",
+   "name_ar": "كولا دايت",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "coke zero",
+    "diet coke",
+    "pepsi max"
+   ],
+   "aliases_ar": [
+    "كولا دايت",
+    "كولا زيرو",
+    "بيبسي دايت"
+   ],
+   "portions": [
+    {
+     "name_en": "can (330 ml)",
+     "name_ar": "علبة (330 مل)",
+     "grams": 330
+    },
+    {
+     "name_en": "bottle (500 ml)",
+     "name_ar": "زجاجة (500 مل)",
+     "grams": 500
+    }
+   ],
+   "recipe_note": "USDA low-calorie cola with aspartame",
+   "ingredients": [
+    {
+     "fdc_id": 175099,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "energy-drink-regular",
+   "name_en": "Energy drink, regular (Red Bull type)",
+   "name_ar": "مشروب طاقة",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "red bull",
+    "energy drink",
+    "monster"
+   ],
+   "aliases_ar": [
+    "ريد بول",
+    "مشروب طاقة",
+    "انرجي درينك"
+   ],
+   "portions": [
+    {
+     "name_en": "can (250 ml)",
+     "name_ar": "علبة (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "large can (473 ml)",
+     "name_ar": "علبة كبيرة (473 مل)",
+     "grams": 473
+    }
+   ],
+   "recipe_note": "USDA regular energy drink",
+   "ingredients": [
+    {
+     "fdc_id": 173210,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "energy-drink-sugar-free",
+   "name_en": "Energy drink, sugar-free",
+   "name_ar": "مشروب طاقة بدون سكر",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "red bull sugar free",
+    "zero energy drink"
+   ],
+   "aliases_ar": [
+    "مشروب طاقة دايت",
+    "ريد بول زيرو"
+   ],
+   "portions": [
+    {
+     "name_en": "can (250 ml)",
+     "name_ar": "علبة (250 مل)",
+     "grams": 250
+    },
+    {
+     "name_en": "large can (473 ml)",
+     "name_ar": "علبة كبيرة (473 مل)",
+     "grams": 473
+    }
+   ],
+   "recipe_note": "USDA sugar-free energy drink",
+   "ingredients": [
+    {
+     "fdc_id": 171870,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "sobia-coconut-milk",
+   "name_en": "Sobia (coconut milk and rice drink)",
+   "name_ar": "سوبيا بجوز الهند",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "sobya",
+    "sobia drink"
+   ],
+   "aliases_ar": [
+    "سوبيا",
+    "سوبيا بجوز الهند"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Rice, coconut, milk and sugar drink (homemade estimate)",
+   "ingredients": [
+    {
+     "fdc_id": 171265,
+     "grams": 45
+    },
+    {
+     "fdc_id": 170173,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169714,
+     "grams": 5
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 32
+    }
+   ]
+  },
+  {
+   "slug": "carob-drink-kharoub",
+   "name_en": "Carob drink (kharoub), sweetened",
+   "name_ar": "خروب",
+   "category": "Beverages, traditional drinks",
+   "aliases_en": [
+    "kharoub",
+    "carob drink"
+   ],
+   "aliases_ar": [
+    "خروب",
+    "عصير خروب"
+   ],
+   "portions": [
+    {
+     "name_en": "glass (250 ml)",
+     "name_ar": "كوب (250 مل)",
+     "grams": 260
+    },
+    {
+     "name_en": "small (300 ml)",
+     "name_ar": "صغير (300 مل)",
+     "grams": 312
+    },
+    {
+     "name_en": "medium (400 ml)",
+     "name_ar": "وسط (400 مل)",
+     "grams": 416
+    },
+    {
+     "name_en": "large (500 ml)",
+     "name_ar": "كبير (500 مل)",
+     "grams": 520
+    }
+   ],
+   "recipe_note": "Estimate: carob flour steeped in water and sweetened with 10 g sugar per 100 ml",
+   "ingredients": [
+    {
+     "fdc_id": 173755,
+     "grams": 6
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 84
+    }
+   ]
+  }
+ ]
+}

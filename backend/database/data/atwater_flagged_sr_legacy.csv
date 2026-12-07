@@ -1,0 +1,124 @@
+# USDA SR Legacy foods whose stated energy is outside the Atwater gate tolerance (max(15 kcal, 15 %) of 4P+4C+9F, or of the same minus 2 kcal per g fibre).
+# 121 foods, listed 2026-12-07 from the 2018-04 CSV. They are imported UNCHANGED (flag only); alcohol (7 kcal/g), polyols, organic acids and very low-energy foods legitimately break the general factors.
+fdc_id,name_en,stated_kcal,atwater_expected_kcal
+167567,"Baking chocolate, unsweetened, liquid",472,586.3
+167606,"Sweet Potatoes, french fried, frozen as packaged, salt added in processing",182,219.8
+167681,"Beverages, fruit-flavored drink, dry powdered mix, low calorie, with aspartame",218,351.5
+167707,"Beverages, fruit-flavored drink, powder, with high vitamin C with other added vitamins, low calorie",227,362.0
+167723,"Alcoholic beverage, rice (sake)",134,22.0
+168416,"Drumstick leaves, raw",64,79.3
+168427,"Lentils, sprouted, raw",106,129.3
+168428,"Lentils, sprouted, cooked, stir-fried, without salt",101,124.2
+168460,"Soybeans, mature seeds, sprouted, cooked, steamed",81,98.5
+168461,"Soybeans, mature seeds, sprouted, cooked, stir-fried",125,152.3
+168500,"Beans, navy, mature seeds, sprouted, cooked, boiled, drained, with salt",78,95.6
+168551,"Lentils, sprouted, cooked, stir-fried, with salt",101,124.2
+168581,"Fungi, Cloud ears, dried",284,335.6
+168746,"Alcoholic beverage, beer, regular, all",43,16.0
+168747,"Alcoholic beverage, beer, regular, BUDWEISER",41,13.3
+168748,"Alcoholic beverage, beer, light, BUDWEISER SELECT",28,4.3
+168749,"Alcoholic beverage, beer, light",29,7.5
+168750,"Alcoholic beverage, pina colada, canned",237,181.2
+168752,"Alcoholic beverage, pina colada, prepared-from-recipe",174,109.2
+168753,"Alcoholic beverage, tequila sunrise, canned",110,47.3
+168872,"Oat bran, raw",246,366.5
+168873,"Oat bran, cooked",40,61.1
+169058,"Jams and preserves, no sugar (with sodium saccharin), any flavor",132,212.6
+169070,"Alcoholic beverage, wine, cooking",50,27.2
+169071,"Alcoholic beverage, wine, light",49,5.0
+169139,"Beans, navy, mature seeds, sprouted, raw",67,83.1
+169140,"Beans, navy, mature seeds, sprouted, cooked, boiled, drained, without salt",78,95.6
+169284,"Soybeans, mature seeds, sprouted, raw",122,148.7
+169369,"Soybeans, mature seeds, sprouted, cooked, steamed, with salt",81,98.5
+169370,"Soybeans, mature seeds, sprouted, cooked, stir-fried, with salt",125,152.3
+169572,"Alcoholic beverage, beer, light, BUD LIGHT",29,6.2
+169573,"Alcoholic beverage, daiquiri, canned",125,62.8
+169574,"Alcoholic beverage, daiquiri, prepared-from-recipe",186,28.5
+169575,"Alcoholic beverage, beer, light, low carb",27,3.6
+169593,"Cocoa, dry powder, unsweetened",228,359.3
+169594,"Cocoa, dry powder, unsweetened, processed with alkali",220,363.9
+169597,"Gelatin desserts, dry mix, reduced calorie, with aspartame",198,383.3
+169713,"Rice bran, crude",316,397.8
+169722,"Wheat bran, crude",216,272.9
+169882,"Chewing gum, sugarless",268,378.0
+170422,"Peas, mature seeds, sprouted, raw",124,149.8
+170478,"Winged bean leaves, raw",74,89.7
+170495,"Seaweed, spirulina, dried",290,387.8
+170677,"Syrups, chocolate, HERSHEY'S Sugar free, Genuine Chocolate Flavored, Lite Syrup",43,80.8
+170679,"Sweetener, herbal extract powder from Stevia leaf",0,400.0
+170925,"Spices, dill seed",305,373.3
+170932,"Spices, pepper, red or cayenne",318,375.6
+171315,"Spices, allspice, ground",263,347.9
+171318,"Spices, chervil, dried",237,301.7
+171321,"Spices, cloves, ground",274,335.2
+171322,"Spices, dill weed, dried",253,315.2
+171426,"Oil, soybean lecithin",763,900.0
+171872,"Alcoholic Beverage, wine, table, red, Gamay",78,9.8
+171906,"Alcoholic beverages, beer, higher alcohol",58,4.7
+171907,"Beverages, Malt liquor beverage",40,1.4
+171908,"Alcoholic beverages, wine, rose",83,16.6
+171919,"Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 86 proof",250,0.4
+171920,"Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 90 proof",263,0.0
+171925,"Alcoholic Beverage, wine, table, red, Merlot",83,10.3
+172235,"Vanilla extract, imitation, alcohol",237,9.8
+172237,"Vinegar, distilled",18,0.2
+172240,"Vinegar, red wine",19,1.2
+172241,"Vinegar, balsamic",88,70.1
+172243,"Seasoning mix, dry, taco, original",322,250.0
+172803,"Leavening agents, baking powder, double-acting, sodium aluminum sulfate",53,110.4
+172804,"Leavening agents, baking powder, double-acting, straight phosphate",51,96.4
+172805,"Leavening agents, baking powder, low-sodium",97,187.2
+173164,"Alcoholic beverage, whiskey sour, prepared with water, whiskey and powder mix",164,64.0
+173168,"Alcoholic beverage, creme de menthe, 72 proof",371,169.1
+173176,"Alcoholic beverage, wine, dessert, sweet",160,55.6
+173185,"Alcoholic beverage, wine, table, all",83,11.2
+173190,"Alcoholic beverage, wine, table, red",85,10.7
+173191,"Alcoholic Beverage, wine, table, red, Barbera",85,11.4
+173192,"Alcoholic Beverage, wine, table, red, Zinfandel",88,11.7
+173193,"Alcoholic Beverage, wine, table, red, Petite Sirah",85,11.0
+173194,"Alcoholic Beverage, wine, table, red, Claret",83,12.3
+173195,"Alcoholic beverage, wine, table, white, Chenin Blanc",80,13.5
+173196,"Alcoholic beverage, wine, table, white, Fume Blanc",82,9.4
+173198,"Alcoholic beverage, wine, table, white, Muller Thurgau",76,14.2
+173200,"Alcoholic beverage, wine, table, white, Riesling",80,15.2
+173201,"Alcoholic beverage, wine, table, white, Sauvignon Blanc",81,8.5
+173202,"Alcoholic beverage, wine, table, white, late harvest",112,53.8
+173208,"Alcoholic Beverage, wine, table, red, Burgundy",86,15.0
+173237,"Beverages, Orange-flavor drink, breakfast type, low calorie, powder",217,350.4
+173469,"Vinegar, cider",21,3.7
+173471,Vanilla extract,288,51.4
+173662,"Alcoholic beverage, whiskey sour",149,53.0
+173663,"Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 94 proof",275,0.0
+173664,"Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 100 proof",295,0.0
+173665,"Alcoholic beverage, liqueur, coffee, 63 proof",308,131.9
+173755,Carob flour,222,300.2
+173858,Chicken spread,158,245.7
+174109,"Alcoholic Beverage, wine, table, red, Mouvedre",88,10.8
+174110,"Alcoholic beverage, wine, table, white, Chardonnay",84,8.9
+174141,"Alcoholic beverage, malt beer, hard lemonade",68,40.3
+174145,"Alcoholic beverage, beer, light, higher alcohol",46,4.1
+174146,"Beverages, AMBER, hard cider",56,23.7
+174635,"Cereals ready-to-eat, SUN COUNTRY, KRETSCHMER Toasted Wheat Bran",200,272.1
+174810,"Alcoholic beverage, whiskey sour, canned",119,53.6
+174812,"Alcoholic beverage, whiskey sour, prepared from item 14028",153,52.1
+174815,"Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof",231,0.0
+174817,"Alcoholic beverage, distilled, rum, 80 proof",231,0.0
+174818,"Alcoholic beverage, distilled, vodka, 80 proof",231,0.0
+174819,"Alcoholic beverage, distilled, whiskey, 86 proof",250,0.4
+174833,"Alcoholic Beverage, wine, table, red, Cabernet Sauvignon",83,10.7
+174834,"Alcoholic Beverage, wine, table, red, Cabernet Franc",83,10.1
+174835,"Alcoholic Beverage, wine, table, red, Pinot Noir",82,9.5
+174836,"Alcoholic Beverage, wine, table, red, Syrah",83,10.6
+174837,"Alcoholic beverage, wine, table, white",82,10.7
+174838,"Alcoholic Beverage, wine, table, red, Lemberger",80,10.1
+174839,"Alcoholic Beverage, wine, table, red, Sangiovese",86,10.8
+174840,"Alcoholic Beverage, wine, table, red, Carignane",74,9.9
+174841,"Alcoholic beverage, wine, table, white, Pinot Gris (Grigio)",83,8.5
+174843,"Alcoholic beverage, wine, table, white, Gewurztraminer",81,10.7
+174844,"Alcoholic beverage, wine, table, white, late harvest, Gewurztraminer",108,45.8
+174845,"Alcoholic beverage, wine, table, white, Semillon",82,12.8
+174848,"Alcoholic beverage, wine, table, white, Pinot Blanc",81,8.0
+174849,"Alcoholic beverage, wine, table, white, Muscat",82,21.2
+175097,"Alcoholic beverage, liqueur, coffee, 53 proof",336,190.3
+175098,"Alcoholic beverage, liqueur, coffee with cream, 34 proof",327,236.1
+175112,"Alcoholic beverage, wine, dessert, dry",152,47.5

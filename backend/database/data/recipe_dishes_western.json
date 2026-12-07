@@ -1,0 +1,2105 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "status": "draft",
+ "note": "Recipe-calculated dishes (European and Western dishes that SR Legacy does not cover). Each recipe lists ingredients as they are in the finished dish (cooked grains, legumes and meats; frying oil as the amount absorbed); where raw or pre-bake quantities are listed, `yield_g` is the finished weight of the whole batch and every value is scaled by listed grams / yield_g. Per-100 g values (including sugars and saturated fat) are the weighted mean of USDA SR Legacy ingredient profiles, never typed. AI-assisted project recipes, imported unreviewed; a nutritionist should review them. Ingredient ids are USDA FoodData Central SR Legacy fdc_id values (CC0); SR Legacy must be imported first.",
+ "source": {
+  "ingredients": "USDA FoodData Central SR Legacy, release 2018-04 (CC0 1.0)",
+  "recipes": "project-owned"
+ },
+ "dishes": [
+  {
+   "slug": "scrambled-eggs-toast",
+   "name_en": "Scrambled eggs on buttered toast",
+   "name_ar": "بيض سكرامبل مع توست",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "scrambled eggs and toast"
+   ],
+   "aliases_ar": [
+    "بيض سكرامبل",
+    "بيض مخفوق مع توست"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Scrambled eggs with two toast slices and butter",
+   "ingredients": [
+    {
+     "fdc_id": 172187,
+     "grams": 120
+    },
+    {
+     "fdc_id": 174924,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "cheese-omelette",
+   "name_en": "Cheese omelette (3 eggs)",
+   "name_ar": "أومليت بالجبنة",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "cheese omelet",
+    "omelette cheddar"
+   ],
+   "aliases_ar": [
+    "أومليت جبنة",
+    "عجة بالجبن"
+   ],
+   "portions": [
+    {
+     "name_en": "omelette",
+     "name_ar": "أومليت",
+     "grams": 180
+    }
+   ],
+   "recipe_note": "Three eggs, cheddar, milk and butter",
+   "ingredients": [
+    {
+     "fdc_id": 171287,
+     "grams": 150
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 15
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "fried-egg-cheese-sandwich",
+   "name_en": "Fried egg and cheese sandwich",
+   "name_ar": "ساندوتش بيض مقلي وجبنة",
+   "category": "Fast foods",
+   "aliases_en": [
+    "egg and cheese sandwich"
+   ],
+   "aliases_ar": [
+    "ساندوتش بيض وجبنة",
+    "سندوتش بيض مقلي"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Fried egg, cheddar slice and white bread",
+   "ingredients": [
+    {
+     "fdc_id": 173423,
+     "grams": 55
+    },
+    {
+     "fdc_id": 174924,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 4
+    }
+   ]
+  },
+  {
+   "slug": "french-toast-maple",
+   "name_en": "French toast with maple syrup",
+   "name_ar": "فرنش توست بشراب القيقب",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "french toast"
+   ],
+   "aliases_ar": [
+    "فرنش توست",
+    "توست فرنساوي"
+   ],
+   "portions": [
+    {
+     "name_en": "2 slices",
+     "name_ar": "شريحتين",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "White bread soaked in egg and milk, pan-fried in butter, maple syrup",
+   "ingredients": [
+    {
+     "fdc_id": 174924,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 8
+    },
+    {
+     "fdc_id": 169661,
+     "grams": 25
+    }
+   ]
+  },
+  {
+   "slug": "waffles-maple",
+   "name_en": "Waffles with maple syrup",
+   "name_ar": "وافل بشراب القيقب",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "belgian waffle",
+    "waffle"
+   ],
+   "aliases_ar": [
+    "وافل",
+    "وافل بالقيقب"
+   ],
+   "portions": [
+    {
+     "name_en": "waffle",
+     "name_ar": "وافل",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Flour, egg, milk, butter and sugar batter, cooked in a waffle iron, syrup",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 120
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 10
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 4
+    },
+    {
+     "fdc_id": 169661,
+     "grams": 40
+    }
+   ],
+   "yield_g": 270
+  },
+  {
+   "slug": "avocado-toast-egg",
+   "name_en": "Avocado toast with egg",
+   "name_ar": "توست أفوكادو وبيض",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "avocado toast"
+   ],
+   "aliases_ar": [
+    "توست الأفوكادو",
+    "توست أفوكادو"
+   ],
+   "portions": [
+    {
+     "name_en": "2 slices",
+     "name_ar": "شريحتين",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Whole-wheat toast, avocado, boiled egg, olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 172688,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171705,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173424,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 3
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "english-breakfast",
+   "name_en": "English breakfast plate",
+   "name_ar": "فطور إنجليزي",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "full english breakfast",
+    "fry up"
+   ],
+   "aliases_ar": [
+    "فطور إنجليزي",
+    "فطار انجليزي"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Fried egg, bacon, sausage, mushroom, tomato and toast",
+   "ingredients": [
+    {
+     "fdc_id": 173423,
+     "grams": 100
+    },
+    {
+     "fdc_id": 167914,
+     "grams": 25
+    },
+    {
+     "fdc_id": 173862,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169251,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 174924,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "croissant-ham-cheese",
+   "name_en": "Croissant with ham and cheese",
+   "name_ar": "كرواسون بالجبنة والهام",
+   "category": "Baked products",
+   "aliases_en": [
+    "ham cheese croissant"
+   ],
+   "aliases_ar": [
+    "كرواسون جبنة وهام",
+    "كرواسون بالجبن"
+   ],
+   "portions": [
+    {
+     "name_en": "croissant",
+     "name_ar": "كرواسون",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Butter croissant, ham and Swiss cheese",
+   "ingredients": [
+    {
+     "fdc_id": 174987,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173864,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171251,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "cheeseburger",
+   "name_en": "Cheeseburger",
+   "name_ar": "تشيز برجر",
+   "category": "Fast foods",
+   "aliases_en": [
+    "cheese burger"
+   ],
+   "aliases_ar": [
+    "تشيز برجر",
+    "برجر بالجبن"
+   ],
+   "portions": [
+    {
+     "name_en": "burger",
+     "name_ar": "ساندوتش",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Bun, grilled beef patty, cheddar, tomato, lettuce, ketchup and mayonnaise",
+   "ingredients": [
+    {
+     "fdc_id": 172796,
+     "grams": 70
+    },
+    {
+     "fdc_id": 174032,
+     "grams": 90
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 10
+    },
+    {
+     "fdc_id": 168556,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "crispy-chicken-sandwich",
+   "name_en": "Crispy chicken sandwich",
+   "name_ar": "ساندوتش دجاج مقرمش",
+   "category": "Fast foods",
+   "aliases_en": [
+    "zinger sandwich",
+    "chicken burger crispy"
+   ],
+   "aliases_ar": [
+    "زنجر",
+    "ساندوتش فراخ كرسبي",
+    "برجر دجاج مقرمش"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "Bun, breaded fried chicken breast, lettuce and mayonnaise; frying oil as absorbed",
+   "ingredients": [
+    {
+     "fdc_id": 172796,
+     "grams": 70
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 90
+    },
+    {
+     "fdc_id": 174928,
+     "grams": 15
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 12
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 10
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "hot-dog-bun",
+   "name_en": "Hot dog in bun",
+   "name_ar": "هوت دوج",
+   "category": "Fast foods",
+   "aliases_en": [
+    "hotdog"
+   ],
+   "aliases_ar": [
+    "هوت دوج",
+    "نقانق بالخبز"
+   ],
+   "portions": [
+    {
+     "name_en": "hot dog",
+     "name_ar": "ساندوتش",
+     "grams": 110
+    }
+   ],
+   "recipe_note": "Beef frankfurter in a bun with ketchup and mustard",
+   "ingredients": [
+    {
+     "fdc_id": 172796,
+     "grams": 55
+    },
+    {
+     "fdc_id": 174614,
+     "grams": 50
+    },
+    {
+     "fdc_id": 168556,
+     "grams": 8
+    },
+    {
+     "fdc_id": 172234,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "blt-sandwich",
+   "name_en": "BLT sandwich",
+   "name_ar": "ساندوتش بيكون وخس وطماطم",
+   "category": "Fast foods",
+   "aliases_en": [
+    "bacon lettuce tomato"
+   ],
+   "aliases_ar": [
+    "ساندوتش بيكون",
+    "بي إل تي"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 160
+    }
+   ],
+   "recipe_note": "Toast, bacon, lettuce, tomato and mayonnaise",
+   "ingredients": [
+    {
+     "fdc_id": 174924,
+     "grams": 60
+    },
+    {
+     "fdc_id": 167914,
+     "grams": 20
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "ham-cheese-sandwich",
+   "name_en": "Ham and cheese sandwich",
+   "name_ar": "ساندوتش جبنة وهام",
+   "category": "Fast foods",
+   "aliases_en": [
+    "ham and cheese sandwich"
+   ],
+   "aliases_ar": [
+    "ساندوتش جبنة رومي وهام",
+    "سندوتش هام وجبنة"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "White bread, ham, cheddar, lettuce and mayonnaise",
+   "ingredients": [
+    {
+     "fdc_id": 174924,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173864,
+     "grams": 40
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 25
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "turkey-sandwich-whole-wheat",
+   "name_en": "Turkey sandwich on whole wheat",
+   "name_ar": "ساندوتش ديك رومي بخبز القمح",
+   "category": "Fast foods",
+   "aliases_en": [
+    "turkey sandwich"
+   ],
+   "aliases_ar": [
+    "ساندوتش ديك رومي",
+    "سندوتش تركي"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 170
+    }
+   ],
+   "recipe_note": "Whole-wheat bread, turkey slices, lettuce, tomato and mustard",
+   "ingredients": [
+    {
+     "fdc_id": 172688,
+     "grams": 65
+    },
+    {
+     "fdc_id": 172941,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 172234,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "steak-sandwich",
+   "name_en": "Steak sandwich",
+   "name_ar": "ساندوتش ستيك",
+   "category": "Fast foods",
+   "aliases_en": [
+    "beef steak sandwich"
+   ],
+   "aliases_ar": [
+    "ساندوتش ستيك",
+    "سندوتش ستيك"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 230
+    }
+   ],
+   "recipe_note": "Baguette, sliced sirloin, onion, mustard and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 172675,
+     "grams": 80
+    },
+    {
+     "fdc_id": 168729,
+     "grams": 90
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 172234,
+     "grams": 5
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "peanut-butter-jelly-sandwich",
+   "name_en": "Peanut butter and jelly sandwich",
+   "name_ar": "ساندوتش زبدة فول سوداني ومربى",
+   "category": "Fast foods",
+   "aliases_en": [
+    "pbj sandwich"
+   ],
+   "aliases_ar": [
+    "ساندوتش زبدة الفول السوداني والمربى"
+   ],
+   "portions": [
+    {
+     "name_en": "sandwich",
+     "name_ar": "ساندوتش",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "White bread, peanut butter and jam",
+   "ingredients": [
+    {
+     "fdc_id": 174924,
+     "grams": 70
+    },
+    {
+     "fdc_id": 172470,
+     "grams": 32
+    },
+    {
+     "fdc_id": 169641,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "chicken-quesadilla",
+   "name_en": "Chicken quesadilla",
+   "name_ar": "كيساديا دجاج",
+   "category": "Fast foods",
+   "aliases_en": [
+    "quesadilla"
+   ],
+   "aliases_ar": [
+    "كساديا دجاج",
+    "كيساديلا فراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "quesadilla",
+     "name_ar": "قطعة",
+     "grams": 220
+    }
+   ],
+   "recipe_note": "Flour tortilla, chicken, cheddar and a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 175037,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "beef-burrito",
+   "name_en": "Beef burrito",
+   "name_ar": "بوريتو لحم",
+   "category": "Fast foods",
+   "aliases_en": [
+    "burrito"
+   ],
+   "aliases_ar": [
+    "بوريتو",
+    "بوريتو لحمة"
+   ],
+   "portions": [
+    {
+     "name_en": "burrito",
+     "name_ar": "بوريتو",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Tortilla with seasoned beef, rice, beans and cheese",
+   "ingredients": [
+    {
+     "fdc_id": 175037,
+     "grams": 90
+    },
+    {
+     "fdc_id": 174034,
+     "grams": 70
+    },
+    {
+     "fdc_id": 168878,
+     "grams": 70
+    },
+    {
+     "fdc_id": 173735,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "beef-tacos",
+   "name_en": "Beef tacos (2 shells)",
+   "name_ar": "تاكو لحم",
+   "category": "Fast foods",
+   "aliases_en": [
+    "taco",
+    "tacos"
+   ],
+   "aliases_ar": [
+    "تاكو",
+    "تاكوس"
+   ],
+   "portions": [
+    {
+     "name_en": "2 tacos",
+     "name_ar": "2 تاكو",
+     "grams": 160
+    }
+   ],
+   "recipe_note": "Corn shells with seasoned beef, lettuce, tomato and cheddar",
+   "ingredients": [
+    {
+     "fdc_id": 167558,
+     "grams": 25
+    },
+    {
+     "fdc_id": 174034,
+     "grams": 70
+    },
+    {
+     "fdc_id": 169247,
+     "grams": 15
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171257,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "nachos-cheese",
+   "name_en": "Nachos with cheese and jalapeno",
+   "name_ar": "ناتشوز بالجبنة",
+   "category": "Fast foods",
+   "aliases_en": [
+    "loaded nachos"
+   ],
+   "aliases_ar": [
+    "ناتشوز",
+    "ناتشوز بالجبن"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Tortilla chips with melted cheddar, jalapeno and sour cream",
+   "ingredients": [
+    {
+     "fdc_id": 167558,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173414,
+     "grams": 40
+    },
+    {
+     "fdc_id": 168576,
+     "grams": 10
+    },
+    {
+     "fdc_id": 171257,
+     "grams": 15
+    }
+   ]
+  },
+  {
+   "slug": "fish-and-chips",
+   "name_en": "Fish and chips",
+   "name_ar": "سمك وبطاطس",
+   "category": "Fast foods",
+   "aliases_en": [
+    "fish n chips"
+   ],
+   "aliases_ar": [
+    "فيش آند تشيبس",
+    "سمك مقلي مع بطاطس"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 350
+    }
+   ],
+   "recipe_note": "Battered fried cod with fried potatoes; frying oil as absorbed",
+   "ingredients": [
+    {
+     "fdc_id": 171956,
+     "grams": 120
+    },
+    {
+     "fdc_id": 168894,
+     "grams": 20
+    },
+    {
+     "fdc_id": 172336,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170118,
+     "grams": 150
+    }
+   ]
+  },
+  {
+   "slug": "pizza-vegetable",
+   "name_en": "Vegetable pizza (2 slices)",
+   "name_ar": "بيتزا خضار",
+   "category": "Fast foods",
+   "aliases_en": [
+    "veggie pizza"
+   ],
+   "aliases_ar": [
+    "بيتزا خضار",
+    "بيتزا خضروات"
+   ],
+   "portions": [
+    {
+     "name_en": "2 slices",
+     "name_ar": "شريحتين",
+     "grams": 220
+    },
+    {
+     "name_en": "slice",
+     "name_ar": "شريحة",
+     "grams": 110
+    }
+   ],
+   "recipe_note": "Flour crust, marinara, mozzarella, pepper, mushroom, olives and onion; baking-loss yield",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 90
+    },
+    {
+     "fdc_id": 171192,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170845,
+     "grams": 70
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 25
+    },
+    {
+     "fdc_id": 169251,
+     "grams": 25
+    },
+    {
+     "fdc_id": 169094,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 55
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 300
+  },
+  {
+   "slug": "pizza-chicken",
+   "name_en": "Chicken pizza (2 slices)",
+   "name_ar": "بيتزا دجاج",
+   "category": "Fast foods",
+   "aliases_en": [
+    "chicken pizza"
+   ],
+   "aliases_ar": [
+    "بيتزا فراخ",
+    "بيتزا دجاج"
+   ],
+   "portions": [
+    {
+     "name_en": "2 slices",
+     "name_ar": "شريحتين",
+     "grams": 230
+    },
+    {
+     "name_en": "slice",
+     "name_ar": "شريحة",
+     "grams": 115
+    }
+   ],
+   "recipe_note": "Flour crust, marinara, mozzarella and chicken; baking-loss yield",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 90
+    },
+    {
+     "fdc_id": 171192,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170845,
+     "grams": 70
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 173647,
+     "grams": 55
+    },
+    {
+     "fdc_id": 175043,
+     "grams": 1
+    }
+   ],
+   "yield_g": 310
+  },
+  {
+   "slug": "spaghetti-carbonara",
+   "name_en": "Spaghetti carbonara",
+   "name_ar": "سباغيتي كاربونارا",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "pasta carbonara"
+   ],
+   "aliases_ar": [
+    "كاربونارا",
+    "مكرونة كاربونارا"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Pasta, bacon, egg, parmesan and oil",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 200
+    },
+    {
+     "fdc_id": 167914,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171247,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "fettuccine-alfredo",
+   "name_en": "Fettuccine Alfredo",
+   "name_ar": "فيتوتشيني ألفريدو",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "alfredo pasta",
+    "pasta alfredo"
+   ],
+   "aliases_ar": [
+    "ألفريدو",
+    "مكرونة ألفريدو"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 330
+    }
+   ],
+   "recipe_note": "Pasta in cream, parmesan and butter sauce",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 200
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171247,
+     "grams": 20
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "penne-arrabbiata",
+   "name_en": "Penne arrabbiata",
+   "name_ar": "بيني أرابياتا",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "pasta arrabbiata",
+    "spicy tomato pasta"
+   ],
+   "aliases_ar": [
+    "مكرونة أرابياتا",
+    "بيني بالصلصة الحارة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Pasta in spicy tomato sauce with garlic and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171192,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170497,
+     "grams": 5
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 3
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "lasagna-beef",
+   "name_en": "Beef lasagna",
+   "name_ar": "لازانيا باللحمة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "lasagne bolognese"
+   ],
+   "aliases_ar": [
+    "لازانيا",
+    "لازانيا لحم"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Pasta sheets, beef ragu, mozzarella, ricotta and milk sauce",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 120
+    },
+    {
+     "fdc_id": 174034,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171192,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170845,
+     "grams": 60
+    },
+    {
+     "fdc_id": 170851,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "slug": "pasta-pesto-chicken",
+   "name_en": "Pasta with pesto and chicken",
+   "name_ar": "مكرونة بالبيستو والدجاج",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "chicken pesto pasta"
+   ],
+   "aliases_ar": [
+    "مكرونة بيستو",
+    "باستا بالبيستو والفراخ"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Pasta, basil pesto, grilled chicken breast and parmesan",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 200
+    },
+    {
+     "fdc_id": 171579,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171247,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "tuna-pasta",
+   "name_en": "Tuna pasta with tomato",
+   "name_ar": "مكرونة بالتونة",
+   "category": "Meals, entrees, and side dishes",
+   "aliases_en": [
+    "pasta tuna"
+   ],
+   "aliases_ar": [
+    "مكرونة بالتونة",
+    "باستا تونة"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 320
+    }
+   ],
+   "recipe_note": "Pasta, canned tuna, marinara and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 169737,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173709,
+     "grams": 70
+    },
+    {
+     "fdc_id": 171192,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 6
+    }
+   ]
+  },
+  {
+   "slug": "greek-salad",
+   "name_en": "Greek salad",
+   "name_ar": "سلطة يونانية",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "horiatiki"
+   ],
+   "aliases_ar": [
+    "سلطة يونانية",
+    "سلطة جبنة فيتا"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Tomato, cucumber, feta, olives, onion, pepper and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 170457,
+     "grams": 80
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173420,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169096,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 10
+    },
+    {
+     "fdc_id": 170427,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "chicken-salad-mayo",
+   "name_en": "Chicken salad",
+   "name_ar": "سلطة دجاج",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "chicken mayo salad"
+   ],
+   "aliases_ar": [
+    "سلطة فراخ",
+    "سلطة دجاج بالمايونيز"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Lettuce, chicken breast, corn and a light mayonnaise dressing",
+   "ingredients": [
+    {
+     "fdc_id": 169247,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 90
+    },
+    {
+     "fdc_id": 169214,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "coleslaw",
+   "name_en": "Coleslaw",
+   "name_ar": "كولسلو",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "cabbage salad mayo"
+   ],
+   "aliases_ar": [
+    "كول سلو",
+    "سلطة كرنب بالمايونيز"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 100
+    }
+   ],
+   "recipe_note": "Shredded cabbage and carrot with mayonnaise and vinegar",
+   "ingredients": [
+    {
+     "fdc_id": 169975,
+     "grams": 80
+    },
+    {
+     "fdc_id": 170393,
+     "grams": 20
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 25
+    },
+    {
+     "fdc_id": 173469,
+     "grams": 3
+    }
+   ]
+  },
+  {
+   "slug": "caprese-salad",
+   "name_en": "Caprese salad",
+   "name_ar": "سلطة كابريزي",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "tomato mozzarella"
+   ],
+   "aliases_ar": [
+    "سلطة كابريزي",
+    "سلطة طماطم وموزاريلا"
+   ],
+   "portions": [
+    {
+     "name_en": "plate",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Tomato, mozzarella and olive oil",
+   "ingredients": [
+    {
+     "fdc_id": 170457,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170845,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "garden-salad-lemon-oil",
+   "name_en": "Garden salad with lemon and olive oil",
+   "name_ar": "سلطة خضراء بالليمون والزيت",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "green salad",
+    "side salad"
+   ],
+   "aliases_ar": [
+    "سلطة خضراء",
+    "سلطة خضرا"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Lettuce, cucumber, tomato and carrot with olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 169247,
+     "grams": 60
+    },
+    {
+     "fdc_id": 168409,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170457,
+     "grams": 50
+    },
+    {
+     "fdc_id": 170393,
+     "grams": 15
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 8
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "potato-salad",
+   "name_en": "Potato salad",
+   "name_ar": "سلطة بطاطس",
+   "category": "Vegetables and vegetable products",
+   "aliases_en": [
+    "potato salad mayo"
+   ],
+   "aliases_ar": [
+    "سلطة بطاطس",
+    "سلطة البطاطس بالمايونيز"
+   ],
+   "portions": [
+    {
+     "name_en": "cup",
+     "name_ar": "كوب",
+     "grams": 150
+    }
+   ],
+   "recipe_note": "Boiled potato, mayonnaise, egg and onion",
+   "ingredients": [
+    {
+     "fdc_id": 170440,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171009,
+     "grams": 30
+    },
+    {
+     "fdc_id": 173424,
+     "grams": 30
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "cream-of-tomato-soup",
+   "name_en": "Cream of tomato soup",
+   "name_ar": "شوربة طماطم كريمة",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "tomato soup"
+   ],
+   "aliases_ar": [
+    "شوربة طماطم",
+    "شوربة الطماطم بالكريمة"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Tomato, onion, milk and butter",
+   "ingredients": [
+    {
+     "fdc_id": 170054,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 80
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 5
+    },
+    {
+     "fdc_id": 170000,
+     "grams": 20
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 50
+    }
+   ]
+  },
+  {
+   "slug": "cream-of-mushroom-soup",
+   "name_en": "Cream of mushroom soup",
+   "name_ar": "شوربة مشروم كريمة",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "mushroom soup"
+   ],
+   "aliases_ar": [
+    "شوربة مشروم",
+    "شوربة المشروم بالكريمة"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Mushroom, milk, cream, flour, butter and broth",
+   "ingredients": [
+    {
+     "fdc_id": 169251,
+     "grams": 80
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 100
+    },
+    {
+     "fdc_id": 170859,
+     "grams": 30
+    },
+    {
+     "fdc_id": 168894,
+     "grams": 8
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 8
+    },
+    {
+     "fdc_id": 174536,
+     "grams": 100
+    }
+   ]
+  },
+  {
+   "slug": "chicken-noodle-soup",
+   "name_en": "Chicken noodle soup",
+   "name_ar": "شوربة دجاج بالمكرونة",
+   "category": "Soups, sauces, and gravies",
+   "aliases_en": [
+    "chicken soup noodle"
+   ],
+   "aliases_ar": [
+    "شوربة فراخ بالنودلز",
+    "شوربة دجاج"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Chicken broth, noodles, chicken and carrot",
+   "ingredients": [
+    {
+     "fdc_id": 174536,
+     "grams": 250
+    },
+    {
+     "fdc_id": 169737,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171477,
+     "grams": 40
+    },
+    {
+     "fdc_id": 170394,
+     "grams": 20
+    }
+   ]
+  },
+  {
+   "slug": "grilled-sirloin-steak",
+   "name_en": "Grilled sirloin steak",
+   "name_ar": "ستيك لحم مشوي",
+   "category": "Beef Products",
+   "aliases_en": [
+    "beef steak grilled",
+    "sirloin steak"
+   ],
+   "aliases_ar": [
+    "ستيك مشوي",
+    "ستيك لحم"
+   ],
+   "portions": [
+    {
+     "name_en": "steak",
+     "name_ar": "ستيك",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Sirloin steak grilled with a little oil",
+   "ingredients": [
+    {
+     "fdc_id": 168729,
+     "grams": 190
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    }
+   ]
+  },
+  {
+   "slug": "grilled-salmon-lemon",
+   "name_en": "Grilled salmon with lemon",
+   "name_ar": "سلمون مشوي بالليمون",
+   "category": "Finfish and shellfish products",
+   "aliases_en": [
+    "baked salmon"
+   ],
+   "aliases_ar": [
+    "سلمون مشوي",
+    "سمك سلمون"
+   ],
+   "portions": [
+    {
+     "name_en": "fillet",
+     "name_ar": "فيليه",
+     "grams": 160
+    }
+   ],
+   "recipe_note": "Atlantic salmon fillet, olive oil and lemon",
+   "ingredients": [
+    {
+     "fdc_id": 175168,
+     "grams": 150
+    },
+    {
+     "fdc_id": 171413,
+     "grams": 5
+    },
+    {
+     "fdc_id": 167747,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "blueberry-muffin",
+   "name_en": "Blueberry muffin",
+   "name_ar": "مافن توت",
+   "category": "Baked products",
+   "aliases_en": [
+    "muffin blueberry"
+   ],
+   "aliases_ar": [
+    "مافن التوت الأزرق",
+    "مافن بلوبيري"
+   ],
+   "portions": [
+    {
+     "name_en": "muffin",
+     "name_ar": "مافن",
+     "grams": 110
+    }
+   ],
+   "recipe_note": "Flour, sugar, butter, egg, milk and blueberries; baking-loss yield",
+   "ingredients": [
+    {
+     "fdc_id": 168894,
+     "grams": 100
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171711,
+     "grams": 40
+    },
+    {
+     "fdc_id": 172803,
+     "grams": 4
+    }
+   ],
+   "yield_g": 290
+  },
+  {
+   "slug": "chocolate-brownie",
+   "name_en": "Chocolate brownie",
+   "name_ar": "براوني",
+   "category": "Sweets",
+   "aliases_en": [
+    "brownie"
+   ],
+   "aliases_ar": [
+    "براوني",
+    "براوني شوكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "piece",
+     "name_ar": "قطعة",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Butter, sugar, egg, flour, cocoa and dark chocolate; baking-loss yield",
+   "ingredients": [
+    {
+     "fdc_id": 173410,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 100
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 50
+    },
+    {
+     "fdc_id": 168894,
+     "grams": 40
+    },
+    {
+     "fdc_id": 169593,
+     "grams": 20
+    },
+    {
+     "fdc_id": 170272,
+     "grams": 40
+    }
+   ],
+   "yield_g": 290
+  },
+  {
+   "slug": "plain-cheesecake",
+   "name_en": "Baked cheesecake",
+   "name_ar": "تشيز كيك",
+   "category": "Sweets",
+   "aliases_en": [
+    "new york cheesecake"
+   ],
+   "aliases_ar": [
+    "تشيز كيك",
+    "تشيز كيك مخبوز"
+   ],
+   "portions": [
+    {
+     "name_en": "slice",
+     "name_ar": "شريحة",
+     "grams": 120
+    }
+   ],
+   "recipe_note": "Cream cheese, sugar, egg, biscuit-crumb base with butter; baking-loss yield",
+   "ingredients": [
+    {
+     "fdc_id": 173418,
+     "grams": 200
+    },
+    {
+     "fdc_id": 169655,
+     "grams": 60
+    },
+    {
+     "fdc_id": 171287,
+     "grams": 50
+    },
+    {
+     "fdc_id": 174928,
+     "grams": 60
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 25
+    },
+    {
+     "fdc_id": 171257,
+     "grams": 30
+    }
+   ],
+   "yield_g": 380
+  },
+  {
+   "slug": "garlic-bread",
+   "name_en": "Garlic bread",
+   "name_ar": "خبز بالثوم",
+   "category": "Baked products",
+   "aliases_en": [
+    "garlic toast"
+   ],
+   "aliases_ar": [
+    "خبز بالثوم",
+    "عيش بالثوم والزبدة"
+   ],
+   "portions": [
+    {
+     "name_en": "2 slices",
+     "name_ar": "شريحتين",
+     "grams": 70
+    }
+   ],
+   "recipe_note": "Baguette with garlic butter",
+   "ingredients": [
+    {
+     "fdc_id": 172675,
+     "grams": 80
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 15
+    },
+    {
+     "fdc_id": 169230,
+     "grams": 2
+    }
+   ]
+  },
+  {
+   "slug": "ice-cream-sundae",
+   "name_en": "Ice cream sundae with chocolate sauce",
+   "name_ar": "آيس كريم صنداي",
+   "category": "Sweets",
+   "aliases_en": [
+    "sundae"
+   ],
+   "aliases_ar": [
+    "صنداي",
+    "آيس كريم بصوص الشوكولاتة"
+   ],
+   "portions": [
+    {
+     "name_en": "sundae",
+     "name_ar": "كوب",
+     "grams": 200
+    }
+   ],
+   "recipe_note": "Vanilla ice cream, chocolate syrup, whipped cream and peanuts",
+   "ingredients": [
+    {
+     "fdc_id": 167575,
+     "grams": 150
+    },
+    {
+     "fdc_id": 174117,
+     "grams": 25
+    },
+    {
+     "fdc_id": 170860,
+     "grams": 10
+    },
+    {
+     "fdc_id": 174262,
+     "grams": 8
+    }
+   ]
+  },
+  {
+   "slug": "buttered-popcorn",
+   "name_en": "Popcorn with butter",
+   "name_ar": "فشار بالزبدة",
+   "category": "Snacks",
+   "aliases_en": [
+    "movie popcorn"
+   ],
+   "aliases_ar": [
+    "فشار بالزبدة",
+    "فشار"
+   ],
+   "portions": [
+    {
+     "name_en": "bag",
+     "name_ar": "كيس",
+     "grams": 60
+    }
+   ],
+   "recipe_note": "Air-popped popcorn with melted butter and salt",
+   "ingredients": [
+    {
+     "fdc_id": 167959,
+     "grams": 50
+    },
+    {
+     "fdc_id": 173410,
+     "grams": 10
+    },
+    {
+     "fdc_id": 173468,
+     "grams": 0.5
+    }
+   ]
+  },
+  {
+   "slug": "granola-yogurt-bowl",
+   "name_en": "Granola with yogurt and banana",
+   "name_ar": "جرانولا بالزبادي والموز",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "granola bowl"
+   ],
+   "aliases_ar": [
+    "جرانولا بالزبادي",
+    "وعاء جرانولا"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Homemade granola, whole-milk yogurt, banana and honey",
+   "ingredients": [
+    {
+     "fdc_id": 171646,
+     "grams": 50
+    },
+    {
+     "fdc_id": 171284,
+     "grams": 200
+    },
+    {
+     "fdc_id": 173944,
+     "grams": 60
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 10
+    }
+   ]
+  },
+  {
+   "slug": "corn-flakes-milk",
+   "name_en": "Corn flakes with whole milk",
+   "name_ar": "كورن فليكس بالحليب",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "cereal and milk"
+   ],
+   "aliases_ar": [
+    "كورن فليكس باللبن",
+    "كورن فلكس"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 250
+    }
+   ],
+   "recipe_note": "Corn flakes (30 g) with whole milk (200 g)",
+   "ingredients": [
+    {
+     "fdc_id": 174648,
+     "grams": 30
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 200
+    }
+   ]
+  },
+  {
+   "slug": "oatmeal-milk-honey",
+   "name_en": "Oatmeal with milk and honey",
+   "name_ar": "شوفان بالحليب والعسل",
+   "category": "Breakfast foods",
+   "aliases_en": [
+    "porridge oats"
+   ],
+   "aliases_ar": [
+    "شوفان بالحليب",
+    "شوفان بالعسل"
+   ],
+   "portions": [
+    {
+     "name_en": "bowl",
+     "name_ar": "طبق",
+     "grams": 300
+    }
+   ],
+   "recipe_note": "Oats cooked in whole milk with honey",
+   "ingredients": [
+    {
+     "fdc_id": 173904,
+     "grams": 40
+    },
+    {
+     "fdc_id": 171265,
+     "grams": 200
+    },
+    {
+     "fdc_id": 169640,
+     "grams": 10
+    }
+   ],
+   "yield_g": 290
+  }
+ ]
+}
