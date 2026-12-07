@@ -37,6 +37,9 @@ class ExerciseResource extends JsonResource
             'common_mistakes_ar' => $this->common_mistakes_ar ?? [],
             'safety_notes_ar' => $this->safety_notes_ar ?? [],
             'content_ar_status' => $this->content_ar_status,
+            // Read-only search aliases; the derived search text is never exposed.
+            'aliases' => $this->aliases ?? [],
+            'aliases_ar' => $this->aliases_ar ?? [],
             'is_public' => $this->is_public,
             // Private exercise created by the requesting trainee (the policy keeps everyone else out).
             'is_custom' => ! $this->is_public

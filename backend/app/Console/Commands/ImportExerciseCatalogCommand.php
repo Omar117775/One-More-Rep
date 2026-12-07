@@ -41,8 +41,8 @@ class ImportExerciseCatalogCommand extends Command
 
         $stats = $importer->apply($rows);
         $this->info(sprintf(
-            'Imported: %d categories, %d exercises, %d links created.',
-            $stats['categories_created'], $stats['exercises_created'], $stats['links_added']
+            'Imported: %d categories, %d exercises, %d links created; aliases filled on %d exercises.',
+            $stats['categories_created'], $stats['exercises_created'], $stats['links_added'], $stats['aliases_filled']
         ));
 
         return self::SUCCESS;

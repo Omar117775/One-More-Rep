@@ -10,6 +10,7 @@ use App\Models\Exercise;
 use App\Models\ExerciseCategory;
 use App\Services\Audit\AuditLogger;
 use App\Support\Catalog\ExerciseCatalogMapper;
+use App\Support\Text\ExerciseAliases;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -51,7 +52,7 @@ class ExerciseCatalogImporter
                 || ! in_array($row['category'], ExerciseCatalogMapper::categories(), true)) {
                 throw new InvalidArgumentException('Catalog file contains an invalid exercise row.');
             }
-            $rows[] = ['category' => $row['category'], 'name' => $row['name'], ...$this->explicitAttributes($row)];
+            $rows[] = ['category' => $row['category'], 'name' => $row['name'], ...$this->explicitAttributes($row), ...$this->aliasAttributes($row)];
         }
 
         if ($rows === [] || $data['count'] !== count($rows)) {
@@ -65,7 +66,7 @@ class ExerciseCatalogImporter
      * Read-only plan.
      *
      * @param  list<array{category: string, name: string}>  $rows
-     * @return array{rows: int, unique_names: int, categories_to_create: int, exercises_to_create: int, exercises_matched: int, links_to_add: int}
+     * @return array{rows: int, unique_names: int, categories_to_create: int, exercises_to_create: int, exercises_matched: int, links_to_add: int, aliases_to_fill: int}
      */
     public function plan(array $rows): array
     {
@@ -79,6 +80,14 @@ class ExerciseCatalogImporter
         foreach (array_keys($names) as $lower) {
             if (isset($existingByName[$lower])) {
                 $matched++;
+            }
+        }
+
+        $aliasesToFill = 0;
+        $existingAliases = $this->publicAliasColumnsByLowerName();
+        foreach ($names as $lower => $row) {
+            if ($this->aliasFill($row, $existingAliases[$lower] ?? null) !== []) {
+                $aliasesToFill++;
             }
         }
 
@@ -99,18 +108,19 @@ class ExerciseCatalogImporter
             'exercises_to_create' => count($names) - $matched,
             'exercises_matched' => $matched,
             'links_to_add' => $linksToAdd,
+            'aliases_to_fill' => $aliasesToFill,
         ];
     }
 
     /**
      * @param  list<array{category: string, name: string}>  $rows
-     * @return array{categories_created: int, exercises_created: int, links_added: int}
+     * @return array{categories_created: int, exercises_created: int, links_added: int, aliases_filled: int}
      */
     public function apply(array $rows): array
     {
         return DB::transaction(function () use ($rows) {
             [$names, $pairs] = $this->group($rows);
-            $stats = ['categories_created' => 0, 'exercises_created' => 0, 'links_added' => 0];
+            $stats = ['categories_created' => 0, 'exercises_created' => 0, 'links_added' => 0, 'aliases_filled' => 0];
             $createdCategoryIds = [];
             $createdExerciseIds = [];
 
@@ -150,6 +160,13 @@ class ExerciseCatalogImporter
                     ]);
                     $stats['exercises_created']++;
                     $createdExerciseIds[] = $exercise->id;
+                }
+
+                // Fill-empty only: an existing alias list is never overwritten.
+                $fill = $this->aliasFill($row, $exercise->only(['aliases', 'aliases_ar']));
+                if ($fill !== []) {
+                    $exercise->forceFill($fill)->save();
+                    $stats['aliases_filled']++;
                 }
                 $exerciseIds[$lower] = $exercise->id;
             }
@@ -210,6 +227,61 @@ class ExerciseCatalogImporter
     }
 
     /**
+     * Optional `aliases` / `aliases_ar` on a catalog row: arrays of strings, cleaned (trim, dedupe, capped).
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, list<string>>
+     */
+    private function aliasAttributes(array $row): array
+    {
+        $attributes = [];
+        foreach (['aliases', 'aliases_ar'] as $key) {
+            if (! array_key_exists($key, $row)) {
+                continue;
+            }
+            if (! is_array($row[$key])) {
+                throw new InvalidArgumentException('Catalog file contains an invalid exercise row.');
+            }
+            $clean = ExerciseAliases::clean($row[$key]);
+            if ($clean !== []) {
+                $attributes[$key] = $clean;
+            }
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * The alias columns to write: only those the catalog row has and the exercise has empty.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>|null  $current  the exercise's current alias columns (null = new exercise)
+     * @return array<string, list<string>>
+     */
+    private function aliasFill(array $row, ?array $current): array
+    {
+        $fill = [];
+        foreach (['aliases', 'aliases_ar'] as $key) {
+            if (! empty($row[$key]) && empty($current[$key] ?? null)) {
+                $fill[$key] = $row[$key];
+            }
+        }
+
+        return $fill;
+    }
+
+    /** @return array<string, array{aliases: mixed, aliases_ar: mixed}> lower(name) => alias columns of the lowest public id */
+    private function publicAliasColumnsByLowerName(): array
+    {
+        $map = [];
+        foreach (Exercise::query()->where('is_public', true)->orderBy('id')->get(['id', 'name', 'aliases', 'aliases_ar']) as $exercise) {
+            $map[mb_strtolower(trim($exercise->name))] ??= $exercise->only(['aliases', 'aliases_ar']);
+        }
+
+        return $map;
+    }
+
+    /**
      * @param  list<array{category: string, name: string}>  $rows
      * @return array{0: array<string, array{category: string, name: string}>, 1: list<array{0: string, 1: string}>}
      */
@@ -220,6 +292,12 @@ class ExerciseCatalogImporter
         foreach ($rows as $row) {
             $lower = mb_strtolower(trim($row['name']));
             $names[$lower] ??= $row;
+            // The same exercise listed under several categories: take aliases from whichever row carries them.
+            foreach (['aliases', 'aliases_ar'] as $key) {
+                if (empty($names[$lower][$key]) && ! empty($row[$key])) {
+                    $names[$lower][$key] = $row[$key];
+                }
+            }
             $pairs["{$lower}|{$row['category']}"] = [$lower, $row['category']];
         }
 

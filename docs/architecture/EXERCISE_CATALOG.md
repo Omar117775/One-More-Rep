@@ -69,7 +69,8 @@ Only super admins can edit or review (coaches and trainees get 403).
   Used for names, muscles, level, mechanic, equipment and English steps; images are not used. 91 entries were skipped as duplicates of an existing name or alias (case, punctuation, plural, equipment word order, e.g. "Barbell Shrug" vs "Barbell Shrugs").
 - In-house (project-owned, AI-assisted drafts): endurance cardio, HIIT, combat conditioning, functional/CrossFit-style, strongman, Olympic and powerlifting variations, calisthenics progressions, mobility/yoga/Pilates, rehab/prehab.
 - Mechanics (compound/isolation) have no column; they are written into the description text.
-- Optional `aliases` / `aliases_ar` on in-house catalog rows are preserved for a future alias column; the importer ignores them.
+- Optional `aliases` / `aliases_ar` on in-house catalog rows are imported into `exercises.aliases` / `exercises.aliases_ar` (JSON arrays; migration `2026_12_07_100002`). `exercises:import-catalog` fills them only where the column is empty (also on already-existing exercises), never overwrites, and reports `aliases_to_fill` (dry run) / `aliases filled` (apply).
+  `exercises.aliases_search` is derived server-side on every save (lowercased English aliases plus Arabic aliases through `FoodTextNormalizer`, `|`-separated; max 20 aliases of 100 chars, trimmed, case-insensitive dedupe), is never mass assignable and never returned by the API. Library search (`ExerciseService::whereNameMatches`) matches name, Arabic name and aliases; PostgreSQL has a trigram GIN index on it. The API returns `aliases` / `aliases_ar` read-only.
 - Cardio is tracked via `metric_type = distance_duration` (Endurance Cardio) or `duration` (conditioning, combat, mobility); there is no separate cardio table.
 
 Run order on any environment (each importer is a dry run unless `--apply`):

@@ -90,8 +90,11 @@ class ExerciseService
 
         return $query->where(function (Builder $group) use ($term, $arabic) {
             LikeEscaper::whereContains($group, ['name'], $term);
+            // aliases_search holds lowercased English aliases and normalized Arabic aliases (see ExerciseAliases).
+            $group->orWhereRaw("LOWER(aliases_search) LIKE ? ESCAPE '\\'", [LikeEscaper::contains($term)]);
             if ($arabic !== '') {
                 $group->orWhereRaw("name_ar_normalized LIKE ? ESCAPE '\\'", ['%'.LikeEscaper::escape($arabic).'%']);
+                $group->orWhereRaw("aliases_search LIKE ? ESCAPE '\\'", ['%'.LikeEscaper::escape($arabic).'%']);
             }
         });
     }

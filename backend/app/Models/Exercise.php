@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Enums\ExerciseContentStatus;
 use App\Enums\Enums\ExerciseDifficulty;
 use App\Enums\Enums\ExerciseMetricType;
+use App\Support\Text\ExerciseAliases;
 use App\Support\Text\FoodTextNormalizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -62,6 +63,8 @@ class Exercise extends Model
             'content_reviewed_at' => 'datetime',
             'common_mistakes_ar' => 'array',
             'safety_notes_ar' => 'array',
+            'aliases' => 'array',
+            'aliases_ar' => 'array',
             'content_ar_reviewed_at' => 'datetime',
             // Not mass assignable: only CustomExerciseService retires a custom exercise.
             'archived_at' => 'datetime',
@@ -76,6 +79,16 @@ class Exercise extends Model
             if ($exercise->isDirty('name_ar')) {
                 $normalized = FoodTextNormalizer::normalize($exercise->name_ar);
                 $exercise->name_ar_normalized = $normalized === '' ? null : $normalized;
+            }
+
+            // aliases / aliases_ar / aliases_search are not mass assignable (set by the catalog importer only);
+            // the search text is always rebuilt from the cleaned arrays.
+            if ($exercise->isDirty(['aliases', 'aliases_ar'])) {
+                $aliases = ExerciseAliases::clean($exercise->aliases);
+                $aliasesAr = ExerciseAliases::clean($exercise->aliases_ar);
+                $exercise->aliases = $aliases === [] ? null : $aliases;
+                $exercise->aliases_ar = $aliasesAr === [] ? null : $aliasesAr;
+                $exercise->aliases_search = ExerciseAliases::searchText($aliases, $aliasesAr);
             }
         });
     }
