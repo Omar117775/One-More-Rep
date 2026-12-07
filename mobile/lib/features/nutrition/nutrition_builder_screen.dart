@@ -14,6 +14,9 @@ import 'nutrition_builder_view_model.dart';
 import 'nutrition_draft.dart';
 import 'nutrition_repository.dart';
 import 'nutrition_ui.dart';
+import 'picker/food_picker_repository.dart';
+import 'picker/food_picker_screen.dart';
+import '../../localization/nutrition_picker_strings.dart';
 import '../../design/app_icons.dart';
 
 /// Create or edit an own nutrition plan: header, days (every day or specific
@@ -23,6 +26,7 @@ class NutritionBuilderScreen extends StatefulWidget {
   const NutritionBuilderScreen({
     required this.repository,
     this.existing,
+    this.pickerRepository,
     super.key,
   });
 
@@ -30,6 +34,9 @@ class NutritionBuilderScreen extends StatefulWidget {
 
   /// Plan being edited (must carry the tree); null creates a new one.
   final NutritionPlan? existing;
+
+  /// Catalogue search override (tests).
+  final FoodPickerRepository? pickerRepository;
 
   static Future<bool?> push(
     BuildContext context, {
@@ -60,6 +67,7 @@ class _NutritionBuilderScreenState extends State<NutritionBuilderScreen> {
           ? NutritionPlanDraft()
           : NutritionPlanDraft.fromPlan(existing),
       editingId: existing?.id,
+      pickerRepository: widget.pickerRepository,
     );
   }
 
@@ -407,6 +415,20 @@ class _MealEditor extends StatelessWidget {
   final NutritionBuilderViewModel viewModel;
   final String? Function(String path) errorFor;
 
+  Future<void> _pickFood(BuildContext context) async {
+    final locale = AppStrings.of(context).localeName;
+    final pick = await FoodPickerScreen.push(
+      context,
+      repository: viewModel.pickerRepository,
+    );
+    if (pick == null) return;
+    viewModel.addPickedItem(
+      dayIndex,
+      mealIndex,
+      DraftFoodItem.fromPicker(pick, locale),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -498,6 +520,15 @@ class _MealEditor extends StatelessWidget {
             ),
           OmrButton(
             variant: OmrButtonVariant.secondary,
+            icon: AppIcons.search,
+            label: strings.mealPickerAddFromList,
+            onPressed: viewModel.canAddItem(dayIndex, mealIndex)
+                ? () => _pickFood(context)
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OmrButton(
+            variant: OmrButtonVariant.secondary,
             icon: AppIcons.nutrition,
             label: strings.nutritionAddFood,
             onPressed: viewModel.canAddItem(dayIndex, mealIndex)
@@ -526,6 +557,96 @@ class _ItemEditor extends StatelessWidget {
   final NutritionBuilderViewModel viewModel;
   final String? Function(String path) errorFor;
 
+  /// Catalogue item: name, amount only and the (estimated or server) values.
+  Widget _linked(
+    BuildContext context,
+    AppStrings strings,
+    DraftFoodItem item,
+    String path,
+    int hash,
+  ) {
+    final amountKey = item.byGrams ? 'grams' : 'quantity';
+    final changed = parseDraftNumber(item.quantity) != item.baseQuantity;
+    final isEstimate = item.estimated || changed;
+    String value(String raw, String Function(double) fmt) {
+      final v = item.scaled(raw);
+      return v == null ? '—' : fmt(v);
+    }
+
+    final extraErrors = [
+      for (final k in const ['food_id', 'food_portion_id'])
+        ?errorFor('$path.$k'),
+    ];
+    return Container(
+      key: ValueKey('linked-$hash'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(item.food, style: AppText.body)),
+              IconButton(
+                tooltip: strings.builderRemove,
+                icon: const Icon(
+                  AppIcons.close,
+                  size: AppIconSizes.sm,
+                  color: AppColors.danger,
+                ),
+                onPressed: () =>
+                    viewModel.removeItem(dayIndex, mealIndex, itemIndex),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: _fieldWidth * 1.5,
+            child: _TextInput(
+              key: ValueKey('amount-$hash'),
+              label: item.byGrams
+                  ? strings.mealPickerGramsField
+                  : strings.mealPickerPortionCount,
+              initial: item.quantity,
+              numeric: true,
+              errorText: errorFor('$path.$amountKey'),
+              onChanged: (v) {
+                item.quantity = v;
+                viewModel.touch();
+                viewModel.revalidate();
+              },
+            ),
+          ),
+          for (final message in extraErrors) _ErrorText(message),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            isEstimate
+                ? strings.mealPickerEstimateTitle
+                : strings.mealPickerServerValues,
+            style: AppText.caption,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${value(item.kcal, (v) => formatKcal(strings, v))}  '
+            '${strings.nutritionProteinShort} '
+            '${value(item.protein, (v) => formatGrams(strings, v))}  '
+            '${strings.nutritionCarbsShort} '
+            '${value(item.carbs, (v) => formatGrams(strings, v))}  '
+            '${strings.nutritionFatShort} '
+            '${value(item.fat, (v) => formatGrams(strings, v))}',
+            key: ValueKey('linked-values-$hash'),
+            style: AppText.secondary,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -553,6 +674,10 @@ class _ItemEditor extends StatelessWidget {
         },
       ),
     );
+
+    if (item.isLinked) {
+      return _linked(context, strings, item, path, hash);
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),

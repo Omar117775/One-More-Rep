@@ -220,6 +220,7 @@ void main() {
     'loader_strings.dart',
     'onboarding_strings.dart',
     'performance_strings.dart',
+    'nutrition_picker_strings.dart',
     'plan_strings.dart',
     'reminder_strings.dart',
     'schedule_strings.dart',

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'nutrition.dart';
 import 'nutrition_draft.dart';
 import 'nutrition_repository.dart';
+import 'picker/food_picker_repository.dart';
 import 'nutrition_view_model.dart';
 
 /// State for creating/editing an own plan. Local validation is a UX
@@ -13,10 +14,14 @@ class NutritionBuilderViewModel extends ChangeNotifier {
     required this.repository,
     required this.draft,
     this.editingId,
+    this.pickerRepository,
   });
 
   final NutritionRepository repository;
   final NutritionPlanDraft draft;
+
+  /// Catalogue search override (tests); null uses the API client.
+  final FoodPickerRepository? pickerRepository;
 
   /// Null when creating.
   final Object? editingId;
@@ -45,7 +50,8 @@ class NutritionBuilderViewModel extends ChangeNotifier {
     r'|days\.\d+\.day_of_week'
     r'|days\.\d+\.meals\.\d+\.(name|meal_time|items)'
     r'|days\.\d+\.meals\.\d+\.items\.\d+\.'
-    r'(food_name|quantity|unit|kcal|protein_g|carbs_g|fat_g))$',
+    r'(food_name|food_id|food_portion_id|grams|quantity|unit|kcal'
+    r'|protein_g|carbs_g|fat_g))$',
   );
 
   /// Server errors that do not belong to a visible field, shown in a banner.
@@ -128,6 +134,22 @@ class NutritionBuilderViewModel extends ChangeNotifier {
     draft.days[day].meals[meal].items.add(DraftFoodItem());
     _afterStructureChange();
   }
+
+  /// Appends a catalogue item chosen in the picker. A single blank
+  /// placeholder row (the default new meal) is replaced instead of kept.
+  void addPickedItem(int day, int meal, DraftFoodItem item) {
+    if (!canAddItem(day, meal)) return;
+    final items = draft.days[day].meals[meal].items;
+    if (items.length == 1 && _isBlank(items.first)) items.clear();
+    items.add(item);
+    _afterStructureChange();
+  }
+
+  static bool _isBlank(DraftFoodItem i) =>
+      !i.isLinked &&
+      i.food.trim().isEmpty &&
+      i.quantity.trim().isEmpty &&
+      i.kcal.trim().isEmpty;
 
   void removeItem(int day, int meal, int item) {
     draft.days[day].meals[meal].items.removeAt(item);

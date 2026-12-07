@@ -114,10 +114,19 @@ class NutritionItem {
     this.carbsG = 0,
     this.fatG = 0,
     this.sortOrder = 0,
+    this.foodId,
+    this.foodPortionId,
+    this.grams,
   });
 
   final Object? id;
   final String foodName;
+
+  /// Catalogue link (null for free-text items), the portion used and the
+  /// server-computed grams.
+  final Object? foodId;
+  final Object? foodPortionId;
+  final double? grams;
 
   /// Optional Arabic name (`food_name_ar` or `food.name_ar`) sent next to the
   /// stored `food_name`.
@@ -157,6 +166,9 @@ class NutritionItem {
       carbsG: parseDecimal(raw['carbs_g']) ?? 0,
       fatG: parseDecimal(raw['fat_g']) ?? 0,
       sortOrder: parseInt(raw['sort_order']) ?? 0,
+      foodId: raw['food_id'],
+      foodPortionId: raw['food_portion_id'],
+      grams: parseDecimal(raw['grams']),
     );
   }
 }

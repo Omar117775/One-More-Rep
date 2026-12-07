@@ -1,5 +1,6 @@
 import '../../core/parsing.dart';
 import 'nutrition.dart';
+import 'picker/food_picker_models.dart';
 
 /// Mirrors the backend `StoreNutritionPlanRequest` limits. The backend stays
 /// the authority; these only give instant feedback.
@@ -77,7 +78,10 @@ class DraftFoodItem {
     this.protein = '',
     this.carbs = '',
     this.fat = '',
-  });
+    this.foodId,
+    this.foodPortionId,
+    this.estimated = false,
+  }) : baseQuantity = parseDraftNumber(quantity);
 
   String food;
   String quantity;
@@ -87,16 +91,64 @@ class DraftFoodItem {
   String carbs;
   String fat;
 
-  factory DraftFoodItem.fromItem(NutritionItem item) => DraftFoodItem(
-    food: item.foodName,
-    quantity: _fmt(item.quantity),
-    unit: item.unit,
-    kcal: _fmt(item.kcal),
-    protein: _fmt(item.proteinG),
-    carbs: _fmt(item.carbsG),
-    fat: _fmt(item.fatG),
-  );
+  /// Catalogue link. When set the item is saved as `food_id` (+ portion) and
+  /// the backend computes grams and macros; client macros are never sent.
+  Object? foodId;
+  Object? foodPortionId;
+
+  /// True when kcal/macros are a local estimate (newly picked), false when
+  /// they came from the server.
+  bool estimated;
+
+  /// Quantity the shown kcal/macros correspond to (for the live rescale).
+  final double? baseQuantity;
+
+  bool get isLinked => foodId != null;
+
+  /// Linked item measured in grams (no portion).
+  bool get byGrams => isLinked && foodPortionId == null;
+
+  /// Shown value rescaled to the current quantity ("" when unknown).
+  double? scaled(String raw) {
+    final value = parseDraftNumber(raw);
+    final now = parseDraftNumber(quantity);
+    final base = baseQuantity;
+    if (value == null || now == null || base == null || base <= 0) return null;
+    return value * now / base;
+  }
+
+  factory DraftFoodItem.fromItem(NutritionItem item) {
+    final linked = item.foodId != null;
+    final grams = linked && item.foodPortionId == null;
+    return DraftFoodItem(
+      food: item.foodName,
+      quantity: _fmt(grams ? (item.grams ?? item.quantity) : item.quantity),
+      unit: item.unit,
+      kcal: _fmt(item.kcal),
+      protein: _fmt(item.proteinG),
+      carbs: _fmt(item.carbsG),
+      fat: _fmt(item.fatG),
+      foodId: item.foodId,
+      foodPortionId: item.foodPortionId,
+    );
+  }
+
+  /// Item created from the available-meals picker (values are an estimate).
+  factory DraftFoodItem.fromPicker(FoodPickerResult pick, String locale) =>
+      DraftFoodItem(
+        food: pick.food.name(locale),
+        quantity: _fmt(pick.amount),
+        kcal: _fmt(pick.estimate.kcal.roundToDouble()),
+        protein: _fmt(_round1(pick.estimate.proteinG)),
+        carbs: _fmt(_round1(pick.estimate.carbsG)),
+        fat: _fmt(_round1(pick.estimate.fatG)),
+        foodId: pick.food.id,
+        foodPortionId: pick.portion?.id,
+        estimated: true,
+      );
 }
+
+double _round1(double v) => (v * 10).roundToDouble() / 10;
 
 class DraftMeal {
   DraftMeal({this.name = '', this.time = '', List<DraftFoodItem>? items})
@@ -220,6 +272,22 @@ class NutritionPlanDraft {
     String path,
     DraftFoodItem item,
   ) {
+    if (item.isLinked) {
+      // Catalogue item: only the amount is the client's input.
+      final raw = item.quantity.trim();
+      final key = item.byGrams ? 'grams' : 'quantity';
+      if (raw.isEmpty) {
+        issues['$path.$key'] = NutritionIssue.required;
+      } else {
+        final value = parseDraftNumber(raw);
+        if (value == null ||
+            value <= 0 ||
+            value > NutritionLimits.quantityMax) {
+          issues['$path.$key'] = NutritionIssue.number;
+        }
+      }
+      return;
+    }
     final food = item.food.trim();
     if (food.isEmpty) {
       issues['$path.food_name'] = NutritionIssue.required;
@@ -289,6 +357,19 @@ class NutritionPlanDraft {
 
   Map<String, dynamic> _itemJson(DraftFoodItem item, int order) {
     double? macro(String raw) => parseDraftNumber(raw);
+    if (item.isLinked) {
+      // The backend computes grams, kcal, macros and the stored name.
+      return {
+        'food_id': item.foodId,
+        if (item.byGrams)
+          'grams': parseDraftNumber(item.quantity)
+        else ...{
+          'food_portion_id': item.foodPortionId,
+          'quantity': parseDraftNumber(item.quantity),
+        },
+        'sort_order': order,
+      };
+    }
     return {
       'food_name': item.food.trim(),
       'quantity': parseDraftNumber(item.quantity),
