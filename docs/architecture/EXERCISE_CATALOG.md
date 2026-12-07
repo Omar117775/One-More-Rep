@@ -57,3 +57,20 @@ Only super admins can edit or review (coaches and trainees get 403).
   Set `APP_URL` correctly; image URLs are built from the `public` disk URL.
 - Provide `backend/database/data/exercise_content.json`, then dry-run `exercises:import-content`, review the report, then `--apply`.
 - Use `exercises:content-report` (read-only, aggregate counts, no personal data) to track completeness.
+
+## Library composition and provenance (2026-12-07 expansion)
+
+`backend/database/data/exercise_catalog.json` now holds 1206 rows / 1196 unique public exercises:
+785 from free-exercise-db, 248 in-house, 163 from the owner workbook (the 10 extra rows are the workbook's own repeated names).
+`exercise_content.json` (EN) and `exercise_content_ar.json` (AR) carry one entry per unique name; Arabic text is imported as `content_ar_status = draft`, English as `content_status = draft`. No images.
+
+- free-exercise-db: https://github.com/yuhonas/free-exercise-db, pinned commit `f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5`, file `dist/exercises.json` (876 exercises).
+  Licence: Unlicense (public domain dedication). Downloaded copy kept outside the repo at `D:\data\free-exercise-db\f00c92c7\exercises.json`: 1,005,327 bytes, SHA-256 `5bb747e3fc658f095a60dcbf6d53c96627acdcc6ffb6fffde86f7e26995d40bf`.
+  Used for names, muscles, level, mechanic, equipment and English steps; images are not used. 91 entries were skipped as duplicates of an existing name or alias (case, punctuation, plural, equipment word order, e.g. "Barbell Shrug" vs "Barbell Shrugs").
+- In-house (project-owned, AI-assisted drafts): endurance cardio, HIIT, combat conditioning, functional/CrossFit-style, strongman, Olympic and powerlifting variations, calisthenics progressions, mobility/yoga/Pilates, rehab/prehab.
+- Mechanics (compound/isolation) have no column; they are written into the description text.
+- Optional `aliases` / `aliases_ar` on in-house catalog rows are preserved for a future alias column; the importer ignores them.
+- Cardio is tracked via `metric_type = distance_duration` (Endurance Cardio) or `duration` (conditioning, combat, mobility); there is no separate cardio table.
+
+Run order on any environment (each importer is a dry run unless `--apply`):
+`exercises:import-catalog`, then `exercises:import-content`, then `exercises:import-arabic` (the latter two need `--operator` with `--apply`).

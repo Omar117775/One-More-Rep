@@ -1,6 +1,6 @@
 {
   "source": "mobile/Complete_World_Workout_Exercises.xlsx (sheet \"Categorized List\")",
-  "count": 478,
+  "count": 1206,
   "exercises": [
     {
       "category": "Chest Workouts",
@@ -3133,6 +3133,6173 @@
       "equipment": "bodyweight",
       "metric_type": "duration",
       "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "3/4 Sit-Up",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "90/90 Hamstring",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Ab Roller",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Advanced Kettlebell Windmill",
+      "muscle_group": "core",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "All Fours Quad Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Alternate Hammer Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Alternate Incline Dumbbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Alternating Cable Shoulder Press",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Alternating Deltoid Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Alternating Floor Press",
+      "muscle_group": "chest",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Alternating Hang Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Alternating Kettlebell Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Alternating Kettlebell Row",
+      "muscle_group": "back",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Alternating Renegade Row",
+      "muscle_group": "back",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Ankle On The Knee",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Anterior Tibialis-SMR",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Anti-Gravity Press",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Around The Worlds",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Atlas Stone Trainer",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Back Flyes - With Bands",
+      "muscle_group": "shoulders",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Balance Board",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Band Good Morning",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Band Good Morning (Pull Through)",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Band Hip Adductions",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Band Skull Crusher",
+      "muscle_group": "triceps",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Barbell Ab Rollout - On Knees",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Full Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Barbell Guillotine Bench Press",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Hack Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Barbell Incline Shoulder Raise",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Barbell Rear Delt Row",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Barbell Rollout from Bench",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Seated Calf Raise",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Barbell Shrug Behind The Back",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Barbell Side Bend",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Side Split Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Squat To A Bench",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Step Ups",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Barbell Walking Lunge",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Bear Crawl Sled Drags",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Behind Head Chest Stretch",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Bench Press - Powerlifting",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Bench Press with Chains",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Bench Sprint",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Bent-Arm Barbell Pullover",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Bent-Arm Dumbbell Pullover",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Bent-Knee Hip Raise",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Bent Over Dumbbell Rear Delt Raise With Head On Bench",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Bent Over Low-Pulley Side Lateral",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Bent Over One-Arm Long Bar Row",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Bent Over Two-Arm Long Bar Row",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Bent Over Two-Dumbbell Row With Palms In",
+      "muscle_group": "back",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Bent Press",
+      "muscle_group": "core",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Board Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Body-Up",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Body Tricep Press",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Bodyweight Mid Row",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Bodyweight Walking Lunge",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Bosu Ball Cable Crunch With Side Bends",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Bottoms-Up Clean From The Hang Position",
+      "muscle_group": "biceps",
+      "equipment": "kettlebell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Bottoms Up",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Box Jump (Multiple Response)",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Box Skip",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Box Squat with Bands",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Box Squat with Chains",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Brachialis-SMR",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Bradford/Rocky Presses",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Butt-Ups",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Butt Lift (Bridge)",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Cable Deadlifts",
+      "muscle_group": "legs",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Cable Hip Adduction",
+      "muscle_group": "legs",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Cable Incline Pushdown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Cable Incline Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Internal Rotation",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Cable Iron Cross",
+      "muscle_group": "chest",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Cable Judo Flip",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Cable Lying Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Cable Rope Overhead Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Rope Rear-Delt Rows",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Cable Russian Twists",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Seated Lateral Raise",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Cable Shoulder Press",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Cable Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Calf-Machine Shoulder Shrug",
+      "muscle_group": "back",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Calf Press",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Calf Press On The Leg Press Machine",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Calf Raise On A Dumbbell",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Calf Raises - With Bands",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Calf Stretch Elbows Against Wall",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Car Deadlift",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Car Drivers",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Catch and Overhead Throw",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Chain Handle Extension",
+      "muscle_group": "triceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Chain Press",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chair Leg Extended Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chair Lower Back Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Chair Squat",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chair Upper Body Stretch",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Chest Push from 3 point stance",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Chest Push (multiple response)",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Chest Push (single response)",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Chest Push with Run Release",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chest Stretch on Stability Ball",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chin To Chest Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Circus Bell",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Clean Deadlift",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Clean Shrug",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Clean from Blocks",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Clock Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Close-Grip Dumbbell Press",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Close-Grip EZ-Bar Curl with Band",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Close-Grip EZ-Bar Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Close-Grip Front Lat Pulldown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Close-Grip Push-Up off of a Dumbbell",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Close-Grip Standing Barbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Cocoons",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Cross Over - With Bands",
+      "muscle_group": "chest",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Crossover Reverse Lunge",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Crucifix",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Crunch - Hands Overhead",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Crunch - Legs On Exercise Ball",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Dancer's Stretch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Deadlift with Bands",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Deadlift with Chains",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Decline Close-Grip Bench To Skull Crusher",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Decline Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Decline EZ Bar Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Decline Oblique Crunch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Decline Reverse Crunch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Depth Jump Leap",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dip Machine",
+      "muscle_group": "triceps",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Double Kettlebell Alternating Hang Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Double Kettlebell Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Double Kettlebell Push Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Double Kettlebell Snatch",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Double Kettlebell Windmill",
+      "muscle_group": "core",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Double Leg Butt Kick",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Downward Facing Balance",
+      "muscle_group": "glutes",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Drop Push",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell Incline Shoulder Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell Lying One-Arm Rear Lateral Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dumbbell Lying Pronation",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell Lying Rear Lateral Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dumbbell Lying Supination",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dumbbell One-Arm Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Dumbbell One-Arm Upright Row",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dumbbell Prone Incline Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Dumbbell Rear Lunge",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Dumbbell Seated Box Jump",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Dumbbell Seated One-Leg Calf Raise",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Dumbbell Squat",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Dumbbell Squat To A Bench",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Dumbbell Step Ups",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Dumbbell Tricep Extension -Pronated Grip",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Dynamic Back Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Dynamic Chest Stretch",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Elbow Circles",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Elbows Back",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Elevated Back Lunge",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Elevated Cable Rows",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Exercise Ball Crunch",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Extended Range One-Arm Kettlebell Floor Press",
+      "muscle_group": "chest",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Flat Bench Leg Pull-In",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Flat Bench Lying Leg Raise",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Flexor Incline Dumbbell Curls",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Floor Glute-Ham Raise",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Floor Press with Chains",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Foot-SMR",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Forward Drag with Press",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Frankenstein Squat",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Freehand Jump Squat",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Frog Hops",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Frog Sit-Ups",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Front Barbell Squat To A Bench",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Front Box Jump",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Front Cone Hops (or hurdle hops)",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Front Incline Dumbbell Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Front Leg Raises",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Front Raise And Pullover",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Front Squat (Clean Grip)",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Full Range-Of-Motion Lat Pulldown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Gironda Sternum Chins",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Good Morning off Pins",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Gorilla Chin/Crunch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Groin and Back Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Groiners",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Hang Clean - Below the Knees",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Hang Snatch - Below Knees",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Hanging Bar Good Morning",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Heaving Snatch Balance",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Heavy Bag Thrust",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "High Cable Curls",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Hip Circles (prone)",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Hip Extension with Bands",
+      "muscle_group": "glutes",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Hip Flexion with Band",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Hip Lift with Band",
+      "muscle_group": "glutes",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Hug A Ball",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Hyperextensions With No Hyperextension Bench",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Incline Barbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Incline Bench Pull",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Cable Chest Press",
+      "muscle_group": "chest",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Dumbbell Bench With Palms Facing In",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Dumbbell Flyes - With A Twist",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Incline Hammer Curls",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Incline Inner Biceps Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Incline Push-Up Close-Grip",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Incline Push-Up Depth Jump",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Push-Up Reverse Grip",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Incline Push-Up Wide",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Intermediate Groin Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Intermediate Hip Flexor and Quad Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Inverted Row with Straps",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Iron Cross",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Iron Crosses (stretch)",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Isometric Chest Squeezes",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Isometric Wipers",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Janda Sit-Up",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Jefferson Squats",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Jerk Balance",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Jerk Dip Squat",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Kettlebell Arnold Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Dead Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Figure 8",
+      "muscle_group": "core",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Halo with Overhead Extension",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Hang Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Kettlebell Overhead Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Pass Between The Legs",
+      "muscle_group": "core",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Pirate Ships",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Kettlebell Seated Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Seesaw Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Sumo High Pull",
+      "muscle_group": "back",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kettlebell Turkish Get-Up (Lunge style)",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Kipping Muscle Up",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Knee Across The Body",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Knee Circles",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Knee/Hip Raise On Parallel Bars",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Knee Tuck Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Kneeling Arm Drill",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Kneeling Cable Crunch With Alternating Oblique Twists",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Kneeling Cable Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Kneeling Forearm Stretch",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Kneeling High Pulley Row",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Kneeling Jump Squat",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Kneeling Squat",
+      "muscle_group": "glutes",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Landmine Linear Jammer",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Leg-Over Floor Press",
+      "muscle_group": "chest",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Leg-Up Hamstring Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Leg Lift",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Leg Pull-In",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Leverage Deadlift",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Leverage Decline Chest Press",
+      "muscle_group": "chest",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Leverage Shoulder Press",
+      "muscle_group": "shoulders",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Leverage Shrug",
+      "muscle_group": "back",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Linear 3-Part Start Technique",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Linear Acceleration Wall Drill",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "London Bridges",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Looking At Ceiling",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Low Cable Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Low Pulley Row To Neck",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lower Back-SMR",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lower Back Curl",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Lunge Pass Through",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Lunge Sprint",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lying Bent Leg Groin",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Cable Curl",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Lying Cambered Barbell Row",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Close-Grip Bar Curl On High Pulley",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Close-Grip Barbell Triceps Extension Behind The Head",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Close-Grip Barbell Triceps Press To Chin",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lying Crossover",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Lying Face Down Plate Neck Resistance",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Lying Face Up Plate Neck Resistance",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lying Hamstring",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying High Bench Barbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Lying Machine Squat",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Lying One-Arm Lateral Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Lying Prone Quadriceps",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Supine Dumbbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Lying T-Bar Row",
+      "muscle_group": "back",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Lying Triceps Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Machine Bench Press",
+      "muscle_group": "chest",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Machine Preacher Curls",
+      "muscle_group": "biceps",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Medicine Ball Full Twist",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Middle Back Shrug",
+      "muscle_group": "back",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Middle Back Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Moving Claw Series",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Narrow Stance Hack Squats",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Narrow Stance Leg Press",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Narrow Stance Squats",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Natural Glute Ham Raise",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Neck-SMR",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Oblique Crunches",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Olympic Squat",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "On-Your-Back Quad Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "On Your Side Quad Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "One-Arm Flat Bench Dumbbell Flye",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "One-Arm High-Pulley Cable Side Bends",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "One-Arm Incline Lateral Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Kettlebell Clean and Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "One-Arm Kettlebell Floor Press",
+      "muscle_group": "chest",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Kettlebell Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "One-Arm Kettlebell Military Press To The Side",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Kettlebell Para Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "One-Arm Kettlebell Push Press",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Kettlebell Split Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Kettlebell Split Snatch",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "One-Arm Long Bar Row",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "One-Arm Medicine Ball Slam",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "One-Arm Open Palm Kettlebell Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "One-Arm Overhead Kettlebell Squats",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "One-Arm Side Deadlift",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "One-Arm Side Laterals",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "One-Legged Cable Kickback",
+      "muscle_group": "glutes",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "One Arm Against Wall",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "One Arm Chin-Up",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "One Arm Dumbbell Bench Press",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "One Arm Dumbbell Preacher Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "One Arm Floor Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "One Arm Lat Pulldown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "One Arm Pronated Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "One Arm Supinated Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "One Half Locust",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "One Handed Hang",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "One Knee To Chest",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "One Leg Barbell Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Open Palm Kettlebell Clean",
+      "muscle_group": "legs",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Otis-Up",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Overhead Lat",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Overhead Stretch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Palms-Down Dumbbell Wrist Curl Over A Bench",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Palms-Up Dumbbell Wrist Curl Over A Bench",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Parallel Bar Dip",
+      "muscle_group": "triceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Peroneals-SMR",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Peroneals Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Physioball Hip Bridge",
+      "muscle_group": "glutes",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Pin Presses",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Piriformis-SMR",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Plyo Kettlebell Pushups",
+      "muscle_group": "chest",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Posterior Tibialis Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Power Clean from Blocks",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Power Partials",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Power Snatch from Blocks",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Preacher Hammer Dumbbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Press Sit-Up",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Prone Manual Hamstring",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Push-Ups With Feet Elevated",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Push-Ups With Feet On An Exercise Ball",
+      "muscle_group": "chest",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Push Press - Behind the Neck",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Pushups (Close and Wide Hand Positions)",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pyramid",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Quick Leap",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Rack Delivery",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Rack Pull with Bands",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Rear Leg Raises",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Return Push from Stance",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Reverse Band Bench Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Reverse Band Box Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Reverse Band Deadlift",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Reverse Band Power Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Reverse Band Sumo Deadlift",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Reverse Barbell Preacher Curls",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Reverse Cable Curl",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Reverse Flyes With External Rotation",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Reverse Plate Curls",
+      "muscle_group": "biceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Reverse Triceps Bench Press",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Rhomboids-SMR",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Strongman",
+      "name": "Rickshaw Deadlift",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Rocking Standing Calf Raise",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Rocky Pull-Ups/Pulldowns",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Romanian Deadlift from Deficit",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Rope Crunch",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Rope Straight-Arm Pulldown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Round The World Shoulder Stretch",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Scissors Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Seated Barbell Twist",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Bent-Over One-Arm Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Bent-Over Two-Arm Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Biceps",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Seated Cable Shoulder Press",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Calf Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Close-Grip Concentration Barbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Dumbbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Dumbbell Inner Biceps Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Dumbbell Palms-Down Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Floor Hamstring Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Front Deltoid",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Glute",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Seated Good Mornings",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Hamstring",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Hamstring and Calf Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Seated Head Harness Neck Resistance",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Seated Leg Tucks",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated One-Arm Dumbbell Palms-Down Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated One-Arm Dumbbell Palms-Up Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Overhead Stretch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Palm-Up Barbell Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Palms-Down Barbell Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Seated Two-Arm Palms-Up Low-Pulley Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "See-Saw Press (Alternating Side Press)",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Shotgun Row",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Shoulder Circles",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Shoulder Raise",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Shoulder Stretch",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Side-Lying Floor Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Side Bridge",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Side Hop-Sprint",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Side Jackknife",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Side Leg Raises",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Side Lying Groin Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Side Standing Long Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Side To Side Chins",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Side Wrist Pull",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Single-Arm Linear Jammer",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Single-Cone Sprint Drill",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Single-Leg High Box Squat",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Single-Leg Hop Progression",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Single-Leg Leg Extension",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Single-Leg Stride Jump",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Single Dumbbell Raise",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Single Leg Butt Kick",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Single Leg Push-off",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Sit Squats",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Sled Overhead Backward Walk",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Sled Overhead Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Sled Reverse Flye",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Sled Row",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Smith Incline Shoulder Raise",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Smith Machine Behind the Back Shrug",
+      "muscle_group": "back",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Smith Machine Close-Grip Bench Press",
+      "muscle_group": "triceps",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Machine Hang Power Clean",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Smith Machine Hip Raise",
+      "muscle_group": "core",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Machine Leg Press",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Smith Machine One-Arm Upright Row",
+      "muscle_group": "shoulders",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Machine Pistol Squat",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Machine Reverse Calf Raises",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Machine Stiff-Legged Deadlift",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Smith Machine Upright Row",
+      "muscle_group": "back",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Smith Single-Leg Split Squat",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Snatch Deadlift",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Snatch Shrug",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Snatch from Blocks",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Speed Band Overhead Triceps",
+      "muscle_group": "triceps",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Speed Box Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Speed Squats",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Spider Crawl",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Split Clean",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Split Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Split Snatch",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Split Squats",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Squat Jerk",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Squat with Chains",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Squat with Plate Movers",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Squats - With Bands",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Alternating Dumbbell Press",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Barbell Press Behind Neck",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Bent-Over One-Arm Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Bent-Over Two-Arm Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Biceps Stretch",
+      "muscle_group": "biceps",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Bradford Press",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Standing Cable Chest Press",
+      "muscle_group": "chest",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Standing Cable Lift",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Standing Cable Wood Chop",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Concentration Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Dumbbell Reverse Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Dumbbell Straight-Arm Front Delt Raise Above Head",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Elevated Quad Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Front Barbell Raise Over Head",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Gastrocnemius Calf Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Hamstring and Calf Stretch",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Hip Flexors",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Inner-Biceps Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Lateral Stretch",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Standing Long Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Low-Pulley Deltoid Raise",
+      "muscle_group": "shoulders",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Low-Pulley One-Arm Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Olympic Plate Hand Squeeze",
+      "muscle_group": "biceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing One-Arm Cable Curl",
+      "muscle_group": "biceps",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing One-Arm Dumbbell Curl Over Incline Bench",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing One-Arm Dumbbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Overhead Barbell Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Palm-In One-Arm Dumbbell Press",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Standing Palms-In Dumbbell Press",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Palms-Up Barbell Behind The Back Wrist Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Pelvic Tilt",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Standing Rope Crunch",
+      "muscle_group": "core",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Soleus And Achilles Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Toe Touches",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Standing Towel Triceps Extension",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Standing Two-Arm Overhead Throw",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Step Mill",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Stiff Leg Barbell Good Morning",
+      "muscle_group": "core",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Straight-Arm Dumbbell Pullover",
+      "muscle_group": "chest",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Straight Bar Bench Mid Rows",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Straight Raises on Incline Bench",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Stride Jump Crossover",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Sumo Deadlift with Bands",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Sumo Deadlift with Chains",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Supine Chest Throw",
+      "muscle_group": "triceps",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Supine One-Arm Overhead Throw",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Supine Two-Arm Overhead Throw",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Suspended Reverse Crunch",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Suspended Split Squat",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "T-Bar Row with Handle",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Tate Press",
+      "muscle_group": "triceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "The Straddle",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Toe Touchers",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Tricep Side Stretch",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Triceps Stretch",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Two-Arm Dumbbell Preacher Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Two-Arm Kettlebell Clean",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Two-Arm Kettlebell Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "kettlebell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Upper Back-Leg Grab",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Upright Barbell Row",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Upright Row - With Bands",
+      "muscle_group": "back",
+      "equipment": "resistance_band",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Upward Stretch",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "V-Bar Pulldown",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "V-Bar Pullup",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Plyometrics & Agility",
+      "name": "Vertical Swing",
+      "muscle_group": "legs",
+      "equipment": "dumbbell",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Weighted Ball Hyperextension",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Weighted Ball Side Bend",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Weighted Jump Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Weighted Sit-Ups - With Bands",
+      "muscle_group": "core",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Weighted Squat",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Wide-Grip Decline Barbell Bench Press",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Wide-Grip Decline Barbell Pullover",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Wide-Grip Pulldown Behind The Neck",
+      "muscle_group": "back",
+      "equipment": "cable",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Wide-Grip Rear Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Wide-Grip Standing Barbell Curl",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Wide Stance Barbell Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Wide Stance Stiff Legs",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Windmills",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Wrist Circles",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Wrist Rotations with Straight Bar",
+      "muscle_group": "biceps",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Zottman Preacher Curl",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "free-exercise-db"
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Interval Running (400 m Repeats)",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "400m repeats",
+        "interval run",
+        "track intervals"
+      ],
+      "aliases_ar": [
+        "جري انترفال",
+        "جري متقطع"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Tempo Run",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "threshold run"
+      ],
+      "aliases_ar": [
+        "جري ثابت السرعة"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Long Slow Distance Run",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "LSD run",
+        "easy long run"
+      ],
+      "aliases_ar": [
+        "جري طويل",
+        "جري هادئ"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Fartlek Run",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "speed play"
+      ],
+      "aliases_ar": [
+        "جري متنوع السرعة"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Hill Sprints",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "hill repeats",
+        "uphill sprints"
+      ],
+      "aliases_ar": [
+        "طلعة التل"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Incline Treadmill Walk",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "12-3-30",
+        "treadmill incline walk"
+      ],
+      "aliases_ar": [
+        "مشي على الجهاز المائل",
+        "سير مائل"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Brisk Walking",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "power walk",
+        "fast walk"
+      ],
+      "aliases_ar": [
+        "مشي رياضي",
+        "مشي سريع"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Race Walking",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "مشي السباقات"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Rucking",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "weighted walk",
+        "loaded walking"
+      ],
+      "aliases_ar": [
+        "مشي بشنطة ثقيلة"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Swimming (Backstroke)",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "سباحة ظهر"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Swimming (Butterfly)",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "سباحة الفراشة",
+        "الباترفلاي"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Aqua Jogging",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "جري بالمسبح"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Indoor Cycling (Spin Class)",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "spinning",
+        "spin bike"
+      ],
+      "aliases_ar": [
+        "سبينينج",
+        "عجلة ثابتة"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Cycling Intervals",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "انترفال دراجة"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Ski Erg",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "ski ergometer"
+      ],
+      "aliases_ar": [
+        "ماكينة التزلج"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Elliptical Intervals",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "انترفال اليبتيكال"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Stadium Stair Runs",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "جري على السلالم"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Cross-Country Ski Machine",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "ماكينة تزلج"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Kayaking or Paddling",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "تجديف في الماء"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Stand-Up Paddleboarding",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "سباحة على لوح"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Water Aerobics",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "رياضة الماء"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Walk-Run Intervals",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "couch to 5k"
+      ],
+      "aliases_ar": [
+        "مشي وجري"
+      ]
+    },
+    {
+      "category": "Endurance Cardio",
+      "name": "Zone 2 Cardio (Steady State)",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "zone 2",
+        "steady-state cardio"
+      ],
+      "aliases_ar": [
+        "كارديو خفيف"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Tabata Mountain Climbers",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "tabata climbers"
+      ],
+      "aliases_ar": [
+        "تاباتا"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Tabata Squat Jumps",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Burpee Ladder",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Sprint Intervals (Track 100 m)",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "100m sprints"
+      ],
+      "aliases_ar": [
+        "عدو سرعة"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Stair Sprint Intervals",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Dumbbell Complex Circuit",
+      "muscle_group": "full_body",
+      "equipment": "dumbbell",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "db complex"
+      ],
+      "aliases_ar": [
+        "كومبلكس دمبل"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Barbell Complex",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Kettlebell Complex",
+      "muscle_group": "full_body",
+      "equipment": "kettlebell",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Medicine Ball Slam Intervals",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "slam ball"
+      ],
+      "aliases_ar": [
+        "رمي الكرة"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Sled Push Intervals",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "دفع الزحافة"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "Rowing 500 m Repeats",
+      "muscle_group": "cardio",
+      "equipment": "machine",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "EMOM Burpees",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "every minute on the minute"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "AMRAP Bodyweight Circuit",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "AMRAP"
+      ]
+    },
+    {
+      "category": "HIIT & Conditioning",
+      "name": "30-20-10 Running Intervals",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Heavy Bag Rounds",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "boxing bag"
+      ],
+      "aliases_ar": [
+        "كيس الملاكمة"
+      ]
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Jab-Cross Combination Drill",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "jab cross"
+      ],
+      "aliases_ar": [
+        "لكمات مستقيمة"
+      ]
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Speed Bag Rounds",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Muay Thai Pad Rounds",
+      "muscle_group": "cardio",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "thai pads"
+      ],
+      "aliases_ar": [
+        "مواي تاي"
+      ]
+    },
+    {
+      "category": "Cardio, HIIT & Combat",
+      "name": "Roundhouse Kick Drill",
+      "muscle_group": "cardio",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "ركلة دائرية"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Chest-to-Bar Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "C2B pull-up"
+      ],
+      "aliases_ar": [
+        "عقلة للصدر"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Bar Muscle-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Ring Muscle-Up",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Handstand Walk",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "مشي على اليدين"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Wall Walk",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Burpee Box Jump-Over",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Burpee Pull-Up",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Dumbbell Thruster",
+      "muscle_group": "full_body",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "DB thruster"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Dumbbell Snatch",
+      "muscle_group": "full_body",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "DB snatch"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Sandbag Over-the-Shoulder",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Sandbag Bear Hug Squat",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Medicine Ball Clean",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Squat Clean Thruster",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "cluster"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Strict Handstand Hold",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "ثبات على اليدين"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Kipping Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Hanging Knees-to-Elbows",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "K2E"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "GHD Sit-Up",
+      "muscle_group": "core",
+      "equipment": "machine",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "GHD sit up"
+      ]
+    },
+    {
+      "category": "Functional & CrossFit-Style",
+      "name": "Box Squat Jump",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Log Clean and Press",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Axle Clean and Press",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Viking Press",
+      "muscle_group": "shoulders",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Weight Over Bar",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Husafell Stone Carry",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Zercher Carry",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Bear Hug Sandbag Carry",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Tire Drag",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Tire Sledgehammer Strikes",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Frame Carry",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Strongman",
+      "name": "Rope Pull (Truck Pull)",
+      "muscle_group": "full_body",
+      "equipment": "other",
+      "metric_type": "distance_duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Low-Bar Back Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "powerlifting squat"
+      ],
+      "aliases_ar": [
+        "سكوات باور ليفتنج"
+      ]
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Pause Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases_ar": [
+        "سكوات بتثبيت"
+      ]
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Tempo Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Safety Bar Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "SSB squat"
+      ]
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Belt Squat",
+      "muscle_group": "legs",
+      "equipment": "machine",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Anderson Squat",
+      "muscle_group": "legs",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Paused Bench Press",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "competition bench"
+      ],
+      "aliases_ar": [
+        "بنش بتثبيت"
+      ]
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Spoto Press",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Larsen Press",
+      "muscle_group": "chest",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Pause Deadlift",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Block Pull",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house",
+      "aliases": [
+        "rack pull blocks"
+      ]
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Hang Power Clean",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Hang Power Snatch",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Clean High Pull",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Snatch High Pull",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Pause Clean",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Tall Snatch",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Push Jerk",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Snatch Push Press",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Muscle Clean",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Jerk Recovery from Rack",
+      "muscle_group": "shoulders",
+      "equipment": "barbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Olympic Lifting & Power",
+      "name": "Overhead Squat Hold",
+      "muscle_group": "full_body",
+      "equipment": "barbell",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Knee Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "modified push-up"
+      ],
+      "aliases_ar": [
+        "ضغط على الركبة",
+        "تمرين الضغط للمبتدئين"
+      ]
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Wall Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases_ar": [
+        "ضغط على الحائط"
+      ]
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Diamond Push-Up",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases_ar": [
+        "ضغط الماس"
+      ]
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Archer Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Pike Push-Up",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Hindu Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Pseudo Planche Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Negative Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases_ar": [
+        "عقلة بالنزول البطيء"
+      ]
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Commando Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Archer Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "L-Sit Pull-Up",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Active Hang",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Negative Dip",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Arms Workouts",
+      "name": "Straight Bar Dip",
+      "muscle_group": "triceps",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "L-Sit",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Tuck L-Sit",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Hanging Hollow Hold",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Dragon Flag",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Abs Workouts",
+      "name": "Hollow Body Rock",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Core & Lower Back Workouts",
+      "name": "Reverse Plank",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Bodyweight Sissy Squat",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Archer Squat",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Shrimp Squat",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Legs, Glutes & Calves Workouts",
+      "name": "Assisted Pistol Squat",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Tuck Front Lever",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Tuck Planche",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Back Workouts",
+      "name": "Skin the Cat",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Frog Stand",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Shoulder Workouts",
+      "name": "Wall Handstand",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Chest Workouts",
+      "name": "Typewriter Push-Up",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Sun Salutation A",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Surya Namaskar"
+      ],
+      "aliases_ar": [
+        "تحية الشمس"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Warrior I",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Virabhadrasana I"
+      ],
+      "aliases_ar": [
+        "المحارب"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Warrior II",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Virabhadrasana II"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Triangle Pose",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Trikonasana"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Tree Pose",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Vrksasana"
+      ],
+      "aliases_ar": [
+        "وقفة الشجرة"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Chair Pose",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Utkatasana"
+      ],
+      "aliases_ar": [
+        "وضعية الكرسي"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Bridge Pose",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Setu Bandhasana"
+      ],
+      "aliases_ar": [
+        "وضعية الجسر"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Upward-Facing Dog",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Urdhva Mukha Svanasana"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Crow Pose",
+      "muscle_group": "full_body",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Bakasana"
+      ],
+      "aliases_ar": [
+        "وضعية الغراب"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Boat Pose",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Navasana"
+      ],
+      "aliases_ar": [
+        "وضعية القارب"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Happy Baby Pose",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Ananda Balasana"
+      ],
+      "aliases_ar": [
+        "وضعية الطفل السعيد"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Reclining Spinal Twist",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Supta Matsyendrasana"
+      ],
+      "aliases_ar": [
+        "لف الظهر"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Seated Forward Fold",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Paschimottanasana"
+      ],
+      "aliases_ar": [
+        "لمس أصابع القدم جالساً"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Forward Fold",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Uttanasana"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Low Lunge Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Anjaneyasana"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Locust Pose",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Salabhasana"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pilates Hundred",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "The Hundred"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pilates Roll-Up",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Single-Leg Stretch (Pilates)",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pilates Teaser",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Rolling Like a Ball",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pilates Swimming (Prone)",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Side-Lying Leg Lift Series",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Pilates Shoulder Bridge",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Hip Circles (CARs)",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "hip CARs"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Shoulder CARs",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Thoracic Extension over Foam Roller",
+      "muscle_group": "back",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Foam Roll Glutes",
+      "muscle_group": "glutes",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Couch Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Frog Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Butterfly Stretch",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Figure-Four Stretch",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Spiderman Lunge with Rotation",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Cross-Body Shoulder Stretch",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases_ar": [
+        "إطالة الكتف"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Doorway Chest Stretch",
+      "muscle_group": "chest",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Wrist Flexor Stretch",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Wrist Extensor Stretch",
+      "muscle_group": "biceps",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Quadruped Thoracic Rotation",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Jefferson Curl",
+      "muscle_group": "back",
+      "equipment": "barbell",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Hip Airplane",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Supine Spinal Twist",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Sphinx Pose",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Standing Side Bend",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Kneeling Lat Stretch",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house",
+      "aliases": [
+        "Prayer stretch"
+      ]
+    },
+    {
+      "category": "Mobility & Stretching",
+      "name": "Neck Rotations",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Banded Lateral Walk",
+      "muscle_group": "glutes",
+      "equipment": "resistance_band",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "monster walk lateral"
+      ],
+      "aliases_ar": [
+        "مشي جانبي"
+      ]
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Fire Hydrant",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Side-Lying Hip Abduction",
+      "muscle_group": "glutes",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Banded Glute Bridge",
+      "muscle_group": "glutes",
+      "equipment": "resistance_band",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Bodyweight Single-Leg Romanian Deadlift",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Eccentric Step-Down",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Spanish Squat Hold",
+      "muscle_group": "legs",
+      "equipment": "resistance_band",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Quad Set",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Short Foot Exercise",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Towel Scrunches",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Pendulum Swing",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "Codman exercise"
+      ]
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Side-Lying External Rotation",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Prone Shoulder External Rotation",
+      "muscle_group": "shoulders",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Band Row (Scapular Retraction)",
+      "muscle_group": "back",
+      "equipment": "resistance_band",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Isometric Shoulder External Rotation at Wall",
+      "muscle_group": "shoulders",
+      "equipment": "bodyweight",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Tyler Twist",
+      "muscle_group": "biceps",
+      "equipment": "other",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Forearm Pronation and Supination",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "McGill Curl-Up",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Prone Press-Up (McKenzie)",
+      "muscle_group": "back",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Supine Marching",
+      "muscle_group": "core",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Balance Pad Single-Leg Stand",
+      "muscle_group": "legs",
+      "equipment": "other",
+      "metric_type": "duration",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Tandem Walk (Heel-to-Toe)",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "distance_duration",
+      "source": "in-house",
+      "aliases": [
+        "tightrope walk"
+      ]
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Sciatic Nerve Glide",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house",
+      "aliases": [
+        "nerve flossing"
+      ]
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Wrist Eccentric Extension",
+      "muscle_group": "biceps",
+      "equipment": "dumbbell",
+      "metric_type": "weight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Hip Flexor March (Standing)",
+      "muscle_group": "legs",
+      "equipment": "bodyweight",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
+    },
+    {
+      "category": "Rehab & Prehab",
+      "name": "Terminal Hip Extension with Band",
+      "muscle_group": "glutes",
+      "equipment": "resistance_band",
+      "metric_type": "bodyweight_reps",
+      "source": "in-house"
     }
   ],
   "sources": [
@@ -3147,11 +9314,13 @@
       "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
       "file": "dist/exercises.json",
       "license": "Unlicense (public domain dedication)",
-      "used": "names, primary/secondary muscles, level, equipment, English step instructions; no images"
+      "used": "names, primary/secondary muscles, level, mechanic, equipment, English step instructions; no images. Exercises that duplicate an existing name or alias (case, punctuation, plural, equipment word order) are skipped",
+      "file_sha256": "5bb747e3fc658f095a60dcbf6d53c96627acdcc6ffb6fffde86f7e26995d40bf",
+      "file_bytes": 1005327
     },
     {
       "id": "in-house",
-      "description": "Written for One More Rep (AI-assisted drafting) to fill gaps: endurance cardio, HIIT, functional/CrossFit-style, mobility, rehab",
+      "description": "Written for One More Rep (AI-assisted drafting) to fill gaps: endurance cardio, HIIT, combat, functional/CrossFit-style, strongman, Olympic/powerlifting variations, calisthenics progressions, mobility/yoga/Pilates, rehab/prehab. Optional aliases / aliases_ar are kept for a future alias column and are ignored by the importer",
       "license": "project-owned"
     }
   ]
