@@ -43,6 +43,8 @@ class ReminderSettings {
     this.workoutDays = const {1, 3, 5},
     this.workoutTime = const ReminderTime(18, 0),
     this.mealsEnabled = false,
+    this.mealsExplicit = false,
+    this.mealsPlan = false,
     this.mealTimes = const {
       MealSlot.breakfast: ReminderTime(9, 0),
       MealSlot.lunch: ReminderTime(14, 0),
@@ -65,7 +67,20 @@ class ReminderSettings {
   final Set<int> workoutDays;
   final ReminderTime workoutTime;
 
+  /// The stored toggle; only meaningful once [mealsExplicit]. Read
+  /// [mealsOn] for what is actually active.
   final bool mealsEnabled;
+
+  /// The trainee has set the meal toggle themselves; their choice wins forever.
+  final bool mealsExplicit;
+
+  /// Last known: the trainee has an active nutrition plan with meals.
+  final bool mealsPlan;
+
+  /// Meal reminders are on by default while there is an active plan, until the
+  /// trainee sets the toggle explicitly.
+  bool get mealsOn => mealsExplicit ? mealsEnabled : mealsPlan;
+
   final Map<MealSlot, ReminderTime> mealTimes;
 
   final bool waterEnabled;
@@ -87,7 +102,7 @@ class ReminderSettings {
 
   bool get anyEnabled =>
       workoutEnabled ||
-      mealsEnabled ||
+      mealsOn ||
       waterEnabled ||
       weighInEnabled ||
       subscriptionEnabled ||
@@ -98,6 +113,7 @@ class ReminderSettings {
     Set<int>? workoutDays,
     ReminderTime? workoutTime,
     bool? mealsEnabled,
+    bool? mealsPlan,
     Map<MealSlot, ReminderTime>? mealTimes,
     bool? waterEnabled,
     int? waterEveryHours,
@@ -112,7 +128,10 @@ class ReminderSettings {
     workoutEnabled: workoutEnabled ?? this.workoutEnabled,
     workoutDays: workoutDays ?? this.workoutDays,
     workoutTime: workoutTime ?? this.workoutTime,
+    // Setting the toggle is an explicit choice.
     mealsEnabled: mealsEnabled ?? this.mealsEnabled,
+    mealsExplicit: mealsEnabled != null || mealsExplicit,
+    mealsPlan: mealsPlan ?? this.mealsPlan,
     mealTimes: mealTimes ?? this.mealTimes,
     waterEnabled: waterEnabled ?? this.waterEnabled,
     waterEveryHours: waterEveryHours ?? this.waterEveryHours,
@@ -134,6 +153,8 @@ class ReminderSettings {
     },
     'meals': {
       'on': mealsEnabled,
+      'explicit': mealsExplicit,
+      'plan': mealsPlan,
       for (final slot in MealSlot.values) slot.name: mealTimes[slot]?.toJson(),
     },
     'water': {
@@ -182,6 +203,10 @@ class ReminderSettings {
       workoutDays: days.isEmpty ? d.workoutDays : days,
       workoutTime: ReminderTime.fromJson(workout['time'], d.workoutTime),
       mealsEnabled: on(meals),
+      // Settings saved before the default existed with the toggle on were an
+      // explicit choice; an old "off" was only the default, so it is unset.
+      mealsExplicit: meals['explicit'] == true || on(meals),
+      mealsPlan: meals['plan'] == true,
       mealTimes: {
         for (final slot in MealSlot.values)
           slot: ReminderTime.fromJson(meals[slot.name], d.mealTimes[slot]!),

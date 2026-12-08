@@ -19,6 +19,7 @@ import 'package:mobile/features/nutrition/nutrition_screen.dart';
 import 'package:mobile/features/nutrition/nutrition_view_model.dart';
 import 'package:mobile/features/train/session_draft_store.dart';
 import 'package:mobile/localization/app_strings.dart';
+import 'package:mobile/localization/nutrition_day_strings.dart';
 
 import 'fake_auth_repository.dart';
 import 'fakes.dart';
@@ -789,6 +790,33 @@ void main() {
       await _settle(tester);
       expect(find.text(AppStrings.english.paymentsThrottled), findsOneWidget);
       expect(repo.writeCalls, 1);
+    });
+
+    testWidgets('detail notes only unlinked items as not counted', (
+      tester,
+    ) async {
+      final json = _planJson();
+      final meal = ((json['days'] as List).first['meals'] as List).first
+          as Map<String, dynamic>;
+      meal['items'] = [
+        {..._itemJson(name: 'Linked oats'), 'food_id': 12},
+        _itemJson(name: 'Free text rice'),
+      ];
+      final plan = NutritionPlan.fromJson(json);
+      final repo = FakeNutritionRepository(items: [plan]);
+      await tester.pumpWidget(
+        _harness(
+          _controller(nutrition: repo),
+          NutritionPlanDetailScreen(plan: plan, repository: repo),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('Linked oats'), findsOneWidget);
+      expect(find.text('Free text rice'), findsOneWidget);
+      expect(
+        find.text(AppStrings.english.planItemNotCounted),
+        findsOneWidget,
+      );
     });
 
     testWidgets('coach plan detail has no edit or delete', (tester) async {

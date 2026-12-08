@@ -29,6 +29,8 @@ class PlannedReminder {
     required this.fireAt,
     this.meal,
     this.daysLeft,
+    this.mealName,
+    this.waterRemainingMl,
   });
 
   /// Stable per (kind, slot, occurrence) within one plan.
@@ -42,8 +44,47 @@ class PlannedReminder {
   /// For [ReminderKind.subscriptionEnding]: 3 or 1.
   final int? daysLeft;
 
+  /// Meal reminder from the active plan: the plan meal name.
+  final String? mealName;
+
+  /// Water reminder of today: millilitres left to the goal (server value).
+  final int? waterRemainingMl;
+
   @override
   String toString() => 'PlannedReminder($kind, $fireAt)';
+}
+
+/// One meal of the active nutrition plan, as far as reminders care.
+class PlanMealReminder {
+  const PlanMealReminder({
+    required this.id,
+    required this.name,
+    required this.time,
+    this.done = false,
+  });
+
+  final int id;
+  final String name;
+  final ReminderTime time;
+
+  /// Eaten or skipped: no reminder is needed.
+  final bool done;
+}
+
+/// What the backend knows about one day, for reminders: the plan meals and the
+/// water left. Only valid for [day]; the planner ignores it on any other day.
+class NutritionDayReminders {
+  const NutritionDayReminders({
+    required this.day,
+    this.meals = const [],
+    this.waterRemainingMl,
+    this.waterReached = false,
+  });
+
+  final DateTime day;
+  final List<PlanMealReminder> meals;
+  final int? waterRemainingMl;
+  final bool waterReached;
 }
 
 /// Pure planning of local reminders: what fires when over the next
@@ -69,10 +110,21 @@ class ReminderPlanner {
     required DateTime now,
     DateTime? subscriptionEndsAt,
     DateTime? lastWorkoutAt,
+    NutritionDayReminders? nutritionDay,
   }) {
     final recurring = <PlannedReminder>[];
     final oneOff = <PlannedReminder>[];
     final today = DateTime(now.year, now.month, now.day);
+    final dayInfo =
+        nutritionDay != null &&
+            DateTime(
+                  nutritionDay.day.year,
+                  nutritionDay.day.month,
+                  nutritionDay.day.day,
+                ) ==
+                today
+        ? nutritionDay
+        : null;
 
     for (var offset = 0; offset < horizonDays; offset++) {
       final day = DateTime(today.year, today.month, today.day + offset);
@@ -87,7 +139,24 @@ class ReminderPlanner {
           offset,
         );
       }
-      if (settings.mealsEnabled) {
+      if (settings.mealsOn &&
+          offset == 0 &&
+          dayInfo != null &&
+          dayInfo.meals.isNotEmpty) {
+        // Today follows the active plan; a meal already eaten or skipped has
+        // no reminder. Later days use the settings slots below.
+        for (final meal in dayInfo.meals) {
+          if (meal.done) continue;
+          _add(
+            recurring,
+            now,
+            ReminderKind.meal,
+            _at(day, meal.time),
+            5000 + meal.id % 4000,
+            mealName: meal.name,
+          );
+        }
+      } else if (settings.mealsOn) {
         for (final slot in MealSlot.values) {
           final time = settings.mealTimes[slot];
           if (time == null) continue;
@@ -103,13 +172,17 @@ class ReminderPlanner {
       }
       if (settings.waterEnabled) {
         final times = waterTimes(settings);
+        final todayInfo = offset == 0 ? dayInfo : null;
         for (var i = 0; i < times.length; i++) {
+          // Today's goal is reached: nothing left to remind about.
+          if (todayInfo != null && todayInfo.waterReached) continue;
           _add(
             recurring,
             now,
             ReminderKind.water,
             _at(day, times[i]),
             offset * 24 + i,
+            waterRemainingMl: todayInfo?.waterRemainingMl,
           );
         }
       }
@@ -216,6 +289,8 @@ class ReminderPlanner {
     DateTime fireAt,
     int occurrence, {
     MealSlot? meal,
+    String? mealName,
+    int? waterRemainingMl,
   }) {
     if (!fireAt.isAfter(now)) return;
     out.add(
@@ -224,6 +299,8 @@ class ReminderPlanner {
         kind: kind,
         fireAt: fireAt,
         meal: meal,
+        mealName: mealName,
+        waterRemainingMl: waterRemainingMl,
       ),
     );
   }

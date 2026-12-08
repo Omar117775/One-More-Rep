@@ -102,9 +102,18 @@ class ApiClient {
     ),
   )).body;
 
-  Future<dynamic> delete(String path) async => (await _execute(
-    () => _http.delete(_uri(path, null), headers: _headers()),
+  Future<dynamic> put(String path, {Object? body}) async => (await _execute(
+    () => _http.put(
+      _uri(path, null),
+      headers: _headers(withJson: true),
+      body: jsonEncode(body ?? {}),
+    ),
   )).body;
+
+  Future<dynamic> delete(String path, {Map<String, String>? query}) async =>
+      (await _execute(
+        () => _http.delete(_uri(path, query), headers: _headers()),
+      )).body;
 
   Map<String, String> _headers({bool withJson = false}) {
     final headers = {'Accept': 'application/json'};

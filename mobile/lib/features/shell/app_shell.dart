@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_controller.dart';
 import '../../core/app_scope.dart';
 
 import '../../design/app_icons.dart';
 import '../../design/motion/app_motion.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
+import '../food_log/food_log_screen.dart';
 import '../home/home_screen.dart';
 import '../nutrition/nutrition_screen.dart';
 import '../progress/progress_screen.dart';
@@ -53,9 +55,26 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final reminders = AppScope.of(context).reminders;
     _reminders = reminders;
     _reminderTaps = reminders.taps.listen((_) => _openReminderRoute());
+    final app = AppScope.of(context);
     unawaited(
-      reminders.init(AppStrings.of(context)).then((_) => _openReminderRoute()),
+      reminders.init(AppStrings.of(context)).then((_) {
+        _openReminderRoute();
+        return _loadNutritionDay(app);
+      }),
     );
+  }
+
+  /// One fetch of today's nutrition day at app start so plan meal reminders
+  /// (on by default with a plan) do not depend on opening the food log.
+  Future<void> _loadNutritionDay(AppController app) async {
+    try {
+      final today = DateTime.now();
+      final date = DateTime(today.year, today.month, today.day);
+      final day = await app.nutritionDay.day(date);
+      await app.reminders.onNutritionDay(date, day);
+    } catch (_) {
+      // Offline or not a trainee: reminders keep what they have.
+    }
   }
 
   @override
@@ -82,6 +101,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         _goTo(AppTab.workout.index);
       case 'food_log':
         _goTo(AppTab.nutrition.index);
+        // Close any open screen first (an older food log included) so the
+        // reminder opens one fresh day tracker instead of stacking a second.
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        FoodLogScreen.push(context);
       case 'measurements':
         ProgressScreen.pushStandalone(context);
       case 'plans':

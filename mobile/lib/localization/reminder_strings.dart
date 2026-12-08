@@ -17,12 +17,20 @@ extension ReminderStrings on AppStrings {
   String get remMealTitle => _t('Log your meal', 'سجّل وجبتك');
   String remMealBody(String meal) =>
       _t('Add your $meal to the food log.', 'أضف $meal إلى سجل الطعام.');
+  String remMealPlanBody(String meal) => _t(
+    'Time for $meal. Mark it as eaten in your food log.',
+    'حان وقت $meal. سجّلها كمتناولة في سجل الطعام.',
+  );
   String get remMealBreakfast => _t('breakfast', 'الفطار');
   String get remMealLunch => _t('lunch', 'الغدا');
   String get remMealDinner => _t('dinner', 'العشا');
   String get remWaterTitle => _t('Drink some water 💧', 'اشرب مية 💧');
   String get remWaterBody =>
       _t('A glass now keeps you on track.', 'كوباية دلوقتي تخليك على الطريق.');
+  String remWaterRemainingBody(String amount) => _t(
+    "$amount left to reach today's goal.",
+    'متبقي $amount لبلوغ هدف اليوم.',
+  );
   String get remWeighInTitle => _t('Weekly weigh-in', 'الوزن الأسبوعي');
   String get remWeighInBody =>
       _t('Record this week\'s measurements.', 'سجّل قياسات الأسبوع ده.');

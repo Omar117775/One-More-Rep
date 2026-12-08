@@ -9,6 +9,7 @@ import '../../core/formatters.dart';
 import '../../design/tokens.dart';
 import '../../localization/ai_strings.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/nutrition_day_strings.dart';
 import '../programs/program_ui.dart' show ErrorBanner;
 import 'nutrition.dart';
 import 'nutrition_builder_screen.dart';
@@ -443,6 +444,8 @@ class _ItemRow extends StatelessWidget {
             '${strings.nutritionFatShort} ${formatDecimal(item.fatG, locale: locale)}',
             style: AppText.microLabel,
           ),
+          if (item.foodId == null)
+            Text(strings.planItemNotCounted, style: AppText.caption),
         ],
       ),
     );

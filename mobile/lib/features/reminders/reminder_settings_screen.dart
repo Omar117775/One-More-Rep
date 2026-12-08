@@ -193,10 +193,10 @@ class _ReminderList extends StatelessWidget {
               toggle(
                 'meals',
                 strings.remMealsLabel,
-                s.mealsEnabled,
+                s.mealsOn,
                 (v) => _save(context, s.copyWith(mealsEnabled: v)),
               ),
-              if (s.mealsEnabled)
+              if (s.mealsOn)
                 for (final (slot, label) in [
                   (MealSlot.breakfast, strings.remBreakfast),
                   (MealSlot.lunch, strings.remLunch),

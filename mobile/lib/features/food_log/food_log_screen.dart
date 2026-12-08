@@ -10,7 +10,9 @@ import '../../design/app_icons.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/food_log_strings.dart';
+import '../../localization/nutrition_day_strings.dart';
 import '../nutrition/nutrition_ui.dart';
+import '../reminders/reminder_service.dart';
 import 'food_ai_screen.dart';
 import 'food_amount_sheet.dart';
 import 'food_log_failure.dart';
@@ -19,15 +21,27 @@ import 'food_log_repository.dart';
 import 'food_log_view_model.dart';
 import 'food_log_widgets.dart';
 import 'food_search_screen.dart';
+import 'nutrition_day_models.dart';
+import 'nutrition_day_repository.dart';
+import 'nutrition_day_view_model.dart';
+import 'nutrition_day_widgets.dart';
 
 /// Trainee daily food log: totals (with targets when the backend returns
 /// them), entries grouped by meal, and the two ways to add food.
 class FoodLogScreen extends StatefulWidget {
-  const FoodLogScreen({this.repository, this.today, super.key});
+  const FoodLogScreen({
+    this.repository,
+    this.today,
+    this.nutritionRepository,
+    this.reminders,
+    super.key,
+  });
 
   /// Injection points for tests.
   final FoodLogRepository? repository;
   final DateTime? today;
+  final NutritionDayRepository? nutritionRepository;
+  final ReminderService? reminders;
 
   static Future<void> push(BuildContext context) =>
       Navigator.of(context)
@@ -40,21 +54,158 @@ class FoodLogScreen extends StatefulWidget {
 class _FoodLogScreenState extends State<FoodLogScreen> {
   FoodLogViewModel? _viewModel;
 
+  /// Meal checklist and water; null when no repository is available.
+  NutritionDayViewModel? _day;
+
   FoodLogRepository get _repository => _viewModel!.repository;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewModel ??= FoodLogViewModel(
+    if (_viewModel != null) return;
+    final scope = AppScope.maybeOf(context);
+    final vm = FoodLogViewModel(
       repository: widget.repository ?? AppScope.of(context).foodLog,
       today: widget.today,
     )..load();
+    _viewModel = vm;
+    final dayRepository = widget.nutritionRepository ?? scope?.nutritionDay;
+    if (dayRepository != null) {
+      final reminders = widget.reminders ?? scope?.reminders;
+      _day = NutritionDayViewModel(
+        repository: dayRepository,
+        date: vm.date,
+        onDayLoaded: (date, day) {
+          final now = DateTime.now();
+          final isToday =
+              date.year == now.year &&
+              date.month == now.month &&
+              date.day == now.day;
+          if (isToday) reminders?.onNutritionDay(date, day);
+        },
+      )..load();
+      vm.addListener(_syncDate);
+    }
+  }
+
+  /// The checklist and water follow the date of the food log.
+  void _syncDate() {
+    final vm = _viewModel!;
+    final day = _day;
+    if (day != null && day.date != vm.date) day.setDate(vm.date);
   }
 
   @override
   void dispose() {
+    _viewModel?.removeListener(_syncDate);
     _viewModel?.dispose();
+    _day?.dispose();
     super.dispose();
+  }
+
+  void _fail(ScaffoldMessengerState messenger, AppStrings strings, Object e) =>
+      showOmrErrorSnack(
+        messenger,
+        strings.foodFailureText(FoodLogFailure.from(e)),
+      );
+
+  Future<void> _setMeal(DayMeal meal, MealStatus status) async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _day!.setMealStatus(meal, status);
+      // Eaten logged the planned foods on the server: refresh list + totals.
+      await _viewModel!.load(silent: true);
+    } catch (error) {
+      _fail(messenger, strings, error);
+    }
+  }
+
+  Future<void> _undoMeal(DayMeal meal) async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _day!.undoMeal(meal);
+      await _viewModel!.load(silent: true);
+    } catch (error) {
+      _fail(messenger, strings, error);
+    }
+  }
+
+  Future<void> _addWater(int ml) async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _day!.addWater(ml);
+    } catch (error) {
+      _fail(messenger, strings, error);
+    }
+  }
+
+  Future<void> _customWater() async {
+    final strings = AppStrings.of(context);
+    final value = await showNumberDialog(
+      context,
+      title: strings.waterCustomTitle,
+      label: strings.waterAmountLabel,
+      min: waterMinMl.toDouble(),
+      max: waterMaxMl.toDouble(),
+      integer: true,
+      invalidText: () => strings.waterAmountInvalid(
+        formatDecimal(
+          waterMinMl.toDouble(),
+          locale: strings.localeName,
+          maxDigits: 0,
+        ),
+        formatDecimal(
+          waterMaxMl.toDouble(),
+          locale: strings.localeName,
+          maxDigits: 0,
+        ),
+      ),
+    );
+    if (value == null || !mounted) return;
+    await _addWater(value.round());
+  }
+
+  Future<void> _undoWater() async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _day!.undoWater();
+    } catch (error) {
+      _fail(messenger, strings, error);
+    }
+  }
+
+  Future<void> _editGoal() async {
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final current = _day!.water?.goalMl;
+    const minL = waterGoalMinMl / 1000;
+    const maxL = waterGoalMaxMl / 1000;
+    final value = await showNumberDialog(
+      context,
+      title: strings.waterGoalTitle,
+      label: strings.waterGoalLabel,
+      min: minL,
+      max: maxL,
+      integer: false,
+      initial: current == null
+          ? null
+          : formatLiters(strings, current, unit: false),
+      invalidText: () => strings.waterGoalInvalid(
+        formatDecimal(minL, locale: strings.localeName, maxDigits: 1),
+        formatDecimal(maxL, locale: strings.localeName, maxDigits: 1),
+      ),
+    );
+    if (value == null || !mounted) return;
+    try {
+      await _day!.setGoal((value * 1000).round());
+      showOmrSuccess(messenger, strings.waterGoalSaved);
+    } catch (error) {
+      _fail(messenger, strings, error);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -197,7 +348,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
   Widget _content(AppStrings strings, FoodLogViewModel vm) {
     final groups = vm.byMeal;
     return RefreshIndicator(
-      onRefresh: () => vm.load(silent: true),
+      onRefresh: () => Future.wait([vm.load(silent: true), ?_day?.load()]),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -221,6 +372,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
                 planTitle: vm.summary?.planTitle,
               ),
               const SizedBox(height: AppSpacing.lg),
+              if (_day != null) ..._dayCards(vm),
               if (groups.isEmpty)
                 OmrEmptyPanel(
                   icon: AppIcons.nutrition,
@@ -259,6 +411,44 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
         ),
       ),
     );
+  }
+
+  List<Widget> _dayCards(FoodLogViewModel vm) {
+    final dayVm = _day!;
+    return [
+      ListenableBuilder(
+        listenable: dayVm,
+        builder: (context, _) {
+          final day = dayVm.day;
+          if (day == null) return const SizedBox.shrink();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MealChecklistCard(
+                meals: day.meals,
+                hasPlan: day.hasPlan,
+                isToday: vm.isToday,
+                busy: dayVm.busyMeals,
+                onStatus: _setMeal,
+                onUndo: _undoMeal,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (day.water != null) ...[
+                WaterCard(
+                  water: day.water!,
+                  busy: dayVm.waterBusy,
+                  onAdd: _addWater,
+                  onCustom: _customWater,
+                  onUndo: _undoWater,
+                  onEditGoal: _editGoal,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+            ],
+          );
+        },
+      ),
+    ];
   }
 }
 
@@ -333,50 +523,42 @@ class FoodTotalsCard extends StatelessWidget {
         children: [
           Text(strings.foodLogTotals.toUpperCase(), style: AppText.caption),
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                formatDecimal(totals.kcal, locale: locale, maxDigits: 0),
-                style: AppText.statLarge,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(strings.unitKcal, style: AppText.secondary),
-            ],
-          ),
           if (hasTargets && targets!.kcal != null)
-            Text(
-              [
-                '${strings.foodLogTarget} ${formatKcal(strings, targets!.kcal!)}',
-                if (remaining?.kcal != null)
-                  '${strings.foodLogRemaining} ${formatKcal(strings, remaining!.kcal!)}',
-              ].join(' · '),
-              style: AppText.secondary,
+            CaloriesRing(
+              kcal: totals.kcal,
+              targetKcal: targets!.kcal!,
+              remainingKcal: remaining?.kcal,
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  formatDecimal(totals.kcal, locale: locale, maxDigits: 0),
+                  style: AppText.statLarge,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(strings.unitKcal, style: AppText.secondary),
+              ],
             ),
           if (hasTargets && planTitle != null)
             Text(strings.foodLogPlanTarget(planTitle!), style: AppText.caption),
           const SizedBox(height: AppSpacing.md),
-          _line(
-            strings.nutritionProteinShort,
-            g(totals.proteinG),
-            targets?.proteinG,
-            remaining?.proteinG,
-            strings,
+          MacroRow(
+            label: strings.foodLogProtein,
+            eatenG: totals.proteinG,
+            targetG: targets?.proteinG,
           ),
-          _line(
-            strings.nutritionCarbsShort,
-            g(totals.carbsG),
-            targets?.carbsG,
-            remaining?.carbsG,
-            strings,
+          MacroRow(
+            label: strings.foodLogCarbs,
+            eatenG: totals.carbsG,
+            targetG: targets?.carbsG,
           ),
-          _line(
-            strings.nutritionFatShort,
-            g(totals.fatG),
-            targets?.fatG,
-            remaining?.fatG,
-            strings,
+          MacroRow(
+            label: strings.foodLogFat,
+            eatenG: totals.fatG,
+            targetG: targets?.fatG,
           ),
           _line(
             strings.foodLogFiber,

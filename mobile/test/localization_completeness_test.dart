@@ -224,6 +224,7 @@ void main() {
     'plan_strings.dart',
     'reminder_strings.dart',
     'schedule_strings.dart',
+    'nutrition_day_strings.dart',
   ];
 
   test('every strings file is covered by this guard', () {

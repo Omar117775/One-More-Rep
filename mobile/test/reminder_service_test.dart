@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/device_timezone.dart';
 import 'package:mobile/design/app_theme.dart';
+import 'package:mobile/features/food_log/nutrition_day_models.dart';
 import 'package:mobile/features/reminders/notification_gateway.dart';
 import 'package:mobile/features/reminders/reminder_planner.dart';
 import 'package:mobile/features/reminders/reminder_service.dart';
@@ -92,6 +93,51 @@ void main() {
 
     await service.update(service.settings.copyWith(workoutEnabled: true));
     expect(gateway.permissionRequests, 1, reason: 'already granted');
+  });
+
+  group('meal reminders default to on with a plan', () {
+    NutritionDay planDay() => const NutritionDay(
+      planId: 1,
+      meals: [DayMeal(id: 3, name: 'Lunch', mealTime: '13:00')],
+    );
+    final today = DateTime(2026, 12, 2);
+
+    test('unset + plan: on, saved, asks permission once', () async {
+      await service.onNutritionDay(today, planDay());
+      expect(service.settings.mealsOn, isTrue);
+      expect(store.settings.mealsPlan, isTrue);
+      expect(gateway.permissionRequests, 1);
+      expect(gateway.scheduled.any((n) => n.kind == ReminderKind.meal), isTrue);
+
+      await service.onNutritionDay(today, planDay());
+      expect(gateway.permissionRequests, 1);
+    });
+
+    test('explicit off stays off with a plan', () async {
+      await service.update(service.settings.copyWith(mealsEnabled: false));
+      await service.onNutritionDay(today, planDay());
+      expect(service.settings.mealsOn, isFalse);
+      expect(gateway.scheduled, isEmpty);
+      expect(gateway.permissionRequests, 0);
+    });
+
+    test('turning it off later is remembered', () async {
+      await service.onNutritionDay(today, planDay());
+      await service.update(service.settings.copyWith(mealsEnabled: false));
+      await service.onNutritionDay(today, planDay());
+      expect(service.settings.mealsOn, isFalse);
+      expect(
+        ReminderSettings.decode(store.settings.encode()).mealsOn,
+        isFalse,
+      );
+    });
+
+    test('no plan: unchanged behaviour (off)', () async {
+      await service.onNutritionDay(today, const NutritionDay());
+      expect(service.settings.mealsOn, isFalse);
+      expect(service.settings.anyEnabled, isFalse);
+      expect(gateway.permissionRequests, 0);
+    });
   });
 
   test('a denied permission keeps reminders off and flags it', () async {

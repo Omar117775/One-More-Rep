@@ -306,9 +306,11 @@ void main() {
         ..totals = const FoodTotals(kcal: 500, fiberG: 5, sodiumMg: 100)
         ..summaryResult = summaryWithTargets();
       await openLog(tester, repo: repo);
-      expect(find.textContaining('Target 2,000 kcal'), findsOneWidget);
-      expect(find.textContaining('Remaining 1,500 kcal'), findsOneWidget);
-      expect(find.textContaining('Target 150 g'), findsOneWidget);
+      // Calories ring: target and remaining beside it.
+      expect(find.text('2,000 kcal'), findsOneWidget);
+      expect(find.text('1,500 kcal'), findsOneWidget);
+      // Macro rows: "eaten / target unit".
+      expect(find.text('0 / 150 g'), findsOneWidget);
       expect(find.text('Targets from Cut plan'), findsOneWidget);
     });
 

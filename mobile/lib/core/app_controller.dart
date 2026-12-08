@@ -27,6 +27,7 @@ import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
 import '../features/profile/profile_repository.dart';
 import '../features/food_log/food_log_repository.dart';
+import '../features/food_log/nutrition_day_repository.dart';
 import '../features/nutrition/nutrition_repository.dart';
 import '../features/spartan_ai/ai_models.dart';
 import '../features/spartan_ai/ai_repository.dart';
@@ -76,6 +77,7 @@ class AppController extends ChangeNotifier {
     CoachRepository? coaches,
     NutritionRepository? nutrition,
     FoodLogRepository? foodLog,
+    NutritionDayRepository? nutritionDay,
     AchievementsRepository? achievements,
     AiRepository? ai,
     AiContextStore? aiContext,
@@ -150,6 +152,7 @@ class AppController extends ChangeNotifier {
     this.coaches = coaches ?? ApiCoachRepository(api);
     this.nutrition = nutrition ?? ApiNutritionRepository(api);
     this.foodLog = foodLog ?? ApiFoodLogRepository(api);
+    this.nutritionDay = nutritionDay ?? ApiNutritionDayRepository(api);
     this.achievements = achievements ?? ApiAchievementsRepository(api);
     this.ai = ai ?? ApiAiRepository(api);
     this.aiContext = aiContext ?? PrefsAiContextStore();
@@ -200,6 +203,7 @@ class AppController extends ChangeNotifier {
   void coachDataChanged() => coachRevision.value++;
   late final NutritionRepository nutrition;
   late final FoodLogRepository foodLog;
+  late final NutritionDayRepository nutritionDay;
   late final AchievementsRepository achievements;
   late final AiRepository ai;
 
