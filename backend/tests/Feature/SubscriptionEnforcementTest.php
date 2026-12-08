@@ -50,6 +50,9 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         'POST api/v1/trainee/food-log/confirm',
         'POST api/v1/trainee/nutrition-plans',
         'PATCH api/v1/trainee/nutrition-plans/{plan}',
+        'PUT api/v1/trainee/nutrition/meals/{meal}/status',
+        'POST api/v1/trainee/water',
+        'PATCH api/v1/trainee/water/goal',
         'POST api/v1/ai/conversations',
         'POST api/v1/ai/conversations/{conversation}/messages',
         'POST api/v1/ai/plan-requests',
@@ -144,7 +147,9 @@ class SubscriptionEnforcementTest extends FeatureTestCase
         ];
 
         $tree = [['day_of_week' => null, 'meals' => [['name' => 'Meal', 'items' => [['food_name' => 'Food', 'quantity' => 1, 'unit' => 'g', 'kcal' => 10]]]]]];
-        $this->ids['{plan}'] = app(NutritionPlanService::class)->createOwn($this->trainee, ['title' => 'Own plan', 'days' => $tree])->id;
+        $ownPlan = app(NutritionPlanService::class)->createOwn($this->trainee, ['title' => 'Own plan', 'days' => $tree]);
+        $this->ids['{plan}'] = $ownPlan->id;
+        $this->ids['{meal}'] = $ownPlan->days()->first()->meals()->first()->id;
         $this->coachPlanId = app(NutritionPlanService::class)->createForCoach($this->coach, $this->trainee, ['title' => 'Coach plan', 'days' => $tree])->id;
         $this->coachProgramId = $program->id;
         $this->assignmentId = $assignment->id;

@@ -535,6 +535,10 @@ class PlanCodesTest extends FeatureTestCase
             'PATCH api/v1/trainee/food-log/{entry}' => 'nutrition',
             'POST api/v1/trainee/food-log/parse' => 'nutrition',
             'POST api/v1/trainee/food-log/confirm' => 'nutrition',
+            // Day tracker writes (undo of a meal status stays open, like deletes).
+            'PUT api/v1/trainee/nutrition/meals/{meal}/status' => 'nutrition',
+            'POST api/v1/trainee/water' => 'nutrition',
+            'PATCH api/v1/trainee/water/goal' => 'nutrition',
         ];
         $actual = [];
 
