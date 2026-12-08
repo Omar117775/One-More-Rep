@@ -42,6 +42,11 @@ class FoodLogEntry extends Model
         return $this->belongsTo(Food::class)->withTrashed();
     }
 
+    public function mealLog(): BelongsTo
+    {
+        return $this->belongsTo(NutritionMealLog::class, 'nutrition_meal_log_id')->withTrashed();
+    }
+
     public function portion(): BelongsTo
     {
         return $this->belongsTo(FoodPortion::class, 'portion_id')->withTrashed();

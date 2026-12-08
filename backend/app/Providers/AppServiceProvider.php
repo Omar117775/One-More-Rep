@@ -172,6 +172,15 @@ class AppServiceProvider extends ServiceProvider
             return [Limit::perMinute(60)->by($key.':min'), Limit::perDay(1000)->by($key.':day')];
         });
 
+        // Nutrition day tracker: meal checklist and water writes per user.
+        foreach (['nutrition-day-writes', 'water-writes'] as $name) {
+            RateLimiter::for($name, function (Request $request) use ($name) {
+                $key = $name.':'.($request->user()?->id ?: $request->ip());
+
+                return [Limit::perMinute(60)->by($key.':min'), Limit::perDay(1000)->by($key.':day')];
+            });
+        }
+
         // AI food description parsing: each call runs a local model, so it is limited per user per minute and per day.
         RateLimiter::for('food-ai-parse', function (Request $request) {
             $key = 'food-ai-parse:'.($request->user()?->id ?: $request->ip());

@@ -66,7 +66,7 @@ class FoodLogService
      * @param  array<string, mixed>  $data  validated StoreFoodLogEntryRequest payload
      * @return array{0: FoodLogEntry, 1: bool} the entry and whether it was newly created (false = idempotent replay)
      */
-    public function create(User $user, array $data, EntrySource $source = EntrySource::MANUAL): array
+    public function create(User $user, array $data, EntrySource $source = EntrySource::MANUAL, ?int $mealLogId = null): array
     {
         $clientId = isset($data['client_entry_id']) ? strtolower((string) $data['client_entry_id']) : null;
 
@@ -75,7 +75,7 @@ class FoodLogService
         }
 
         try {
-            return [$this->createEntry($user, $data, $clientId, $source), true];
+            return [$this->createEntry($user, $data, $clientId, $source, $mealLogId), true];
         } catch (UniqueConstraintViolationException $e) {
             if ($clientId !== null && ($existing = $this->findByClientId($user, $clientId))) {
                 return [$existing, false];
@@ -86,9 +86,9 @@ class FoodLogService
     }
 
     /** @param  array<string, mixed>  $data */
-    private function createEntry(User $user, array $data, ?string $clientId, EntrySource $source): FoodLogEntry
+    private function createEntry(User $user, array $data, ?string $clientId, EntrySource $source, ?int $mealLogId = null): FoodLogEntry
     {
-        return DB::transaction(function () use ($user, $data, $clientId, $source) {
+        return DB::transaction(function () use ($user, $data, $clientId, $source, $mealLogId) {
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
             // A concurrent retry that committed while we waited for the lock.
@@ -140,6 +140,7 @@ class FoodLogService
                 'confidence' => $this->confidenceFor($food),
                 'source' => $source,
                 'client_entry_id' => $clientId,
+                'nutrition_meal_log_id' => $mealLogId,
             ])->save();
 
             $this->audit->log($user, AuditAction::FOOD_LOG_CREATED->value, $entry, ['food_id' => $food->id, 'meal' => $data['meal']]);

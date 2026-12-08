@@ -2,10 +2,6 @@
 
 namespace App\Services\Nutrition\Food;
 
-use App\Enums\Enums\CoachService;
-use App\Enums\Enums\NutritionSource;
-use App\Models\NutritionPlan;
-use App\Models\ServiceEntitlement;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +16,7 @@ class FoodLogSummary
     public function __construct(
         private readonly FoodLogService $log,
         private readonly NutritionEngine $engine,
+        private readonly ActivePlanResolver $plans,
     ) {}
 
     /** @return array<string, mixed> */
@@ -45,20 +42,9 @@ class FoodLogSummary
         $day = CarbonImmutable::createFromFormat('Y-m-d', $date);
         $dow = $day->dayOfWeekIso;
 
-        $plans = NutritionPlan::query()
-            ->where('trainee_id', $user->id)
-            ->where('is_active', true)
-            ->where(fn ($q) => $q->whereNull('starts_on')->orWhereDate('starts_on', '<=', $date))
-            ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', $date))
-            ->orderByRaw("CASE WHEN source = 'coach' THEN 0 ELSE 1 END")
-            ->orderByDesc('id')
-            ->get();
+        $plans = $this->plans->livePlans($user, $date);
 
         foreach ($plans as $plan) {
-            if ($plan->source === NutritionSource::COACH && ! $this->coachPlanIsLive($plan)) {
-                continue;
-            }
-
             $targets = $this->dayTargets($plan->id, $dow);
             if ($targets !== null) {
                 return ['plan' => ['id' => $plan->id, 'source' => $plan->source->value, 'title' => $plan->title], 'targets' => $targets];
@@ -66,21 +52,6 @@ class FoodLogSummary
         }
 
         return null;
-    }
-
-    private function coachPlanIsLive(NutritionPlan $plan): bool
-    {
-        if ($plan->relationship_id === null) {
-            return false;
-        }
-
-        $active = DB::table('coach_trainee_relationships')
-            ->where('id', $plan->relationship_id)->where('status', 'active')->whereNull('ended_at')->exists();
-
-        return $active && ServiceEntitlement::query()->live()
-            ->where('relationship_id', $plan->relationship_id)
-            ->where('service', CoachService::NUTRITION->value)
-            ->exists();
     }
 
     /**

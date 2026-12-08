@@ -565,6 +565,8 @@
     "Food deleted. Existing log entries keep their snapshots.": "تم حذف الطعام. تحتفظ سجلات الطعام الحالية بنسخها المحفوظة.",
     "Food id": "معرّف الطعام",
     "Food log entry": "إدخال سجل الطعام",
+    "Nutrition meal log": "سجل وجبة التغذية",
+    "Water entry": "إدخال الماء",
     "Food logs, your nutrition plans, and your own workout programs and custom exercises.": "سجلات الطعام، وخطط التغذية الخاصة بك، وبرامج التمرين والتمارين المخصصة التي أنشأتها.",
     "Food marked as reviewed.": "تم وضع علامة «تمت المراجعة» على الطعام.",
     "Food portion": "حصة طعام",
@@ -1951,5 +1953,8 @@
     "per 100 g": "لكل 100 جم",
     "Enter how many portions.": "أدخل عدد الحصص.",
     "This food has incomplete nutrition data and cannot be added.": "بيانات التغذية لهذا الطعام غير مكتملة ولا يمكن إضافته.",
-    "The amount must be between 0 and :max g.": "يجب أن تكون الكمية بين 0 و :max جم."
+    "The amount must be between 0 and :max g.": "يجب أن تكون الكمية بين 0 و :max جم.",
+    "The date must be within one day of today.": "يجب أن يكون التاريخ ضمن يوم واحد من اليوم.",
+    "The daily water total cannot exceed :max ml.": "لا يمكن أن يتجاوز إجمالي الماء اليومي :max مل.",
+    "This client_entry_id was already used for a different request.": "تم استخدام معرّف الطلب هذا مسبقًا لطلب مختلف."
 }

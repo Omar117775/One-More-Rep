@@ -67,12 +67,14 @@ use App\Http\Controllers\Api\V1\Trainee\CoachWorkspaceController as TraineeCoach
 use App\Http\Controllers\Api\V1\Trainee\CustomExerciseController as TraineeCustomExerciseController;
 use App\Http\Controllers\Api\V1\Trainee\FoodLogController as TraineeFoodLogController;
 use App\Http\Controllers\Api\V1\Trainee\FoodParseController as TraineeFoodParseController;
+use App\Http\Controllers\Api\V1\Trainee\NutritionDayController as TraineeNutritionDayController;
 use App\Http\Controllers\Api\V1\Trainee\NutritionPlanController as TraineeNutritionPlanController;
 use App\Http\Controllers\Api\V1\Trainee\PerformanceController as TraineePerformanceController;
 use App\Http\Controllers\Api\V1\Trainee\PersonalRecordController as TraineePersonalRecordController;
 use App\Http\Controllers\Api\V1\Trainee\ProgressController as TraineeProgressController;
 use App\Http\Controllers\Api\V1\Trainee\RelationshipController as TraineeRelationshipController;
 use App\Http\Controllers\Api\V1\Trainee\ScheduleController as TraineeScheduleController;
+use App\Http\Controllers\Api\V1\Trainee\WaterController as TraineeWaterController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutAssignmentController as TraineeWorkoutAssignmentController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutProgramController as TraineeWorkoutProgramController;
 use App\Http\Controllers\Api\V1\Trainee\WorkoutSessionController as TraineeWorkoutSessionController;
@@ -229,6 +231,16 @@ Route::prefix('v1')->group(function () {
         Route::post('/food-log', [TraineeFoodLogController::class, 'store'])->middleware(['subscription.active:trainee', 'subscription.feature:nutrition', 'throttle:food-log-writes']);
         Route::patch('/food-log/{entry}', [TraineeFoodLogController::class, 'update'])->whereNumber('entry')->middleware(['subscription.active:trainee', 'subscription.feature:nutrition', 'throttle:food-log-writes']);
         Route::delete('/food-log/{entry}', [TraineeFoodLogController::class, 'destroy'])->whereNumber('entry')->middleware('throttle:food-log-writes');
+
+        // Nutrition day tracker: meal checklist (eaten/skipped) and water. Writes need the trainee subscription with the nutrition feature.
+        $nutritionWrites = ['subscription.active:trainee', 'subscription.feature:nutrition'];
+        Route::get('/nutrition/day', [TraineeNutritionDayController::class, 'show']);
+        Route::put('/nutrition/meals/{meal}/status', [TraineeNutritionDayController::class, 'setStatus'])->whereNumber('meal')->middleware([...$nutritionWrites, 'throttle:nutrition-day-writes']);
+        Route::delete('/nutrition/meals/{meal}/status', [TraineeNutritionDayController::class, 'undo'])->whereNumber('meal')->middleware('throttle:nutrition-day-writes');
+        Route::get('/water', [TraineeWaterController::class, 'index']);
+        Route::post('/water', [TraineeWaterController::class, 'store'])->middleware([...$nutritionWrites, 'throttle:water-writes']);
+        Route::patch('/water/goal', [TraineeWaterController::class, 'goal'])->middleware([...$nutritionWrites, 'throttle:water-writes']);
+        Route::delete('/water/{entry}', [TraineeWaterController::class, 'destroy'])->whereNumber('entry')->middleware('throttle:water-writes');
 
         // AI food description (Spartan AI): parse saves nothing; confirm is the only save and reuses the food-log write path.
         Route::post('/food-log/parse', [TraineeFoodParseController::class, 'parse'])->middleware([AssignRequestId::class, 'subscription.active:trainee', 'subscription.feature:nutrition', 'throttle:food-ai-parse']);

@@ -77,6 +77,39 @@ class AccountDeletionTest extends FeatureTestCase
         $this->assertNull($stub->program_name_snapshot);
     }
 
+    public function test_meal_logs_linked_food_entries_and_water_are_erased_with_the_plan(): void
+    {
+        $coach = $this->createCoach();
+        $trainee = $this->createTrainee();
+        $other = $this->createTrainee();
+        $data = $this->populateTrainee($trainee, $coach);
+        $now = now();
+
+        $mealId = (int) DB::table('nutrition_meals')->join('nutrition_plan_days', 'nutrition_plan_days.id', '=', 'nutrition_meals.nutrition_plan_day_id')
+            ->join('nutrition_plans', 'nutrition_plans.id', '=', 'nutrition_plan_days.nutrition_plan_id')
+            ->where('nutrition_plans.trainee_id', $trainee->id)->where('nutrition_plans.source', 'trainee')->value('nutrition_meals.id');
+        $logId = DB::table('nutrition_meal_logs')->insertGetId([
+            'user_id' => $trainee->id, 'nutrition_meal_id' => $mealId, 'logged_on' => $now->toDateString(), 'status' => 'eaten',
+            'meal_name_snapshot' => 'Meal', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        DB::table('nutrition_meal_logs')->insert([ // a soft-deleted (undone) log must go too
+            'user_id' => $trainee->id, 'nutrition_meal_id' => $mealId, 'logged_on' => $now->toDateString(), 'status' => 'skipped',
+            'meal_name_snapshot' => 'Meal', 'created_at' => $now, 'updated_at' => $now, 'deleted_at' => $now,
+        ]);
+        DB::table('food_log_entries')->where('user_id', $trainee->id)->update(['nutrition_meal_log_id' => $logId]);
+        foreach ([$trainee->id, $other->id] as $uid) {
+            DB::table('water_entries')->insert(['user_id' => $uid, 'logged_on' => $now->toDateString(), 'amount_ml' => 250, 'created_at' => $now, 'updated_at' => $now]);
+        }
+
+        $this->deleteAs($trainee)->assertOk();
+
+        $this->assertSame(0, DB::table('nutrition_meal_logs')->where('user_id', $trainee->id)->count());
+        $this->assertSame(0, DB::table('water_entries')->where('user_id', $trainee->id)->count());
+        $this->assertSame(0, DB::table('food_log_entries')->where('user_id', $trainee->id)->count());
+        $this->assertSame(1, DB::table('water_entries')->where('user_id', $other->id)->count());
+        $this->assertPersonalDataErased($trainee, $data);
+    }
+
     public function test_tokens_are_revoked_and_account_cannot_log_in_or_reset(): void
     {
         $trainee = $this->createTrainee(['email' => 'tok@example.com']);

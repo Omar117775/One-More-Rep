@@ -233,6 +233,17 @@ Exactly one of `grams` or `portion_id` + `count`. `kcal`, `protein_g`, `carbs_g`
 
 Without a usable plan: `"plan": null, "targets": null, "remaining": null`.
 
+### Nutrition day tracker (meal checklist and water)
+
+Trainee only (coach/admin 403, another user's record 404). Reads are open; writes need `subscription.active:trainee` + `subscription.feature:nutrition` and are limited by `nutrition-day-writes` / `water-writes` (60/min, 1000/day per user). Plans are resolved by the same `ActivePlanResolver` as the summary above (coach plan first, liveness rules); meals are the plan day rows of the date's ISO weekday.
+
+- `GET /trainee/nutrition/day?date=` (default today in the trainee timezone): `{date, plan: {id, title}|null, meals: [{id, name, meal_time, sort_order, planned: {kcal, protein_g, carbs_g, fat_g}|null, status: eaten|skipped|null, log_id, is_next}], water: {goal_ml, total_ml, remaining_ml, reached, entries: [{id, logged_on, amount_ml, created_at}]}}`. `planned` is the sum of the stored item macros. `is_next`: the first unlogged meal whose time has not passed (today only), else the first unlogged meal.
+- `PUT /trainee/nutrition/meals/{meal}/status` `{date, status: eaten|skipped, client_entry_id?}`: the meal must belong to the active plan day of that date (else 404); `date` within trainee today +/- 1 day (else 422). 201 when written, 200 with the existing row for the same status or a replayed `client_entry_id`. Switching status soft-deletes the previous log and the food log entries it created. `eaten` creates one food log entry per item that references a food (`food_id` + `grams`) through `FoodLogService` (server-side snapshots, `meal` slot from the planned time: before 11:00 breakfast, before 15:00 lunch, before 18:00 snack, else dinner, no time = other; `nutrition_meal_log_id` set). Free-text items (no food reference) and unavailable foods cannot be logged and are skipped; the meal is still recorded as eaten.
+- `DELETE /trainee/nutrition/meals/{meal}/status?date=`: undo. Soft-deletes the log and exactly its linked entries; 204, 404 when none.
+- `GET /trainee/water?date=`, `POST /trainee/water` `{amount_ml: 50..2000 (integer), date?, client_entry_id?}` (201, or 200 on replay; 422 when the day total would exceed `nutrition.water.max_day_ml` = 20000), `DELETE /trainee/water/{id}` (204; other user's 404), `PATCH /trainee/water/goal` `{goal_ml: 500..8000}`. Default goal `nutrition.water.default_goal_ml` = 2500 while `trainee_profiles.water_goal_ml` is NULL.
+
+Tables: `nutrition_meal_logs` (status + meal name/time snapshots), `water_entries`, `food_log_entries.nutrition_meal_log_id`, `trainee_profiles.water_goal_ml`. Tests: `NutritionDayTrackerTest`.
+
 Admin (`/api/v1/admin/...`, super admin only, writes throttled by `food-admin-writes`, all audited): `GET /foods?q=&locale=&kind=`, `GET /foods/{id}`, `POST /foods`, `PATCH /foods/{id}`, `DELETE /foods/{id}` (soft; 422 while the food is an ingredient of a live recipe), `POST /foods/{id}/review`, `POST /foods/{id}/aliases {alias, locale}`, `DELETE /foods/{id}/aliases/{alias}`, `POST|PATCH|DELETE /foods/{id}/portions[/{portion}]`, `PUT /foods/{id}/ingredients {ingredients: [{food_id, grams}]}`.
 
 ```json

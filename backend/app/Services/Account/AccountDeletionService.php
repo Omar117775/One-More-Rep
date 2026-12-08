@@ -45,7 +45,8 @@ use InvalidArgumentException;
  * workout_programs            Trainee-owned programs (trainee_owner_id) + days/exercises/cardio items DELETED (a program still
  *                             referenced by a kept assignment keeps a stub row: name "Deleted program", no days).
  *                             Coach-authored programs are RETAINED (trainees depend on them), also for a deleted coach.
- * user_achievements, food_log_entries            DELETED (force).
+ * user_achievements, food_log_entries, nutrition_meal_logs, water_entries   DELETED (force, soft-deleted rows included;
+ *                             food entries first, then meal logs, before the plan/meal rows the logs reference).
  * nutrition_plans/days/meals/items  Every plan whose trainee_id is the user DELETED (force, bottom-up): they are health data of
  *                             that trainee even when a coach wrote them. Plans a deleted coach authored for OTHER trainees
  *                             are RETAINED (coach_id points to the de-identified coach).
@@ -242,12 +243,16 @@ class AccountDeletionService
         $days = fn (Builder $q) => $q->select('id')->from('nutrition_plan_days')->whereIn('nutrition_plan_id', $plans);
         $meals = fn (Builder $q) => $q->select('id')->from('nutrition_meals')->whereIn('nutrition_plan_day_id', $days);
 
+        // Order matters (restrictive FKs): food entries -> meal logs (entries point to logs) -> items/meals/plans (logs point to meals/plans).
+        // Meal logs only ever reference meals of the logging trainee own plans (ActivePlanResolver), so no other user's log blocks this.
+        DB::table('food_log_entries')->where('user_id', $id)->delete();
+        DB::table('nutrition_meal_logs')->where('user_id', $id)->delete();
+        DB::table('water_entries')->where('user_id', $id)->delete();
+
         DB::table('nutrition_items')->whereIn('nutrition_meal_id', $meals)->delete();
         DB::table('nutrition_meals')->whereIn('nutrition_plan_day_id', $days)->delete();
         DB::table('nutrition_plan_days')->whereIn('nutrition_plan_id', $plans)->delete();
         DB::table('nutrition_plans')->where('trainee_id', $id)->delete();
-
-        DB::table('food_log_entries')->where('user_id', $id)->delete();
     }
 
     private function eraseMiscPersonalData(int $id): void
