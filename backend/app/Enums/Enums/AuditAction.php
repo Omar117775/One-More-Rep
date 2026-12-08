@@ -162,4 +162,5 @@ enum AuditAction: string
     case PAYMENT_REFUND_OVER_REFUNDED = 'payment.refund_over_refunded';
     case PAYMENT_REFUND_RESOLVED_THEN_CONFIRMED = 'payment.refund_resolved_then_confirmed';
     case PAYMENT_REFUND_ENTITLEMENT_CANCEL_FAILED = 'payment.refund_entitlement_cancel_failed';
+    case QA_FIXTURE_TRAINEE_PROVISIONED = 'qa_fixture.trainee_provisioned';
 }

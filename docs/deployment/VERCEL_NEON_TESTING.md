@@ -135,6 +135,38 @@ Remove-Item Env:DB_URL, Env:DB_CONNECTION
 
 Close the window when you're done. `SaveNothing` applies only to this session, so new windows save history again as usual.
 
+## Hosted QA trainee (sign in without email codes)
+
+Use this while hosted email is broken. `qa:provision-hosted-trainee` creates ONE new trainee (`qa-trainee-<tag>@onemorerep.fit`) with a granted plan and a 4-meal nutrition plan. It never creates an admin, coach or subscription plan, and never touches an existing user. You need the email of an existing active super admin (`--granted-by`; the grant is audited under that admin) and the id of an existing ACTIVE trainee plan that includes nutrition (`--plan`). Run steps 1 and 2 of "Running admin commands against Neon" first (config:clear, history off, `DB_CONNECTION` and `DB_URL`).
+
+1. Dry run (writes nothing; it prints the host, the database name and the tag it picked):
+
+```powershell
+php artisan qa:provision-hosted-trainee --granted-by=<admin-email> --plan=<plan-id> --tag=qa1
+```
+
+2. Apply. `--confirm-database` and `--confirm-host` must equal the database name and host printed by the dry run (for example `neondb` and `ep-xxxx.eu-central-1.aws.neon.tech`). The command also refuses `APP_ENV=production` and any host not ending in `.neon.tech` (config `dev.hosted_qa.allowed_host_suffixes`, env `QA_HOSTED_HOST_SUFFIXES`). The default allows every Neon project; to pin it to the test endpoint, set `$env:QA_HOSTED_HOST_SUFFIXES="<ep-xxxx>.eu-central-1.aws.neon.tech"` for the session. Revisit this if a production or staging database ever moves to Neon:
+
+```powershell
+php artisan qa:provision-hosted-trainee --granted-by=<admin-email> --plan=<plan-id> --tag=qa1 --apply --confirm-database=neondb --confirm-host=<ep-xxxx>.eu-central-1.aws.neon.tech
+```
+
+   The password is not printed. It is in `backend\storage\app\private\qa-hosted-trainee-qa1.json` (git-ignored, created once, never overwritten). Open that file locally and sign in at one-more-rep-psi.vercel.app with the email and password in it.
+
+3. Clear the variables so the next command doesn't hit Neon by accident:
+
+```powershell
+Remove-Item Env:DB_URL, Env:DB_CONNECTION
+```
+
+4. After QA, delete the credentials file:
+
+```powershell
+Remove-Item .\storage\app\private\qa-hosted-trainee-qa1.json
+```
+
+5. To remove the account later, use the super admin dashboard: the user's page, then delete account (this de-identifies it and keeps the audit trail). Don't delete rows by hand in the database. If you also want the QA data gone, remove the nutrition plan from the trainee's own app first.
+
 ## First deploy checklist
 
 1. Set the environment variables above and deploy (Vercel builds `backend/Dockerfile`).

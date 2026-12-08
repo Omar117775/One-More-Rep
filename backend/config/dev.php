@@ -30,4 +30,13 @@ return [
         'allowed_ports' => array_values(array_filter(array_map('trim', explode(',', (string) env('DEV_PROVISION_PORTS', '5432'))))),
         'allowed_databases' => array_values(array_filter(array_map('trim', explode(',', (string) env('DEV_PROVISION_DATABASES', 'one_more_rep'))))),
     ],
+
+    /*
+    | Safety allow-list for `php artisan qa:provision-hosted-trainee`: the host of the ACTUAL connection (parsed from
+    | DB_URL when set) must end with one of these suffixes. The hosted test database is Neon; a production database
+    | (e.g. DigitalOcean) is refused by default. The command also refuses APP_ENV=production.
+    */
+    'hosted_qa' => [
+        'allowed_host_suffixes' => array_values(array_filter(array_map('trim', explode(',', (string) env('QA_HOSTED_HOST_SUFFIXES', '.neon.tech'))))),
+    ],
 ];
