@@ -110,13 +110,13 @@ class ApiTrainRepository implements TrainRepository {
     String? reason,
     List<Map<String, dynamic>>? sets,
   }) async {
-    final payload = <String, dynamic>{
-      if (startedAt != null) 'started_at': formatApiInstant(startedAt),
-      if (completedAt != null) 'completed_at': formatApiInstant(completedAt),
-      'notes': ?notes,
-      if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
-      'sets': ?sets,
-    };
+    final payload = buildSessionUpdatePayload(
+      startedAt: startedAt,
+      completedAt: completedAt,
+      notes: notes,
+      reason: reason,
+      sets: sets,
+    );
     final body = await _client.patch(
       '/trainee/sessions/$sessionId',
       body: payload,

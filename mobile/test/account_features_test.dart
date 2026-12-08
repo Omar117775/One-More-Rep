@@ -26,6 +26,8 @@ import 'package:mobile/features/settings/settings_screen.dart';
 import 'package:mobile/localization/account_strings.dart';
 import 'package:mobile/localization/activation_strings.dart';
 import 'package:mobile/localization/app_strings.dart';
+import 'package:mobile/localization/offline_strings.dart';
+import 'package:mobile/core/offline/outbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_ai_repository.dart';
@@ -548,5 +550,37 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('sign-out with unsynced entries explains them in the dialog', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = _controller();
+    await tester.runAsync(() async {
+      await controller.outbox.enqueue(
+        userId: 7,
+        method: 'POST',
+        path: '/trainee/sessions',
+        body: {'client_session_id': 'k'},
+        kind: OutboxKind.sessionCreate,
+      );
+      await controller.sync.userChanged();
+    });
+    expect(controller.sync.unsyncedCount, 1);
+    await tester.pumpWidget(_harness(controller, const SettingsScreen()));
+    await tester.pump(const Duration(milliseconds: 500));
+    final en = AppStrings.english;
+    await tester.ensureVisible(find.text(en.signOut).last);
+    await tester.tap(find.text(en.signOut).last);
+    await tester.pumpAndSettle();
+    final offline = OfflineStrings.english;
+    // Shown together: the explanation, the discard and the keep actions.
+    expect(find.text(offline.signOutUnsynced(1, '1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sign-out-discard')), findsOneWidget);
+    expect(find.text(offline.signOutKeep), findsOneWidget);
   });
 }

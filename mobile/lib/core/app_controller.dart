@@ -27,6 +27,7 @@ import '../features/library/exercise_repository.dart';
 import '../features/profile/api_profile_repository.dart';
 import '../features/profile/profile_repository.dart';
 import '../features/food_log/food_log_repository.dart';
+import '../features/food_log/offline_nutrition.dart';
 import '../features/food_log/nutrition_day_repository.dart';
 import '../features/nutrition/nutrition_repository.dart';
 import '../features/spartan_ai/ai_models.dart';
@@ -46,6 +47,10 @@ import 'api_client.dart';
 import 'api_exception.dart';
 import 'connectivity_service.dart';
 import 'device_timezone.dart';
+import 'offline/offline_store.dart';
+import 'offline/outbox.dart';
+import 'offline/response_cache.dart';
+import 'offline/sync_service.dart';
 import 'transport_stub.dart' if (dart.library.io) 'transport_io.dart';
 import 'app_config.dart';
 import 'locale_store.dart';
@@ -94,6 +99,7 @@ class AppController extends ChangeNotifier {
     DeviceTimezoneProvider? deviceTimezone,
     String? baseUrl,
     ConnectivityService? connectivity,
+    OfflineStore? offlineStore,
   }) : _transport = httpClient ?? createTransportClient(apiConnectTimeout),
        _tokenStore = tokenStore ?? SecureTokenStore(),
        deviceTimezone =
@@ -126,6 +132,27 @@ class AppController extends ChangeNotifier {
     this.connectivity.addListener(_onConnectivityChanged);
     api.onUnauthorized = _handleUnauthorized;
     api.onActivationRequired = _handleActivationRequired;
+    this.offlineStore = offlineStore ?? const PrefsOfflineStore();
+    responseCache = ResponseCache(this.offlineStore);
+    outbox = Outbox(this.offlineStore);
+    sync = SyncService(
+      outbox: outbox,
+      send: _sendQueued,
+      userId: () => isSignedIn ? user?.id : null,
+      isOnline: () => this.connectivity.isOnline,
+      canSend: () => !_userFromCache,
+      connectivity: this.connectivity,
+      onSynced: workoutPlansChanged,
+    );
+    api.cache = responseCache;
+    api.cacheOwner = () => user?.id ?? _restoreOwner;
+    // Also while the first health check runs: a cached copy answers at once.
+    api.knownOffline = () =>
+        isKnownOffline || this.connectivity.state == ConnectivityState.checking;
+    api.onServedFromCache = (savedAt) {
+      _cacheServes++;
+      sync.noteServedFromCache(savedAt);
+    };
     this.activation = activation ?? ApiActivationRepository(api);
     this.checkout = checkout ?? ApiCheckoutRepository(api);
     this.performance = performance ?? ApiPerformanceRepository(api);
@@ -151,8 +178,20 @@ class AppController extends ChangeNotifier {
     this.personalRecords = personalRecords ?? ApiPersonalRecordsRepository(api);
     this.coaches = coaches ?? ApiCoachRepository(api);
     this.nutrition = nutrition ?? ApiNutritionRepository(api);
-    this.foodLog = foodLog ?? ApiFoodLogRepository(api);
-    this.nutritionDay = nutritionDay ?? ApiNutritionDayRepository(api);
+    this.foodLog =
+        foodLog ??
+        OfflineFoodLogRepository(
+          ApiFoodLogRepository(api),
+          sync,
+          isOffline: () => isKnownOffline,
+        );
+    this.nutritionDay =
+        nutritionDay ??
+        OfflineNutritionDayRepository(
+          ApiNutritionDayRepository(api),
+          sync,
+          isOffline: () => isKnownOffline,
+        );
     this.achievements = achievements ?? ApiAchievementsRepository(api);
     this.ai = ai ?? ApiAiRepository(api);
     this.aiContext = aiContext ?? PrefsAiContextStore();
@@ -180,6 +219,113 @@ class AppController extends ChangeNotifier {
   /// Single source of truth for backend reachability; drives the global
   /// Connection Lost gate. Call `connectivity.start()` once at app start.
   late final ConnectivityService connectivity;
+
+  /// Offline mode: per-user read cache, outbox of pending writes and the
+  /// service that sends them when the connection is back.
+  late final OfflineStore offlineStore;
+  late final ResponseCache responseCache;
+  late final Outbox outbox;
+  late final SyncService sync;
+  Object? _restoreOwner;
+
+  /// True while the signed-in profile came from the cache (cold start without
+  /// network). Nothing is sent from the outbox until a LIVE /auth/me of this
+  /// process confirmed who the token belongs to.
+  bool _userFromCache = false;
+  int _cacheServes = 0;
+
+  /// `/auth/me` plus whether the answer was live (not served from the cache).
+  Future<({User user, bool live})> _fetchMe() async {
+    final before = _cacheServes;
+    final fresh = await auth.me();
+    return (user: fresh, live: _cacheServes == before);
+  }
+
+  /// /auth/me right after sign-in or registration. [user] is not set yet, so
+  /// the signed-in user is the cache owner for this call: the answer is cached
+  /// and a later cold start without network can restore the session.
+  Future<User> _meCachedFor(User signedIn) async {
+    _restoreOwner = signedIn.id;
+    try {
+      final fresh = await auth.me();
+      final owner = signedIn.id;
+      if (owner != null && '${fresh.id}' != '$owner') {
+        // Never keep a profile cached under another user's id.
+        await responseCache.clearUser(owner);
+      }
+      return fresh;
+    } finally {
+      _restoreOwner = null;
+    }
+  }
+
+  /// True when the app already knows the backend cannot be reached (so
+  /// screens save to the phone at once instead of waiting for a timeout).
+  bool get isKnownOffline {
+    if (connectivity.interfaceUp == false) return true;
+    return switch (connectivity.state) {
+      ConnectivityState.noNetwork ||
+      ConnectivityState.backendUnreachable ||
+      ConnectivityState.recovering => true,
+      ConnectivityState.online || ConnectivityState.checking => false,
+    };
+  }
+
+  Future<void> _sendQueued(OutboxItem item) async {
+    // Never send one account's queued write with another account's token.
+    if (!isSignedIn || '${user?.id}' != item.userId) {
+      throw const OutboxRefused();
+    }
+    switch (item.method) {
+      case 'POST':
+        await api.postWithStatus(item.path, body: item.body);
+      case 'PATCH':
+        await api.patch(item.path, body: item.body);
+      case 'PUT':
+        await api.put(item.path, body: item.body);
+      case 'DELETE':
+        // Undo of a meal status: the date travels as a query parameter.
+        await api.delete(item.path, query: {'date': '${item.body['date']}'});
+      default:
+        throw ArgumentError('Unsupported queued method ${item.method}');
+    }
+  }
+
+  /// Binds the offline cache owner to the token: the record is
+  /// `<user id>|<token fingerprint>`, so a token that is not the one that was
+  /// signed in as that user never finds that user's cache. Written (and read
+  /// back) BEFORE the token is persisted. If it cannot be stored, no owner
+  /// record exists and a cold start has no cache-served session.
+  /// Also deletes every other user's read cache.
+  Future<void> _rememberUser(User? signedIn, String? token) async {
+    final id = signedIn?.id;
+    await offlineStore.remove(offlineLastUserKey);
+    if (id == null || token == null) return;
+    final record = ownerRecord(id, token);
+    await offlineStore.write(offlineLastUserKey, record);
+    if (await offlineStore.read(offlineLastUserKey) != record) {
+      await offlineStore.remove(offlineLastUserKey);
+      return;
+    }
+    await responseCache.clearExcept(id);
+  }
+
+  /// The stored owner record for [id] signed in with [token].
+  @visibleForTesting
+  static String ownerRecord(Object id, String token) =>
+      '$id|${_fingerprint(token)}';
+
+  /// Non-reversible short fingerprint of a token (never the token itself).
+  static String _fingerprint(String token) {
+    var a = 0x811c9dc5;
+    var b = 5381;
+    for (final unit in token.codeUnits) {
+      a = ((a ^ unit) * 0x01000193) & 0xffffffff;
+      b = ((b * 33) ^ unit) & 0xffffffff;
+    }
+    return '${a.toRadixString(16)}${b.toRadixString(16)}';
+  }
+
   late final AuthRepository auth;
   late final ActivationRepository activation;
   late final CheckoutRepository checkout;
@@ -352,10 +498,22 @@ class AppController extends ChangeNotifier {
       if (token == null) return false;
 
       api.authToken = token;
-      final fresh = await auth.me();
+      // Offline start: /auth/me may be answered from that user's cache.
+      _restoreOwner = await _readLastUser(token);
+      final me = await _fetchMe();
+      final fresh = me.user;
+      final previous = _restoreOwner;
+      _restoreOwner = null;
+      if (previous != null && '$previous' != '${fresh.id}') {
+        // The cache owner is not who the server says: drop that cache.
+        await responseCache.clearUser(previous);
+      }
+      _userFromCache = !me.live;
       user = fresh;
+      if (me.live) await _rememberUser(fresh, token);
       _restorePending = false;
       notifyListeners();
+      unawaited(sync.userChanged());
       return true;
     } catch (error) {
       if (kDebugMode) {
@@ -367,6 +525,8 @@ class AppController extends ChangeNotifier {
       // Expired/invalid token (or an outage): drop the in-memory copy. The
       // stored token is kept on an outage and restored once reachable.
       api.authToken = null;
+      _restoreOwner = null;
+      _userFromCache = false;
       _restorePending = error is ApiException && error.feedsConnectivity;
       return false;
     }
@@ -374,7 +534,23 @@ class AppController extends ChangeNotifier {
 
   bool _restorePending = false;
 
+  /// Cache owner of [token]; null unless the stored record was written for
+  /// exactly this token.
+  Future<Object?> _readLastUser(String token) async {
+    final raw = await offlineStore.read(offlineLastUserKey);
+    if (raw == null) return null;
+    final cut = raw.lastIndexOf('|');
+    if (cut <= 0 || raw.substring(cut + 1) != _fingerprint(token)) return null;
+    return raw.substring(0, cut);
+  }
+
   void _onConnectivityChanged() {
+    if (_userFromCache &&
+        connectivity.state == ConnectivityState.online &&
+        isSignedIn) {
+      // The profile shown at start came from the cache: confirm it live.
+      unawaited(refreshUser().then<void>((_) {}, onError: (_) {}));
+    }
     if (_restorePending &&
         connectivity.state == ConnectivityState.online &&
         !isSignedIn) {
@@ -430,9 +606,24 @@ class AppController extends ChangeNotifier {
 
   /// Re-reads /auth/me (e.g. after the email was verified).
   Future<User> refreshUser() async {
-    final fresh = await auth.me();
+    final previous = user?.id;
+    final me = await _fetchMe();
+    final fresh = me.user;
+    if (previous != null && '$previous' != '${fresh.id}') {
+      // The token belongs to someone else than the cache owner: drop the old
+      // owner's read cache (their queued writes stay but are never sent now).
+      await responseCache.clearUser(previous);
+      await _rememberUser(fresh, api.authToken);
+    }
     user = fresh;
-    notifyListeners();
+    if (me.live) {
+      _userFromCache = false;
+      notifyListeners();
+      // A live answer confirmed the user: the queue may flush now.
+      unawaited(sync.userChanged());
+    } else {
+      notifyListeners();
+    }
     return fresh;
   }
 
@@ -500,12 +691,21 @@ class AppController extends ChangeNotifier {
   /// user to sign-in.
   void _handleUnauthorized() {
     if (_signingOut || (api.authToken == null && user == null)) return;
+    // During a restore `user` is still null: the cache owner is the restored one.
+    final expiredUser = user?.id ?? _restoreOwner;
     api.authToken = null;
     user = null;
+    _userFromCache = false;
     _activationCelebrating = false;
     sessionExpired = true;
     _persistToken(null);
+    // The next sign-in must never find this user's cache or owner record;
+    // their queued writes stay on the phone.
+    unawaited(offlineStore.remove(offlineLastUserKey));
+    if (expiredUser != null) unawaited(responseCache.clearUser(expiredUser));
     notifyListeners();
+    // Queued writes stay on the phone; they are not sent without a session.
+    unawaited(sync.userChanged());
   }
 
   // ---------------------------------------------------------------------------
@@ -519,15 +719,18 @@ class AppController extends ChangeNotifier {
     api.authToken = result.token;
     sessionExpired = false;
     accountDeleted = false;
+    _userFromCache = false;
+    await _rememberUser(result.user, result.token);
     await _persistToken(result.token);
     User fresh;
     try {
-      fresh = await auth.me();
+      fresh = await _meCachedFor(result.user);
     } catch (_) {
       fresh = result.user;
     }
     user = fresh;
     notifyListeners();
+    unawaited(sync.userChanged());
     return fresh;
   }
 
@@ -568,30 +771,37 @@ class AppController extends ChangeNotifier {
     api.authToken = result.token;
     sessionExpired = false;
     accountDeleted = false;
+    _userFromCache = false;
+    await _rememberUser(result.user, result.token);
     await _persistToken(result.token);
     var fresh = result.user.activation == null
         ? result.user.withActivation(ActivationInfo.none)
         : result.user;
     try {
-      fresh = await auth.me();
+      fresh = await _meCachedFor(result.user);
     } catch (_) {
       // Keep the registration payload user (activation: none).
     }
     user = fresh;
     notifyListeners();
+    unawaited(sync.userChanged());
     return fresh;
   }
 
   @override
   void dispose() {
+    sync.dispose();
     connectivity
       ..removeListener(_onConnectivityChanged)
       ..dispose();
     super.dispose();
   }
 
-  Future<void> signOut() async {
+  /// Signs out. Unsynced queued entries stay on the phone unless
+  /// [discardUnsynced] (the user confirmed deleting them).
+  Future<void> signOut({bool discardUnsynced = false}) async {
     final userId = user?.id;
+    if (discardUnsynced && userId != null) await outbox.clearUser(userId);
     _signingOut = true;
     try {
       await auth.logout();
@@ -628,6 +838,15 @@ class AppController extends ChangeNotifier {
     // Explicit sign-out only: unsent drafts of this user are purged. The 401
     // path (_handleUnauthorized) deliberately keeps them.
     if (userId != null) await sessionDrafts.clearForUser(userId);
+    // Privacy: this user's read cache goes with the session. Unsynced queued
+    // writes stay on the phone (sent after the next sign-in) unless the
+    // account itself was deleted.
+    if (userId != null) {
+      await responseCache.clearUser(userId);
+      if (accountDeleted) await outbox.clearUser(userId);
+    }
+    await offlineStore.remove(offlineLastUserKey);
+    _userFromCache = false;
     restTimer.clear();
     _activationCelebrating = false;
     await aiContext.write(AiChatContext.empty);
@@ -637,5 +856,6 @@ class AppController extends ChangeNotifier {
     user = null;
     this.accountDeleted = accountDeleted;
     notifyListeners();
+    unawaited(sync.userChanged());
   }
 }

@@ -235,7 +235,11 @@ void main() {
             .where((n) => n.endsWith('_strings.dart'))
             .toSet()
           ..removeAll(extensionFiles)
-          ..removeAll({'app_strings.dart', 'connection_strings.dart'});
+          ..removeAll({
+            'app_strings.dart',
+            'connection_strings.dart',
+            'offline_strings.dart',
+          });
     expect(found, isEmpty, reason: 'add new strings files to the guard');
   });
 
@@ -307,6 +311,31 @@ void main() {
     final ar = _namedBlock(
       source,
       'static const arabic = ConnectionStrings(',
+      indent: 4,
+    );
+    expect(ar.keys.toSet(), en.keys.toSet());
+    expect(en, isNotEmpty);
+    final problems = <String>[];
+    en.forEach((key, enText) {
+      final issue = _check(
+        _allLiterals(enText).join('|'),
+        _allLiterals(ar[key]!).join('|'),
+      );
+      if (issue != null) problems.add('$key: $issue');
+    });
+    expect(problems, isEmpty);
+  });
+
+  test('offline_strings.dart: EN/AR parity and translated values', () {
+    final source = _read('offline_strings.dart');
+    final en = _namedBlock(
+      source,
+      'static const english = OfflineStrings(',
+      indent: 4,
+    );
+    final ar = _namedBlock(
+      source,
+      'static const arabic = OfflineStrings(',
       indent: 4,
     );
     expect(ar.keys.toSet(), en.keys.toSet());

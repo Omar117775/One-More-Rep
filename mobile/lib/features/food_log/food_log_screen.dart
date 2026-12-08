@@ -86,6 +86,17 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
       )..load();
       vm.addListener(_syncDate);
     }
+    // After queued entries were delivered: show the server's day and list.
+    _syncRevision = scope?.sync.syncRevision;
+    _syncRevision?.addListener(_onSynced);
+  }
+
+  ValueNotifier<int>? _syncRevision;
+
+  void _onSynced() {
+    if (!mounted) return;
+    _day?.load();
+    _viewModel?.load(silent: true);
   }
 
   /// The checklist and water follow the date of the food log.
@@ -97,6 +108,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
 
   @override
   void dispose() {
+    _syncRevision?.removeListener(_onSynced);
     _viewModel?.removeListener(_syncDate);
     _viewModel?.dispose();
     _day?.dispose();

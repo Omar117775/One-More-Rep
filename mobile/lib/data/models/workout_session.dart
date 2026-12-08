@@ -71,6 +71,8 @@ class WorkoutSessionModel {
     this.completedAt,
     this.notes,
     required this.sets,
+    this.isPending = false,
+    this.clientSessionId,
   });
 
   final Object? id;
@@ -80,6 +82,25 @@ class WorkoutSessionModel {
   final DateTime? completedAt;
   final String? notes;
   final List<SessionSet> sets;
+
+  /// Finished offline and still waiting in the outbox: the server has not
+  /// assigned an id yet, so it is read-only until it syncs.
+  final bool isPending;
+
+  /// Idempotency key of a pending session.
+  final String? clientSessionId;
+
+  WorkoutSessionModel asPending(String clientSessionId) => WorkoutSessionModel(
+    id: null,
+    workoutAssignmentId: workoutAssignmentId,
+    traineeId: traineeId,
+    startedAt: startedAt,
+    completedAt: completedAt,
+    notes: notes,
+    sets: sets,
+    isPending: true,
+    clientSessionId: clientSessionId,
+  );
 
   bool get isCompleted => completedAt != null;
 
@@ -119,6 +140,23 @@ Map<String, dynamic> buildSessionPayload({
     if (completedAt != null) 'completed_at': formatApiInstant(completedAt),
     if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     'sets': sets,
+  };
+}
+
+/// Payload body for PATCH /trainee/sessions/{id}.
+Map<String, dynamic> buildSessionUpdatePayload({
+  DateTime? startedAt,
+  DateTime? completedAt,
+  String? notes,
+  String? reason,
+  List<Map<String, dynamic>>? sets,
+}) {
+  return {
+    if (startedAt != null) 'started_at': formatApiInstant(startedAt),
+    if (completedAt != null) 'completed_at': formatApiInstant(completedAt),
+    'notes': ?notes,
+    if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+    'sets': ?sets,
   };
 }
 

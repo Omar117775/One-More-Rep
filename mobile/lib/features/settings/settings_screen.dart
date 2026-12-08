@@ -8,11 +8,13 @@ import '../../components/overlays.dart';
 import '../../components/segmented_control.dart';
 import '../../core/app_config.dart';
 import '../../core/app_scope.dart';
+import '../../core/formatters.dart';
 import '../../design/app_icons.dart';
 import '../../design/brand/spartan_emblem.dart';
 import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/reminder_strings.dart';
+import '../../localization/offline_strings.dart';
 import '../../localization/onboarding_strings.dart';
 import '../auth/onboarding_screen.dart';
 import '../coach/coach_screen.dart';
@@ -171,22 +173,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _confirmSignOut() async {
     final strings = AppStrings.of(context);
-    final confirmed = await showOmrDialog<bool>(
+    // Entries not synced yet stay on this phone: say so before signing out.
+    final unsynced = AppScope.of(context).sync.unsyncedCount;
+    final offline = OfflineStrings.of(context);
+    // true = sign out (keeping entries), 'discard' = sign out and delete them.
+    final choice = await showOmrDialog<Object>(
       context: context,
       builder: (dialogContext) => OmrDialog(
         title: strings.signOut,
-        message: strings.signOutConfirm,
+        message: unsynced > 0 ? null : strings.signOutConfirm,
+        // OmrDialog shows content instead of message, so the unsynced
+        // explanation is part of the content here.
+        content: unsynced > 0
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    offline.signOutUnsynced(
+                      unsynced,
+                      formatInteger(unsynced, locale: strings.localeName),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  OmrButton(
+                    key: const ValueKey('sign-out-discard'),
+                    label: offline.signOutDiscard,
+                    variant: OmrButtonVariant.ghost,
+                    onPressed: () => Navigator.of(dialogContext).pop('discard'),
+                  ),
+                ],
+              )
+            : null,
         cancelLabel: strings.cancel,
         onCancel: () => Navigator.of(dialogContext).pop(false),
-        confirmLabel: strings.signOut,
-        destructive: true,
+        confirmLabel: unsynced > 0 ? offline.signOutKeep : strings.signOut,
+        destructive: unsynced == 0,
         onConfirm: () => Navigator.of(dialogContext).pop(true),
       ),
     );
-    if (confirmed == true) {
-      if (!mounted) return;
-      await AppScope.of(context).signOut();
+    if (!mounted || choice == null || choice == false) return;
+    var discard = false;
+    if (choice == 'discard') {
+      final sure = await showOmrDialog<bool>(
+        context: context,
+        builder: (dialogContext) => OmrDialog(
+          title: offline.discardAllTitle,
+          message: offline.discardAllMessage,
+          cancelLabel: offline.cancel,
+          onCancel: () => Navigator.of(dialogContext).pop(false),
+          confirmLabel: offline.signOutDiscard,
+          destructive: true,
+          onConfirm: () => Navigator.of(dialogContext).pop(true),
+        ),
+      );
+      if (sure != true || !mounted) return;
+      discard = true;
     }
+    await AppScope.of(context).signOut(discardUnsynced: discard);
   }
 }
 

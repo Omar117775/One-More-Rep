@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/buttons.dart';
 import '../../components/common.dart';
+import '../../components/status_chip.dart';
 import '../../core/formatters.dart';
 import '../../core/parsing.dart';
 import '../../design/app_icons.dart';
@@ -9,6 +10,7 @@ import '../../design/tokens.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/food_log_strings.dart';
 import '../../localization/nutrition_day_strings.dart';
+import '../../localization/offline_strings.dart';
 import '../nutrition/nutrition_ui.dart';
 import 'nutrition_day_models.dart';
 
@@ -452,6 +454,14 @@ class _MealRow extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs),
                   ],
+                  if (meal.isPending) ...[
+                    OmrStatusChip(
+                      key: ValueKey('meal-pending-${meal.id}'),
+                      label: OfflineStrings.of(context).waitingToSync,
+                      color: AppColors.warning,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
                   if (meal.mealTime != null)
                     LtrNumbers(
                       localizedDigits(meal.mealTime!, locale: locale),
@@ -562,6 +572,14 @@ class WaterCard extends StatelessWidget {
                   style: AppText.caption,
                 ),
               ),
+              if (water.hasPending) ...[
+                OmrStatusChip(
+                  key: const ValueKey('water-pending'),
+                  label: OfflineStrings.of(context).waitingToSync,
+                  color: AppColors.warning,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
               if (water.reached) ...[
                 const Icon(
                   AppIcons.check,

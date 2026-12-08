@@ -65,8 +65,9 @@ class _FeatureGatedTrain extends FakeTrainRepository {
 }
 
 class _FlakyTrain extends FakeTrainRepository {
-  _FlakyTrain({this.failures = 0, this.gate});
+  _FlakyTrain({this.failures = 0, this.gate, this.serverError = false});
 
+  final bool serverError;
   int failures;
   Completer<void>? gate;
   int createCalls = 0;
@@ -91,7 +92,11 @@ class _FlakyTrain extends FakeTrainRepository {
     if (gate != null) await gate!.future;
     if (failures > 0) {
       failures--;
-      throw ApiException.failure(NetworkFailureKind.noNetwork);
+      // A dropped connection now queues the workout offline (test/offline);
+      // a server failure keeps the draft and the form.
+      throw serverError
+          ? const ApiException.server(message: 'Unavailable', statusCode: 503)
+          : ApiException.failure(NetworkFailureKind.noNetwork);
     }
     return super.createSession(
       assignmentId: assignmentId,
@@ -347,10 +352,10 @@ void main() {
     );
 
     testWidgets(
-      'network failure keeps input, persists a draft, restores it and clears on success',
+      'server failure keeps input, persists a draft, restores it and clears on success',
       (tester) async {
         final drafts = MemorySessionDraftStore();
-        final train = _FlakyTrain(failures: 1);
+        final train = _FlakyTrain(failures: 1, serverError: true);
         final controller = _controller(train, drafts);
 
         await tester.pumpWidget(screen(controller));
@@ -359,12 +364,9 @@ void main() {
         await tester.tap(find.text('Finish session'));
         await _settle(tester);
 
-        // Input kept, non-destructive banner shown, draft persisted.
+        // Input kept, non-destructive error shown, draft persisted.
         expect(find.text('77'), findsOneWidget);
-        expect(
-          find.text(AppStrings.english.networkWriteBanner),
-          findsOneWidget,
-        );
+        expect(find.text(AppStrings.english.saveSessionFailed), findsOneWidget);
         expect(drafts.drafts, hasLength(1));
         expect(
           drafts.drafts.values.single.exercises.values.single.first.weight,
@@ -410,7 +412,7 @@ void main() {
     testWidgets('client_session_id is stable across retry and draft restore, '
         'and a new draft gets a new key', (tester) async {
       final drafts = MemorySessionDraftStore();
-      final train = _FlakyTrain(failures: 2);
+      final train = _FlakyTrain(failures: 2, serverError: true);
       final controller = _controller(train, drafts);
 
       await tester.pumpWidget(screen(controller));
@@ -424,7 +426,7 @@ void main() {
       expect(train.attemptedKeys, [key]);
 
       // Manual retry re-sends the same key.
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('Finish session'));
       await _settle(tester);
       expect(train.attemptedKeys, [key, key]);
 

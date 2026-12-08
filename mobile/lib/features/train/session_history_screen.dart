@@ -12,6 +12,8 @@ import '../../data/models/workout_session.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/count_strings.dart';
 import '../../localization/builder_strings.dart';
+import '../../localization/offline_strings.dart';
+import 'pending_sessions.dart';
 import '../programs/program_ui.dart';
 import '../records/personal_records_screen.dart';
 import 'session_log_screen.dart';
@@ -44,6 +46,7 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
   List<WorkoutSessionModel> _sessions = [];
   bool _busyDelete = false;
   bool _loadedOnce = false;
+  ValueNotifier<int>? _syncRevision;
 
   @override
   void didChangeDependencies() {
@@ -52,7 +55,20 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
     // rather than in initState.
     if (_loadedOnce) return;
     _loadedOnce = true;
+    // After the outbox delivered something, re-read the list from the server.
+    _syncRevision = AppScope.of(context).sync.syncRevision
+      ..addListener(_onSynced);
     _load();
+  }
+
+  void _onSynced() {
+    if (mounted) _load();
+  }
+
+  @override
+  void dispose() {
+    _syncRevision?.removeListener(_onSynced);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -62,7 +78,16 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
     });
     try {
       final controller = AppScope.of(context);
-      var sessions = await controller.train.sessions();
+      // Finished offline, still waiting to sync (never in the server list).
+      final pending = pendingSessionsFrom(controller.sync.items);
+      var server = <WorkoutSessionModel>[];
+      try {
+        server = await controller.train.sessions();
+      } catch (_) {
+        // Offline without a cached list: the phone's own entries still show.
+        if (pending.isEmpty) rethrow;
+      }
+      var sessions = [...pending, ...server];
       final path = widget.path;
       if (path != null) {
         final assignments = await controller.train.assignments();
@@ -194,8 +219,12 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
                             path: path,
                             busy: _busyDelete,
                             onOpen: () => _openDetail(session),
-                            onEdit: () => _edit(session),
-                            onDelete: () => _delete(session),
+                            onEdit: session.isPending
+                                ? null
+                                : () => _edit(session),
+                            onDelete: session.isPending
+                                ? null
+                                : () => _delete(session),
                           );
                         },
                       ),
@@ -225,11 +254,12 @@ class _SessionCard extends StatelessWidget {
   final WorkoutPath? path;
   final bool busy;
   final VoidCallback onOpen;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final offline = OfflineStrings.of(context);
     return OmrCard(
       onTap: onOpen,
       child: Column(
@@ -246,6 +276,14 @@ class _SessionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
+              if (session.isPending) ...[
+                OmrStatusChip(
+                  key: const ValueKey('session-pending-badge'),
+                  label: offline.waitingToSync,
+                  color: AppColors.warning,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
               // Gold = finished session, bronze = still open.
               OmrStatusChip(
                 label: session.isCompleted
@@ -269,17 +307,20 @@ class _SessionCard extends StatelessWidget {
             children: [
               if (path != null) Flexible(child: WorkoutPathBadge(path: path!)),
               const Spacer(),
-              IconPill(
-                icon: AppIcons.edit,
-                tooltip: strings.editSession,
-                onPressed: busy ? null : onEdit,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              IconPill(
-                icon: AppIcons.trash,
-                tooltip: strings.deleteSession,
-                onPressed: busy ? null : onDelete,
-              ),
+              // A pending session is read-only until the server assigns its id.
+              if (!session.isPending) ...[
+                IconPill(
+                  icon: AppIcons.edit,
+                  tooltip: strings.editSession,
+                  onPressed: busy ? null : onEdit,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                IconPill(
+                  icon: AppIcons.trash,
+                  tooltip: strings.deleteSession,
+                  onPressed: busy ? null : onDelete,
+                ),
+              ],
             ],
           ),
         ],

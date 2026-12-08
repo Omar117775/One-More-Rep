@@ -58,6 +58,7 @@ class DayMeal {
     this.status,
     this.logId,
     this.isNext = false,
+    this.isPending = false,
   });
 
   factory DayMeal.fromJson(Object? json) {
@@ -85,6 +86,22 @@ class DayMeal {
   final Object? logId;
   final bool isNext;
 
+  /// The shown status is a queued offline change that has not synced yet.
+  final bool isPending;
+
+  /// Display-only copy with a queued status applied (null clears it).
+  DayMeal withPendingStatus(MealStatus? next) => DayMeal(
+    id: id,
+    name: name,
+    mealTime: mealTime,
+    sortOrder: sortOrder,
+    planned: planned,
+    status: next,
+    logId: logId,
+    isNext: isNext,
+    isPending: true,
+  );
+
   int? get hour => _part(0);
   int? get minute => _part(1);
 
@@ -107,7 +124,12 @@ class DayMeal {
 }
 
 class WaterEntry {
-  const WaterEntry({required this.id, required this.amountMl, this.loggedOn});
+  const WaterEntry({
+    required this.id,
+    required this.amountMl,
+    this.loggedOn,
+    this.isPending = false,
+  });
 
   factory WaterEntry.fromJson(Object? json) {
     final m = _map(_unwrap(json));
@@ -121,6 +143,9 @@ class WaterEntry {
   final Object? id;
   final int amountMl;
   final String? loggedOn;
+
+  /// Queued drink that has not synced yet (its id is `pending:<entry id>`).
+  final bool isPending;
 }
 
 /// Water of one day. Total, remaining and `reached` are server values.
@@ -151,6 +176,23 @@ class WaterDay {
   final List<WaterEntry> entries;
 
   WaterEntry? get lastEntry => entries.isEmpty ? null : entries.last;
+
+  bool get hasPending => entries.any((e) => e.isPending);
+
+  /// Display-only: the cached day plus queued drinks. Total and remaining move
+  /// by the queued amounts; the server's day replaces this after the sync.
+  WaterDay withPendingDrinks(List<WaterEntry> drinks) {
+    if (drinks.isEmpty) return this;
+    final added = drinks.fold<int>(0, (sum, e) => sum + e.amountMl);
+    final total = totalMl + added;
+    return WaterDay(
+      goalMl: goalMl,
+      totalMl: total,
+      remainingMl: remainingMl > added ? remainingMl - added : 0,
+      reached: reached || (goalMl > 0 && total >= goalMl),
+      entries: [...entries, ...drinks],
+    );
+  }
 }
 
 /// `GET /trainee/nutrition/day`.

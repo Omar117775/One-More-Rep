@@ -26,6 +26,7 @@ Future<void> main() async {
       initialLanguageCode: savedLanguage,
     );
     runApp(OneMoreRepApp(controller: controller));
+    controller.sync.start();
     unawaited(controller.connectivity.start());
   } on ApiConfigException catch (error) {
     runApp(_ConfigErrorApp(message: error.message));

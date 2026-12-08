@@ -9,6 +9,7 @@ import '../../design/tokens.dart';
 import '../../localization/ai_strings.dart';
 import '../../localization/app_strings.dart';
 import '../../localization/count_strings.dart';
+import '../../localization/offline_strings.dart';
 import '../nutrition/nutrition_detail_screen.dart';
 import '../programs/program_detail_screen.dart';
 import '../spartan_ai/ai_chat_widgets.dart';
@@ -199,7 +200,7 @@ class _SpartanAiScreenState extends State<SpartanAiScreen> {
     final strings = AppStrings.of(context);
     final vm = _viewModel!;
     return ListenableBuilder(
-      listenable: vm,
+      listenable: Listenable.merge([vm, AppScope.of(context).connectivity]),
       builder: (context, _) {
         final ready = _started && vm.status == AiLoadStatus.ready;
         return Scaffold(
@@ -233,6 +234,16 @@ class _SpartanAiScreenState extends State<SpartanAiScreen> {
     final strings = AppStrings.of(context);
     // Not shown yet: stay inert (no skeleton animation behind other tabs).
     if (!_started) return const SizedBox.shrink();
+    // AI runs on the server only: offline it says so (the chat is kept).
+    if (AppScope.of(context).isKnownOffline) {
+      final offline = OfflineStrings.of(context);
+      return OmrEmptyPanel(
+        key: const ValueKey('ai-needs-internet'),
+        icon: AppIcons.offline,
+        title: offline.aiNeedsInternetTitle,
+        subtitle: offline.aiNeedsInternetBody,
+      );
+    }
     if (vm.status == AiLoadStatus.loading) return const OmrSkeletonList();
     if (vm.status == AiLoadStatus.error) {
       final failure = vm.bootstrapFailure;

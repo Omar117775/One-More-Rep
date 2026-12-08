@@ -12,6 +12,7 @@ import '../../localization/app_strings.dart';
 import '../food_log/food_log_screen.dart';
 import '../home/home_screen.dart';
 import '../nutrition/nutrition_screen.dart';
+import '../offline/offline_banner.dart';
 import '../progress/progress_screen.dart';
 import '../reminders/reminder_service.dart';
 import '../settings/settings_screen.dart';
@@ -160,7 +161,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ),
     ];
 
-    final body = IndexedStack(
+    final tabs = IndexedStack(
       index: _index,
       children: [
         HomeScreen(onNavigate: _goTo),
@@ -171,6 +172,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           onNavigate: _goTo,
         ),
         const SettingsScreen(),
+      ],
+    );
+    // Offline mode: slim status strip under the tabs (never blocks the app).
+    final body = Column(
+      children: [
+        Expanded(child: tabs),
+        const OfflineBanner(),
       ],
     );
 

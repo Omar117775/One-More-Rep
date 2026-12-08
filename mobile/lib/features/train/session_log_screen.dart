@@ -10,8 +10,10 @@ import '../../components/states.dart';
 import '../../components/subscription_required.dart';
 import '../../components/rest_timer_widget.dart';
 import '../../core/api_exception.dart';
+import '../../core/app_controller.dart';
 import '../../core/app_scope.dart';
 import '../../core/formatters.dart';
+import '../../core/offline/outbox.dart';
 import '../../core/parsing.dart';
 import '../../core/uuid.dart';
 import '../../design/tokens.dart';
@@ -19,7 +21,9 @@ import '../../data/models/assignment.dart';
 import '../../data/models/last_performance.dart';
 import '../../data/models/workout_session.dart';
 import 'last_performance_logic.dart';
+import 'pending_sessions.dart';
 import '../../localization/app_strings.dart';
+import '../../localization/offline_strings.dart';
 import '../../localization/performance_strings.dart';
 import '../programs/program_draft.dart' show metricUsesDuration, metricUsesReps;
 import '../programs/program_ui.dart';
@@ -696,6 +700,11 @@ class _SessionLogScreenState extends State<SessionLogScreen>
       return;
     }
     setState(() => _saving = true);
+    // Known offline: save on the phone at once instead of waiting for a timeout.
+    if (controller.isKnownOffline &&
+        await _saveOnPhone(controller, finish: finish, sets: sets)) {
+      return;
+    }
     try {
       final now = DateTime.now();
       final start = _startedAt;
@@ -739,6 +748,13 @@ class _SessionLogScreenState extends State<SessionLogScreen>
       // Entered sets stay in the form and in the local draft.
       _dirty = true;
       _flushDraft();
+      // The connection dropped mid-save: keep the work on the phone and sync
+      // later (create is idempotent on client_session_id).
+      if (error is ApiException &&
+          error.isNetwork &&
+          await _saveOnPhone(controller, finish: finish, sets: sets)) {
+        return;
+      }
       if (!mounted) return;
       setState(() {
         _saving = false;
@@ -751,6 +767,98 @@ class _SessionLogScreenState extends State<SessionLogScreen>
         _errorText = _networkFailed ? null : strings.saveSessionFailed;
       });
     }
+  }
+
+  /// Offline save. Finishing a new workout queues the create (same
+  /// `client_session_id`); finishing a resumed server session queues the
+  /// PATCH; "Save" without finishing keeps only the local draft. Editing a
+  /// past session offline is not supported (returns false: normal error).
+  Future<bool> _saveOnPhone(
+    AppController controller, {
+    required bool finish,
+    required List<Map<String, dynamic>> sets,
+  }) async {
+    final offline = OfflineStrings.of(context);
+    final isCreate = widget.session == null && _resumed == null;
+    if (widget.session != null) return false;
+    final now = DateTime.now();
+    final start = _startedAt;
+    final startedAt = start == null || start.isAfter(now) ? now : start;
+    if (!finish) {
+      _dirty = true;
+      _flushDraft();
+      if (!mounted) return true;
+      setState(() => _saving = false);
+      showOmrSuccess(ScaffoldMessenger.of(context), offline.draftSavedOnPhone);
+      return true;
+    }
+    final WorkoutSessionModel local;
+    try {
+      if (isCreate) {
+        final key = _clientSessionId ??= generateUuidV4();
+        final payload = buildSessionPayload(
+          clientSessionId: key,
+          assignmentId: widget.assignment!.id,
+          startedAt: startedAt,
+          completedAt: now,
+          notes: _notesController.text,
+          scheduleEntryId: widget.scheduleEntryId,
+          sets: sets,
+        );
+        final snapshot = pendingSessionSnapshot(
+          payload: payload,
+          exercisesById: {
+            for (final p in _plannedExercises)
+              '${p.exerciseId ?? p.exercise.id}': p.exercise,
+          },
+        );
+        await controller.sync.enqueue(
+          method: 'POST',
+          path: '/trainee/sessions',
+          body: payload,
+          kind: OutboxKind.sessionCreate,
+          meta: {'session': snapshot},
+        );
+        local = WorkoutSessionModel.fromJson(snapshot).asPending(key);
+      } else {
+        final resumed = _resumed!;
+        await controller.sync.enqueue(
+          method: 'PATCH',
+          path: '/trainee/sessions/${resumed.id}',
+          body: buildSessionUpdatePayload(
+            notes: _notesController.text,
+            reason: _reasonController.text,
+            completedAt: now,
+            sets: sets,
+          ),
+          kind: OutboxKind.sessionUpdate,
+        );
+        local = WorkoutSessionModel(
+          id: resumed.id,
+          workoutAssignmentId: resumed.workoutAssignmentId,
+          traineeId: resumed.traineeId,
+          startedAt: resumed.startedAt,
+          completedAt: now,
+          notes: _notesController.text,
+          sets: resumed.sets,
+        );
+      }
+    } catch (_) {
+      // Could not even queue it: keep the draft and show the normal error.
+      return false;
+    }
+    _submitted = true;
+    unawaited(controller.reminders.onWorkoutLogged());
+    _draftTimer?.cancel();
+    final store = _drafts;
+    final key = _draftKey;
+    if (store != null && key != null) await store.clear(key);
+    if (key != null) _restTimer.endSession(key);
+    if (mounted && context.mounted) {
+      showOmrSuccess(ScaffoldMessenger.of(context), offline.savedOnPhone);
+      Navigator.of(context).pop(local);
+    }
+    return true;
   }
 
   @override

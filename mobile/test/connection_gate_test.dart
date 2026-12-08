@@ -139,11 +139,11 @@ AppController _defaultWiredController() => AppController(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('startup outage: gate replaces protected content', (
+  testWidgets('startup outage while signed OUT: gate replaces the app', (
     tester,
   ) async {
     final backend = _Backend()..reachable = false;
-    final controller = _controller(backend, signedIn: true);
+    final controller = _controller(backend);
     await _pumpApp(tester, controller);
     unawaited(controller.connectivity.start());
     await _settle(tester);
@@ -159,11 +159,26 @@ void main() {
     expect(find.text('Unable to reach One More Rep servers.'), findsOneWidget);
     expect(find.text('Check your Wi-Fi or mobile data.'), findsOneWidget);
     expect(find.text('Retry Connection'), findsOneWidget);
-    // Nothing protected is painted or hit-testable, but it is kept alive.
     expect(_bar, findsNothing);
-    expect(_bar.hitTestable(), findsNothing);
-    expect(_bar.evaluate(), isEmpty);
-    expect(find.byType(SettingsScreen), findsNothing);
+    _dispose(controller);
+  });
+
+  testWidgets('startup outage while signed IN: the app is not blocked', (
+    tester,
+  ) async {
+    final backend = _Backend()..reachable = false;
+    final controller = _controller(backend, signedIn: true);
+    await _pumpApp(tester, controller);
+    unawaited(controller.connectivity.start());
+    await _settle(tester);
+
+    expect(_gate, findsNothing);
+    expect(_bar, findsOneWidget);
+    expect(_bar.hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('offline-banner-offline')),
+      findsOneWidget,
+    );
     expect(controller.isSignedIn, isTrue, reason: 'no logout');
     expect(controller.api.authToken, 'test-token');
     _dispose(controller);
@@ -182,7 +197,7 @@ void main() {
     _dispose(controller);
   });
 
-  testWidgets('retry works; recovery restores the same tab and state', (
+  testWidgets('signed-in outage keeps the same tab and state, then recovers', (
     tester,
   ) async {
     final backend = _Backend();
@@ -202,32 +217,46 @@ void main() {
       AppLifecycleState.resumed,
     );
     await _settle(tester);
-    expect(_gate, findsOneWidget);
-    expect(find.byType(SettingsScreen), findsNothing);
+    expect(_gate, findsNothing);
+    expect(find.byType(SettingsScreen), findsOneWidget);
     expect(
-      find.byType(SettingsScreen, skipOffstage: false),
+      find.byKey(const ValueKey('offline-banner-offline')),
       findsOneWidget,
-      reason: 'kept alive, not torn down',
     );
     expect(controller.isSignedIn, isTrue);
     expect(controller.api.authToken, 'test-token');
 
-    // Retry while still down: stays on the gate.
-    await tester.tap(_retry);
-    await _settle(tester);
-    expect(_gate, findsOneWidget);
-
-    // Back online: retry removes the gate, same tab and same State.
+    // Back online: banner gone, same tab and same State.
     backend.reachable = true;
-    await tester.tap(_retry);
+    await controller.connectivity.retry();
     await _settle(tester);
-    expect(_gate, findsNothing);
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('offline-banner-offline')), findsNothing);
     expect(
       identical(tester.state(find.byType(SettingsScreen)), stateBefore),
       isTrue,
     );
     expect(find.byKey(const ValueKey('shell')), findsOneWidget);
+    _dispose(controller);
+  });
+
+  testWidgets('signed-out gate: retry works and recovery restores the app', (
+    tester,
+  ) async {
+    final backend = _Backend()..reachable = false;
+    final controller = _controller(backend);
+    await _pumpApp(tester, controller);
+    unawaited(controller.connectivity.start());
+    await _settle(tester);
+    expect(_gate, findsOneWidget);
+
+    await tester.tap(_retry);
+    await _settle(tester);
+    expect(_gate, findsOneWidget);
+
+    backend.reachable = true;
+    await tester.tap(_retry);
+    await _settle(tester);
+    expect(_gate, findsNothing);
     _dispose(controller);
   });
 
@@ -254,8 +283,7 @@ void main() {
         ),
         baseUrl: () => 'http://pc.test:8000/api/v1',
       ),
-    )..user = testUser();
-    controller.api.authToken = 't';
+    );
     await _pumpApp(tester, controller);
     unawaited(controller.connectivity.start());
     await _settle(tester);
@@ -281,8 +309,7 @@ void main() {
     final backend = _Backend()
       ..reachable = false
       ..failure = const SocketException('Failed host lookup: x');
-    final controller = _controller(backend, signedIn: true)
-      ..setLocale(const Locale('ar'));
+    final controller = _controller(backend)..setLocale(const Locale('ar'));
     await _pumpApp(tester, controller);
     unawaited(controller.connectivity.start());
     await _settle(tester);
@@ -319,7 +346,7 @@ void main() {
         'Network is unreachable',
         osError: OSError('Network is unreachable', 101),
       );
-    final controller = _controller(backend, signedIn: true);
+    final controller = _controller(backend);
     await _pumpApp(tester, controller);
     unawaited(controller.connectivity.start());
     await _settle(tester);

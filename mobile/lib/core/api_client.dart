@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'api_exception.dart';
 import 'app_config.dart';
+import 'offline/response_cache.dart';
 import 'transport_stub.dart' if (dart.library.io) 'transport_io.dart';
 
 /// Thin JSON REST client over [http.Client] with bearer-token auth,
@@ -69,11 +70,65 @@ class ApiClient {
 
   bool get hasToken => authToken?.trim().isNotEmpty == true;
 
-  Future<dynamic> get(String path, {Map<String, String>? query}) async =>
-      (await _execute(
-        () => _http.get(_uri(path, query), headers: _headers()),
-        retryOnNetworkFailure: true,
-      )).body;
+  /// Offline read cache (see [ResponseCache.isCacheable] for what is stored).
+  ResponseCache? cache;
+
+  /// Id of the user the cache belongs to (null = nothing is cached).
+  Object? Function()? cacheOwner;
+
+  /// True when the app already knows the backend is unreachable: cached GETs
+  /// are then answered at once without waiting for the network.
+  bool Function()? knownOffline;
+
+  /// Called when a GET was answered from the cache, with its save time.
+  void Function(DateTime savedAt)? onServedFromCache;
+
+  Future<dynamic> get(String path, {Map<String, String>? query}) async {
+    // The request belongs to the session that started it: token and cache
+    // owner are captured now, and a retry reuses them.
+    final token = hasToken ? authToken : null;
+    Future<({int statusCode, dynamic body})> send({required bool retry}) =>
+        _execute(
+          () => _http.get(_uri(path, query), headers: _headers(token: token)),
+          retryOnNetworkFailure: retry,
+          sentWith: token,
+        );
+
+    final cache = this.cache;
+    final owner = cacheOwner?.call();
+    bool sameSession() => authToken == token && cacheOwner?.call() == owner;
+    if (cache == null ||
+        owner == null ||
+        !hasToken ||
+        !ResponseCache.isCacheable(path, query)) {
+      return (await send(retry: true)).body;
+    }
+    Future<CachedResponse?> fromCache() async {
+      final hit = await cache.read(owner, path, query);
+      if (hit != null) onServedFromCache?.call(hit.savedAt);
+      return hit;
+    }
+
+    if (knownOffline?.call() == true) {
+      final hit = await fromCache();
+      if (hit != null) return hit.body;
+    }
+    // With a cached copy there is no point in the delayed automatic retry.
+    final hasCopy = cache.hasLoaded(owner, path, query);
+    try {
+      final result = await send(retry: !hasCopy);
+      if (result.statusCode == 200 && sameSession()) {
+        unawaited(cache.write(owner, path, query, result.body));
+      }
+      return result.body;
+    } on ApiException catch (error) {
+      if (error.isNetwork && sameSession()) {
+        final hit = await fromCache();
+        if (hit != null) return hit.body;
+      }
+      rethrow;
+    }
+  }
 
   /// [timeout] overrides the per-request budget for slow endpoints (AI).
   Future<dynamic> post(String path, {Object? body, Duration? timeout}) async =>
@@ -115,13 +170,16 @@ class ApiClient {
         () => _http.delete(_uri(path, query), headers: _headers()),
       )).body;
 
-  Map<String, String> _headers({bool withJson = false}) {
+  Map<String, String> _headers({bool withJson = false, String? token}) {
     final headers = {'Accept': 'application/json'};
     final language = languageCode?.call();
     if (language != null && language.isNotEmpty) {
       headers['Accept-Language'] = language;
     }
-    if (hasToken) headers['Authorization'] = 'Bearer $authToken';
+    final bearer = token ?? (hasToken ? authToken : null);
+    if (bearer != null && bearer.trim().isNotEmpty) {
+      headers['Authorization'] = 'Bearer $bearer';
+    }
     if (withJson) headers['Content-Type'] = 'application/json';
     return headers;
   }
@@ -133,23 +191,26 @@ class ApiClient {
     Future<http.Response> Function() send, {
     bool retryOnNetworkFailure = false,
     Duration? timeout,
+    String? sentWith,
   }) async {
     try {
-      return await _attempt(send, timeout);
+      return await _attempt(send, timeout, sentWith);
     } on ApiException catch (e) {
       final retryable = e.feedsConnectivity;
       if (!(retryOnNetworkFailure && retryable)) rethrow;
       await Future<void>.delayed(retryBackoff);
-      return _attempt(send, timeout);
+      return _attempt(send, timeout, sentWith);
     }
   }
 
   Future<({int statusCode, dynamic body})> _attempt(
     Future<http.Response> Function() send,
     Duration? timeout,
+    String? sentWith,
   ) async {
     // Token this request is sent with; a late 401 must not end a newer session.
-    final sentToken = hasToken ? authToken : null;
+    // A retry is sent with the token the request started with.
+    final sentToken = sentWith ?? (hasToken ? authToken : null);
     http.Response response;
     try {
       final wake = wakeTimeout;
