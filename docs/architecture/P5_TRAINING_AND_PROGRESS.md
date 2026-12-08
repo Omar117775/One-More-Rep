@@ -82,7 +82,7 @@ Trainees can read public exercises and private exercises referenced by an active
 | PATCH | `/trainee/sessions/{session}` | Own only; sets replaced transactionally |
 | DELETE | `/trainee/sessions/{session}` | Own only; sets cascade |
 | GET | `/trainee/cardio` | Own records; filter date range |
-| POST | `/trainee/cardio` | Own record; future dates rejected |
+| POST | `/trainee/cardio` | Own record; future dates rejected. Optional `client_entry_id` (uuid) makes retries idempotent: a replay returns 200 with the existing row, a replay with a different payload returns 422. Owner-only in responses |
 | GET | `/trainee/cardio/{cardio}` | Own only |
 | PATCH | `/trainee/cardio/{cardio}` | Own only |
 | DELETE | `/trainee/cardio/{cardio}` | Own only |

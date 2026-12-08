@@ -22,6 +22,7 @@ class UpdateBodyMeasurementRequest extends FormRequest
             'chest_cm' => ['sometimes', 'nullable', 'numeric', 'min:20', 'max:300'],
             'arm_cm' => ['sometimes', 'nullable', 'numeric', 'min:5', 'max:150'],
 
+            'client_entry_id' => ['prohibited'],
             'trainee_id' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],

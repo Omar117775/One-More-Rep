@@ -14,6 +14,7 @@ use App\Services\Training\PlannedCardioLinkService;
 use App\Support\Pagination\PaginationConfig;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,23 +50,31 @@ class CardioSessionController extends Controller
 
     public function store(StoreCardioSessionRequest $request): JsonResponse
     {
-        try {
-            $session = DB::transaction(function () use ($request) {
-                $data = $request->validated();
+        $trainee = $request->user();
+        $data = $request->validated();
+        $clientId = isset($data['client_entry_id']) ? strtolower((string) $data['client_entry_id']) : null;
+        $data['client_entry_id'] = $clientId;
 
+        // Replay lookup runs before the feature gate and assertLinkable, so a valid retry never gets 403/422.
+        if ($clientId !== null && ($existing = $this->findByClientId($trainee->id, $clientId))) {
+            return $this->replay($existing, $data);
+        }
+
+        try {
+            $session = DB::transaction(function () use ($trainee, $data) {
                 if (isset($data['workout_day_cardio_item_id'])) {
-                    $this->plannedLinks->assertLinkable($request->user(), (int) $data['workout_day_cardio_item_id'], (int) $data['schedule_entry_id']);
-                    $this->workoutFeature->assertForProgram($request->user(), $this->plannedLinks->programForEntry((int) $data['schedule_entry_id']));
+                    $this->plannedLinks->assertLinkable($trainee, (int) $data['workout_day_cardio_item_id'], (int) $data['schedule_entry_id']);
+                    $this->workoutFeature->assertForProgram($trainee, $this->plannedLinks->programForEntry((int) $data['schedule_entry_id']));
                 } else {
-                    $this->workoutFeature->assert($request->user()); // standalone cardio needs the workout feature
+                    $this->workoutFeature->assert($trainee); // standalone cardio needs the workout feature
                 }
 
                 $session = CardioSession::create([
                     ...$data,
-                    'trainee_id' => $request->user()->id,
+                    'trainee_id' => $trainee->id,
                 ]);
 
-                $this->auditLogger->log($request->user(), AuditAction::CARDIO_SESSION_CREATED->value, $session, [
+                $this->auditLogger->log($trainee, AuditAction::CARDIO_SESSION_CREATED->value, $session, [
                     'activity_type' => $session->activity_type->value,
                     'duration_seconds' => $session->duration_seconds,
                     'workout_day_cardio_item_id' => $session->workout_day_cardio_item_id,
@@ -76,16 +85,62 @@ class CardioSessionController extends Controller
             });
         } catch (QueryException $exception) {
             // Concurrent completion of the same planned item hit the partial unique index.
-            if (! str_contains($exception->getMessage(), 'cardio_sessions_planned_unique')) {
-                throw $exception;
+            if (str_contains($exception->getMessage(), 'cardio_sessions_planned_unique')) {
+                throw ValidationException::withMessages([
+                    'workout_day_cardio_item_id' => __('This planned cardio item has already been completed for this schedule entry.'),
+                ]);
             }
 
-            throw ValidationException::withMessages([
-                'workout_day_cardio_item_id' => __('This planned cardio item has already been completed for this schedule entry.'),
-            ]);
+            // Concurrent first attempts with the same key: the loser re-reads the winner's row.
+            if ($exception instanceof UniqueConstraintViolationException
+                && $clientId !== null
+                && ($existing = $this->findByClientId($trainee->id, $clientId))) {
+                return $this->replay($existing, $data);
+            }
+
+            // Non-pgsql drivers use a plain unique index, so a soft-deleted row still holds the key: no live
+            // row to replay, and never a false 200.
+            if ($exception instanceof UniqueConstraintViolationException && $clientId !== null) {
+                throw $this->keyConflict();
+            }
+
+            throw $exception;
         }
 
         return (new CardioSessionResource($session))->response()->setStatusCode(201);
+    }
+
+    private function findByClientId(int $traineeId, string $clientId): ?CardioSession
+    {
+        return CardioSession::query()
+            ->where('trainee_id', $traineeId)
+            ->where('client_entry_id', $clientId)
+            ->first();
+    }
+
+    /** 200 with the existing row, or 422 when the key was already used for a different request. */
+    private function replay(CardioSession $existing, array $data): JsonResponse
+    {
+        $sameDistance = ! isset($data['distance_km'])
+            || ($existing->distance_km !== null && abs((float) $existing->distance_km - (float) $data['distance_km']) < 0.005);
+
+        if ($existing->activity_type->value !== $data['activity_type']
+            || $existing->duration_seconds !== (int) $data['duration_seconds']
+            || $existing->performed_at?->getTimestamp() !== CarbonImmutable::parse($data['performed_at'])->getTimestamp()
+            || (int) $existing->workout_day_cardio_item_id !== (int) ($data['workout_day_cardio_item_id'] ?? 0)
+            || (int) $existing->schedule_entry_id !== (int) ($data['schedule_entry_id'] ?? 0)
+            || ! $sameDistance) {
+            throw $this->keyConflict();
+        }
+
+        return (new CardioSessionResource($existing))->response();
+    }
+
+    private function keyConflict(): ValidationException
+    {
+        return ValidationException::withMessages([
+            'client_entry_id' => __('This client_entry_id was already used for a different request.'),
+        ]);
     }
 
     public function show(Request $request, CardioSession $cardio): JsonResponse

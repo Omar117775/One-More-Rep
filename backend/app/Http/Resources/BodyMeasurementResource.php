@@ -19,6 +19,8 @@ class BodyMeasurementResource extends JsonResource
             'chest_cm' => $this->chest_cm,
             'arm_cm' => $this->arm_cm,
             'measured_on' => $this->measured_on?->toDateString(),
+            // The idempotency key is only exposed to the owning trainee, never to a coach.
+            'client_entry_id' => $this->when($request->user()?->id === $this->trainee_id, $this->client_entry_id),
             'created_at' => Iso::at($this->created_at),
             'updated_at' => Iso::at($this->updated_at),
         ];

@@ -14,6 +14,7 @@ class BodyMeasurement extends Model
 
     protected $fillable = [
         'trainee_id',
+        'client_entry_id',
         'weight_kg',
         'body_fat_percentage',
         'waist_cm',

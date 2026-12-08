@@ -10,6 +10,7 @@ use App\Models\WorkoutDayCardioItem;
 use App\Models\WorkoutProgram;
 use App\Models\WorkoutProgramDay;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreatesTrainingData;
 use Tests\Concerns\CreatesUsers;
@@ -357,6 +358,28 @@ class ScheduleTest extends FeatureTestCase
         // After soft deleting, it can be completed again.
         $this->deleteJson('/api/v1/trainee/cardio/'.$created->json('data.id'))->assertNoContent();
         $this->postJson('/api/v1/trainee/cardio', $cardio + ['workout_day_cardio_item_id' => $item->id, 'schedule_entry_id' => $entry->id])->assertCreated();
+    }
+
+    public function test_planned_cardio_replay_with_client_entry_id_returns_200_not_planned_unique_error(): void
+    {
+        $own = $this->ownContext();
+        $this->postJson('/api/v1/trainee/schedule/generate', ['assignment_id' => $own['assignment']->id] + $this->range())->assertCreated();
+        $entry = ScheduleEntry::query()->where('status', 'scheduled')->firstOrFail();
+        $item = WorkoutDayCardioItem::query()->firstOrFail();
+        $body = [
+            'activity_type' => 'running',
+            'duration_seconds' => 1000,
+            'performed_at' => '2026-01-15T08:00:00+00:00',
+            'workout_day_cardio_item_id' => $item->id,
+            'schedule_entry_id' => $entry->id,
+            'client_entry_id' => (string) Str::uuid(),
+        ];
+
+        $first = $this->postJson('/api/v1/trainee/cardio', $body)->assertCreated();
+        $replay = $this->postJson('/api/v1/trainee/cardio', $body)->assertOk();
+
+        $this->assertSame($first->json('data.id'), $replay->json('data.id'));
+        $this->assertSame(1, CardioSession::query()->count());
     }
 
     public function test_planned_cardio_cannot_reference_foreign_entries_items_or_canceled_entries(): void

@@ -22,6 +22,8 @@ class CardioSessionResource extends JsonResource
             // could reveal a trainee-owned (private) program.
             'workout_day_cardio_item_id' => $this->when($request->user()?->id === $this->trainee_id, $this->workout_day_cardio_item_id),
             'schedule_entry_id' => $this->when($request->user()?->id === $this->trainee_id, $this->schedule_entry_id),
+            // The idempotency key is only exposed to the owning trainee, never to a coach.
+            'client_entry_id' => $this->when($request->user()?->id === $this->trainee_id, $this->client_entry_id),
             'created_at' => Iso::at($this->created_at),
             'updated_at' => Iso::at($this->updated_at),
         ];

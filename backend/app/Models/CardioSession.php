@@ -16,6 +16,7 @@ class CardioSession extends Model
 
     protected $fillable = [
         'trainee_id',
+        'client_entry_id',
         'activity_type',
         'duration_seconds',
         'distance_km',

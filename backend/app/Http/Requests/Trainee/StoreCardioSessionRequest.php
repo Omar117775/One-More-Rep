@@ -25,6 +25,9 @@ class StoreCardioSessionRequest extends FormRequest
             'workout_day_cardio_item_id' => ['nullable', 'integer', 'min:1', 'required_with:schedule_entry_id'],
             'schedule_entry_id' => ['nullable', 'integer', 'min:1', 'required_with:workout_day_cardio_item_id'],
 
+            // Idempotency key: a retried POST with the same key returns the existing row.
+            'client_entry_id' => ['nullable', 'uuid'],
+
             'trainee_id' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],

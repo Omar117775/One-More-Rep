@@ -23,6 +23,7 @@ class UpdateCardioSessionRequest extends FormRequest
             'average_heart_rate' => ['sometimes', 'nullable', 'integer', 'between:30,250'],
             'performed_at' => ['sometimes', 'date', 'after_or_equal:2000-01-01', 'before_or_equal:now'],
 
+            'client_entry_id' => ['prohibited'],
             'trainee_id' => ['prohibited'],
             'user_id' => ['prohibited'],
             'id' => ['prohibited'],

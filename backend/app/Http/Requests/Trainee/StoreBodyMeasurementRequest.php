@@ -22,6 +22,9 @@ class StoreBodyMeasurementRequest extends FormRequest
             'chest_cm' => ['nullable', 'numeric', 'min:20', 'max:300'],
             'arm_cm' => ['nullable', 'numeric', 'min:5', 'max:150'],
 
+            // Idempotency key: a retried POST with the same key returns the existing row.
+            'client_entry_id' => ['nullable', 'uuid'],
+
             // Progress records always belong to the authenticated trainee.
             'trainee_id' => ['prohibited'],
             'user_id' => ['prohibited'],
